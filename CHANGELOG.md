@@ -4,6 +4,7 @@ One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
 
+- 2026-12-17 — Home headline: the three lines step down and right, and the three “the”s are quieter, set in grey and regular weight. On phones the steps are half as deep, so the last line fits.
 - 2026-12-17 — The home neck is a small demo: each visit opens a random key and view (Window, Triads, Voice leading), with a quiet strip for the key, the view, the window position, play, and a dimmer for the notes outside the chord. All drawn from an engine payload (tools/neck_demo.mjs, a new gate in tools/check.py).
 - 2026-12-17 — A dimmer for the faint notes: Multetudes, Tetradetudes, Triadetudes and the player embed have a small “faint notes” control under the neck (a fading dot and a slider) that turns the key's other notes down, to nothing, under the chord's own. Opacity only; remembered like the theme, `?field=0` for embeds (Daniel).
 - 2026-12-17 — Multetudes v1.1.26: the Focus journal’s Markdown note plays in Obsidian. Each Multetudes étude comes with its live player and a link, études from the other apps with a link, and the settings are folded underneath. With no internet the note still saves, with the player at its full height. The Focus journal button is now in the same place in every app: the end of the Notepad’s row of buttons (Tetradetudes v0.6.27, Triadetudes v0.9.11, Metronome v1.5.5).

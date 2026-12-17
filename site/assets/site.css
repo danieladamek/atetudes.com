@@ -58,6 +58,12 @@ html[data-theme="light"] .theme-toggle .sun { display: block; }
 .hero { margin-top: calc(-1 * var(--head)); padding-top: calc(var(--head) + 28px); overflow: hidden;
   background: radial-gradient(60% 75% at 58% 62%, var(--glow) 0, var(--dusk) 48%, var(--stage) 100%); }
 .hero h1 { font-size: clamp(32px, 5.2vw, 88px); line-height: .98; letter-spacing: -.05em; white-space: nowrap; }
+/* The headline steps down and right, a line at a time, and the three "the"s go quiet so the verbs and nouns carry it
+   (Daniel, 2026-12-17: variation L, staircase plus quiet "the"). Neutrals only: --soft, never a degree colour. */
+.hero h1.stair span { display: block; }
+.hero h1.stair span + span { padding-left: 1.1em; }
+.hero h1.stair span + span + span { padding-left: 2.2em; }
+.hero h1.stair i { font-style: normal; font-weight: normal; color: var(--soft); }
 .neck { display: block; width: 112%; max-width: none; margin: 26px 0 0 1.5%; }
 .chords { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; padding-top: 20px; padding-bottom: 44px; }
 .chords button { background: none; border: 0; border-top: 3px solid var(--edge); color: var(--soft); text-align: left;
@@ -207,6 +213,8 @@ code { font: .9em ui-monospace, Menlo, monospace; background: var(--panel-up); p
   .site-search span, .site-search kbd { display: none; }
   .hero { padding-top: calc(var(--head) + 18px); }
   .hero h1 { font-size: 8.1vw; line-height: 1; }
+  .hero h1.stair { font-size: 7.4vw; }   /* the staircase is wider than the flat block: half steps and a touch smaller, so the last line fits */
+  .hero h1.stair span + span { padding-left: .55em; } .hero h1.stair span + span + span { padding-left: 1.1em; }
   .neck { width: 800px; margin: 22px 0 0 -72px; }   /* the window, frets 3 to 7, centred */
   .chords { display: flex; overflow-x: auto; gap: 10px; padding-top: 16px; padding-bottom: 30px; }
   .chords button { flex: 0 0 92px; }
