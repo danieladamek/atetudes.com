@@ -69,7 +69,7 @@ export const tuningStrip = {
 .fd-tune{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
 .fd-tune .fd-tunectl{display:inline-flex;align-items:center;gap:2px}
 .fd-tune button{font:inherit;font-size:14px;line-height:1;min-width:30px;min-height:30px;padding:0;border:1px solid var(--line);
-  border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+  border-radius:6px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
 .fd-tune button:hover{border-color:var(--ink)}
 .fd-tune button[aria-disabled="true"]{color:var(--gray);border-color:var(--edge);cursor:not-allowed}
 .fd-tune .fd-open{min-width:34px;text-align:center;font-size:14px;font-weight:600;color:var(--ink)}
@@ -82,8 +82,8 @@ export const tuningStrip = {
 .fd-tuneall .fd-open{font-size:11.5px;font-weight:500;color:var(--gray)}
 #fdTuneNames{display:flex;flex-wrap:wrap;gap:6px}
 #fdTuneNames button{font:inherit;font-size:12.5px;padding:5px 9px;
-  border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;color:var(--ink)}
-#fdTuneNames button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink)}
+#fdTuneNames button.on{background:var(--ink);color:var(--onink,#fff);border-color:var(--ink)}
 #fdTuneNames button[data-shifted="true"]{border-style:dashed}`,
 
   mount(ctx) {

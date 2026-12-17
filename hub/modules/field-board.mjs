@@ -65,6 +65,7 @@ import { tonePick, pickOf } from "../../engine/selection.mjs";
 import { FAM_COLOR, FAM_TEXT, FAM, ANNOTATION_GRAY } from "../palette.mjs";
 import { starburst } from "../marks.mjs";
 import { objectFollowsTones } from "../object-of-tones.mjs";
+import { stageSvg, STAGE } from "../stage.mjs";
 
 const SVGNS = "http://www.w3.org/2000/svg";
 /* the reference's neck geometry, verbatim; the viewBox is 120 wider to seat
@@ -251,7 +252,7 @@ export const fieldBoard = {
        draws this neck inherits it. -->
   <div class="fd-foot"><div class="fd-motif" id="fdMotif" aria-label="this bar's motif: the notes in sounding order, each string beneath"></div><div class="legend" id="fdLegend"></div></div>`,
 
-  styles: `
+  styles: `${stageSvg("#fieldSvg", ["inkLine", "paleLine", "paleText", "inlay", "midLine", "midText", "fiveDot"])}
 #fieldSvg{width:100%;height:auto;display:block;outline:none;min-width:0}
 .fd-wrap{display:flex;gap:12px;align-items:flex-start}
 .fd-neckcol{flex:1 1 auto;min-width:0;width:100%}
@@ -280,7 +281,7 @@ export const fieldBoard = {
 .fd-rail.fd-shut>.fd-railtop>.fd-railname{writing-mode:vertical-rl;order:2}
 @media (max-width:600px){.fd-rail.fd-shut>.fd-railtop{flex-direction:row;justify-content:space-between}.fd-rail.fd-shut>.fd-railtop>.fd-railname{writing-mode:horizontal-tb;order:0}}
 #fdRailBtn{font:inherit;font-size:11px;line-height:1;padding:3px 7px;border:1px solid var(--line);
-  background:#fff;border-radius:5px;cursor:pointer;color:var(--gray)}
+  background:var(--field,#fff);border-radius:5px;cursor:pointer;color:var(--gray)}
 .fd-placerow{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .fd-alltones{font-size:12.5px;color:var(--ink);white-space:nowrap;cursor:pointer}
 .fd-alltones input{vertical-align:-1px}
@@ -306,7 +307,7 @@ export const fieldBoard = {
 @media (max-width:480px){.fd-headclock{flex:1 1 100%;min-width:0;flex-wrap:wrap;row-gap:6px;margin:6px 0 0}}
 .fd-headmini{display:inline-flex;gap:4px;flex:0 0 auto}
 .fd-headmini button{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);
-  border-radius:6px;background:#fff;cursor:pointer;color:var(--ink);line-height:1.5}
+  border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink);line-height:1.5}
 .fd-headmini button:hover{border-color:var(--ink)}
 /* the neck's own 390 stack rules (night 62) RETIRED night 63: the shell's readhead grammar stacks every board's mini
  * the same way now (hub/tools/build.mjs READOUT_GRAMMAR — one site, rule 6); the claim is pinned on this board still. */
@@ -343,8 +344,8 @@ export const fieldBoard = {
  * own copy of the seg's look (a module styles only its own markup) */
 #fdNSeg,#fdMoveSeg,#fdAddrSeg{display:flex;flex-wrap:wrap;gap:6px}
 #fdNSeg button,#fdMoveSeg button,#fdAddrSeg button{font:inherit;font-size:12.5px;padding:5px 9px;
-  border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;color:var(--ink)}
-#fdNSeg button.on,#fdMoveSeg button.on,#fdAddrSeg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink)}
+#fdNSeg button.on,#fdMoveSeg button.on,#fdAddrSeg button.on{background:var(--ink);color:var(--onink,#fff);border-color:var(--ink)}
 #fdNSeg button:disabled,#fdMoveSeg button:disabled,#fdAddrSeg button:disabled{opacity:.45;cursor:not-allowed}
 .fd-dot{cursor:pointer}
 .fd-sel{cursor:pointer}
@@ -359,7 +360,13 @@ export const fieldBoard = {
  * or with focus the border takes ink and weight — neutral ink, never a degree
  * colour (golden rule 8); an included square (ink fill) grows its weight only */
 .fd-str:hover .fd-sq,.fd-str:focus-visible .fd-sq{stroke:#212126;stroke-width:2.2}
-.fd-str:focus-visible .fd-sq{stroke-dasharray:3 2}`,
+.fd-str:focus-visible .fd-sq{stroke-dasharray:3 2}
+/* the string-set squares on the stage: in the set = a white square, its number ink; out = the card, a gray edge */
+${STAGE} .fd-str[aria-pressed="true"] .fd-sq{fill:#FFFFFF;stroke:#FFFFFF}
+${STAGE} .fd-str[aria-pressed="true"] text{fill:#0B0B0E}
+${STAGE} .fd-str[aria-pressed="false"] .fd-sq{fill:var(--card);stroke:#55555F}
+${STAGE} .fd-str[aria-pressed="false"] text{fill:#9A9AA3}
+${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFFFF}`,
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId;
@@ -826,7 +833,7 @@ export const fieldBoard = {
        * and exposed on the artifact as data-figorder for the gate */
       if (fig.order && fig.order.length > 1)
         el("polyline", { points: fig.order.map((n) => fx(n.fret) + "," + fy(n.string)).join(" "),   // a group's notes are adjacent in the flat order (261009)
-          fill: "none", stroke: "#212126", "stroke-width": 1.3,
+          fill: "none", stroke: "#212126", style: "stroke:var(--mark,#212126)", "stroke-width": 1.3,
           "stroke-dasharray": "4 3", opacity: 0.45, "pointer-events": "none" }, svg);
       /* THE SOUNDING-NOTE PULSE LAYER (260905, item 5 — the family idiom
        * from fretboard-stage: "what you see pulsing is what you hear").
@@ -1241,7 +1248,7 @@ export const fieldBoard = {
       for (const c of hits) {
         // a circle carries its centre; a starburst (v1.4's chromatic mark) states it in data-cx/cy
         const ring = el("circle", { class: "fd-pulse", cx: c.getAttribute("cx") ?? c.dataset.cx,
-          cy: c.getAttribute("cy") ?? c.dataset.cy, r: 19, fill: "none", stroke: "#212126",
+          cy: c.getAttribute("cy") ?? c.dataset.cy, r: 19, fill: "none", stroke: "#212126", style: "stroke:var(--mark,#212126)",
           "stroke-width": 2.4, opacity: 0.9, "pointer-events": "none" }, layer);
         pulseTimers.push(d.defaultView.setTimeout(() => ring.remove(), ttl));
       }
@@ -1256,7 +1263,7 @@ export const fieldBoard = {
       const c = svg && svg.querySelector(`.fd-dot[data-str="${at.string}"][data-fret="${at.fret}"] circle`);
       if (!layer || !c) return 0;
       const ring = el("circle", { class: "fd-pulse", "data-ext": "true", cx: c.getAttribute("cx"), cy: c.getAttribute("cy"),
-        r: 19, fill: "none", stroke: "#212126", "stroke-width": 2.4, opacity: 0.9, "pointer-events": "none" }, layer);
+        r: 19, fill: "none", stroke: "#212126", style: "stroke:var(--mark,#212126)", "stroke-width": 2.4, opacity: 0.9, "pointer-events": "none" }, layer);
       pulseTimers.push(d.defaultView.setTimeout(() => ring.remove(), ttl));
       return 1;
     };

@@ -18,6 +18,7 @@ import { resolveDoor, listDoors, HUB, REPO, importStatementsOf, withoutImports }
 import { partsOf, markupWithout } from "./parts.mjs";
 import { BPM_FIELD_STYLES } from "../bpm-field.mjs";
 import { READOUT_CSS } from "../readout-grammar.mjs";
+import { THEME_BOOT } from "../stage.mjs";   // After Hours or light, chosen before paint (2026-12-17)
 
 /* the import statement is read by resolve.mjs's ONE parser (260921): what
  * binds and what blanks come from the same match, and any other spelling is
@@ -95,7 +96,8 @@ const LEGEND_GRAMMAR = {
 .legend{margin-top:7px;font-size:11.5px;color:var(--gray)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:-1px;margin-right:3px}
 .legend span{display:inline-block;margin-right:11px}
-.legend .legend-words{margin-left:8px}`,
+.legend .legend-words{margin-left:8px}
+html:not([data-theme="light"]) .legend i[style*="#212126"]{box-shadow:0 0 0 1.5px #FFFFFF}`,
 };
 
 const READOUT_GRAMMAR = {
@@ -328,6 +330,7 @@ async function build(id) {
      Regenerate: node hub/tools/build.mjs ${r.door}
      (What the lock does NOT reach is deliberately unnamed here — a file that
       names its pruned modules still contains their names.) -->
+<script id="themeBoot">${THEME_BOOT}</script>
 <style>${styles}</style>
 </head><body>
 ${markup}

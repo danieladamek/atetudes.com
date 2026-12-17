@@ -110,6 +110,27 @@ def engine_inline(names):
 PART_REGION = re.compile(r"<!--part:([\w-]+)-->([\s\S]*?)<!--/part:\1-->")
 
 
+def stage_bits():
+    """AFTER HOURS OR LIGHT (Daniel, 2026-12-17): hub/stage.mjs's pieces AS THE MODULES EVALUATE THEM — the boot that
+    applies the choice before paint, the stage's body tokens, the STAGE prefix and its board rules, and the toggle
+    (hub/modules/theme-switch.mjs's markup and styles, hub/stage.mjs's wireThemeToggle source). One copy, read live."""
+    r = subprocess.run(["node", "--input-type=module", "-e",
+                        'import * as S from "./hub/stage.mjs"; import { themeSwitch as T } from "./hub/modules/theme-switch.mjs"; '
+                        'process.stdout.write(JSON.stringify({ stage: S.STAGE, boot: S.THEME_BOOT, body: S.stageBodyCss(), '
+                        'markup: T.markup, styles: T.styles, wire: String(S.wireThemeToggle), '
+                        'rules: Object.fromEntries(Object.entries(S.STAGE_RULES).map(([k, f]) => [k, f("SCOPE")])) }));'],
+                       cwd=REPO, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise ValueError(f"hub/stage.mjs could not be read (node exit {r.returncode}): {r.stderr.strip()[:200]}")
+    return json.loads(r.stdout)
+
+
+def stage_rules(scope, kinds):
+    """hub/stage.mjs's STAGE_RULES for one board, scoped — the page's own drawing asks for the kinds it draws"""
+    rules = stage_bits()["rules"]
+    return "\n".join(rules[k].replace("SCOPE", scope) for k in kinds)
+
+
 def _card_literal(card, key):
     """the card module's `key` string AS THE MODULE EVALUATES IT — the bytes the door build ships and host-conformance
     compares (`metronomeCard.markup`). Night 77: this read the template's SOURCE text until then, so a `${…}` in a card

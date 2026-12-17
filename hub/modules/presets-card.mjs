@@ -80,7 +80,7 @@ export const presetsCard = {
   styles: `
 .ps-miniseat{margin:0 0 8px}
 #psMini{display:flex;gap:4px}
-#psMini button{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;color:var(--ink);line-height:1.5}
+#psMini button{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink);line-height:1.5}
 #psMini button:hover{border-color:var(--ink)}
 .ps-note{margin-top:8px}
 #psSel{width:100%}
@@ -89,7 +89,7 @@ export const presetsCard = {
 .ps-desc{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;line-height:1.45}
 .ps-desc .ps-line{margin:0 0 3px}
 .ps-block{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
-#psCopyBlock,#psCopyEmbed{font:inherit;font-size:11px;padding:2px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;color:var(--ink);line-height:1.5}
+#psCopyBlock,#psCopyEmbed{font:inherit;font-size:11px;padding:2px 9px;border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink);line-height:1.5}
 #psCopyBlock:hover,#psCopyEmbed:hover{border-color:var(--ink)}
 #psCopyEmbed:disabled{color:var(--gray);cursor:default;border-color:var(--line)}
 #psPasteBlock{flex:1 1 120px;min-width:0;font:inherit;font-size:11px;padding:2px 7px;border:1px solid var(--line);border-radius:6px;color:var(--ink);resize:none;height:22px;line-height:1.5}

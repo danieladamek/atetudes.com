@@ -13,12 +13,13 @@ export const READOUT_CSS = `
 .board .bh.readhead>span:first-child{flex:0 0 auto}
 .headspace{flex:1 1 0;min-width:0}
 .readbox{flex:0 1 auto;min-width:0;max-width:100%;
-  border:1px solid var(--edge);border-radius:8px;background:#fff;padding:3px 12px;
+  border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;
   font-size:15px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;
   white-space:nowrap;overflow:hidden;line-height:1.3}
 .readbox .readtext{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .readbox .readchord{color:var(--ink)}
-.readbox .readdot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.readbox .readdot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;
+  box-shadow:0 0 0 calc(var(--five,0) * 1.5px) var(--ring5,transparent)}
 .readbox .readmode{font-weight:600}
 @media (max-width:480px){
   /* NIGHT 63 (261014d — measured): with repeat the mini is five buttons, 158 px, and a readout sharing its row

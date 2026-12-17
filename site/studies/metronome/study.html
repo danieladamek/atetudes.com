@@ -7,6 +7,7 @@
 <meta name="description" content="A full metronome with three click voices, tap tempo, accents and subdivisions — plus a notepad that saves your ideas with the tempo they came at. Works offline.">
 <meta property="og:title" content="Metronome — At-Etudes">
 <meta property="og:description" content="Tap a tempo, pick a voice, practice. Jot the idea before it escapes — every note remembers its metronome settings.">
+<script id="themeBoot">(function(){var t=null;try{t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("atetudes-theme")}catch(e){}if(t==="light")document.documentElement.setAttribute("data-theme","light")})();</script>
 <style>
   /* the page skin's tokens: hub/card-shell.mjs tokensCss("page"), carried byte for byte (shell 1.0.0, 261119) */
 :root{
@@ -31,7 +32,7 @@
   .card.metro .hint{color:#85858D}
   label{font-size:12px;color:var(--gray);display:block;margin:8px 0 3px}
   select{font:inherit;font-size:13px;padding:5px 7px;border:1px solid var(--line);
-    border-radius:6px;background:#fff;color:var(--ink);max-width:100%}
+    border-radius:6px;background:var(--field,#fff);color:var(--ink);max-width:100%}
   .hint{font-size:11.5px;color:var(--gray);line-height:1.45;margin-top:8px}
   .chk{display:flex;align-items:center;gap:7px;font-size:13px;margin:7px 0;cursor:pointer}
   .card{position:relative}
@@ -42,7 +43,7 @@
      invented for it. Guarantees stay on the face whatever their length. Never
      a dialog element — the file:// gate forbids a modal. */
   .infoBtn{position:absolute;top:8px;right:10px;font:inherit;font-size:11px;
-    padding:1px 7px;border:1px solid var(--line);border-radius:6px;background:#fff;
+    padding:1px 7px;border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);
     cursor:pointer;color:var(--gray);z-index:7}
   .infoBtn:hover{border-color:var(--ink);color:var(--ink)}
   .infoPop{position:absolute;top:32px;left:10px;right:10px;z-index:20;
@@ -62,7 +63,7 @@
   .rowEnd .chk{margin:0}
   .transport{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
   .transport button{font:inherit;font-size:14px;padding:7px 13px;border:1px solid var(--line);
-    border-radius:8px;background:#fff;cursor:pointer}
+    border-radius:8px;background:var(--field,#fff);cursor:pointer}
   .transport button.primary{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:bold}
   .bpmrow{display:flex;align-items:center;gap:8px;margin-top:10px}
   .bpmrow input[type=range]{flex:1}
@@ -92,13 +93,13 @@
 #dragBar{flex:0 0 8px;cursor:col-resize;border-left:2px solid var(--line);
   border-radius:2px;touch-action:none}
 #dragBar:hover{border-left-color:var(--ink)}
-#journalIn{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%;resize:vertical;color:var(--ink);min-height:210px}
+#journalIn{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%;resize:vertical;color:var(--ink);background:var(--field,#fff);min-height:210px}
 #importFile{display:none}
 /* 215px (260916, item 2a): wide enough to show the whole pre-populated
  * default, "multetudes journal — 2026-09-16" — a field that clips the value
  * it holds does not visibly hold it (170px clipped the date) */
 #npTitle{font:inherit;font-size:11.5px;padding:2px 7px;border:1px solid var(--line);
-  border-radius:6px;color:var(--ink);width:215px}
+  border-radius:6px;color:var(--ink);background:var(--field,#fff);width:215px}
 .journalcontrols{margin-top:10px}
 .journalconfirm{display:none;margin-top:6px}
 .padmsgs{margin-top:6px;min-height:0}
@@ -111,8 +112,8 @@
 .hist .note{color:var(--ink);margin:2px 0;white-space:pre-wrap}
 .hist .acts{display:flex;gap:6px;margin-top:6px}
 .hist .acts button{font:inherit;font-size:11px;padding:2px 9px;border:1px solid var(--line);
-  border-radius:6px;background:#fff;cursor:pointer;color:var(--ink)}
-.hist .acts button.danger{color:var(--red)}
+  border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink)}
+.hist .acts button.danger{color:var(--red)} html:not([data-theme="light"]) .hist .acts button.danger{color:var(--ink)}
 /* a NAMED entry (260916, item 2b) leads with its name in bold and carries
  * its derived summary on the line below — v0.9's own row shape */
 .hist .sum{color:var(--gray);font-size:11.5px;margin:1px 0 2px}
@@ -167,14 +168,34 @@
 #beatLamp span{width:9px;height:9px;border-radius:50%;background:#44444C;display:block}
 #beatLamp span.on{background:#ECECEE}
 #beatLamp span.acc{background:var(--red)}
+/* on the stage every card is dark, so the inverted card is a raised panel; its white primary keeps ink text */
+html:not([data-theme="light"]) .card.metro{background:#222229;border-color:#33333B}
+html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B0E}
   /* ===== hub/bpm-field.mjs · the one bpm field's look, VERBATIM (night 77) ===== */
 .clk-bpm{font:inherit;font-size:12.5px;width:58px;padding:3px 5px;border:1px solid var(--line);
   border-radius:6px;color:var(--ink)}
+
+/* AFTER HOURS (Daniel, 2026-12-17): the black stage by default, html[data-theme="light"] the page as it always was.
+   The tokens and the toggle are hub/stage.mjs's and hub/modules/theme-switch.mjs's, carried verbatim. */
+html:not([data-theme="light"]) body{--ground:#0B0B0E;--card:#17171C;--ink:#FFFFFF;--gray:#9A9AA3;--line:#4A4A54;--edge:#2A2A31;--field:#222229;--onink:#0B0B0E;--barline:#4A4A54;--curbar:#26262D;--ring5:#FFFFFF;color-scheme:dark}
+html:not([data-theme="light"]) select,html:not([data-theme="light"]) input[type=text],html:not([data-theme="light"]) textarea,html:not([data-theme="light"]) .transport button:not(.primary),html:not([data-theme="light"]) .clpsBtn,html:not([data-theme="light"]) .infoBtn{background:var(--field)}
+html:not([data-theme="light"]) .transport button.primary{color:var(--onink)}
+
+#themeBtn{float:right;display:grid;place-items:center;width:34px;height:34px;padding:0;margin:2px 0 0 12px;cursor:pointer;
+  border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--ink)}
+#themeBtn:hover{border-color:var(--ink)}
+#themeBtn svg{width:16px;height:16px}
+#themeBtn .tsSun{display:none}
+html[data-theme="light"] #themeBtn .tsSun{display:block}
+html[data-theme="light"] #themeBtn .tsMoon{display:none}
+
+html:not([data-theme="light"]) .metro > .hint{color:#9A9AA3}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
+<button type="button" id="themeBtn" data-control="themeBtn" aria-pressed="false" aria-label="Light mode" title="Light mode / After Hours"><svg class="tsMoon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z"/></svg><svg class="tsSun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></button>
   <h1>Metronome</h1>
   <div class="tag">the At-Etudes appliance — tap it, hear it, jot the idea · v1.5.3</div>
 </header>
@@ -4433,6 +4454,24 @@ syncUI(); renderLamp();
   if(!/Settings persist\s+in this browser/.test(face.textContent.replace(/\n/g," ")))
     err("the persistence/offline assurance left the face — guarantees stay, whatever their length");
 })();
+
+/* After Hours or light — hub/stage.mjs's wireThemeToggle, verbatim */
+function wireThemeToggle(doc, btn) {
+  const root = doc.documentElement, KEY = "atetudes-theme";
+  const light = () => root.getAttribute("data-theme") === "light";
+  const show = () => {
+    btn.setAttribute("aria-pressed", String(light()));
+    btn.setAttribute("aria-label", light() ? "After Hours (dark) mode" : "Light mode");
+  };
+  const set = (lt) => { if (lt) root.setAttribute("data-theme", "light"); else root.removeAttribute("data-theme"); show(); };
+  btn.addEventListener("click", () => {
+    set(!light());
+    try { doc.defaultView.localStorage.setItem(KEY, light() ? "light" : "dark"); } catch (e) { /* storage refused: the choice holds for this visit */ }
+  });
+  doc.defaultView.addEventListener("storage", (e) => { if (e.key === KEY) set(e.newValue === "light"); });
+  show();
+}
+wireThemeToggle(document, document.getElementById("themeBtn"));
 </script>
 </body>
 </html>

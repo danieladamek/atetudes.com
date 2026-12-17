@@ -92,7 +92,7 @@ export const mixerStrip = {
 .mx-head{padding-right:66px}   /* the shell's ⓘ + chevron band at the header's right — a right-seated mini ends before it (injection 261015: 40 px for the chevron alone; 66 since 261012d, when the save sentence gave this board an ⓘ that lay over the repeat button) */
 #mxMini{display:flex;gap:4px;flex:0 0 auto;margin-left:12px}
 #mxMini button{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);
-  border-radius:6px;background:#fff;cursor:pointer;color:var(--ink);line-height:1.5;text-transform:none;letter-spacing:0}
+  border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink);line-height:1.5;text-transform:none;letter-spacing:0}
 #mxMini button:hover{border-color:var(--ink)}
 .clpsd>.bh #mxMini{display:none}
 .mx-row{display:flex;gap:9px;align-items:center;padding:8px 2px 2px;font-size:12px;color:var(--gray);flex-wrap:wrap}

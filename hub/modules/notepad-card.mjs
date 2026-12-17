@@ -37,6 +37,7 @@ import { parseAtchart, readApp } from "../../engine/atchart.mjs";
 import { CONFIG_CHANGED, CLOCK, CLOCK_STATE, listen, announce } from "../bus.mjs";
 import { etudeRecord } from "../etude-record.mjs";
 import { SHARED, pcOfKey } from "../../engine/shared-config.mjs";
+import { STAGE } from "../stage.mjs";
 
 /** the three four-string groups' labels under standard tuning — derived from the opens by the
  * one rule, in the enumeration's index order (a sliding window of four down the six strings) */
@@ -131,13 +132,13 @@ export const notepadCard = {
 #dragBar{flex:0 0 8px;cursor:col-resize;border-left:2px solid var(--line);
   border-radius:2px;touch-action:none}
 #dragBar:hover{border-left-color:var(--ink)}
-#journalIn{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%;resize:vertical;color:var(--ink);min-height:210px}
+#journalIn{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%;resize:vertical;color:var(--ink);background:var(--field,#fff);min-height:210px}
 #importFile{display:none}
 /* 215px (260916, item 2a): wide enough to show the whole pre-populated
  * default, "multetudes journal — 2026-09-16" — a field that clips the value
  * it holds does not visibly hold it (170px clipped the date) */
 #npTitle{font:inherit;font-size:11.5px;padding:2px 7px;border:1px solid var(--line);
-  border-radius:6px;color:var(--ink);width:215px}
+  border-radius:6px;color:var(--ink);background:var(--field,#fff);width:215px}
 .journalcontrols{margin-top:10px}
 .journalconfirm{display:none;margin-top:6px}
 .padmsgs{margin-top:6px;min-height:0}
@@ -150,8 +151,8 @@ export const notepadCard = {
 .hist .note{color:var(--ink);margin:2px 0;white-space:pre-wrap}
 .hist .acts{display:flex;gap:6px;margin-top:6px}
 .hist .acts button{font:inherit;font-size:11px;padding:2px 9px;border:1px solid var(--line);
-  border-radius:6px;background:#fff;cursor:pointer;color:var(--ink)}
-.hist .acts button.danger{color:var(--red)}
+  border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink)}
+.hist .acts button.danger{color:var(--red)} ${STAGE} .hist .acts button.danger{color:var(--ink)}
 /* a NAMED entry (260916, item 2b) leads with its name in bold and carries
  * its derived summary on the line below — v0.9's own row shape */
 .hist .sum{color:var(--gray);font-size:11.5px;margin:1px 0 2px}

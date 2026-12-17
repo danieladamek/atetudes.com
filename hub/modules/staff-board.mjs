@@ -37,6 +37,7 @@ import { tonePick, pickOf } from "../../engine/selection.mjs";
 // the degree palette, stated once (260918, item 2a — was a hand-copied literal here)
 import { FAM_COLOR, FAM_TEXT, FAM } from "../palette.mjs";
 import { objectFollowsTones } from "../object-of-tones.mjs";
+import { stageSvg, STAGE } from "../stage.mjs";
 
 const SVGNS = "http://www.w3.org/2000/svg";
 
@@ -58,11 +59,12 @@ export const staffBoard = {
   <svg id="stSvg" data-control="stSvg" viewBox="0 0 1290 240" aria-label="the étude"></svg>
   <div class="legend" id="stLegend"></div>`,
 
-  styles: `
+  styles: `${STAGE} #stSvg rect[data-stcur]{fill:#FFFFFF}
+${stageSvg("#stSvg", ["inkLine", "inkText", "grayText", "midLine", "midText", "inkHollow"])}
 #stSvg{width:100%;height:auto;display:block}
 #stMini{display:flex;gap:4px;flex:0 0 auto}   /* 260920: IN FLOW in the header row, after the readout's spacer — it was absolute at the shell buttons' own offsets (a copied number) and covered the readout at phone width */
 #stMini button{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);
-  border-radius:6px;background:#fff;cursor:pointer;color:var(--ink);line-height:1.5}
+  border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink);line-height:1.5}
 #stMini button:hover{border-color:var(--ink)}
 .st-lab{font-weight:bold;pointer-events:none;user-select:none}`,
 
@@ -311,7 +313,8 @@ export const staffBoard = {
               "stroke-width": open ? 1.6 : 0, "data-stmidi": nt.midi,
               "data-stbar": ci, "data-stapproach": nt.chromatic ? "chromatic" : "diatonic",
               "data-stname": spell(nt.midi + WRITTEN).name };   // the spelled name, addressable (260920: the one speller's answer, on the artifact)
-            if (figHere) head["data-stfig"] = k;
+            if (!open && fam === "5") head.style = "stroke:var(--ring5,none);stroke-width:1.2px";   // After Hours: the 5 wears the white ring on the stage
+          if (figHere) head["data-stfig"] = k;
             if (nt.chromatic)
               el("polygon", { ...head, points: starburst(0, 0, 1), "data-stalters": altered(nt.midi).label,
                 transform: `translate(${x} ${y}) rotate(-14) scale(4.5 3.4)`, "vector-effect": "non-scaling-stroke" }, svg);

@@ -23,7 +23,7 @@ Four assertions per door, all on the ARTIFACT:
 Plus the stage-1 checks that still apply: file:// with the network aborted,
 zero console errors, and exercising the door rather than merely loading it.
 
-usage:  python3 hub/tests/door_locks.py [--shots]
+usage:  python3 hub/tests/door_locks.py [--shots] [--doors a,b] [--theme light]
 """
 import datetime
 import json
@@ -39,6 +39,7 @@ HUB = Path(__file__).resolve().parent.parent
 REPO = HUB.parent
 BUILD = HUB / "build"
 SHOTS = "--shots" in sys.argv
+THEME = sys.argv[sys.argv.index("--theme") + 1] if "--theme" in sys.argv else "stage"
 
 failures = []
 checks = 0
@@ -71,6 +72,13 @@ def check_groups(page, tag, where):
     check(r["n"] > 0, f"{tag} {where}: the group check saw no started source — it would pass vacuously")
     check(not r["bad"], f"{tag} {where}: a NOTE started other than its voice's sources (a double-trigger?): {r['bad'][:4]}"
           + (f" — voice {r.get('voice')}, last NOTEs [midi, role, ms] {r.get('notes')} at {r.get('now')} ms, config {json.dumps(r.get('ac'))[:600]}" if r["bad"] else ""))
+
+
+def ink_of(page):
+    """the page's INK as a computed colour (AFTER HOURS, 2026-12-17): near-black on paper, white on the stage — a pin
+    that reads "ink" reads the theme the page is in, never a retyped hex"""
+    return page.evaluate("""() => { const p = document.createElement('i'); p.style.color = 'var(--ink)'; document.body.appendChild(p);
+      const c = getComputedStyle(p).color; p.remove(); return c; }""")
 
 
 def check(cond, msg):
@@ -601,7 +609,7 @@ def run_door(pw, door_id):
               f"{tag} 2 (260923): aria-pressed reflects the run (4 3 2 1 in): {[(q['s'], q['pressed']) for q in sqs]}")
         page.hover('#fieldSvg .fd-str[data-fdstr="5"] .fd-hit')
         hov = page.evaluate("""() => { const cs = getComputedStyle(document.querySelector('#fieldSvg .fd-str[data-fdstr="5"] .fd-sq')); const rest = getComputedStyle(document.querySelector('#fieldSvg .fd-str[data-fdstr="6"] .fd-sq')); return { stroke: cs.stroke, w: parseFloat(cs.strokeWidth), restW: parseFloat(rest.strokeWidth) }; }""")
-        check(hov["stroke"] == "rgb(33, 33, 38)" and hov["w"] > hov["restW"],
+        check(hov["stroke"] == ink_of(page) and hov["w"] > hov["restW"],
               f"{tag} 2 (260923): under the pointer the square's border takes INK and weight — neutral ink, never a degree colour: {hov}")
         page.mouse.move(5, 5)
         page.focus('#fieldSvg .fd-str[data-fdstr="5"]'); page.keyboard.press("Space")
@@ -2597,7 +2605,7 @@ console.log(JSON.stringify(out));
               return { n: on.length, onBg: on.length ? bg(on[0]) : null, offBg: bg(off) };
             }""", seg)
             check(st["n"] == 1 and st["onBg"] != st["offBg"]
-                  and st["onBg"] == "rgb(33, 33, 38)",
+                  and st["onBg"] == ink_of(page),
                   f"{tag} #{seg}: the chosen segment must WEAR its choice (ink on, "
                   f"one per group): {st}")
         page.click('#fdNSeg button[data-nps=\"3\"]')
@@ -2605,7 +2613,7 @@ console.log(JSON.stringify(out));
           const b = [...document.querySelectorAll('#fdNSeg button')]
             .find(x => x.textContent.trim() === 'Line');
           return b.classList.contains('on') && getComputedStyle(b).backgroundColor; }""")
-        check(line_on == "rgb(33, 33, 38)",
+        check(line_on == ink_of(page),
               f"{tag} the .on must FOLLOW a click, visibly: {line_on}")
         page.click('#fdNSeg button[data-nps=\"1\"]')
 
@@ -3135,11 +3143,11 @@ console.log(JSON.stringify(out));
         # room for font rounding, and excludes 1.5 (the neighbours' label+field
         # span — a field that merely matches the column) and 2.0 (a doubled row).
         key = page.evaluate("""() => { const g = (id) => { const e = document.getElementById(id); const cs = getComputedStyle(e);
-            const r = e.getBoundingClientRect(); return { color: cs.color, weight: cs.fontWeight, h: r.height, bottom: Math.round(r.bottom), font: parseFloat(cs.fontSize) }; };
+            const r = e.getBoundingClientRect(); return { color: cs.color, bg: cs.backgroundColor, weight: cs.fontWeight, h: r.height, bottom: Math.round(r.bottom), font: parseFloat(cs.fontSize) }; };
           const k = document.getElementById('hcKey'); const card = k.closest('.card');
           return { key: g('hcKey'), scale: g('hcScale'), name: k.getAttribute('aria-label'),   /* night 64: Object left the card for Progression — Scale is the one neighbour */
             keyCaption: [...card.querySelectorAll('label')].some(l => l.textContent.trim() === 'Key') }; }""")
-        check(key["key"]["color"] == "rgb(184, 41, 41)" and int(key["key"]["weight"]) >= 600,
+        check((key["key"]["color"] == "rgb(184, 41, 41)" or (key["key"]["bg"] == "rgb(184, 41, 41)" and key["key"]["color"] == "rgb(255, 255, 255)")) and int(key["key"]["weight"]) >= 600,
               f"{tag} 1 (260918): the key reads in the degree palette's R, bold: {key['key']}")
         ratio = key["key"]["h"] / key["scale"]["h"]
         check(1.6 <= ratio <= 1.9 and key["key"]["font"] > key["scale"]["font"],
@@ -5670,11 +5678,14 @@ console.log(JSON.stringify(out));
         mixer_shut_for_check = True
 
     # ---------------- 4. no orphan selector ---------------------------------
+    # AFTER HOURS (2026-12-17): html[data-theme="light"] is the reader's choice of theme, not content — the sweep runs in
+    # the default (stage) theme, so the light condition is dropped from the probe and the rest of the selector must still
+    # match here. The stage condition, html:not([data-theme="light"]), the pseudo-class strip below already drops.
     selectors = page.evaluate(SELECTOR_JS)
     check(len(selectors) > 10, f"{tag} only {len(selectors)} selectors found — the check is vacuous")
     orphans = []
     for sel in selectors:
-        probe = re.sub(r"::?[a-zA-Z-]+(\([^)]*\))?", "", sel).strip()
+        probe = re.sub(r"::?[a-zA-Z-]+(\([^)]*\))?", "", sel.replace('[data-theme="light"]', "")).strip()
         if not probe:
             continue
         try:
@@ -7087,7 +7098,7 @@ console.log(JSON.stringify(out));
         # the pressed paint is the neck's idiom on every copy, inline — no hue: ink on white pressed, as #fdRepeat paints
         page.click('#fdMini button[data-role="repeat"]'); page.wait_for_timeout(250)
         paint = page.evaluate("(ids) => ids.map(id => getComputedStyle(document.querySelector('#' + id + ' button[data-role=\"repeat\"]')).backgroundColor)", here63)
-        check(len(set(paint)) == 1 and paint[0] != "rgba(0, 0, 0, 0)" and paint[0] != "rgb(255, 255, 255)", f"{tag} pressed, every copy paints alike — the ink fill, one look (the clock-row button it once matched went at night 64): {paint}")
+        check(len(set(paint)) == 1 and paint[0] == ink_of(page), f"{tag} pressed, every copy paints alike — the ink fill, one look (the clock-row button it once matched went at night 64): {paint}")
         page.click('#fdMini button[data-role="repeat"]'); page.wait_for_timeout(200)
         # 390: the staff and keys readouts keep one line beside a five-button mini, the chord whole (the 260920 pin re-runs the geometry; here the mini's own row)
         page.set_viewport_size({"width": 390, "height": 900}); page.wait_for_timeout(300)
@@ -7971,7 +7982,7 @@ console.log(JSON.stringify(out));
             p119.wait_for_timeout(4 * 250 + 450)
             return p119.evaluate("() => ({ rings: window.__r119.slice(), notes: window.__n119.slice() })")
         f119 = figure119("r,3,5,9,11,13")
-        check(f119["note"] == "G7 · the figure adds 9, 11, b13 — beyond the chord, taken from the field" and f119["color"] == "rgb(33, 33, 38)",
+        check(f119["note"] == "G7 · the figure adds 9, 11, b13 — beyond the chord, taken from the field" and f119["color"] == ink_of(p119),
               f"{tag} 261119 rulings 2/C: the figure is accepted and the line says so in PLAIN INK, never the refusal's red: {f119['note']!r} {f119['color']}")
         check(f119["order"] == "1/3,3/4,2/3,3/2,3/5,2/4", f"{tag} 261119: R s1f3 · 3 s3f4 · 5 s2f3 · 9 s3f2 · 11 s3f5 · b13 s2f4 in the figure's order: {f119['order']!r}")
         check(not ({"3/2", "3/5", "2/4"} & set(f119["lit"])), f"{tag} 261119 ruling 3: an extension is never promoted to a chord marker — lit {f119['lit']}")
@@ -8238,6 +8249,18 @@ def main():
     SELFCHECK.install(lambda: EMPTY.STATE["door"])
     with sync_playwright() as p:
         browser = p.chromium.launch()
+        # AFTER HOURS (2026-12-17): the doors open on the stage by default; `--theme light` runs the whole suite in the
+        # paper look the reader can choose, set on <html> before the page runs — every context the gate opens gets it
+        if THEME == "light":
+            _new_context = browser.new_context
+            def _light_context(*a, **k):
+                c = _new_context(*a, **k)
+                # the attribute, not the stored choice: the gate's benches own localStorage (seeded logs, saved entries)
+                c.add_init_script("""(() => { const set = () => document.documentElement && document.documentElement.setAttribute('data-theme', 'light');
+                  if (!set()) new MutationObserver((m, o) => { if (document.documentElement) { set(); o.disconnect(); } }).observe(document, { childList: true }); })()""")
+                return c
+            browser.new_context = _light_context
+        print(f"theme: {THEME}")
         try:
             for d in doors:
                 EMPTY.STATE["door"] = d

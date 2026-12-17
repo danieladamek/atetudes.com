@@ -29,6 +29,7 @@ import { mountMini } from "../mini.mjs";
 // the degree palette, stated once (260918, item 2a — was a hand-copied literal here)
 import { FAM_COLOR, FAM_TEXT } from "../palette.mjs";
 import { DEFAULT_BPM } from "../tempo.mjs";
+import { stageSvg, STAGE } from "../stage.mjs";
 
 const SVGNS = "http://www.w3.org/2000/svg";
 const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
@@ -57,13 +58,15 @@ export const scoreBoard = {
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
   <div class="hint info">Every chord of the étude on a grand staff at sounding pitch, each bar as wide as its beats, with the symbol and numeral above; the current chord is shaded. Strummed, or with no figure, each chord is a stack; with a figure it's written as the run you hear, approach notes small, and with the root as a pedal it sits in the bass clef. Click anywhere in a chord's column to jump there.</div>`,
 
-  styles: `
+  styles: `${STAGE} #score rect[fill^="rgba"]{fill:#FFFFFF;fill-opacity:.08}
+${STAGE} #score ellipse[fill="\\23 fff"]{fill:var(--card)}
+${stageSvg("#score", ["inkLine", "inkText", "grayLine", "grayText", "midLine", "inkHollow"])}
 #score{width:100%;height:auto;display:block}
 #score .sc-hit{cursor:pointer}
 /* right:70px since 261012d — 44 cleared the chevron alone; the save sentence gave this board an ⓘ (right:38) that lay over ⏭ */
 #scMini{position:absolute;top:7px;right:70px;display:flex;gap:4px;z-index:6}
 #scMini button{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);
-  border-radius:6px;background:#fff;cursor:pointer;color:var(--ink);line-height:1.5}
+  border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink);line-height:1.5}
 #scMini button:hover{border-color:var(--ink)}`,
 
   mount(ctx) {

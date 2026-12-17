@@ -24,6 +24,19 @@
  */
 import { tokensCss, FIELD_CSS, TRANSPORT_CSS, SEG_CSS, HINT_CSS, CARD_FRAME_CSS, STRIP_FRAME_CSS, BOARD_FRAME_CSS, COLLAPSE_CSS, INFO_CSS, initCollapse, initInfo } from "./card-shell.mjs";
 import { FAM_COLOR } from "../engine/degree-palette.mjs";
+import { STAGE, stageBodyCss } from "./stage.mjs";
+
+/* AFTER HOURS (Daniel, 2026-12-16 for the site; 2026-12-17 for the apps, option C on his decision card): the default
+ * is the black stage; html[data-theme="light"] is the page as it always looked. ONLY THE CHROME LIVES HERE — the
+ * tokens re-pointed on <body> (so the card shell's one :root stays the single copy, and RiffRaft's vendored shell is
+ * untouched) and the shell's own white fields and ink buttons. Each board carries its own stage rules for its own
+ * drawing, so a rule never outlives the markup it styles. Degree colours do not move: the 5 keeps its black and gains
+ * the white outer ring the Spec gives a dot on a black key (§2.3), drawn by the boards. */
+const STAGE_CHROME_CSS = `${stageBodyCss()}
+${STAGE} select,${STAGE} input[type=text],${STAGE} .transport button:not(.primary),${STAGE} .clpsBtn,${STAGE} .infoBtn{background:var(--field)}
+${STAGE} .transport button.primary{color:var(--onink)}
+${STAGE} .infoPop{box-shadow:0 6px 24px rgba(0,0,0,.6)}
+`;
 
 export const SHELL_STYLES = `
 ${tokensCss("door", { red: FAM_COLOR.R })}
@@ -60,7 +73,8 @@ ${TRANSPORT_CSS}/* ONE MUTE ICON PER SLIDER (260820.3, Daniel's design) — page
 footer{color:var(--gray);font-size:11.5px;margin-top:18px;line-height:1.5}
 
 ${COLLAPSE_CSS}
-${INFO_CSS}`;
+${INFO_CSS}
+${STAGE_CHROME_CSS}`;
 
 /** The layout CONTAINERS are the shell's, and the shell writes them — that is
  * why `.card` and `.board` are page grammar rather than one module's property.
@@ -89,7 +103,9 @@ export const WRAPPERS = {
    * is most of why the page read airy: strips were being mounted as boards. */
   strips: {
     html: (inner, extra) => `<div class="card strip${extra ? " " + extra : ""}">${inner}</div>`,
-    styles: `${STRIP_FRAME_CSS}${SEG_CSS}`,
+    styles: `${STRIP_FRAME_CSS}${SEG_CSS}
+${STAGE} .seg button:not(.on){background:var(--field)}
+${STAGE} .seg button.on{color:var(--onink)}`,
   },
   boards: {
     html: (inner, extra) => `<div class="board${extra ? " " + extra : ""}">${inner}</div>`,

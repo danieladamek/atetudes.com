@@ -29,6 +29,7 @@ import { createTransportCore, patternOf, SPLITS } from "../../engine/transport.m
 import { CONFIG_CHANGED, CLOCK, CLOCK_STATE, BEAT, STEP_CHANGED, MIXER, PLAY, ATTACK, listen, announce, announceAfter } from "../bus.mjs";
 import { DEFAULT_BPM } from "../tempo.mjs";
 import { bpmField } from "../bpm-field.mjs";
+import { STAGE } from "../stage.mjs";
 
 const METERS = Object.keys(SPLITS).map(Number).sort((a, b) => a - b);
 
@@ -82,6 +83,7 @@ export const transportCard = {
  * also painted the notepad's Save red on five pages — "nobody decided Save should be red; a selector did" (Daniel,
  * 2026-10-01, narrowing it). The grant now reaches Play by its address and nothing else; .primary is ink. */
 #playBtn{background:var(--red);border-color:var(--red)}
+${STAGE} #playBtn{color:#FFFFFF}
 .trLoop{font-size:12px;color:var(--gray);margin-left:4px}
 .trLab{font-size:12px;color:var(--gray)}
 .trSig select{width:auto;padding:3px 6px;margin-left:4px}
