@@ -4,6 +4,7 @@ One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
 
+- 2026-12-17 — Spec §2.3: on a dark ground (After Hours), the 5th's black mark wears the white outer ring; every other colour is unchanged (approved by Daniel, 2026-12-17).
 - 2026-12-17 — The home page's neck stays in Bb: every note keeps its colour and degree while the chords pass, and only the four lit notes change (Daniel). The Multetudes cover, drawn from the same neck, follows.
 - 2026-12-17 — One light/dark switch on a study page: the site's header keeps it, and the framed app hides its own (it still shows when the app is opened alone).
 - 2026-12-17 — Multetudes v1.1.23: the Focus journal. Focus, in Settings, opens a writing page that begins with a paragraph describing the étude, derived from its notes, with the cards you choose playing in it. It carries the whole notepad and any number of études, each with its own neck; playing one brings it up. Saves as a web page that opens offline, plays them all and files them back into a notepad, or as a Markdown note.

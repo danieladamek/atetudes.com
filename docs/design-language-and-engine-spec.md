@@ -118,6 +118,8 @@ Rules:
 **Piano keyboards** (horizontal strips):
 - Range auto-fits the voicing (min 2 octaves), C keys labeled ("C3", "C4"…).
 - Dots colored by degree; on black keys, colored fill + white outer ring for contrast.
+  On a dark ground (After Hours), the 5th's black mark wears the same white outer ring; every
+  other colour is unchanged.
 - Keyboards are positioned directly OVER their chord in the notation below, with thin light
   connector ticks; neighbors nudge apart on collision.
 
