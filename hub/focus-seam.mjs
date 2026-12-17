@@ -85,16 +85,21 @@ export function focusSeam(host) {
   }
   if (host.button === false) return;
 
-  const btn = el("button", "Focus", "float:right;height:34px;padding:0 14px;margin:2px 0 0 12px;font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--line,#CCCCCE);border-radius:17px;background:var(--card,#fff);color:var(--ink,#212126)");
+  /* ONE HOME IN EVERY APP (261217, Daniel: "put the focus button in the same place on every application"): the end of the
+   * Notepad's row, beside the other things that can be done with a note, and drawn as they are. */
+  const last = d.getElementById("paletteBtn"), head = d.querySelector("header");
+  if (!last) return;
+  const btn = el("button", "Focus journal"); btn.className = last.className;
   btn.type = "button"; btn.id = "focusBtn"; btn.title = "Write in a focused journal, with this étude in it";
-  const theme = d.getElementById("themeBtn"), head = d.querySelector("header");
-  if (theme) theme.after(btn); else if (head) head.insertBefore(btn, head.firstChild); else return;
-  const note = el("div", "", "clear:both;font-size:12px;text-align:right;color:var(--gray,#73737A)"); note.setAttribute("role", "status"); btn.after(note);
+  last.after(btn);
+  const line = () => { const n = el("div", "", "font-size:12px;line-height:1.4;color:var(--gray,#73737A)"); n.setAttribute("role", "status"); return n; };
+  const note = line(); btn.parentElement.after(note);
   if (host.read && /^#etude=/.test(win.location.hash)) {   // opened from a journal: cleared once read, so a reload keeps later work
     const r = host.read(win.location.hash);
     try { win.history.replaceState(null, "", win.location.pathname + win.location.search); } catch (e) { /* a local file may refuse; the étude still opens */ }
-    if (r.reason) note.textContent = r.reason;
-    else if (r.app !== host.app) note.textContent = `This link holds an étude from ${r.app}, so it did not open here.`;
+    const top = line(); if (head) head.append(top);
+    if (r.reason) top.textContent = r.reason;
+    else if (r.app !== host.app) top.textContent = `This link holds an étude from ${r.app}, so it did not open here.`;
     else host.apply({ ...host.snapshot(), ...r.snapshot });
   }
   let veil = null, frame = null, slow = 0;

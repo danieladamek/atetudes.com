@@ -7894,7 +7894,7 @@ function paddingExpr(stretches) {
 /** the pasted markup. `fit` = { stretches, tallest } from the player's own measurement, or null (not measured: the
  * door's general embed height, the frame every étude fits). */
 function embedMarkup({ src, open, height, fit = null, title = "An étude on the neck, from At-Etudes" }) {
-  const link = `<p><a href="${open}">Play this étude on At-Etudes</a></p>\n`;
+  const link = `<p><a href="${open}">Open this étude on AtEtudes.com</a></p>\n`;
   if (!fit) return `<iframe src="${src}" title="${title}" loading="lazy" ` +
     `style="display:block;width:100%;height:${height}px;border:0"></iframe>\n` + link;
   const a = up(fit.tallest);
@@ -7913,13 +7913,14 @@ const isJump = ([w1, h1], [w2, h2]) => w2 - w1 > 1 && Math.abs(h2 - h1) > 4 + 0.
  * gap that holds a jump, halve the gap until the jump's width is known to the pixel (a stretch's line is only as good
  * as the samples that end it). Resolves to [[width, height], …]; rejects when the player cannot be reached (offline,
  * from a file) or stops answering. The frame is tall (no inner scrollbar narrows the layout being measured) and
- * transparent, on the page rather than off it (an off-screen frame may not be laid out at its new width), and
+ * all but transparent (at opacity 0 a frame from another site is never painted, so on a page opened from a file it heard
+ * of each width only when asked, 33 s in all and some heights stale), on the page rather than off it (an off-screen frame may not be laid out at its new width), and
  * removed when done. */
 function measureInPlayer(doc, src, widths = FIT_WIDTHS, { timeout = 5000, onProgress = null } = {}) {
   const win = doc.defaultView, origin = new URL(src, doc.baseURI).origin;
   const f = doc.createElement("iframe");
   f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.title = "measuring the player";
-  f.style.cssText = `position:fixed;left:0;top:0;width:${widths[0]}px;height:1600px;border:0;opacity:0;pointer-events:none;z-index:-1`;
+  f.style.cssText = `position:fixed;left:0;top:0;width:${widths[0]}px;height:1600px;border:0;opacity:.01;pointer-events:none;z-index:-1`;
   let want = null;   // { w, resolve, reject, timer }
   const ask = () => { try { f.contentWindow.postMessage({ type: MEASURE_MSG }, origin === "null" ? "*" : origin); } catch (_) { /* not loaded yet */ } };
   const on = (e) => {

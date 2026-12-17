@@ -32,7 +32,6 @@ hub/
 ├── notes-record.mjs    what the notepad offers another card: read it, or file entries in its log
 ├── focus-seam.mjs      what every app brings to a focus journal: its button, and its cards when framed in one
 ├── focus-guests.mjs    the apps a journal can hold, where their pages come from, and the frame
-├── focus-request.mjs   the one message that opens it
 ├── modules/            contributions: { id, requires, controls, markup, styles, mount }
 │   ├── metronome-card.mjs   the family constant — requires {}, every door reaches it
 │   ├── notepad-card.mjs     the gate case — wraps engine/notepad-surface.mjs and owns

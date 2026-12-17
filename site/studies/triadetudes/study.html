@@ -331,7 +331,7 @@ html:not([data-theme="light"]) #playBtn{color:#FFFFFF}
 <header>
 <button type="button" id="themeBtn" data-control="themeBtn" aria-pressed="false" aria-label="Light mode" title="Light mode / After Hours"><svg class="tsMoon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z"/></svg><svg class="tsSun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></button>
   <h1>Triadetudes</h1>
-  <div class="tag">the triad étude designer · isolate, see it, hear it, practice it — At-Etudes · v0.9.10</div>
+  <div class="tag">the triad étude designer · isolate, see it, hear it, practice it — At-Etudes · v0.9.11</div>
 </header>
 
 <div class="cards">
@@ -660,7 +660,7 @@ html:not([data-theme="light"]) #playBtn{color:#FFFFFF}
   logs and bare étude configs (.json) still open.</div>
 </div>
 
-<footer>Triadetudes v0.9.10 — triad isolation étude designer. Colors per At-Etudes Design Spec v1.7
+<footer>Triadetudes v0.9.11 — triad isolation étude designer. Colors per At-Etudes Design Spec v1.7
 (red R · green 2 · blue 3 · silver 4 · black 5 · cyan 6 · amber 7; function relative to the
 sounding root). The score shows the whole étude; the arpeggio pattern's note count against each
 chord's beats sets the subdivision (4 notes over 2 beats = 8ths). Audio is synthesized; click any
@@ -8658,16 +8658,21 @@ function focusSeam(host) {
   }
   if (host.button === false) return;
 
-  const btn = el("button", "Focus", "float:right;height:34px;padding:0 14px;margin:2px 0 0 12px;font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--line,#CCCCCE);border-radius:17px;background:var(--card,#fff);color:var(--ink,#212126)");
+  /* ONE HOME IN EVERY APP (261217, Daniel: "put the focus button in the same place on every application"): the end of the
+   * Notepad's row, beside the other things that can be done with a note, and drawn as they are. */
+  const last = d.getElementById("paletteBtn"), head = d.querySelector("header");
+  if (!last) return;
+  const btn = el("button", "Focus journal"); btn.className = last.className;
   btn.type = "button"; btn.id = "focusBtn"; btn.title = "Write in a focused journal, with this étude in it";
-  const theme = d.getElementById("themeBtn"), head = d.querySelector("header");
-  if (theme) theme.after(btn); else if (head) head.insertBefore(btn, head.firstChild); else return;
-  const note = el("div", "", "clear:both;font-size:12px;text-align:right;color:var(--gray,#73737A)"); note.setAttribute("role", "status"); btn.after(note);
+  last.after(btn);
+  const line = () => { const n = el("div", "", "font-size:12px;line-height:1.4;color:var(--gray,#73737A)"); n.setAttribute("role", "status"); return n; };
+  const note = line(); btn.parentElement.after(note);
   if (host.read && /^#etude=/.test(win.location.hash)) {   // opened from a journal: cleared once read, so a reload keeps later work
     const r = host.read(win.location.hash);
     try { win.history.replaceState(null, "", win.location.pathname + win.location.search); } catch (e) { /* a local file may refuse; the étude still opens */ }
-    if (r.reason) note.textContent = r.reason;
-    else if (r.app !== host.app) note.textContent = `This link holds an étude from ${r.app}, so it did not open here.`;
+    const top = line(); if (head) head.append(top);
+    if (r.reason) top.textContent = r.reason;
+    else if (r.app !== host.app) top.textContent = `This link holds an étude from ${r.app}, so it did not open here.`;
     else host.apply({ ...host.snapshot(), ...r.snapshot });
   }
   let veil = null, frame = null, slow = 0;

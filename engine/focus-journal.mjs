@@ -18,7 +18,7 @@
  * said, never dropped, so a journal from a later build survives a visit to an earlier one.
  *
  * TWO FILES, NO SERVER (charter §5, §6): the page (toPage — the app's own single file with the journal inside it) and the
- * note (toMarkdown — the words and the étude block, which RiffRaft plays). Pure: no DOM, no storage. */
+ * note (toMarkdown — the words, what plays or opens each étude, and its settings as a block). Pure: no DOM, no storage. */
 import { etudeBlockBody, readEtudeBlock, ETUDE_FENCE } from "./etude-block.mjs";
 
 export const FOCUS_V = 2;
@@ -108,16 +108,19 @@ export function removeSection(j, id) {
 
 /** the note: the words, and each étude's block once, under its first section. An embedded card has no Markdown form, so its
  * section keeps its title and its words; a section with neither words nor étude is left out */
-export function toMarkdown(j, linkOf = () => null) {
-  const out = [`# ${j.title || "Journal"}`], said = new Set();
+/** journal → a Markdown note. `playOf(étude id)` gives what plays or opens that étude, ready written (a live player and its
+ * link, or a link), or null for one that may not travel. The étude's settings follow: folded away (an Obsidian callout)
+ * under a player or a link, in the open when they are all there is. */
+export function toMarkdown(j, playOf = () => null) {
+  const title = j.title || "Journal", out = j.sections[0].title === title ? [] : [`# ${title}`], said = new Set();
   const fence = (body) => "```" + ETUDE_FENCE + "\n" + body + "\n```";
   if (j.sections.every((s) => s.of)) out.push(fence(j.etude));   // its own étude has no section left: it still travels
   j.sections.forEach((s) => {
     const of = s.of || null, block = said.has(of) ? null : bodyOf(j, of);
     if (!block && !s.text.trim()) return;
-    const e = block && of ? j.etudes.find((x) => x.id === of) : null, link = block ? linkOf(of) : null;
-    out.push([`## ${s.title || "Untitled"}`, e ? (e.words ?? e.said ?? "").trim() : "", link ? `[${link.text}](${link.url})` : "", s.text.trim()].filter(Boolean).join("\n\n"));
-    if (block) { said.add(of); out.push(fence(block)); }
+    const e = block && of ? j.etudes.find((x) => x.id === of) : null, play = block ? playOf(of) : null, words = s.text.trim();
+    out.push([`## ${s.title || "Untitled"}`, ...(e ? [(e.words ?? e.said ?? "").trim(), play, words] : [words, play])].filter(Boolean).join("\n\n"));
+    if (block) { said.add(of); out.push(play ? ["> [!abstract]- Étude settings", ...fence(block).split("\n").map((l) => `> ${l}`)].join("\n") : fence(block)); }
   });
   return out.join("\n\n") + "\n";
 }

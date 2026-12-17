@@ -120,7 +120,7 @@ def main():
                       and f'<iframe src="{E["player"]}#etude=' in code and 'loading="lazy"' in code and "border:0" in code
                       and 'title="' in code and "width:100%" in code and f'height="{m_a.group(1) if m_a else "?"}"' in code,
                       f"3. {e['name']}: the code is a MEASURED frame of the player — A's number, then the width-following line; lazy, borderless, titled, full width: {code[:160]!r}")
-                check(f'<p><a href="{E["open"]}#etude=' in code and "Play this étude on At-Etudes</a></p>" in code,
+                check(f'<p><a href="{E["open"]}#etude=' in code and "Open this étude on AtEtudes.com</a></p>" in code,
                       f"3. {e['name']}: a plain link beneath it")
                 frag = code.split('#etude=')[1].split('"')[0]
                 check(unquote(frag) == unquote(e["link"].split("#etude=")[1]), f"3. {e['name']}: the code carries this étude, block for block")
@@ -179,7 +179,7 @@ def main():
                     fr.click('#fdMini [data-role="stop"]')
                     if SHOTS and e is good[0]: bp.screenshot(path=str(SHOTS / f"pasted-embed-{w}.png"), full_page=True)
                     if w == 390:
-                        bp.click("text=Play this étude on At-Etudes"); bp.wait_for_timeout(700)
+                        bp.click("text=Open this étude on AtEtudes.com"); bp.wait_for_timeout(700)
                         msg = bp.inner_text("#psBlockMsg")
                         check(bp.url.startswith(f"{here}/studies/multetudes/study.html") and "from the link" in msg,
                               f"4. {e['name']}: the fallback link opens the bench — {bp.url[:60]} {msg!r}")

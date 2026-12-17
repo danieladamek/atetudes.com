@@ -4,6 +4,7 @@ One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
 
+- 2026-12-17 — Multetudes v1.1.26: the Focus journal’s Markdown note plays in Obsidian. Each Multetudes étude comes with its live player and a link, études from the other apps with a link, and the settings are folded underneath. The Focus journal button is now in the same place in every app: the end of the Notepad’s row of buttons (Tetradetudes v0.6.27, Triadetudes v0.9.11, Metronome v1.5.5).
 - 2026-12-17 — Multetudes v1.1.25: starting a new Focus journal no longer loses the one already started. It asks first, with a button that saves the old one as a web page; Undo brings it back; and two tabs no longer write over each other’s journal. A card you add lands after the section you are writing in, even if the page has scrolled.
 - 2026-12-17 — The home page's chord row: the highlight box stays inside its own cell instead of covering the next chord's name; on the neck, the strings no longer run through the faint degrees.
 - 2026-12-17 — Spec §2.3: on a dark ground (After Hours), the 5th's black mark wears the white outer ring; every other colour is unchanged (approved by Daniel, 2026-12-17).

@@ -18,7 +18,6 @@ import { field } from "../../engine/field.mjs";
 import { positionOf, materialIn } from "../../engine/position.mjs";
 import { diatonicTones, objectOffsets, oneOfEach, everyOccurrence, scaleTake } from "../../engine/selection.mjs";
 import { CONFIG_CHANGED, listen, announce } from "../bus.mjs";
-import { FOCUS } from "../focus-request.mjs";
 import { mountMini } from "../mini.mjs";
 import { etudeRecord } from "../etude-record.mjs";
 import { describe } from "../../engine/etude-describe.mjs";
@@ -50,7 +49,7 @@ export const presetsCard = {
   requires: { surface: "multetudes" },
   mount_point: "cards",
   order: 12,
-  controls: ["psMini", "psSel", "psCopyBlock", "psCopyEmbed", "psFocus", "psPasteBlock"],
+  controls: ["psMini", "psSel", "psCopyBlock", "psCopyEmbed", "psPasteBlock"],
 
   /* THE SETTINGS CARD (261024, night 66 — Daniel, 261014: "a complete view of the étude the user has just
    * structured… all of that content should echo what then gets saved in the practice log"). The FACE renames;
@@ -71,7 +70,6 @@ export const presetsCard = {
   <div class="ps-block">
     <button id="psCopyBlock" data-control="psCopyBlock">Copy note block</button>
     <button id="psCopyEmbed" data-control="psCopyEmbed">Copy embed code</button>
-    <button id="psFocus" data-control="psFocus">Focus</button>
     <textarea id="psPasteBlock" data-control="psPasteBlock" rows="1" aria-label="paste an étude block to bring that étude back"
       placeholder="or paste a block here"></textarea>
     <div class="hint ps-blockmsg" id="psEmbedWhy"></div>
@@ -91,8 +89,8 @@ export const presetsCard = {
 .ps-desc{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;line-height:1.45}
 .ps-desc .ps-line{margin:0 0 3px}
 .ps-block{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
-#psCopyBlock,#psCopyEmbed,#psFocus{font:inherit;font-size:11px;padding:2px 9px;border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink);line-height:1.5}
-#psCopyBlock:hover,#psCopyEmbed:hover,#psFocus:hover{border-color:var(--ink)}
+#psCopyBlock,#psCopyEmbed{font:inherit;font-size:11px;padding:2px 9px;border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink);line-height:1.5}
+#psCopyBlock:hover,#psCopyEmbed:hover{border-color:var(--ink)}
 #psCopyEmbed:disabled{color:var(--gray);cursor:default;border-color:var(--line)}
 #psPasteBlock{flex:1 1 120px;min-width:0;font:inherit;font-size:11px;padding:2px 7px;border:1px solid var(--line);border-radius:6px;color:var(--ink);resize:none;height:22px;line-height:1.5}
 .ps-blockmsg{flex-basis:100%;margin:0}
@@ -177,7 +175,6 @@ export const presetsCard = {
       try { await d.defaultView.navigator.clipboard.writeText(text); say("copied: an etude block, ready to paste into a note"); }
       catch (_) { say("clipboard unavailable: this browser would not let the page copy"); }
     });
-    byId("psFocus").addEventListener("click", () => announce(d, FOCUS, {}));
     const paste = byId("psPasteBlock");
     paste.addEventListener("paste", (e) => {
       e.preventDefault();

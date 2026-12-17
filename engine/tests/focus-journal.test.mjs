@@ -50,6 +50,9 @@ test("a journal carries several études and the notes that came with them, throu
   CORPUS.slice(0, 5).forEach(({ name, saved }, i) => assert.deepEqual(etudeOfJournal(back, all[i].id).snapshot, less(saved), name));
   const md = toMarkdown(j), blocks = [...md.matchAll(/```etude\n([^`]*)\n```/g)].map((m) => m[1]);
   assert.deepEqual(blocks, all.map((e) => bodyOf(j, e.id)), "each block once, in reading order");
+  const played = toMarkdown(j, (id) => `PLAY ${id}`), bare = played.replace(/^> ?/gm, "");
+  assert.deepEqual([...bare.matchAll(/```etude\n([^`]*)\n```/g)].map((m) => m[1]), blocks, "under a player the same blocks, folded");
+  assert.equal(played.split("\n").filter((l) => l.startsWith("PLAY ")).length, all.length, "one player an étude");
   for (const t of ["typed just now", "note 0", "note 3"]) assert.ok(md.includes(t), t);
   while (j.sections[0].id !== "x" && !j.sections[0].of) removeSection(j, j.sections[0].id);
   assert.ok(toMarkdown(j).includes(j.etude), "the journal's own étude travels even with no section left");

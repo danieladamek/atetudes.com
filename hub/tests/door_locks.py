@@ -1989,11 +1989,11 @@ console.log(JSON.stringify(out));
                    wraps: (() => { const ys = btns.map(b => b.getBoundingClientRect().top);
                      return Math.max(...ys) - Math.min(...ys) > 4; })() }; }""")
         check(np_row is not None and np_row["ids"] ==
-              ["saveEntry", "clearPad", "exportLog", "copyBtn", "importBtn", "paletteBtn"],
-              f"{tag} the six controls sit in v0.9's ORDER — Copy between Export and "
+              ["saveEntry", "clearPad", "exportLog", "copyBtn", "importBtn", "paletteBtn", "fjFocus"],   # 261217: Focus journal ends the row, as in every app (Daniel)
+              f"{tag} the controls sit in v0.9's ORDER — Copy between Export and "
               f"Import: {np_row and np_row['ids']}")
         check(np_row is not None and np_row["labels"] ==
-              ["Save note", "Clear", "Export (.atchart.md)", "Copy", "Import", "Palette"],
+              ["Save note", "Clear", "Export (.atchart.md)", "Copy", "Import", "Palette", "Focus journal"],
               f"{tag} the labels are v0.9's — 'Save note', derived from the adapter's "
               f"noun: {np_row and np_row['labels']}")
         check(np_row is not None and not np_row["msgInRow"],
@@ -5714,7 +5714,7 @@ console.log(JSON.stringify(out));
     # journal really open: every kind of line written, a saved note's étude beside the journal's own (so one shows its
     # picture), the state asserted entered. Only a journal rule that matches THERE is released.
     if door_id == "multetudes" and any(re.search(r"#fj|\.fj-", o) for o in orphans):
-        page.click("#psFocus")
+        page.evaluate("() => document.getElementById('fjFocus').click()")   # the Notepad may be folded by here
         for box, title in ((b, b.evaluate("e => e.parentElement.textContent")) for b in page.query_selector_all("#fjChoices input")):
             box.set_checked(title.startswith("On the keys"))
         page.click("#fjOpen")

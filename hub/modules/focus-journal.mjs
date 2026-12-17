@@ -22,12 +22,12 @@
  * browser under the door's key, a cache and never a transport (charter §8). In a saved page there is no draft: the file
  * is the journal, and leaving with unsaved words asks first. Nothing is sent anywhere (§5, §6). */
 import { etudeRecord } from "../etude-record.mjs";
+import { measureInPlayer, fitStretches, embedMarkup, FIT_WIDTHS } from "../embed-fit.mjs";
 import { toFragment } from "../../engine/etude-link.mjs";
 import { notesOf } from "../notes-record.mjs";
 import { focusSeam } from "../focus-seam.mjs";
 import { GUESTS, guestOf, appSources, mountGuest } from "../focus-guests.mjs";
 import { listen, announce, PLAY, CLOCK, CLOCK_STATE, STEP_CHANGED } from "../bus.mjs";
-import { FOCUS } from "../focus-request.mjs";
 import { FOCUS_ELEMENTS, elementOf } from "../focus-elements.mjs";
 import { mountProse } from "../prose-editor.mjs";
 import { STAGE } from "../stage.mjs";
@@ -61,9 +61,10 @@ export const focusJournal = {
   requires: { surface: "multetudes" },
   mount_point: "hidden",
   order: 95,
-  controls: ["fjContinue", "fjJoin", "fjAll", "fjOpen", "fjCancel", "fjKeepOld", "fjJoinOld", "fjDropOld", "fjBack", "fjLog", "fjMore", "fjToc", "fjAdd", "fjTitle", "fjLook", "fjFace", "fjSize", "fjTheme", "fjFull", "fjSave", "fjHtml", "fjMd", "fjDone"],
+  controls: ["fjFocus", "fjContinue", "fjJoin", "fjAll", "fjOpen", "fjCancel", "fjKeepOld", "fjJoinOld", "fjDropOld", "fjBack", "fjLog", "fjMore", "fjToc", "fjAdd", "fjTitle", "fjLook", "fjFace", "fjSize", "fjTheme", "fjFull", "fjSave", "fjHtml", "fjMd", "fjDone"],
 
   markup: `
+  <button id="fjFocus" data-control="fjFocus" title="Write in a focused journal, with this étude in it">Focus journal</button>
   <div class="fj-veil" id="fjPick" role="dialog" aria-modal="true" aria-labelledby="fjPickHead" hidden><div class="fj-ask" id="fjAsk">
     <p class="fj-big" id="fjPickHead">Open a journal page with</p>
     <div id="fjChoices"></div>
@@ -90,7 +91,7 @@ export const focusJournal = {
       <button id="fjFull" data-control="fjFull">Full screen</button>
       <span class="fj-wrap"><button class="fj-main" id="fjSave" data-control="fjSave" aria-expanded="false" aria-controls="fjSavePop">Save ▾</button><span class="fj-pop fj-right" id="fjSavePop" hidden>
         <button id="fjHtml" data-control="fjHtml"><b>Web page</b><span class="fj-small">Opens in any browser, offline, with your words and every étude playing. <span id="fjHow">About 1 MB</span></span></button>
-        <button id="fjMd" data-control="fjMd"><b>Markdown note</b><span class="fj-small">For Obsidian: your words and the étude, which RiffRaft plays. The cards stay behind</span></button>
+        <button id="fjMd" data-control="fjMd"><b>Markdown note</b><span class="fj-small">For Obsidian: your words, a live player of each Multetudes étude, and a link to every other</span></button>
         <button id="fjLog" data-control="fjLog"><b>Practice log</b><span class="fj-small">Files every étude here, with its words, in this browser’s notepad</span></button></span></span>
       <button id="fjDone" data-control="fjDone">Done</button>
     </div>
@@ -209,16 +210,17 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     const env = { app: ctx.door.id, v: ETUDE_V };
     const named = (c) => `${pretty(c.key || "")} ${{ major: "major", harm: "harmonic minor", mel: "melodic minor" }[c.scale] || ""} étude`.trim();
     if (d.getElementById("focusGuest")) {   // this page is an étude in somebody's journal: it has none of its own
-      root.remove(); pick.remove(); byId("psFocus").hidden = true;
+      root.remove(); pick.remove(); byId("fjFocus").remove();
       const card = { neck: "fieldSvg", staff: "stSvg", keys: "kySvg", "chart-line": "tlScroll", metronome: "metroBtn" };
       const rail = byId("fdRail"), fold = byId("fdRailBtn");
       win.queueMicrotask(() => { if (rail && fold && !rail.classList.contains("fd-shut")) fold.click(); });   // the neck comes to be played, as it does on the journal's own bench
       win.queueMicrotask(() => focusSeam({ doc: d, app: env.app, v: env.v, title: ctx.door.present.title, snapshot: () => record.snapshot(), name: named, say: (s) => prose(s),
         apply: (s) => { const snap = { ...s }; for (const b of checkEtude(snap)) delete snap[b.key]; record.restore(snap); announce(d, STEP_CHANGED, { index: 0, request: true }); },
-        stop: () => announce(d, CLOCK, { run: false }), bury: ["header", "footer", "#psFocus"], notes: null,
+        stop: () => announce(d, CLOCK, { run: false }), bury: ["header", "footer"], notes: null,
         cards: FOCUS_ELEMENTS.map((e) => ({ id: e.type, title: e.title, hint: e.hint, chosen: e.type === "neck", find: () => byId(card[e.type]).closest(".board,.card") })) }));
       return;
     }
+    byId("paletteBtn").after(byId("fjFocus"));   // the Notepad's row, where every app has it (hub/focus-seam.mjs)
     d.body.append(root, pick);   // out of the hidden seat: a page of its own, beside the bench
     const KEY = `${ctx.door.id}.v1.focus`, LOOK = `${KEY}.look`;
     const el = (tag, cls, text) => { const n = d.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -627,7 +629,31 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       follow(); pops(); let n; try { n = await saveWeb(); } catch (e) { say(e.message); return; }
       flush(); dirty = false; say(`Saved ${n} to your downloads. Open it to go on writing.`);
     });
-    byId("fjMd").addEventListener("click", () => { follow(); const n = file(toMarkdown(j, (id) => { const l = linkOf(id, true); return l && l.url ? l : null; }), "text/markdown", "md"); flush(); say(`Saved ${n} to your downloads. The web page is the one that opens here again.`); });
+    /* THE NOTE PLAYS (261217, Daniel: "Is there a reason the MD format for Obsidian can't include the embedded code"): the
+     * same code Copy embed code writes, its frame measured in the real player; an app with no player of its own gets its
+     * link. When the player cannot be reached to be measured, the frame has the door's general height, and it is said. */
+    const fits = new Map(), embed = ctx.door.embed;
+    let writing = false;
+    byId("fjMd").addEventListener("click", async () => {
+      if (writing) return;
+      follow(); pops(); writing = true;
+      const of = j, plays = new Map(), seen = new Set(of.sections.map((s) => s.of || null)), all = etudesIn(of).map((e) => e.id).filter((id) => seen.has(id) && linkOf(id, true)?.url);
+      const live = all.filter((id) => embed && appOf(id) === env.app);
+      let missed = false;
+      for (const id of all) {
+        const to = linkOf(id, true), frag = to.url.slice(to.url.indexOf("#"));
+        if (!live.includes(id)) { plays.set(id, `[${to.text}](${to.url.replace(/\(/g, "%28").replace(/\)/g, "%29")})`); continue; }
+        if (!fits.has(frag) && !missed) {
+          say(`Fitting the player to its étude: ${live.indexOf(id) + 1} of ${live.length}…`);
+          try { const got = await measureInPlayer(d, embed.player + frag, FIT_WIDTHS); fits.set(frag, { stretches: fitStretches(got), tallest: Math.max(...got.map((x) => x[1])) }); }
+          catch { missed = true; }
+        }
+        plays.set(id, embedMarkup({ src: embed.player + frag, open: embed.open + frag, height: embed.height, fit: fits.get(frag) || null }).trim());
+      }
+      writing = false;
+      if (j !== of) return;   // another journal was opened meanwhile
+      const n = file(toMarkdown(of, (id) => plays.get(id) || null), "text/markdown", "md"); flush();
+      if (missed) { say(`Saved ${n} to your downloads. The player could not be reached to measure it, so there may be space under it in the note.`); return; } say(`Saved ${n} to your downloads. The web page is the one that opens here again.`); });
 
     /* ---- open and close ---- */
     const bench = d.querySelector(".wrap");
@@ -651,7 +677,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       for (const id of [...live.keys()]) close(id);
       root.hidden = true; bench.inert = false; d.body.style.overflow = "";
       settle(); more(false);
-      if (hand) tellHost("done"); else byId("psFocus").focus();
+      if (hand) tellHost("done"); else byId("fjFocus").focus();
     };
     byId("fjDone").addEventListener("click", leave);
     /* the journal kept here. Another tab may have gone on with it, so the browser's copy is read again, unless this tab
@@ -664,7 +690,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       pick.hidden = !on; if (!root.hidden) return;
       bench.inert = on;
       byId("fjAsk").hidden = false; byId("fjWarn").hidden = true;
-      if (!on) { if (!hand) byId("psFocus").focus(); return; }
+      if (!on) { if (!hand) byId("fjFocus").focus(); return; }
       const last = draft();
       byId("fjLast").hidden = !last;
       if (last) byId("fjLastNote").textContent = `“${last.title || "Journal"}” is the journal you started.`;
@@ -691,7 +717,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       return [e, box];
     }); };
     choices(FOCUS_ELEMENTS);
-    listen(d, FOCUS, () => ask(true));
+    byId("fjFocus").addEventListener("click", () => ask(true));
     /* OPENED OVER ANOTHER APP: it hands over its étude, and gets the screen back when the journal is done */
     let hand = null;
     const tellHost = (word) => win.parent.postMessage({ focusJournal: 1, say: word }, win.location.origin);

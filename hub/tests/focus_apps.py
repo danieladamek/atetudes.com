@@ -82,6 +82,8 @@ def run(p, theme, base):
             g.locator("#boxes .boxrow").first.locator('[data-act="melt"]').click()
         g.fill("#journalIn", f"a word about {app}")
         g.click("#saveEntry")
+        row = g.evaluate("() => [...document.querySelector('#focusBtn').parentElement.querySelectorAll('button')].map(b => b.textContent)")
+        check(row[-2:] == ["Palette", "Focus journal"] and g.locator("header #focusBtn").count() == 0, f"{tag} {app}: Focus journal ends the Notepad's row: {row}")
         g.click("#focusBtn")
         j = g.frame_locator("iframe[title='Focus journal']")
         j.locator("#fjOpen").wait_for(state="visible", timeout=15000)
@@ -128,7 +130,7 @@ def run(p, theme, base):
     h.context.close()
     # ---- 2-4 · one journal, every app
     g = page(f"{base}/studies/multetudes/study.html")
-    g.click("#psFocus")
+    g.click("#fjFocus")
     g.click("#fjOpen")
     for n, app in enumerate(APPS + ["modes-from-pentatonic-boxes"]):
         g.click("#fjMore")
@@ -242,7 +244,7 @@ def run(p, theme, base):
     # a downloaded copy has no journal to open, and says so
     h = page((REPO / "site/studies/metronome/study.html").as_uri(), offline=True)
     h.click("#focusBtn")
-    check("atetudes.com" in h.inner_text("header"), f"{tag} a downloaded copy says where Focus opens")
+    check("atetudes.com" in h.evaluate("document.querySelector(\"#focusBtn\").parentElement.nextElementSibling.textContent"), f"{tag} a downloaded copy says where Focus opens")
     h.context.close()
     # a phone
     h = page(f"{base}/studies/modes-from-pentatonic-boxes/study.html", size=(390, 844))

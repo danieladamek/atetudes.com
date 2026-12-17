@@ -42,7 +42,8 @@ def page_of(b, url, dirt, w=1280, h=900):
     pg = b.new_page(viewport={"width": w, "height": h}, accept_downloads=True) if hasattr(b, "contexts") else b.new_page()   # a context: a second tab
     pg.on("pageerror", lambda e: dirt.append(str(e)))
     pg.on("console", lambda m: m.type in ("error", "warning") and dirt.append(m.text))
-    pg.on("request", lambda r: r.url.startswith(("file:", "data:", "blob:")) or dirt.append("request " + r.url))
+    pg.route("https://atetudes.com/embed/multetudes/*", lambda r: r.fulfill(path=str(REPO / "hub/build/player.html"), content_type="text/html"))   # the note measures its player
+    pg.on("request", lambda r: r.url.startswith(("file:", "data:", "blob:", "https://atetudes.com/embed/multetudes/")) or dirt.append("request " + r.url))
     pg.goto(url + THEME); pg.wait_for_timeout(500)
     return pg
 
@@ -95,7 +96,7 @@ def run():
         order = "() => [...document.querySelectorAll('#boards > .board, #cards .card')].map(e => e.querySelector('[id]').id)"
         before = pg.evaluate(order)
         # ---- 1
-        pg.click("#psFocus")
+        pg.click("#fjFocus")
         check(pg.is_visible("#fjPick") and not pg.is_visible("#fjLast"), "1. Focus asks, with nothing to continue the first time")
         check(pg.locator("#fjChoices input").count() == 5 and pg.locator("#fjChoices input:checked").count() == 2, "1. five elements, two chosen")
         axe(pg, "#fjPick", "1. the picker"); shot(pg, "1-picker"); pg.click("#fjOpen"); pg.wait_for_timeout(300)
@@ -162,13 +163,13 @@ def run():
         check(html.name == "Bb week 1.html" and md.name == "Bb week 1.md", f"5. file names: {html.name} {md.name}")
         saved = journal_after(pg)
         back = engine("""import { findEtudeBlock, readEtudeBlock } from './engine/etude-block.mjs'; import { readFileSync } from 'node:fs';
-          process.stdout.write(JSON.stringify(readEtudeBlock(findEtudeBlock(JSON.parse(readFileSync(0, 'utf8'))))));""", md.read_text())
+          process.stdout.write(JSON.stringify(readEtudeBlock(findEtudeBlock(JSON.parse(readFileSync(0, 'utf8')).replace(/^> ?/gm, '')))));""", md.read_text())
         check(back["snapshot"]["bpm"] == 96 and not back["flagged"] and "Mine." in md.read_text() and "## Plan" in md.read_text(), "6. the note holds the words and the étude")
         # ---- 4
         pg.click("#fjDone"); pg.wait_for_timeout(200)
         check(not pg.is_visible("#fj") and pg.evaluate(order) == before, "4. every card is back where it stood")
         check(not pg.evaluate("() => document.querySelector('.wrap').inert || document.getElementById('fdRail').classList.contains('fd-shut')"), "4. the bench is live, its rail as it was")
-        pg.reload(); pg.wait_for_timeout(500); pg.click("#psFocus")
+        pg.reload(); pg.wait_for_timeout(500); pg.click("#fjFocus")
         check(pg.is_visible("#fjLast") and "week 1" in pg.inner_text("#fjLastNote"), "4. the draft is offered")
         pg.click("#fjContinue"); pg.wait_for_timeout(400)
         check(state(pg) == saved["sections"] and "96" in pg.locator("#fj .fj-ed").nth(0).inner_text() and journal(pg)["etude"] == saved["etude"], "4. Continue brings the words and the étude back")
@@ -188,14 +189,14 @@ def run():
         # ---- 7
         c = page_of(b, URL, dirt)
         c.click('#pgSrcSeg button[data-src="custom"]'); c.fill("#pgCustom", "Cm7 F7 Bbmaj7"); c.wait_for_timeout(200)
-        c.click("#psFocus"); c.click("#fjOpen"); c.wait_for_timeout(300)
+        c.click("#fjFocus"); c.click("#fjOpen"); c.wait_for_timeout(300)
         check("changes of your own" in c.locator("#fj .fj-ed").nth(0).inner_text() and "custom: Cm7 F7 Bbmaj7" in save(c, "#fjMd", tmp).read_text(), "7. typed changes are the player's own, in their own file")
         c.close()
         # ---- 9
         several(b, dirt, tmp)
         # ---- 8
         m = page_of(b, URL, dirt, 390, 844)
-        m.click("#psFocus"); shot(m, "6-phone-picker"); m.click("#fjOpen"); m.wait_for_timeout(400)
+        m.click("#fjFocus"); shot(m, "6-phone-picker"); m.click("#fjOpen"); m.wait_for_timeout(400)
         wide = m.evaluate("() => [...document.querySelectorAll('#fj *')].filter(e => e.offsetParent && e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('svg') && !e.closest('#fj .board')).map(e => e.id || e.className)")
         check(not wide and m.evaluate("() => document.getElementById('fjPage').scrollWidth <= innerWidth"), f"8. wider than the phone: {wide}")
         shot(m, "7-phone"); m.evaluate("() => document.querySelectorAll('#fj .fj-sec')[1].scrollIntoView()"); m.wait_for_timeout(200); shot(m, "8-phone-neck")
@@ -214,7 +215,7 @@ def several(b, dirt, tmp):
         pg.fill("#journalIn", t); pg.click("#saveEntry")
     pg.fill("#npTitle", "Warm-up"); pg.fill("#journalIn", "with a name"); pg.select_option("#hcKey", "G"); pg.click("#saveEntry")
     pg.fill("#journalIn", "still typing this"); pg.select_option("#hcKey", "Bb"); pg.wait_for_timeout(150)
-    pg.click("#psFocus"); names = pg.locator("#fjNoteList label").all_inner_texts()
+    pg.click("#fjFocus"); names = pg.locator("#fjNoteList label").all_inner_texts()
     check(len(names) == 4 and "Notepad" in names[0] and "C major" in names[1] and "Warm-up" in names[3] and pg.locator("#fjNoteList input:checked").count() == 4, f"9. the picker offers every note, ticked: {names}")
     axe(pg, "#fjPick", "9. the picker with notes"); shot(pg, "9-picker-notes")
     pg.click("#fjOpen"); pg.wait_for_timeout(500); j = journal_after(pg)
@@ -239,15 +240,15 @@ def several(b, dirt, tmp):
     pg.locator("#fjAddPop button", has_text="End to end").click(); pg.wait_for_timeout(300)
     check(pg.locator("#fj #stSvg").count() == 1 and state(pg)[6]["of"] == "e2", f"9. and it is F's: {state(pg)[6]}")
     html = save(pg, "#fjHtml", tmp); md = save(pg, "#fjMd", tmp).read_text(); k = journal_after(pg)
-    check(md.count("(https://atetudes.com/studies/multetudes/study.html#etude=") == 4 and md.count("This étude moves") == 4, f"9. the note describes each étude and links to it: {md.count('study.html#etude=')} {md.count('This étude moves')}")
-    check(md.count("```etude\n") == 4 and all(t in md for t in texts), "9. the note holds four études and every note's words")
+    check(md.count('<iframe src="https://atetudes.com/embed/multetudes/#etude=') == 4 and md.count("padding-top:max(") == 4 and md.count('<a href="https://atetudes.com/studies/multetudes/study.html#etude=') == 4 and md.count("This étude moves") == 4, f"9. the note describes each étude, with a fitted player and a link: {md.count('study.html#etude=')} {md.count('This étude moves')}")
+    check(md.count("> [!abstract]- Étude settings\n> ```etude\n") == 4 and all(t in md for t in texts), "9. the note holds four études and every note's words")
     pg.click("#fjDone"); pg.wait_for_timeout(200); check(pg.evaluate("() => !!document.querySelector('#boards #fieldSvg') && !!document.querySelector('#boards #stSvg')"), "9. Done gives the cards back")
     # another étude off the bench, and a note saved since
     pg.select_option("#hcKey", "D"); pg.fill("#journalIn", "the late one"); pg.click("#saveEntry"); pg.wait_for_timeout(100)
-    pg.click("#psFocus"); pg.evaluate("() => document.querySelectorAll('#fjNoteList input').forEach(i => i.checked && i.click())"); pg.click("#fjJoin"); pg.wait_for_timeout(500)
+    pg.click("#fjFocus"); pg.evaluate("() => document.querySelectorAll('#fjNoteList input').forEach(i => i.checked && i.click())"); pg.click("#fjJoin"); pg.wait_for_timeout(500)
     k = journal_after(pg)
     check(len(k["etudes"]) == 4 and key(k, "e4") == "D" and key(k, None) == "Bb" and pg.input_value("#hcKey") == "D", f"9. the bench's étude joins, and is the one up: {[key(k, e['id']) for e in k['etudes']]}")
-    pg.click("#fjDone"); pg.fill("#journalIn", "later still"); pg.click("#saveEntry"); pg.click("#psFocus"); pg.click("#fjContinue"); pg.wait_for_timeout(400)
+    pg.click("#fjDone"); pg.fill("#journalIn", "later still"); pg.click("#saveEntry"); pg.click("#fjFocus"); pg.click("#fjContinue"); pg.wait_for_timeout(400)
     check("1 note" in pg.inner_text("#fjSay"), f"9. a note saved since is mentioned: {pg.inner_text('#fjSay')!r}")
     pg.click("#fjAdd"); pg.locator("#fjAddPop button").last.click(); pg.wait_for_timeout(300); check("later still" in [s["text"] for s in state(pg)], "9. and Add puts it here")
     pg.close()
@@ -263,29 +264,29 @@ def several(b, dirt, tmp):
 
     # ---- 10 · a started journal is never replaced unasked (Daniel, 261217: "content is lost")
     q = page_of(b.new_context(viewport={"width": 1440, "height": 900}, accept_downloads=True), URL, dirt)   # one context, so a second tab shares its storage
-    q.click("#psFocus"); check(q.inner_text("#fjOpen") == "Open the journal", "10. the first journal opens with no warning"); q.click("#fjOpen"); q.wait_for_timeout(300)
+    q.click("#fjFocus"); check(q.inner_text("#fjOpen") == "Open the journal", "10. the first journal opens with no warning"); q.click("#fjOpen"); q.wait_for_timeout(300)
     check(q.is_visible("#fj"), "10. …at once")
     q.locator("#fj .fj-ed").first.click(); q.keyboard.type("Words I would hate to lose. "); q.fill("#fjTitle", "Mine"); mine = journal_after(q); q.click("#fjDone")
-    q.click("#psFocus"); check(q.inner_text("#fjOpen") == "Start a new journal", "10. with one started, the button says what it does")
+    q.click("#fjFocus"); check(q.inner_text("#fjOpen") == "Start a new journal", "10. with one started, the button says what it does")
     q.click("#fjOpen"); axe(q, "#fjWarn", "10. the warning"); shot(q, "10-warning")
     check(q.is_visible("#fjWarn") and "Mine" in q.inner_text("#fjWarn") and journal_after(q) == mine and q.evaluate("document.activeElement.id") == "fjKeepOld", f"10. it warns first, and nothing has changed: {q.inner_text('#fjWarn')!r}")
     q.click("#fjBack"); check(q.is_visible("#fjAsk") and not q.is_visible("#fjWarn"), "10. Go back goes back")
     q.click("#fjOpen"); q.keyboard.press("Escape"); check(not q.is_visible("#fjPick") and journal_after(q) == mine, "10. Escape leaves it alone")
-    q.click("#psFocus"); check(q.is_visible("#fjAsk") and not q.is_visible("#fjWarn"), "10. and the next time starts at the beginning"); q.click("#fjOpen")
+    q.click("#fjFocus"); check(q.is_visible("#fjAsk") and not q.is_visible("#fjWarn"), "10. and the next time starts at the beginning"); q.click("#fjOpen")
     old = save(q, "#fjKeepOld", tmp + "/", menu=False); q.wait_for_timeout(500)
     check(journal_after(q)["title"] != "Mine" and old.name in q.inner_text("#fjSay"), f"10. saved, then the new one: {q.inner_text('#fjSay')!r}"); shot(q, "10-after")
     r = page_of(b, old.as_uri(), dirt); check("hate to lose" in r.locator("#fj .fj-ed").first.inner_text() and r.input_value("#fjTitle") == "Mine", "10. the file is the old journal"); r.close()
     q.locator("#fj .fj-ed").first.click(); q.keyboard.type("New words. "); q.wait_for_timeout(600)
     q.click("#fjUndo"); check(journal_after(q)["title"] == "Mine" and "hate to lose" in q.locator("#fj .fj-ed").first.inner_text(), "10. Undo brings the old one back")
     q.click("#fjUndo"); check("New words." in q.locator("#fj .fj-ed").first.inner_text() and "New words." in json.dumps(journal_after(q)), "10. and again, the new one: neither is lost"); q.click("#fjUndo"); q.wait_for_timeout(500); q.click("#fjDone")
-    q.click("#psFocus"); q.click("#fjOpen"); q.click("#fjJoinOld"); q.wait_for_timeout(500); k = journal_after(q)
+    q.click("#fjFocus"); q.click("#fjOpen"); q.click("#fjJoinOld"); q.wait_for_timeout(500); k = journal_after(q)
     check(k["title"] == "Mine" and len(k["etudes"]) == 1 and "hate to lose" in json.dumps(k), "10. or the étude joins it"); q.click("#fjDone")
     # a second tab goes on with it: the first neither shows the old copy nor writes over the newer one
-    t = page_of(q.context, URL, dirt); t.click("#psFocus"); t.click("#fjContinue"); t.locator("#fj .fj-ed").first.click(); t.keyboard.type("Second tab. "); t.wait_for_timeout(700)
-    q.click("#psFocus"); q.click("#fjContinue"); check("Second tab." in q.locator("#fj .fj-ed").first.inner_text(), "10. another tab's words are here when it is continued")
+    t = page_of(q.context, URL, dirt); t.click("#fjFocus"); t.click("#fjContinue"); t.locator("#fj .fj-ed").first.click(); t.keyboard.type("Second tab. "); t.wait_for_timeout(700)
+    q.click("#fjFocus"); q.click("#fjContinue"); check("Second tab." in q.locator("#fj .fj-ed").first.inner_text(), "10. another tab's words are here when it is continued")
     t.keyboard.type("More. "); t.wait_for_timeout(700); q.locator("#fj .fj-ed").first.click(); q.keyboard.type("Clash. ")
     check("More." in json.dumps(journal_after(q)) and "Another tab" in q.inner_text("#fjSay"), f"10. and never written over: {q.inner_text('#fjSay')!r}"); t.close(); q.click("#fjDone")
-    q.click("#psFocus"); q.click("#fjOpen"); q.click("#fjDropOld"); q.wait_for_timeout(400); check("Mine" in q.inner_text("#fjSay") and q.is_visible("#fjUndo") and journal_after(q)["title"] != "Mine", "10. replaced only when told to, and Undo still has it")
+    q.click("#fjFocus"); q.click("#fjOpen"); q.click("#fjDropOld"); q.wait_for_timeout(400); check("Mine" in q.inner_text("#fjSay") and q.is_visible("#fjUndo") and journal_after(q)["title"] != "Mine", "10. replaced only when told to, and Undo still has it")
     q.close()
 
 

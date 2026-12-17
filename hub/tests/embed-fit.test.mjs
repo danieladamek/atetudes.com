@@ -60,10 +60,10 @@ test("the markup: A's one number first, the width-following line after it; unmea
   const m = embedMarkup({ src: "https://x/embed/#etude=a", open: "https://x/s.html#etude=a", height: 760, fit: { stretches: st, tallest } });
   assert.ok(m.includes(`padding-top:${tallest}px;padding-top:${paddingExpr(st)}"`), "A's number, then B's line, in one style");
   assert.ok(m.includes(`width="100%" height="${tallest}"`), "with no style at all, the iframe's own attributes hold A's number");
-  assert.ok(m.includes('<p><a href="https://x/s.html#etude=a">Play this étude on At-Etudes</a></p>'));
+  assert.ok(m.includes('<p><a href="https://x/s.html#etude=a">Open this étude on AtEtudes.com</a></p>'));
   const g = embedMarkup({ src: "https://x/embed/#etude=a", open: "https://x/s.html#etude=a", height: 760 });
   assert.equal(g, '<iframe src="https://x/embed/#etude=a" title="An étude on the neck, from At-Etudes" loading="lazy" ' +
-    'style="display:block;width:100%;height:760px;border:0"></iframe>\n<p><a href="https://x/s.html#etude=a">Play this étude on At-Etudes</a></p>\n');
+    'style="display:block;width:100%;height:760px;border:0"></iframe>\n<p><a href="https://x/s.html#etude=a">Open this étude on AtEtudes.com</a></p>\n');
 });
 
 test("nothing measured is refused by name", () => {

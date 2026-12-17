@@ -371,7 +371,10 @@ export default {
      * page; a numeral and a change of paper set each étude apart. */
     /* v1.1.25 (261217, Daniel — *"content is lost. Need a warning and save option"*): a new journal asks before it takes
      * a started one's place: save it, add to it, or say so; Undo brings it back, and two tabs never write over each other. */
-    blurb: "one tool that holds many études · v1.1.25",
+    /* v1.1.26 (261217, Daniel — *"Is there a reason the MD format for Obsidian can't include the embedded code"*): the
+     * journal's Markdown note carries a live player of each étude, as Copy embed code writes it. And
+     * *"put the focus button in the same place on every application"*: it left Settings for the end of the Notepad's row. */
+    blurb: "one tool that holds many études · v1.1.26",
     footer: "A hub door built from hub/doors/multetudes.door.mjs · At-Etudes. " +
       "Colour is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes. " +
       "The bracket right of the string numbers is the figure's order (child 3b).",
