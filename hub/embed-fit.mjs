@@ -117,11 +117,12 @@ export const isJump = ([w1, h1], [w2, h2]) => w2 - w1 > 1 && Math.abs(h2 - h1) >
  * set the frame to each width in turn, and collect what the player says its tallest chord needs there; then, in every
  * gap that holds a jump, halve the gap until the jump's width is known to the pixel (a stretch's line is only as good
  * as the samples that end it). Resolves to [[width, height], …]; rejects when the player cannot be reached (offline,
- * from a file) or stops answering. The frame is tall (no inner scrollbar narrows the layout being measured) and
+ * from a file), stops answering, or takes longer than `limit` ms in all (a browser that slows a frame from another site
+ * answers only when asked: 40 s an étude). The frame is tall (no inner scrollbar narrows the layout being measured) and
  * all but transparent (at opacity 0 a frame from another site is never painted, so on a page opened from a file it heard
  * of each width only when asked, 33 s in all and some heights stale), on the page rather than off it (an off-screen frame may not be laid out at its new width), and
  * removed when done. */
-export function measureInPlayer(doc, src, widths = FIT_WIDTHS, { timeout = 5000, onProgress = null } = {}) {
+export function measureInPlayer(doc, src, widths = FIT_WIDTHS, { timeout = 5000, limit = Infinity, onProgress = null } = {}) {
   const win = doc.defaultView, origin = new URL(src, doc.baseURI).origin;
   const f = doc.createElement("iframe");
   f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.title = "measuring the player";
@@ -134,8 +135,9 @@ export function measureInPlayer(doc, src, widths = FIT_WIDTHS, { timeout = 5000,
     if (!m || m.type !== HEIGHT_MSG || typeof m.height !== "number" || m.width !== want.w) return;   // said before the frame took its width
     const w = want; want = null; win.clearTimeout(w.timer); w.resolve(m.height);
   };
+  const until = Date.now() + limit;
   const at = (w) => new Promise((resolve, reject) => {
-    want = { w, resolve, reject, timer: win.setTimeout(() => reject(new Error(`the player did not answer at ${w} px`)), timeout) };
+    want = { w, resolve, reject, timer: win.setTimeout(() => reject(new Error(`the player did not answer at ${w} px`)), Math.max(0, Math.min(timeout, until - Date.now()))) };
     f.style.width = `${w}px`;
   });
   win.addEventListener("message", on);

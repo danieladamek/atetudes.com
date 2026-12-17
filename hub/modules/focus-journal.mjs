@@ -639,13 +639,13 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       follow(); pops(); writing = true;
       const of = j, plays = new Map(), seen = new Set(of.sections.map((s) => s.of || null)), all = etudesIn(of).map((e) => e.id).filter((id) => seen.has(id) && linkOf(id, true)?.url);
       const live = all.filter((id) => embed && appOf(id) === env.app);
-      let missed = false;
+      let missed = win.navigator.onLine === false;   // the note is saved either way: the player only tells it how tall to be
       for (const id of all) {
         const to = linkOf(id, true), frag = to.url.slice(to.url.indexOf("#"));
         if (!live.includes(id)) { plays.set(id, `[${to.text}](${to.url.replace(/\(/g, "%28").replace(/\)/g, "%29")})`); continue; }
         if (!fits.has(frag) && !missed) {
           say(`Fitting the player to its étude: ${live.indexOf(id) + 1} of ${live.length}…`);
-          try { const got = await measureInPlayer(d, embed.player + frag, FIT_WIDTHS); fits.set(frag, { stretches: fitStretches(got), tallest: Math.max(...got.map((x) => x[1])) }); }
+          try { const got = await measureInPlayer(d, embed.player + frag, FIT_WIDTHS, { limit: 10000 }); fits.set(frag, { stretches: fitStretches(got), tallest: Math.max(...got.map((x) => x[1])) }); }
           catch { missed = true; }
         }
         plays.set(id, embedMarkup({ src: embed.player + frag, open: embed.open + frag, height: embed.height, fit: fits.get(frag) || null }).trim());
@@ -653,7 +653,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       writing = false;
       if (j !== of) return;   // another journal was opened meanwhile
       const n = file(toMarkdown(of, (id) => plays.get(id) || null), "text/markdown", "md"); flush();
-      if (missed) { say(`Saved ${n} to your downloads. The player could not be reached to measure it, so there may be space under it in the note.`); return; } say(`Saved ${n} to your downloads. The web page is the one that opens here again.`); });
+      if (live.some((id) => !fits.has(linkOf(id, true).url.replace(/^[^#]*/, "")))) { say(`Saved ${n} to your downloads. The player could not be measured from here, so there may be space under it in the note.`); return; } say(`Saved ${n} to your downloads. The web page is the one that opens here again.`); });
 
     /* ---- open and close ---- */
     const bench = d.querySelector(".wrap");

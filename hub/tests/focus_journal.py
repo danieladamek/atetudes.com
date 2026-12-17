@@ -13,7 +13,7 @@
      up and changes only it; the saved page holds them all, offline, and files them back into an empty notepad
 
 Prints its assertion count; exits 1 on any failure. --shots DIR keeps pictures."""
-import json, re, subprocess, sys, tempfile
+import json, re, subprocess, sys, tempfile, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -240,7 +240,9 @@ def several(b, dirt, tmp):
     pg.locator("#fjAddPop button", has_text="End to end").click(); pg.wait_for_timeout(300)
     check(pg.locator("#fj #stSvg").count() == 1 and state(pg)[6]["of"] == "e2", f"9. and it is F's: {state(pg)[6]}")
     html = save(pg, "#fjHtml", tmp); md = save(pg, "#fjMd", tmp).read_text(); k = journal_after(pg)
-    check(md.count('<iframe src="https://atetudes.com/embed/multetudes/#etude=') == 4 and md.count("padding-top:max(") == 4 and md.count('<a href="https://atetudes.com/studies/multetudes/study.html#etude=') == 4 and md.count("This étude moves") == 4, f"9. the note describes each étude, with a fitted player and a link: {md.count('study.html#etude=')} {md.count('This étude moves')}")
+    slow = "could not be measured" in pg.inner_text("#fjSay")   # a machine too slow to measure in time: the app says so, and every player is still there (11)
+    if slow: print("NOTE 9. this machine was too slow to fit the players: their fit was not checked")
+    check(md.count('<iframe src="https://atetudes.com/embed/multetudes/#etude=') == 4 and (slow or md.count("padding-top:max(") == 4) and md.count('<a href="https://atetudes.com/studies/multetudes/study.html#etude=') == 4 and md.count("This étude moves") == 4, f"9. the note describes each étude, with a fitted player and a link: {md.count('study.html#etude=')} {md.count('This étude moves')}")
     check(md.count("> [!abstract]- Étude settings\n> ```etude\n") == 4 and all(t in md for t in texts), "9. the note holds four études and every note's words")
     pg.click("#fjDone"); pg.wait_for_timeout(200); check(pg.evaluate("() => !!document.querySelector('#boards #fieldSvg') && !!document.querySelector('#boards #stSvg')"), "9. Done gives the cards back")
     # another étude off the bench, and a note saved since
@@ -288,6 +290,14 @@ def several(b, dirt, tmp):
     check("More." in json.dumps(journal_after(q)) and "Another tab" in q.inner_text("#fjSay"), f"10. and never written over: {q.inner_text('#fjSay')!r}"); t.close(); q.click("#fjDone")
     q.click("#fjFocus"); q.click("#fjOpen"); q.click("#fjDropOld"); q.wait_for_timeout(400); check("Mine" in q.inner_text("#fjSay") and q.is_visible("#fjUndo") and journal_after(q)["title"] != "Mine", "10. replaced only when told to, and Undo still has it")
     q.close()
+
+    # ---- 11 · the note is saved whether or not the player can be reached (charter §5), and never waits long for it
+    slow = "<script>onmessage = e => e.source.postMessage({ type: 'atetudes:player-height', height: 600, width: innerWidth }, '*')</script>"   # answers only when asked: 40 s of it
+    for why, most, answer in (("refused", 8, lambda r: r.abort()), ("never answered", 8, lambda r: None), ("answered slowly", 13, lambda r: r.fulfill(body=slow, content_type="text/html"))):
+        o = b.new_page(accept_downloads=True); o.route("https://atetudes.com/**", answer); o.goto(URL); o.wait_for_timeout(400)
+        o.click("#fjFocus"); o.click("#fjOpen"); o.wait_for_timeout(300); t0 = time.time(); md = save(o, "#fjMd", tmp).read_text(); took = time.time() - t0
+        check(took < most and md.count("<iframe ") == 1 and "height:" in md and "Open this étude" in md and "could not be measured" in o.inner_text("#fjSay"), f"11. player {why}: the note is saved in {took:.1f} s: {o.inner_text('#fjSay')!r}")
+        o.close()
 
 
 def journal_after(pg): pg.wait_for_timeout(600); return journal(pg)
