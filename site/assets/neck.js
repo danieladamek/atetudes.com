@@ -1,16 +1,18 @@
-/* neck-demo.js — the home neck as a small demo (MOCKUP, 2026-12-17). It draws only what /assets/art/neck.json holds:
+/* neck.js — the home neck as a small demo (Daniel, 2026-12-17). It draws only what /assets/art/neck.json holds:
    tools/neck_demo.mjs derives every note, colour and chord name from the engine and asserts them. Nothing musical is typed here.
-   Each load picks a key, a lens and a window; the visitor can change them with the quiet strip under the neck. */
+   Each load picks a key, a lens and a window at random; the quiet strip under the neck changes them. Without script, the
+   page keeps tools/site_art.mjs's drawn neck and chord row. ?key=Bb&lens=window&pos=1&step=0&dim=0 pins a view. */
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg", CW = 100, RH = 58, F1 = 15, X0 = CW * .75, Y0 = RH * .75;
   var W = X0 + F1 * CW + CW * .12, H = RH * 6.5;
   var LENS = { window: "Window", triads: "Triads", voice: "Voice leading" };
   var NAMES = { C: "C", Db: "D♭", D: "D", Eb: "E♭", E: "E", F: "F", Gb: "G♭", G: "G", Ab: "A♭", A: "A", Bb: "B♭", B: "B" };
-  var host = document.querySelector(".neck"), row = document.querySelector(".chords");
-  if (!host || !row) return;
+  var img = document.querySelector("img.neck"), row = document.querySelector(".chords");
+  if (!img || !row || !window.fetch) return;
+  var host;
   var data, st = { key: null, lens: null, pos: 0, step: 0, dim: .34, play: null };
-  var q = new URLSearchParams(location.search);   // mockup only: ?key=&lens=&pos=&dim= pin a render
+  var q = new URLSearchParams(location.search);
 
   function light() { return document.documentElement.getAttribute("data-theme") === "light"; }
   function theme() {
@@ -65,7 +67,7 @@
     row.setAttribute("aria-label", "The cycle of fourths in " + NAMES[st.key] + " major: choose a chord to see it on the neck");
     L.steps.forEach(function (s, i) {
       var b = document.createElement("button"); b.type = "button";
-      b.innerHTML = "<b></b><span></span>"; b.firstChild.textContent = s.sym.replace(/^([A-G])b/, "$1♭"); b.lastChild.textContent = s.rom;
+      b.innerHTML = "<b></b><span></span>"; b.firstChild.textContent = s.sym.replace(/^([A-G])b/, "$1♭").replace(/^([A-G])#/, "$1♯"); b.lastChild.textContent = s.rom;
       b.addEventListener("click", function () { stop(); st.step = i; draw(); });
       row.appendChild(b);
     });
@@ -73,8 +75,7 @@
   function set(p) { for (var k in p) st[k] = p[k]; if (st.pos >= data.keys[st.key][st.lens].length) st.pos = 0; chords(); draw(); strip(); }
 
   /* the strip: key · lens · window · play · dimmer — small, gray, one line */
-  var bar = document.createElement("div"); bar.className = "neck-strip wrap"; bar.setAttribute("aria-label", "Neck controls");
-  row.parentNode.insertBefore(bar, row);
+  var bar;
   function strip() {
     bar.innerHTML = "";
     var keySel = document.createElement("select"); keySel.setAttribute("aria-label", "Key");
@@ -100,11 +101,16 @@
   function stop() { if (st.play) { clearInterval(st.play); st.play = null; strip(); } }
 
   fetch("/assets/art/neck.json").then(function (r) { return r.json(); }).then(function (d) {
-    data = d; var ks = Object.keys(d.keys), ls = Object.keys(LENS), pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+    data = d;
+    host = document.createElement("div"); host.className = "neck live"; img.parentNode.replaceChild(host, img);
+    bar = document.createElement("div"); bar.className = "neck-strip wrap"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Neck controls");
+    row.parentNode.insertBefore(bar, row); var ks = Object.keys(d.keys), ls = Object.keys(LENS), pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
     st.key = q.get("key") || pick(ks); st.lens = q.get("lens") || pick(ls);
-    st.pos = q.has("pos") ? +q.get("pos") : Math.floor(Math.random() * d.keys[st.key][st.lens].length);
-    if (q.has("dim")) st.dim = +q.get("dim"); if (q.has("step")) st.step = +q.get("step");
+    st.pos = q.has("pos") ? Math.max(0, parseInt(q.get("pos"), 10) || 0) : Math.floor(Math.random() * d.keys[st.key][st.lens].length);
+    if (!d.keys[st.key]) st.key = pick(ks); if (!LENS[st.lens]) st.lens = pick(ls);
+    if (q.has("dim")) st.dim = Math.max(0, Math.min(.6, +q.get("dim") || 0)); if (q.has("step")) st.step = Math.max(0, Math.min(7, +q.get("step") || 0));
     set({});
   });
-  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-theme-toggle]")) setTimeout(draw, 0); });
+  new MutationObserver(function () { if (data) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  var wide = innerWidth < 760; addEventListener("resize", function () { if (data && (innerWidth < 760) !== wide) { wide = !wide; draw(); } });
 })();

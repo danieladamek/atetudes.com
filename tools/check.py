@@ -42,6 +42,7 @@ def main():
         ("voices", ["python3", "hub/tests/voice_render.py"]),   # 261121b: the voices, offline-rendered — the pad holds the barline, no click, the ceiling
         ("urls", ["python3", "tools/check_urls.py"]),                # the URL ledger: no published address disappears
         ("art", ["node", "tools/site_art.mjs", "--check"]),          # the cover art is what the engine derives
+        ("neck", ["node", "tools/neck_demo.mjs", "--check"]),        # the home neck's payload is what the engine derives
         ("search", ["python3", "tools/search_words.py", "--check"]), # search has read every study as it is published now
         ("feeds", ["python3", "tools/feeds.py", "--check"]),         # the feeds, the sitemap and the search index say what the pages say
         ("check_site", ["python3", "tools/check_site.py"]),          # the site: links, CNAME, .nojekyll, deploy records
