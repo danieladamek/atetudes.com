@@ -69,7 +69,16 @@ sentence on the landing page, publishes to staging, sees CI green, and goes live
 
 **Done when** a real study goes from the desk to live with the studies check green and its card looked at.
 
-Search comes later, once the Slog has enough posts.
+## After Hours and search (2026-12-16/17)
+
+Daniel picked the **After Hours** look for the whole site: a black stage, huge white type, and a full-width neck where the
+notes are the only colour. It replaces the gray-and-white chrome of step 2. The home neck relights when a chord in the cycle
+of fourths is chosen; every neck, chord row and cover is drawn by `tools/site_art.mjs` from the engine, with assertions, and
+`--check` fails if a file differs. The share image `site/assets/og.png` is drawn by `tools/og_card.py` from the same art.
+
+**Search** is static. `tools/feeds.py` writes `site/assets/search-index.json` from the pages, adding the words inside each
+app from `tools/search_words.json` (pinned to each study's sha256 by `tools/search_words.py`). `site/assets/site.js` opens it
+on `/` or the magnifier and forgives small typos. No server.
 
 ## Shared code
 

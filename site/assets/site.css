@@ -193,6 +193,8 @@ code { font: .9em ui-monospace, Menlo, monospace; background: var(--panel-up); p
   .row { display: block; padding: 18px; } .row > div { margin-top: 20px; } .row h3 { font-size: 30px; }
   .post { padding-top: 40px; padding-bottom: 56px; font-size: 17px; } .post h2 { font-size: 28px; margin-top: 44px; } .post > .date { margin-bottom: 32px; }
   .post-item { padding: 24px 20px 26px; }
-  .study-bar .note { display: none; } .study-bar h1 { font-size: 17px; } .study-bar .actions { gap: 14px; }
+  .study-bar .wrap { flex-wrap: wrap; row-gap: 6px; padding-bottom: 12px; }
+  .study-bar .note { display: none; } .study-bar h1 { font-size: 19px; flex: 1 1 100%; white-space: normal; overflow: visible; }
+  .study-bar .actions { gap: 18px; }   /* phones: the whole title on its own line, the links under it */
   .find input { font-size: 20px; } .find li a { grid-template-columns: 76px 1fr; gap: 12px; padding: 10px 6px; } .find .thumb { height: 56px; }
 }
