@@ -5677,23 +5677,6 @@ console.log(JSON.stringify(out));
         page.evaluate("() => document.getElementById('mxMini').closest('.board').querySelector('.clpsBtn').click()")
         mixer_shut_for_check = True
 
-    # 261217: THE FOCUS JOURNAL open, with every kind of line written, going into the check — its page is built when it
-    # opens, so a door that never opened it would call its rules orphans (the .clpsd lesson); Done after the sweep
-    journal_for_check = False
-    if door_id == "multetudes":
-        page.click("#psFocus")
-        for box, title in ((b, b.evaluate("e => e.parentElement.textContent")) for b in page.query_selector_all("#fjChoices input")):
-            box.set_checked(title.startswith("On the keys"))
-        page.click("#fjOpen")
-        page.locator("#fj .fj-ed").first.fill("")
-        page.locator("#fj .fj-ed").first.press_sequentially("# A **b** *c* `d` [e](https://example.com)")
-        for line in ("## B♭", "### C", "> quoted", "", "- one", "", "1. one", "", "---"):
-            page.keyboard.press("Enter"); page.keyboard.type(line)
-        kinds = page.evaluate("() => [...document.querySelectorAll('#fj .fj-ln')].map(n => n.dataset.k)")
-        check({"h1", "h2", "h3", "quote", "ul", "ol", "hr", "nil"} <= set(kinds) and page.query_selector("#fj .fj-el #kySvg") is not None,
-              f"{tag} the focus journal did not enter its states for the orphan check: {kinds}")
-        journal_for_check = True
-
     # ---------------- 4. no orphan selector ---------------------------------
     # AFTER HOURS (2026-12-17): html[data-theme="light"] is the reader's choice of theme, not content — the sweep runs in
     # the default (stage) theme, so the light condition is dropped from the probe and the rest of the selector must still
@@ -5711,9 +5694,6 @@ console.log(JSON.stringify(out));
                     orphans.append(sel)
         except Exception:
             orphans.append(sel + "  (unparseable)")
-    if journal_for_check:
-        page.click("#fjDone")
-        check(page.evaluate("() => !document.getElementById('kySvg').closest('#fj') && document.getElementById('fj').hidden"), f"{tag} the focus journal kept a card after Done")
     # 261012b: TWO STATES THAT NEVER COEXIST — a LIT tuning name and an INERT stepper (no named tuning has an inert step:
     # measured over the whole table, standard included). Until 261012b the names row rode the rail's grouped .on rule,
     # which another seg kept matched; on its own board its lit rule needs its own state. The sweep above ran in the
@@ -5730,6 +5710,32 @@ console.log(JSON.stringify(out));
                 if page.query_selector(probe) is not None:
                     released.append(sel)
         orphans = [o for o in orphans if o not in released]
+    # 261217: THE FOCUS JOURNAL's page is built when it opens, over the bench, so its rules are re-probed ONCE with the
+    # journal really open: every kind of line written, a saved note's étude beside the journal's own (so one shows its
+    # picture), the state asserted entered. Only a journal rule that matches THERE is released.
+    if door_id == "multetudes" and any(re.search(r"#fj|\.fj-", o) for o in orphans):
+        page.click("#psFocus")
+        for box, title in ((b, b.evaluate("e => e.parentElement.textContent")) for b in page.query_selector_all("#fjChoices input")):
+            box.set_checked(title.startswith("On the keys"))
+        page.click("#fjOpen")
+        page.locator("#fj .fj-ed").first.fill("")
+        page.locator("#fj .fj-ed").first.press_sequentially("# A **b** *c* `d` [e](https://example.com)")
+        for line in ("## B♭", "### C", "> quoted", "", "- one", "", "1. one", "", "---"):
+            page.keyboard.press("Enter"); page.keyboard.type(line)
+        page.click("#fjAdd")
+        kinds = page.evaluate("() => [...document.querySelectorAll('#fj .fj-ln')].map(n => n.dataset.k)")
+        check({"h1", "h2", "h3", "quote", "ul", "ol", "hr", "nil"} <= set(kinds) and page.query_selector("#fj .fj-el #kySvg") is not None
+              and page.query_selector("#fj .fj-pic svg") is not None,
+              f"{tag} the focus journal did not enter its states for the orphan check: {kinds}")
+        released = []
+        for sel in [o for o in orphans if re.search(r"#fj|\.fj-", o)]:
+            probe = re.sub(r"::?[a-zA-Z-]+(\([^)]*\))?", "", sel.replace('[data-theme="light"]', "")).strip()
+            with absent_ok("a journal orphan re-probed with the journal open; one still absent stays an orphan and fails below"):
+                if page.query_selector(probe) is not None:
+                    released.append(sel)
+        orphans = [o for o in orphans if o not in released]
+        page.click("#fjDone")
+        check(page.evaluate("() => !document.getElementById('kySvg').closest('#fj') && document.getElementById('fj').hidden"), f"{tag} the focus journal kept a card after Done")
     check(not orphans,
           f"{tag} CSS with nothing to match in this door: {orphans}\n"
           f"       a rule that survives its markup is the trace §4.2.1 forbids")

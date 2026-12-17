@@ -6,19 +6,26 @@
  * embedded is a registry (hub/focus-elements.mjs); the étude is the bench's own record, read and restored as a pasted
  * block is. The cards are BORROWED whole and given back; nothing inside one is touched.
  *
+ * SEVERAL ÉTUDES, ONE BENCH (Daniel, 261217: "carry all information including the notepad notes … multiple embedded
+ * instances"). A journal holds its own étude and any number of others: the bench's, added later, and every saved note with
+ * the étude filed beside it (hub/notes-record.mjs). One of them is UP: its cards are the live ones and what is changed
+ * there changes it. The others show a picture of their cards, drawn by the same boards a moment before, and a Play that
+ * brings them up. One clock, one étude sounding. "Practice log" in the Save menu files them all back into a notepad.
+ *
  * WHERE IT IS KEPT: two files, both the player's — the page (this app's own single file, with the journal in it: it opens
  * offline and plays) and a Markdown note (the words and the étude block). On the bench a draft is also kept in this
  * browser under the door's key, a cache and never a transport (charter §8). In a saved page there is no draft: the file
  * is the journal, and leaving with unsaved words asks first. Nothing is sent anywhere (§5, §6). */
 import { etudeRecord } from "../etude-record.mjs";
-import { listen } from "../bus.mjs";
+import { notesOf } from "../notes-record.mjs";
+import { listen, announce, PLAY, CLOCK, CLOCK_STATE, STEP_CHANGED } from "../bus.mjs";
 import { FOCUS } from "../focus-request.mjs";
 import { FOCUS_ELEMENTS, elementOf } from "../focus-elements.mjs";
 import { mountProse } from "../prose-editor.mjs";
 import { STAGE } from "../stage.mjs";
-import { checkEtude, etudeBlockBody, ETUDE_V } from "../../engine/etude-block.mjs";
+import { checkEtude, etudeBlockBody, readEtudeBlock, ETUDE_V } from "../../engine/etude-block.mjs";
 import { prose } from "../../engine/etude-prose.mjs";
-import { newJournal, readJournal, etudeOfJournal, insertSection, moveSection, removeSection, toMarkdown, toPage, fileName, PAGE_DATA_ID } from "../../engine/focus-journal.mjs";
+import { newJournal, readJournal, etudeOfJournal, bodyOf, etudesIn, addNote, tidy, insertSection, moveSection, removeSection, toMarkdown, toPage, fileName, PAGE_DATA_ID } from "../../engine/focus-journal.mjs";
 
 /* THE PAGE AS IT LOADED, read before any module mounts: what a saved journal is made from. The journal a saved page
  * carries is taken out first, so a page saved again holds one journal, never two. */
@@ -44,15 +51,16 @@ export const focusJournal = {
   requires: { surface: "multetudes" },
   mount_point: "hidden",
   order: 95,
-  controls: ["fjContinue", "fjOpen", "fjCancel", "fjToc", "fjAdd", "fjTitle", "fjLook", "fjFace", "fjSize", "fjTheme", "fjFull", "fjSave", "fjHtml", "fjMd", "fjDone"],
+  controls: ["fjContinue", "fjJoin", "fjAll", "fjOpen", "fjCancel", "fjLog", "fjToc", "fjAdd", "fjTitle", "fjLook", "fjFace", "fjSize", "fjTheme", "fjFull", "fjSave", "fjHtml", "fjMd", "fjDone"],
 
   markup: `
   <div class="fj-veil" id="fjPick" role="dialog" aria-modal="true" aria-labelledby="fjPickHead" hidden><div class="fj-ask">
     <p class="fj-big" id="fjPickHead">Open a journal page with</p>
     <div id="fjChoices"></div>
-    <p class="fj-small">The page starts with a paragraph describing this étude. You can add or remove cards later.</p>
+    <div id="fjNotes"><label class="fj-choice fj-all"><input type="checkbox" id="fjAll" data-control="fjAll" checked><span>From the notepad</span><span class="fj-small" id="fjNotesSay"></span></label><div class="fj-notes" id="fjNoteList"></div></div>
+    <p class="fj-small">The page starts with a paragraph describing this étude. You can add or remove anything later.</p>
     <div class="fj-row"><button class="fj-main" id="fjOpen" data-control="fjOpen">Open the journal</button><button id="fjCancel" data-control="fjCancel">Cancel</button></div>
-    <div class="fj-last" id="fjLast"><button id="fjContinue" data-control="fjContinue">Continue</button><span class="fj-small" id="fjLastNote"></span></div>
+    <div class="fj-last" id="fjLast"><span class="fj-small" id="fjLastNote"></span><span class="fj-row"><button id="fjContinue" data-control="fjContinue">Continue it</button><button id="fjJoin" data-control="fjJoin">Add this étude to it</button></span></div>
   </div></div>
   <div id="fj" role="region" aria-label="Focus journal" hidden>
     <div class="fj-bar">
@@ -67,7 +75,8 @@ export const focusJournal = {
       <button id="fjFull" data-control="fjFull">Full screen</button>
       <span class="fj-wrap"><button class="fj-main" id="fjSave" data-control="fjSave" aria-expanded="false" aria-controls="fjSavePop">Save ▾</button><span class="fj-pop fj-right" id="fjSavePop" hidden>
         <button id="fjHtml" data-control="fjHtml"><b>Web page</b><span class="fj-small">Opens in any browser, offline, with your words and the étude playing. About 1 MB</span></button>
-        <button id="fjMd" data-control="fjMd"><b>Markdown note</b><span class="fj-small">For Obsidian: your words and the étude, which RiffRaft plays. The other cards stay behind</span></button></span></span>
+        <button id="fjMd" data-control="fjMd"><b>Markdown note</b><span class="fj-small">For Obsidian: your words and the étude, which RiffRaft plays. The cards stay behind</span></button>
+        <button id="fjLog" data-control="fjLog"><b>Practice log</b><span class="fj-small">Files every étude here, with its words, in this browser’s notepad</span></button></span></span>
       <button id="fjDone" data-control="fjDone">Done</button>
     </div>
     <div class="fj-body"><nav class="fj-list" id="fjList" aria-label="Sections"></nav><div class="fj-page" id="fjPage" tabindex="-1"></div></div>
@@ -86,9 +95,11 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
 .fj-choice{display:flex;gap:9px;align-items:baseline;font-size:14px;margin:0;padding:6px 0;color:var(--fj-ink);cursor:pointer}
 .fj-choice .fj-small{margin:0}
 .fj-row{display:flex;gap:8px}
-.fj-last{border-top:1px solid var(--fj-line);margin-top:16px;padding-top:14px;gap:10px;align-items:center}
+.fj-last{border-top:1px solid var(--fj-line);margin-top:16px;padding-top:14px;gap:10px;flex-direction:column}
 .fj-last:not([hidden]){display:flex}
 .fj-last .fj-small{margin:0}
+.fj-all{border-top:1px solid var(--fj-line);margin-top:6px;padding-top:12px}
+.fj-notes{max-height:190px;overflow:auto;padding-left:22px}
 .fj-ask button,.fj-bar button,.fj-foot button,.fj-head button{font:inherit;color:inherit;border:0;background:none;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
 .fj-ask button{border:1px solid var(--fj-line);flex:none}
 .fj-ask button:hover,.fj-bar button:hover,.fj-foot button:hover,.fj-head button:hover{background:var(--fj-wash)}
@@ -110,6 +121,10 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
 .fj-page{flex:1;min-width:0;overflow:auto;padding:36px 24px 45vh;outline:0}
 .fj-col{max-width:690px;margin:0 auto}
 .fj-el{max-width:980px;margin:12px auto 16px}
+.fj-pic{display:block;width:100%;min-height:72px;font:inherit;text-align:left;color:var(--fj-ink);background:var(--card);border:1px solid var(--fj-line);border-radius:12px;padding:12px;cursor:pointer}
+.fj-pic:hover{border-color:var(--fj-soft)}
+.fj-pic svg{display:block;width:100%;height:auto}
+.fj-pic .fj-go{display:table;margin:0 0 8px auto;background:var(--ink);color:var(--onink,#fff);border-radius:6px;padding:6px 10px}
 .fj-sec+.fj-sec{margin-top:52px}
 .fj-head{display:flex;align-items:center;gap:2px;color:var(--fj-soft);font-weight:600;min-height:28px}
 .fj-head span{margin-right:auto}
@@ -165,7 +180,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     const keep = () => {
       timer = 0;
       if (!j || inFile) return;
-      if (store.set(KEY, j)) { if (!undone) say("Draft kept in this browser. Save makes a file you can move."); }
+      if (store.set(KEY, tidy(j))) { if (!undone) say("Draft kept in this browser. Save makes a file you can move."); }
       else say("This browser is not keeping a draft: use Save before you leave.");
     };
     const touched = () => { dirty = true; if (inFile) { if (!undone) say("Changed since it was saved: Save writes a new file."); return; } if (!timer) timer = win.setTimeout(keep, 400); };
@@ -173,30 +188,98 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     win.addEventListener("pagehide", flush);
     win.addEventListener("beforeunload", (e) => { if (dirty && inFile) { e.preventDefault(); e.returnValue = ""; } });
 
-    /* ---- the étude, both ways ---- */
-    const paragraph = () => { try { return prose(record.snapshot()); } catch { return null; } };
+    /* ---- the études: which one is up, both ways ---- */
+    let on = null, asIs = "";      // the étude on the bench (null: the journal's own), and its body as the bench first said it
+    let running = false;
+    listen(d, CLOCK_STATE, (m) => { if (m) running = !!m.running; });
+    const ofSec = (s) => s.of || null;
+    const first = (id) => j.sections.find((s) => ofSec(s) === id);
+    const paragraph = (id = null) => { try { return prose(readEtudeBlock(bodyOf(j, id)).snapshot); } catch { return null; } };
     const follow = () => {
       if (!j || root.hidden) return;
+      if (due) { win.clearTimeout(due); due = 0; }
       const body = etudeBlockBody(record.snapshot(), env);
-      const moved = body !== j.etude; j.etude = body;
+      if (body === asIs) return;   // brought up and not changed: an old entry keeps exactly what it said
+      asIs = body;
+      if (on === null) j.etude = body; else j.etudes.find((e) => e.id === on).etude = body;
       const next = paragraph(), s = j.sections.find((x) => x.id === "s1"), at = live.get("s1");
       if (s && at && next && next !== j.prose && s.text === j.prose) { j.prose = next; at.editor.set(next); }   // still the page's own words: it keeps up
-      paintSource();
-      if (moved) touched();
+      paintSource(); touched();
     };
     let due = 0;
     record.onChange(() => { if (j && !root.hidden && !due) due = win.setTimeout(() => { due = 0; follow(); }, 120); });
-    const bringEtude = () => {
-      const r = etudeOfJournal(j), bad = [...r.flagged.map((f) => ({ key: f.key || `line ${f.n}`, reason: f.reason })), ...checkEtude(r.snapshot)];
-      if (r.app && r.app !== ctx.door.id) return `this étude was written by ${r.app}, so the bench keeps its own`;
-      const snap = { ...r.snapshot };
-      for (const b of bad) delete snap[b.key];
-      record.restore(snap);
-      return bad.length ? `skipped ${bad.map((b) => `${b.key} (${b.reason})`).join("; ")}` : "";
+    /** put an étude on the bench → what could not be used, in words */
+    const bring = (id) => {
+      const r = etudeOfJournal(j, id), bad = [...r.flagged.map((f) => ({ key: f.key || `line ${f.n}`, reason: f.reason })), ...checkEtude(r.snapshot)];
+      let note = "";
+      if (r.app && r.app !== ctx.door.id) note = `this étude was written by ${r.app}, so the bench keeps its own`;
+      else {
+        const snap = { ...r.snapshot };
+        for (const b of bad) delete snap[b.key];
+        if (running) announce(d, CLOCK, { run: false });
+        record.restore(snap);
+        announce(d, STEP_CHANGED, { index: 0, request: true });
+        if (bad.length) note = `skipped ${bad.map((b) => `${b.key} (${b.reason})`).join("; ")}`;
+      }
+      on = id; asIs = etudeBlockBody(record.snapshot(), env);
+      return note;
+    };
+    /* A PICTURE of a board: the drawing it has just made, its painted styles written in, and nothing live in it */
+    const PAINT = ["fill", "stroke", "stroke-width", "stroke-dasharray", "opacity", "fill-opacity", "stroke-opacity", "font-size", "font-weight", "font-family", "text-anchor", "dominant-baseline", "display", "visibility"];
+    const photograph = (id) => {
+      const from = byId(id), to = from.cloneNode(true), a = [from, ...from.querySelectorAll("*")], b = [to, ...to.querySelectorAll("*")];
+      a.forEach((n, i) => {
+        const cs = win.getComputedStyle(n), keep = ["viewBox", "xmlns", "transform", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "width", "height", "d", "points", "dx", "dy"];
+        for (const at of [...b[i].attributes]) if (!keep.includes(at.name)) b[i].removeAttribute(at.name);
+        for (const p of PAINT) b[i].style.setProperty(p, cs.getPropertyValue(p));
+      });
+      to.setAttribute("aria-hidden", "true"); to.removeAttribute("width"); to.removeAttribute("height");
+      return to;
+    };
+    const pictures = new Map();    // section id → its drawing, while another étude is up
+    const putAway = (s) => {
+      const at = live.get(s.id), kind = s.element && elementOf(s.element.type);
+      if (!at || !at.giveBack) return;
+      if (kind.picture && !root.hidden) pictures.set(s.id, photograph(kind.picture));
+      at.giveBack(); at.giveBack = null;
+    };
+    /* EVERY SEAT FILLED: the live card where its étude is up (once), the picture and its Play everywhere else */
+    const seat = () => {
+      const used = new Set(), want = [];
+      for (const s of j.sections) {
+        const kind = s.element && elementOf(s.element.type);
+        if (!kind) continue;
+        const yes = (kind.shared || ofSec(s) === on) && !used.has(s.element.type);
+        if (yes) used.add(s.element.type); else putAway(s);
+        want.push([s, kind, yes]);
+      }
+      for (const [s, kind, yes] of want) {
+        const at = live.get(s.id);
+        if (yes) { if (!at.giveBack) { at.seat.textContent = ""; at.giveBack = kind.mount(ctx, at.seat, s.element); } continue; }
+        const name = ofSec(s) ? j.etudes.find((e) => e.id === s.of).title : j.title, pic = el("button", "fj-pic"), img = pictures.get(s.id);
+        pic.type = "button"; pic.setAttribute("aria-label", `Play ${name || "this étude"}`);
+        pic.append(el("span", "fj-go", "▶ Play this étude"), img || el("span", "fj-small", `${kind.title} shows this étude while it is up.`));
+        pic.addEventListener("click", () => { const note = raise(ofSec(s)); announce(d, PLAY, { run: true }); if (note) say(note); });
+        at.seat.textContent = ""; at.seat.append(pic);
+      }
+    };
+    const raise = (id) => {   // bring one up: the page stays where the reader's eye is
+      follow();
+      for (const s of j.sections) putAway(s);
+      const note = bring(id);
+      seat(); settle(); return note;
+    };
+    /* each of the others is brought up once, so that its picture is drawn by the boards themselves */
+    const tour = (end) => {
+      const ids = etudesIn(j).map((e) => e.id).filter((id) => id !== end);
+      let note = "";
+      for (const id of [...ids, end]) { const n = raise(id); if (id === end) note = n; }
+      return note;
     };
 
     /* ---- the page ---- */
     const paintSource = () => {
+      for (const s of j.sections) { const at = live.get(s.id); if (at && at.about) at.about.textContent = first(ofSec(s)) === s ? paragraph(s.of) || "" : ""; }
       const at = live.get("s1"), s = j.sections.find((x) => x.id === "s1");
       if (!at || !at.source) return;
       const same = s.text === paragraph();
@@ -211,11 +294,10 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       head.append(num, btn("↑", () => shift(s.id, -1), "Move this section up"), btn("↓", () => shift(s.id, 1), "Move this section down"), btn("Remove", () => drop(s.id), "Remove this section"));
       top.append(head, name); node.append(top);
       const at = { node, num, giveBack: null, source: null };
+      if (s.of) { at.about = el("p", "fj-small"); top.append(at.about); }   // what the étude is, said from its settings
       if (s.element) {
-        const seat = el("div", "fj-el"), kind = elementOf(s.element.type);
-        node.append(seat);
-        at.giveBack = kind ? kind.mount(ctx, seat, s.element) : null;
-        if (!at.giveBack) seat.append(el("p", "fj-small", `This page cannot show “${s.element.type}”. It stays in the journal.`));
+        at.seat = el("div", "fj-el"); node.append(at.seat);
+        if (!elementOf(s.element.type)) at.seat.append(el("p", "fj-small", `This page cannot show “${s.element.type}”. It stays in the journal.`));
       }
       node.append(under);
       at.editor = mountProse(under, { text: s.text, label: s.title || "Section", placeholder: "Write here…",
@@ -233,7 +315,8 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     const paintPage = () => {   // a section that stays is moved, never rebuilt: its words keep their cursor and their undo
       for (const id of [...live.keys()]) if (!j.sections.some((s) => s.id === id)) close(id);
       j.sections.forEach((s, i) => { const at = live.get(s.id) || build(s); at.num.textContent = String(i + 1); if (page.childNodes[i] !== at.node) page.insertBefore(at.node, page.childNodes[i] || null); });
-      paintList(); paintAdd(); paintSource(); settle();
+      if (on !== null && !j.sections.some((s) => s.of === on)) raise(null); else { seat(); settle(); }
+      paintList(); paintSource();
     };
     const paintList = () => {
       list.textContent = "";
@@ -260,16 +343,55 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     /* ADD: every element not already here, and plain writing. Elements built in the journal will be offered here too. */
     const paintAdd = () => {
       const pop = byId("fjAddPop"); pop.textContent = "";
-      const add = (title, element) => { pops(); const s = insertSection(j, { title, element, after: here }); paintPage(); const at = live.get(s.id); at.node.scrollIntoView({ block: "start" }); if (!element) at.node.querySelector("input").focus(); touched(); };
+      const at = j.sections.find((s) => s.id === here), of = at && at.of;   // a card joins the étude it is added beside
+      const done = (s) => { paintPage(); const x = live.get(s.id); x.node.scrollIntoView({ block: "start" }); touched(); return x; };
+      const add = (title, element) => { pops(); const x = done(insertSection(j, { title, element, after: here, of: element && !elementOf(element.type).shared ? of : undefined })); if (!element) x.node.querySelector("input").focus(); };
       const item = (title, hint, act) => { const b = btn("", act); b.append(el("b", "", title), el("span", "fj-small", hint)); pop.append(b); };
       item("Writing", "an empty section", () => add("", null));
-      for (const e of FOCUS_ELEMENTS) if (!j.sections.some((s) => s.element && s.element.type === e.type)) item(e.title, e.hint, () => add(e.title, { type: e.type }));
+      for (const e of FOCUS_ELEMENTS) if (!j.sections.some((s) => s.element && s.element.type === e.type && (e.shared || ofSec(s) === (of || null)))) item(e.title, e.hint, () => add(e.title, { type: e.type }));
+      for (const n of notes().filter((x) => !has(x))) item(n.title, n.hint, () => { pops(); const s = addNote(j, { ...n, after: here }); const x = done(s); if (s.of) raise(s.of); x.node.scrollIntoView({ block: "start" }); });
     };
+
+    /* ---- the notepad ---- */
+    const named = (c) => `${pretty(c.key || "")} ${{ major: "major", harm: "harmonic minor", mel: "melodic minor" }[c.scale] || ""} étude`.trim();
+    /** what the notepad holds, as notes a journal can take: what is typed now, then every saved entry */
+    const notes = () => {
+      const api = notesOf(d); if (!api) return [];
+      const { title, pad, entries } = api.read(), plain = / journal — \d{4}-\d\d-\d\d$/;   // the notepad's own default name says nothing
+      const out = pad.trim() ? [{ title: title && !plain.test(title) ? title : "Notepad", text: pad.trim(), from: "pad", hint: "what is typed there now" }] : [];
+      for (const e of entries) {
+        const p = e.payload, mine = p && p.app === ctx.door.id && p.data && typeof p.data === "object";
+        let etude = null; if (mine) try { etude = etudeBlockBody(p.data, { app: p.app, v: p.v || ETUDE_V }); } catch { /* its words still come */ }
+        const day = e.savedAt ? new Date(e.savedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "";
+        const own = e.heading && !plain.test(e.heading);
+        out.push({ title: own ? e.heading : [etude ? named(p.data) : "Note", day].filter(Boolean).join(", "), text: e.text.trim(), from: e.id, etude,
+          hint: [own && etude ? named(p.data) : "", etude ? "with its étude" : "words only", own ? day : ""].filter(Boolean).join(" · ") });
+      }
+      return out;
+    };
+    const has = (n, k = j) => k.sections.some((s) => s.from === n.from && (n.from !== "pad" || s.text === n.text));
+    const mark = (s) => { let h = 5381; for (const c of s) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+    byId("fjLog").addEventListener("click", () => {
+      pops(); follow();
+      const api = notesOf(d), had = new Map(api.read().entries.map((e) => [e.id, e]));
+      const entry = (heading, secs, body, from) => {
+        const text = secs.map((s, i) => [i ? `**${s.title}**` : "", s.text.trim()].filter((x, k) => x && s.text.trim()).join("\n\n")).filter(Boolean).join("\n\n");
+        const was = from && had.get(from);
+        if (was && was.text.trim() === text) return null;   // already there, word for word
+        const r = body && readEtudeBlock(body);
+        return { id: from && !was ? from : `focus-${j.id}-${mark(heading + text + body)}`, savedAt: new Date().toISOString(), heading, text,
+          payload: r ? { app: r.app || ctx.door.id, v: r.v || ETUDE_V, data: r.snapshot } : null };
+      };
+      const all = etudesIn(j).map((e) => entry(e.title || "Journal", e.sections.filter((s) => !s.from || e.id), e.etude, e.id && (e.sections.find((s) => s.from) || {}).from));
+      for (const s of j.sections) if (s.from && !s.of) all.push(entry(s.title, [s], null, s.from === "pad" ? null : s.from));
+      const { added, refused } = api.file(all.filter(Boolean));
+      say([`Filed ${added} new note${added === 1 ? "" : "s"} in the Practice log.`, ...refused.map((x) => `“${x.heading}” was not filed: ${x.reason}.`)].join(" "));
+    });
 
     /* ---- the bar ---- */
     const POPS = [["fjAdd", "fjAddPop"], ["fjLook", "fjLookPop"], ["fjSave", "fjSavePop"]];
     const pops = (open = null) => { for (const [b, p] of POPS) { const on = p === open && byId(p).hidden; byId(p).hidden = !on; byId(b).setAttribute("aria-expanded", String(on)); } };
-    for (const [b, p] of POPS) byId(b).addEventListener("click", () => pops(p));
+    for (const [b, p] of POPS) byId(b).addEventListener("click", () => { if (b === "fjAdd") paintAdd(); pops(p); });
     d.addEventListener("pointerdown", (e) => { if (!root.hidden && !e.target.closest(".fj-wrap")) pops(); });
     d.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
@@ -296,7 +418,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     /* COLOURS: the page's one theme, by its own button (theme-switch), which the journal covers while it is open */
     const theme = () => (d.documentElement.getAttribute("data-theme") === "light" ? "light" : "stage");
     byId("fjLook").addEventListener("click", () => { byId("fjTheme").value = theme(); });
-    byId("fjTheme").addEventListener("change", (e) => { if (e.target.value !== theme()) byId("themeBtn").click(); });
+    byId("fjTheme").addEventListener("change", (e) => { if (e.target.value !== theme()) { byId("themeBtn").click(); if (j.etudes.length) tour(on); } });   // the pictures are drawn again in the new colours
     if (!d.documentElement.requestFullscreen) byId("fjFull").hidden = true;
     byId("fjFull").addEventListener("click", () => { const p = d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => say("This browser would not go full screen.")); });
 
@@ -313,14 +435,21 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
 
     /* ---- open and close ---- */
     const bench = d.querySelector(".wrap");
-    const show = () => {
+    const show = (end = null) => {
       ask(false); opener = d.activeElement;
       root.hidden = false; bench.inert = true; d.body.style.overflow = "hidden";
       byId("fjTitle").value = j.title;
       if (win.innerWidth <= 820) toc(false);
-      paintPage(); page.scrollTop = 0; current(j.sections[0].id); page.focus();
+      pictures.clear(); paintPage();
+      const note = tour(end), top = end && first(end);
+      page.scrollTop = 0; current(top ? top.id : j.sections[0].id); page.focus();
+      if (top) live.get(top.id).node.scrollIntoView({ block: "start" });
+      if (note) { say(note); return; }
+      const fresh = inFile ? [] : notes().filter((n) => !has(n) && !(j.seen || []).includes(n.from));
+      if (fresh.length) { say(`Your notepad has ${fresh.length} note${fresh.length === 1 ? "" : "s"} this journal does not. Add puts ${fresh.length === 1 ? "it" : "them"} here.`); saw(); return; }
       say(inFile ? "This page is your journal. Save writes a new copy with your changes." : "Your words stay on this computer. Save makes a file you can move.");
     };
+    const saw = () => { j.seen = [...new Set([...(j.seen || []), ...notes().map((n) => n.from).filter((x) => x !== "pad")])]; };
     const leave = () => {
       follow(); flush(); pops();
       for (const id of [...live.keys()]) close(id);
@@ -336,9 +465,22 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       if (!on) { byId("psFocus").focus(); return; }
       const last = draft();
       byId("fjLast").hidden = !last;
-      if (last) byId("fjLastNote").textContent = `“${last.title || "Journal"}”, where you left it, with its own étude. Opening a new one replaces it.`;
+      if (last) byId("fjLastNote").textContent = `“${last.title || "Journal"}” is your last journal. Opening a new one replaces it here; files you saved stay as they are.`;
+      paintNotes();
       byId("fjOpen").focus();
     };
+    let offered = [];
+    const paintNotes = () => {
+      const ul = byId("fjNoteList"), all = byId("fjAll"); ul.textContent = "";
+      offered = notes().map((n) => {
+        const lab = el("label", "fj-choice"), box = el("input"); box.type = "checkbox"; box.checked = true;
+        box.addEventListener("change", tally); lab.append(box, el("span", "", n.title), el("span", "fj-small", n.hint)); ul.append(lab);
+        return [n, box];
+      });
+      byId("fjNotes").hidden = !offered.length; all.checked = true; tally();
+    };
+    const tally = () => { const n = offered.filter(([, b]) => b.checked).length, all = byId("fjAll"); all.checked = n > 0; all.indeterminate = n > 0 && n < offered.length; byId("fjNotesSay").textContent = `${n} of ${offered.length} come along`; };
+    byId("fjAll").addEventListener("change", (e) => { for (const [, b] of offered) b.checked = e.target.checked; tally(); });
     const boxes = FOCUS_ELEMENTS.map((e) => {
       const lab = el("label", "fj-choice"), box = el("input"); box.type = "checkbox"; box.checked = !!e.chosen;
       lab.append(box, el("span", "", e.title), el("span", "fj-small", e.hint)); byId("fjChoices").append(lab);
@@ -348,19 +490,29 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     byId("fjCancel").addEventListener("click", () => ask(false));
     pick.addEventListener("pointerdown", (e) => { if (e.target === pick) ask(false); });
     byId("fjOpen").addEventListener("click", () => {
-      const snapshot = record.snapshot(), words = paragraph() || "";
-      const named = `${pretty(snapshot.key || "")} ${{ major: "major", harm: "harmonic minor", mel: "melodic minor" }[snapshot.scale] || ""} étude`.trim();
-      j = newJournal({ id: Date.now().toString(36), title: named, snapshot, envelope: env, prose: words, elements: boxes.filter(([, b]) => b.checked).map(([e]) => e) });
+      const snapshot = record.snapshot(); let words = ""; try { words = prose(snapshot); } catch { /* an étude with nothing to say yet */ }
+      j = newJournal({ id: Date.now().toString(36), title: named(snapshot), snapshot, envelope: env, prose: words, elements: chosen(),
+        notes: offered.filter(([, b]) => b.checked).map(([n]) => n) });
+      saw(); on = null; asIs = j.etude;
       show(); dirty = true; if (!inFile) keep();
     });
-    byId("fjContinue").addEventListener("click", () => { j = draft(); const note = bringEtude(); show(); if (note) say(note); });
+    const chosen = () => boxes.filter(([, b]) => b.checked).map(([e]) => e);
+    byId("fjJoin").addEventListener("click", () => {   // the étude on the bench joins the last journal, with the cards and the notes ticked above
+      const snapshot = record.snapshot(), etude = etudeBlockBody(snapshot, env), cards = chosen().filter((e) => !e.shared);
+      j = draft();
+      for (const [n, b] of offered) if (b.checked && !has(n)) addNote(j, n);
+      const s = addNote(j, { title: named(snapshot), etude, element: cards.length ? { type: cards[0].type } : null });
+      let after = s.id; for (const e of cards.slice(1)) after = insertSection(j, { title: e.title, element: { type: e.type }, of: s.of, after }).id;
+      saw(); bring(null); show(s.of); touched();
+    });
+    byId("fjContinue").addEventListener("click", () => { j = draft(); bring(null); show(); });
 
     /* A SAVED PAGE OPENS ON ITS JOURNAL, once every module has mounted and the clock has said what it is */
     if (PAGE.data != null) win.queueMicrotask(() => {
       let r; try { r = readJournal(JSON.parse(PAGE.data)); } catch { r = { reason: "this journal cannot be read: the file is damaged" }; }
       if (r.reason) { byId("psBlockMsg").textContent = `${r.reason}; the bench opened as usual`; return; }
       j = r.journal; inFile = true; d.title = j.title || d.title;
-      const note = bringEtude(); show(); dirty = false; if (note) say(note);
+      bring(null); show(); dirty = false;
     });
   },
 };

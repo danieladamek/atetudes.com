@@ -29,6 +29,7 @@ hub/
 ├── focus-elements.mjs  WHAT A FOCUS JOURNAL CAN EMBED (261217): one entry per element, the only list. A new
 │                       element is a new entry; a journal keeps the entries a build does not know
 ├── prose-editor.mjs    Markdown formatted as it is typed, for the focus journal
+├── notes-record.mjs    what the notepad offers another card: read it, or file entries in its log
 ├── focus-request.mjs   the one message that opens it
 ├── modules/            contributions: { id, requires, controls, markup, styles, mount }
 │   ├── metronome-card.mjs   the family constant — requires {}, every door reaches it

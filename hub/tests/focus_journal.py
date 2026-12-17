@@ -9,6 +9,8 @@
   6. the note is the words and the étude block, read back by the engine's reader
   7. typed changes travel in both files (they are the player's own files) — and nothing is ever requested
   8. at 390 px nothing is wider than the screen
+  9. several études and the notepad: every saved note comes with its étude, each with its own neck; playing one brings it
+     up and changes only it; the saved page holds them all, offline, and files them back into an empty notepad
 
 Prints its assertion count; exits 1 on any failure. --shots DIR keeps pictures."""
 import json, re, subprocess, sys, tempfile
@@ -184,6 +186,8 @@ def run():
         c.click("#psFocus"); c.click("#fjOpen"); c.wait_for_timeout(300)
         check("changes of your own" in c.locator("#fj .fj-ed").nth(0).inner_text() and "custom: Cm7 F7 Bbmaj7" in save(c, "#fjMd", tmp).read_text(), "7. typed changes are the player's own, in their own file")
         c.close()
+        # ---- 9
+        several(b, dirt, tmp)
         # ---- 8
         m = page_of(b, URL, dirt, 390, 844)
         m.click("#psFocus"); shot(m, "6-phone-picker"); m.click("#fjOpen"); m.wait_for_timeout(400)
@@ -193,6 +197,63 @@ def run():
         m.click("#fjSave"); r = m.locator("#fjSavePop").bounding_box(); check(r["x"] >= 0 and r["x"] + r["width"] <= 390, f"8. the Save menu leaves the screen: {r}")
         b.close()
     check(not dirt, f"console, page errors or requests: {dirt[:5]}")
+
+
+def several(b, dirt, tmp):
+    log = lambda q: q.evaluate("() => (JSON.parse(localStorage.getItem('multetudes.v1.log') || '{}').entries || [])")
+    body = lambda j, i: j["etude"] if i is None else next(e["etude"] for e in j["etudes"] if e["id"] == i)
+    key = lambda j, i: re.search(r"^key: (.*)$", body(j, i), re.M).group(1).strip('"')
+    pg = page_of(b, URL, dirt)
+    for k, t in (("C", "the C one"), ("F", "the F one")):
+        pg.select_option("#hcKey", k)
+        pg.fill("#journalIn", t); pg.click("#saveEntry")
+    pg.fill("#npTitle", "Warm-up"); pg.fill("#journalIn", "with a name"); pg.select_option("#hcKey", "G"); pg.click("#saveEntry")
+    pg.fill("#journalIn", "still typing this"); pg.select_option("#hcKey", "Bb"); pg.wait_for_timeout(150)
+    pg.click("#psFocus"); names = pg.locator("#fjNoteList label").all_inner_texts()
+    check(len(names) == 4 and "Notepad" in names[0] and "C major" in names[1] and "Warm-up" in names[3] and pg.locator("#fjNoteList input:checked").count() == 4, f"9. the picker offers every note, ticked: {names}")
+    axe(pg, "#fjPick", "9. the picker with notes"); shot(pg, "9-picker-notes")
+    pg.click("#fjOpen"); pg.wait_for_timeout(500); j = journal_after(pg)
+    texts = [s["text"] for s in j["sections"]][3:]
+    check(texts == ["still typing this", "the C one", "the F one", "with a name"], f"9. every note is here: {texts}")
+    check([key(j, i) for i in (None, "e1", "e2", "e3")] == ["Bb", "C", "F", "G"], "9. each with its own étude")
+    pics = pg.locator("#fj .fj-pic"); check(pics.count() == 3 and pg.locator("#fj .fj-pic svg").count() == 3, f"9. a picture for each étude that is not up: {pics.count()}")
+    check(pg.evaluate("() => document.querySelectorAll('#fieldSvg').length === 1 && !document.querySelector('#fj .fj-pic [id]')"), "9. pictures carry no ids")
+    drawn = [pics.nth(i).locator("svg").inner_html() for i in range(3)]
+    check(len(set(drawn)) == 3 and all(len(x) > 5000 for x in drawn), "9. the pictures are of three different études")
+    axe(pg, "#fj", "9. the page with pictures"); pics.nth(1).scroll_into_view_if_needed(); shot(pg, "10-several")
+    pics.nth(1).click(); pg.wait_for_timeout(700)
+    sec = pg.locator("#fj .fj-sec", has=pg.locator("#fieldSvg"))
+    check(sec.locator(".fj-h").input_value().startswith("F major") and pg.input_value("#hcKey") == "F" and pg.inner_text("#metroBtn") == "Stop", f"9. playing F brings it up, and it plays: {sec.locator('.fj-h').input_value()!r} {pg.input_value('#hcKey')}")
+    check(pics.count() == 4 and pg.locator("#fj #stSvg").count() == 0, f"9. the journal's own neck and staff are pictures meanwhile: {pics.count()}")
+    shot(pg, "11-raised"); pg.locator("#fj .fj-el .board button", has_text="⏹").first.click()
+    pg.locator("#fj #fdBpm" if pg.locator("#fj #fdBpm").count() else "#fj .board input[type=number]").first.fill("99"); pg.keyboard.press("Tab"); pg.wait_for_timeout(400)
+    k = journal_after(pg)
+    check("bpm: 99" in body(k, "e2") and all(body(k, i) == body(j, i) for i in (None, "e1", "e3")), "9. a change there changes that étude and no other")
+    check("This étude moves" in pg.locator("#fj .fj-ed").nth(0).inner_text() and "120 beats" in pg.locator("#fj .fj-ed").nth(0).inner_text(), "9. the first paragraph stays the journal's own étude")
+    sec.locator(".fj-ed").click(); pg.click("#fjAdd"); check("End to end" in pg.locator("#fjAddPop button b").all_inner_texts(), "9. Add offers F its own staff")
+    pg.locator("#fjAddPop button", has_text="End to end").click(); pg.wait_for_timeout(300)
+    check(pg.locator("#fj #stSvg").count() == 1 and state(pg)[6]["of"] == "e2", f"9. and it is F's: {state(pg)[6]}")
+    html = save(pg, "#fjHtml", tmp); md = save(pg, "#fjMd", tmp).read_text(); k = journal_after(pg)
+    check(md.count("```etude\n") == 4 and all(t in md for t in texts), "9. the note holds four études and every note's words")
+    pg.click("#fjDone"); pg.wait_for_timeout(200); check(pg.evaluate("() => !!document.querySelector('#boards #fieldSvg') && !!document.querySelector('#boards #stSvg')"), "9. Done gives the cards back")
+    # another étude off the bench, and a note saved since
+    pg.select_option("#hcKey", "D"); pg.fill("#journalIn", "the late one"); pg.click("#saveEntry"); pg.wait_for_timeout(100)
+    pg.click("#psFocus"); pg.evaluate("() => document.querySelectorAll('#fjNoteList input').forEach(i => i.checked && i.click())"); pg.click("#fjJoin"); pg.wait_for_timeout(500)
+    k = journal_after(pg)
+    check(len(k["etudes"]) == 4 and key(k, "e4") == "D" and key(k, None) == "Bb" and pg.input_value("#hcKey") == "D", f"9. the bench's étude joins, and is the one up: {[key(k, e['id']) for e in k['etudes']]}")
+    pg.click("#fjDone"); pg.fill("#journalIn", "later still"); pg.click("#saveEntry"); pg.click("#psFocus"); pg.click("#fjContinue"); pg.wait_for_timeout(400)
+    check("1 note" in pg.inner_text("#fjSay"), f"9. a note saved since is mentioned: {pg.inner_text('#fjSay')!r}")
+    pg.click("#fjAdd"); pg.locator("#fjAddPop button").last.click(); pg.wait_for_timeout(300); check("later still" in [s["text"] for s in state(pg)], "9. and Add puts it here")
+    pg.close()
+    # the shared page, on a computer that has never seen the notepad
+    f = page_of(b, html.as_uri(), dirt)
+    check(len(log(f)) == 0 and f.locator("#fj .fj-pic svg").count() == 4 and all(t in state_dom(f) for t in texts), f"9. the shared page holds them all: {f.locator('#fj .fj-pic svg').count()}")
+    f.locator("#fj .fj-sec", has=f.locator("input.fj-h")).nth(4).locator(".fj-pic").click(); f.wait_for_timeout(300)
+    check(f.input_value("#hcKey") == "C", f"9. and each plays there: {f.input_value('#hcKey')}"); f.locator("#fj .fj-el .board button", has_text="⏹").first.click()
+    f.click("#fjSave"); f.click("#fjLog"); f.wait_for_timeout(200); got = log(f)
+    check(sorted(e["payload"]["data"]["key"] for e in got if e["payload"]) == ["Bb", "C", "F", "G"] and any(e["text"] == "still typing this" for e in got), f"9. filed back into the notepad: {[(e['heading'], e['text'][:20]) for e in got]} · {f.inner_text('#fjSay')}")
+    f.click("#fjSave"); f.click("#fjLog"); f.wait_for_timeout(200); check(len(log(f)) == len(got), "9. filing twice files once")
+    f.close()
 
 
 def journal_after(pg): pg.wait_for_timeout(600); return journal(pg)

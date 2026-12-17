@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { newJournal, readJournal, etudeOfJournal, insertSection, moveSection, removeSection, toMarkdown, toPage, fileName, PAGE_DATA_ID } from "../focus-journal.mjs";
-import { ETUDE_V, findEtudeBlock, readEtudeBlock } from "../etude-block.mjs";
+import { newJournal, readJournal, addNote, etudesIn, tidy, bodyOf, etudeOfJournal, insertSection, moveSection, removeSection, toMarkdown, toPage, fileName, PAGE_DATA_ID } from "../focus-journal.mjs";
+import { ETUDE_V, findEtudeBlock, readEtudeBlock, etudeBlockBody } from "../etude-block.mjs";
 
 const CORPUS = JSON.parse(readFileSync(new URL("../../hub/tests/fixtures/etude-corpus.json", import.meta.url), "utf8"));
 const make = (saved) => newJournal({ id: "a", title: "T", snapshot: saved, envelope: { app: "multetudes", v: ETUDE_V }, prose: "P.", elements: [{ type: "neck", title: "On the neck" }] });
@@ -38,3 +38,27 @@ test("a damaged or later journal is refused by name", () => {
     [{ focus: 1, etude: "", sections: [{ id: "a" }] }, /damaged/]]) assert.match(readJournal(v).reason, why);
 });
 test("file names", () => { assert.equal(fileName("B♭ major: 4ths / a", "md"), "Bb major 4ths a.md"); assert.equal(fileName("", "html"), "Journal.html"); });
+test("a journal carries several études and the notes that came with them, through both files (Daniel, 261217)", () => {
+  const env = { app: "multetudes", v: ETUDE_V }, j = make(CORPUS[0].saved);
+  addNote(j, { title: "Notepad", text: "typed just now", from: "pad" });
+  CORPUS.slice(1, 5).forEach(({ name, saved }, i) => addNote(j, { title: name, text: `note ${i}`, from: `n${i}`, etude: etudeBlockBody(saved, env) }));
+  const page = toPage(j, "<html><head><title>App</title></head><body></body></html>");
+  const back = readJournal(JSON.parse(page.match(/Data">([^<]*)</)[1])).journal;
+  assert.deepEqual(back, j);
+  const all = etudesIn(back);
+  assert.deepEqual(all.map((e) => e.id), [null, "e1", "e2", "e3", "e4"]);
+  CORPUS.slice(0, 5).forEach(({ name, saved }, i) => assert.deepEqual(etudeOfJournal(back, all[i].id).snapshot, less(saved), name));
+  const md = toMarkdown(j), blocks = [...md.matchAll(/```etude\n([^`]*)\n```/g)].map((m) => m[1]);
+  assert.deepEqual(blocks, all.map((e) => bodyOf(j, e.id)), "each block once, in reading order");
+  for (const t of ["typed just now", "note 0", "note 3"]) assert.ok(md.includes(t), t);
+  while (j.sections[0].id !== "x" && !j.sections[0].of) removeSection(j, j.sections[0].id);
+  assert.ok(toMarkdown(j).includes(j.etude), "the journal's own étude travels even with no section left");
+  removeSection(j, j.sections[0].id);
+  assert.equal(j.etudes.length, 4, "kept for an undo"); assert.equal(tidy(j).etudes.length, 3, "and left out of the file");
+});
+test("version 1, with its one étude, opens; a section of a missing étude is refused", () => {
+  const { etudes, ...v1 } = make(CORPUS[0].saved);
+  const r = readJournal({ ...v1, focus: 1 });
+  assert.deepEqual([r.journal.focus, r.journal.etudes], [2, []]);
+  v1.sections[1].of = "e9"; assert.match(readJournal({ ...v1, focus: 1 }).reason, /étude that is not here/);
+});

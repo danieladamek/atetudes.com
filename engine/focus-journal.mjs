@@ -1,31 +1,60 @@
 /* focus-journal.mjs — THE FOCUS JOURNAL: the page a player writes beside an étude, as a plain value (261217).
  *
- * { focus: 1, id, title, app, etude, prose, sections: [{ id, title, text, element }] }
+ * { focus: 2, id, title, app, etude, prose, etudes: [{ id, title, etude }], sections: [{ id, title, text, element, of?, from? }] }
  *   etude    the étude block's body (engine/etude-block.mjs) — settings, never notes; one writer, one reader
+ *   etudes   the other études it carries (v2 — Daniel, 261217: "multiple embedded instances"), each a block's body too
+ *   of       the id in `etudes` a section belongs to; absent means the journal's own étude
+ *   from     the notepad entry a section came from, or "pad" for the note that was being typed
  *   prose    the paragraph etude-prose.mjs last wrote, so the page can tell the player's words from its own
- *   element  null for plain writing, or { type, etude? } — what is embedded there
+ *   element  null for plain writing, or { type } — what is embedded there
  *
  * ELEMENTS ARE NAMED HERE, NEVER KNOWN. This file holds no list of types: whoever draws the journal keeps the registry
  * (hub/focus-elements.mjs). That is the room left for the journal-first workflow (Daniel, 261217: "elements can be built
- * and inserted from the journal"): a new kind of element is a new registry entry, and an element built in the journal
- * carries its own settings in `etude` — absent means "the journal's étude". A type this build does not know is kept and
+ * and inserted from the journal"): a new kind of element is a new registry entry, and it plays the étude its section is
+ * `of`. A type this build does not know is kept and
  * said, never dropped, so a journal from a later build survives a visit to an earlier one.
  *
  * TWO FILES, NO SERVER (charter §5, §6): the page (toPage — the app's own single file with the journal inside it) and the
  * note (toMarkdown — the words and the étude block, which RiffRaft plays). Pure: no DOM, no storage. */
 import { etudeBlockBody, readEtudeBlock, ETUDE_FENCE } from "./etude-block.mjs";
 
-export const FOCUS_V = 1;
+export const FOCUS_V = 2;
 /** the id of the element a saved page carries its journal in */
 export const PAGE_DATA_ID = "focusJournalData";
 
 const freshId = (j) => { let n = 1; while (j.sections.some((s) => s.id === `s${n}`)) n++; return `s${n}`; };
 
 /** a new journal: the description first, then one section per chosen element, in the order given ({ type, title }) */
-export function newJournal({ id, title, snapshot, envelope, prose, elements = [] }) {
-  return { focus: FOCUS_V, id: String(id), title: String(title), app: envelope.app, etude: etudeBlockBody(snapshot, envelope), prose,
+export function newJournal({ id, title, snapshot, envelope, prose, elements = [], notes = [] }) {
+  const j = { focus: FOCUS_V, id: String(id), title: String(title), app: envelope.app, etude: etudeBlockBody(snapshot, envelope), prose, etudes: [],
     sections: [{ id: "s1", title: "The étude", text: prose, element: null },
       ...elements.map((e, i) => ({ id: `s${i + 2}`, title: e.title, text: "", element: { type: e.type } }))] };
+  for (const n of notes) addNote(j, n);
+  return j;
+}
+
+/** put a note in the journal → its section. { title, text, from, etude?: a block's body, name? } — with an étude, the étude
+ * comes too, and `element` is the card that shows it */
+export function addNote(j, { title, text = "", from = null, etude = null, element = { type: "neck" }, after = null }) {
+  let of;
+  if (etude) {
+    let n = 1; while (j.etudes.some((e) => e.id === `e${n}`)) n++;
+    of = `e${n}`; j.etudes.push({ id: of, title, etude });
+  }
+  const s = insertSection(j, { title, element: etude ? element : null, after, of });
+  s.text = text; if (from) s.from = from;
+  return s;
+}
+
+/** the journal as a file keeps it: an étude no section is of any more is left behind */
+export function tidy(j) {
+  return { ...j, etudes: j.etudes.filter((e) => j.sections.some((s) => s.of === e.id)) };
+}
+
+/** every étude in the journal → [{ id (null: the journal's own), title, etude, sections }] in reading order */
+export function etudesIn(j) {
+  const own = { id: null, title: j.title, etude: j.etude };
+  return [own, ...j.etudes].map((e) => ({ ...e, sections: j.sections.filter((s) => (s.of || null) === e.id) })).filter((e) => !e.id || e.sections.length);
 }
 
 /** a parsed value → { journal } or { reason }; unknown keys ride along untouched */
@@ -35,22 +64,27 @@ export function readJournal(v) {
   if (!Number.isInteger(v.focus) || v.focus < 1) return no("it names no version");
   if (v.focus > FOCUS_V) return no(`it is version ${v.focus}, and this page reads up to ${FOCUS_V}`);
   if (typeof v.etude !== "string") return no("it holds no étude");
+  const etudes = v.etudes === undefined ? [] : v.etudes;   // version 1 had the one étude
+  if (!Array.isArray(etudes) || etudes.some((e) => !e || typeof e.id !== "string" || typeof e.etude !== "string")) return no("one of its études is damaged");
   if (!Array.isArray(v.sections) || !v.sections.length) return no("it has no sections");
   const seen = new Set();
   for (const s of v.sections) {
     if (!s || typeof s.id !== "string" || typeof s.text !== "string" || typeof s.title !== "string") return no("a section is damaged");
     if (seen.has(s.id)) return no(`two sections share the id ${s.id}`);
     if (s.element !== null && (typeof s.element !== "object" || typeof s.element.type !== "string")) return no(`section ${s.id} embeds something unnamed`);
+    if (s.of !== undefined && !etudes.some((e) => e.id === s.of)) return no(`section ${s.id} belongs to an étude that is not here`);
     seen.add(s.id);
   }
-  return { journal: JSON.parse(JSON.stringify({ title: "", prose: "", id: "", app: null, ...v })) };
+  return { journal: JSON.parse(JSON.stringify({ title: "", prose: "", id: "", app: null, ...v, focus: FOCUS_V, etudes })) };
 }
 
-export const etudeOfJournal = (j) => readEtudeBlock(j.etude);
+/** an étude's block body, by id (null: the journal's own), and the same read */
+export const bodyOf = (j, id = null) => (id === null ? j.etude : j.etudes.find((e) => e.id === id).etude);
+export const etudeOfJournal = (j, id = null) => readEtudeBlock(bodyOf(j, id));
 
 /** insert a section after the one named (or at the end); `element` null is plain writing → the new section */
-export function insertSection(j, { title = "", element = null, after = null } = {}) {
-  const s = { id: freshId(j), title, text: "", element }, i = j.sections.findIndex((x) => x.id === after);
+export function insertSection(j, { title = "", element = null, after = null, of = undefined } = {}) {
+  const s = { id: freshId(j), title, text: "", element, ...(of ? { of } : {}) }, i = j.sections.findIndex((x) => x.id === after);
   j.sections.splice(i < 0 ? j.sections.length : i + 1, 0, s);
   return s;
 }
@@ -67,14 +101,17 @@ export function removeSection(j, id) {
   return at < 0 || j.sections.length < 2 ? null : { section: j.sections.splice(at, 1)[0], at };
 }
 
-/** the note: the words, and the étude block once, under the first section. An embedded card has no Markdown form, so its
+/** the note: the words, and each étude's block once, under its first section. An embedded card has no Markdown form, so its
  * section keeps its title and its words; a section with neither words nor étude is left out */
 export function toMarkdown(j) {
-  const out = [`# ${j.title || "Journal"}`];
-  j.sections.forEach((s, i) => {
-    if (i && !s.text.trim()) return;
+  const out = [`# ${j.title || "Journal"}`], said = new Set();
+  const fence = (body) => "```" + ETUDE_FENCE + "\n" + body + "\n```";
+  if (j.sections.every((s) => s.of)) out.push(fence(j.etude));   // its own étude has no section left: it still travels
+  j.sections.forEach((s) => {
+    const of = s.of || null, block = said.has(of) ? null : bodyOf(j, of);
+    if (!block && !s.text.trim()) return;
     out.push([`## ${s.title || "Untitled"}`, s.text.trim()].filter(Boolean).join("\n\n"));
-    if (!i) out.push("```" + ETUDE_FENCE + "\n" + j.etude + "\n```");
+    if (block) { said.add(of); out.push(fence(block)); }
   });
   return out.join("\n\n") + "\n";
 }
@@ -87,7 +124,7 @@ export function toPage(j, source) {
   if (at < 0) throw new Error("focus journal: the page's source has no head to carry the journal");
   const head = source.slice(0, at).replace(/<title>[^<]*<\/title>/, () => `<title>${escHtml(j.title || "Journal")}</title>`);
   // "<" never appears in the data, so nothing a player writes can end the element early
-  const data = JSON.stringify(j).replace(/</g, "\\u003c");
+  const data = JSON.stringify(tidy(j)).replace(/</g, "\\u003c");
   return `${head}<script type="application/json" id="${PAGE_DATA_ID}">${data}</` + `script>\n${source.slice(at)}`;
 }
 

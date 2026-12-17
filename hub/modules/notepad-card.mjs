@@ -32,12 +32,13 @@ import { createNotepadSurface } from "../../engine/notepad-surface.mjs";
 import { OPEN_MIDI } from "../../engine/field.mjs";
 import { setLabel } from "../../engine/open-string.mjs";
 import { describeTuning } from "../../engine/tunings.mjs";
-import { fromTriadetudesV1 } from "../../engine/notepad.mjs";
+import { fromTriadetudesV1, toAtchart } from "../../engine/notepad.mjs";
 import { parseAtchart, readApp } from "../../engine/atchart.mjs";
 import { CONFIG_CHANGED, CLOCK, CLOCK_STATE, listen, announce } from "../bus.mjs";
 import { etudeRecord } from "../etude-record.mjs";
 import { SHARED, pcOfKey } from "../../engine/shared-config.mjs";
 import { STAGE } from "../stage.mjs";
+import { offerNotes } from "../notes-record.mjs";
 
 /** the three four-string groups' labels under standard tuning — derived from the opens by the
  * one rule, in the enumeration's index order (a sliding window of four down the six strings) */
@@ -419,6 +420,18 @@ export const notepadCard = {
       onChange: () => { ctx.changed(); announceChart(surface ? surface.getDoc().pad : ""); },
     });
     announceChart(surface.getDoc().pad);
+    offerNotes(d, {   // 261217: the focus journal carries the notepad, and files études back into the log
+      read: () => ({ title: typed(), pad: byId("journalIn").value, entries: JSON.parse(JSON.stringify(surface.getDoc().entries)) }),
+      file: (entries) => {
+        let added = 0; const refused = [];
+        for (const e of entries) {
+          try { added += surface.importText(toAtchart({ pad: "", entries: [e] }, { title: e.heading || fallback() })); }
+          catch (err) { refused.push({ heading: e.heading || "a note", reason: err.message }); }
+        }
+        surface.renderRows();
+        return { added, refused };
+      },
+    });
     /* A HAND-TYPED CHART OPENS ON THE PINNED VALUES (night 84 — Daniel, 2026-10-02). A file that carries a chart is opened
      * on what this door DECLARES a silent file opens as (door.opensAs — literals, never the live defaults, which move),
      * key by key: what the file STATES wins — an `apps.<door>` block's own keys, or the file's top-level `tempo:` for
