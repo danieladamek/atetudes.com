@@ -96,6 +96,8 @@ def main():
         check(journal_text(pg, 1) == "Start **slow** and *even*.", f"2. typed text: {journal_text(pg, 1)!r}")
         check(pg.locator("#fj .fj-tk[data-k=strong]").inner_text() == "slow", f"2. bold shows without its symbols: {pg.locator('#fj .fj-tk[data-k=strong]').inner_text()!r}")
         pg.keyboard.press("Enter"); pg.keyboard.type("## Plan"); pg.keyboard.press("Enter"); pg.keyboard.type("- one"); pg.keyboard.press("Enter"); pg.keyboard.type("two")
+        dots = eds.nth(1).evaluate("e => [...e.querySelectorAll('[data-k=ul]')].map(n => [getComputedStyle(n, '::before').content !== 'none', !n.querySelector('.fj-mk').hidden])")
+        check(dots == [[True, False], [False, True]], f"2. a list line shows its bullet or its dash, never both: {dots}")
         pg.keyboard.press("Enter"); pg.keyboard.press("Enter"); pg.keyboard.type("Last <b>x</b>")
         want2 = "Start **slow** and *even*.\n\n## Plan\n\n- one\n- two\nLast <b>x</b>"
         check(journal_text(pg, 1) == want2, f"2. {journal_text(pg, 1)!r}")
@@ -143,6 +145,7 @@ def main():
         # ---- 5
         f = page_of(b, html.as_uri(), dirt)
         check(f.is_visible("#fj") and f.title() == "B♭: week 1" and state_dom(f) == [s["text"] for s in saved["sections"]], "5. the saved page opens on its journal")
+        check(f.evaluate("() => [...document.querySelectorAll('#fj [data-k=ul]')].every(n => getComputedStyle(n, '::before').content !== 'none')"), "5. bullets show when a saved page opens")
         plays(f, "5"); shot(f, "5-saved-page")
         f.locator("#fj .fj-ed").nth(2).click(); f.keyboard.type("Again </script> ok"); again = save(f, "#fjHtml", tmp + "/")
         g = page_of(b, again.as_uri(), dirt)

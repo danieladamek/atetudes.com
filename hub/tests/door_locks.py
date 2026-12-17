@@ -5702,7 +5702,7 @@ console.log(JSON.stringify(out));
             orphans.append(sel + "  (unparseable)")
     if journal_for_check:
         page.click("#fjDone")
-        check(page.evaluate("() => !document.querySelector('#fj #kySvg') && document.getElementById('fj').hidden"), f"{tag} the focus journal kept a card after Done")
+        check(page.evaluate("() => !document.getElementById('kySvg').closest('#fj') && document.getElementById('fj').hidden"), f"{tag} the focus journal kept a card after Done")
     # 261012b: TWO STATES THAT NEVER COEXIST — a LIT tuning name and an INERT stepper (no named tuning has an inert step:
     # measured over the whole table, standard included). Until 261012b the names row rode the rail's grouped .on rule,
     # which another seg kept matched; on its own board its lit rule needs its own state. The sweep above ran in the

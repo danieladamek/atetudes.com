@@ -117,7 +117,7 @@ export const focusJournal = {
 .fj-ln[data-k="h1"],.fj-ln[data-k="h2"],.fj-ln[data-k="h3"]{font-weight:650;font-size:1.2em}
 .fj-ln[data-k="quote"]{border-left:3px solid var(--fj-line);padding-left:14px;color:var(--fj-soft)}
 .fj-ln[data-k="ul"],.fj-ln[data-k="ol"]{padding-left:1.3em;position:relative}
-.fj-ln[data-k="ul"]::before{content:"•";position:absolute;left:.3em}
+.fj-ln[data-k="ul"][data-open="false"]::before{content:"•";position:absolute;left:.3em}
 .fj-ln[data-k="hr"]{border-bottom:1px solid var(--fj-line)}
 .fj-tk[data-k="strong"]{font-weight:700}
 .fj-tk[data-k="em"]{font-style:italic}

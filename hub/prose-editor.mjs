@@ -97,7 +97,7 @@ export function mountProse(host, { text = "", label, placeholder = "", onChange 
   const mark = (s) => { const n = mk("span", "fj-mk", s); n.hidden = true; return n; };
   const drawLine = (s) => {
     const n = mk("div", "fj-ln"), { kind, lead } = lineKind(s);
-    n.dataset.k = kind; n._t = s;
+    n.dataset.k = kind; n.dataset.open = "false"; n._t = s;
     if (lead && kind !== "ol") { n.appendChild(mark(s.slice(0, lead))); inline(n, s.slice(lead)); } else inline(n, s);
     if (!s || lead === s.length) n.appendChild(d.createElement("br"));
     return n;
@@ -119,6 +119,7 @@ export function mountProse(host, { text = "", label, placeholder = "", onChange 
     let o = 0;
     for (const n of ed.childNodes) {
       const end = o + n._t.length, cur = here && b >= o && a <= end;
+      n.dataset.open = String(cur);   // its symbols are showing, so a bullet does not stand beside its own dash
       for (const m of n.querySelectorAll(".fj-mk")) {
         const q = m.parentElement;
         if (q === n) { m.hidden = !cur; continue; }
