@@ -11,8 +11,7 @@ here and add one to `CHANGELOG.md`. The old backlog is kept, for reference only,
 5. **Studies desk.** Take in a built study byte for byte, refresh its card, write the changelog line.
 6. **Open Mic: the Share page.** How to share an étude by file or by link.
 7. **Platetudes.** The print library: each PDF with an HTML twin. Daniel names the URL before it publishes.
-8. **RiffRaft.** A complete new build as an At-Etudes family tool, scoped in its own thread. The published address
-   `/tools/riffraft/` stays. The old `obsidian-riffraft` repo is not ported.
+8. RiffRaft, the family door. A complete new build inside AtEtudes (Daniel 261217): hub door riffraft, one offline file at /tools/riffraft/, riffs saved as .atchart.md (changes in the chart block, notes in a midi-loop fence), web first. Five steps: skeleton door → capture → tracks and step input → family interop → publish in place of the pinned copy after a parity check. The old obsidian-riffraft repo is frozen. Spec: docs/riffraft-door.md.
 9. **Overnight mutation run, targeted;** then door conversions: metronome → modes-from-pentatonic-boxes → triadetudes.
 10. **Diminetudes: publish.**
 11. **Notepad: the fenced block** renders as a card.
