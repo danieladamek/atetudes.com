@@ -371,7 +371,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId;
-    fieldDimmer(ctx.doc);
+    fieldDimmer(ctx.doc, ctx.byId("fieldSvg"));
     let cfg = { key: "Bb", scale: "major", ref: 0, gamut: null,   // the gamut: degrees 1..7 or null, the whole field (night 48)
       /* the boot state is v0.9's (register 11): the B♭ tetrad block on
        * 4-3-2-1. The WINDOW moved 260904: the 5th (F) at the third

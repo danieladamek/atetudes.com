@@ -104,7 +104,7 @@ export const fretboardStage = {
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId;
-    fieldDimmer(ctx.doc);
+    fieldDimmer(ctx.doc, ctx.byId("fretSvg"));
     const lock = ctx.door.lock || {};
     // the lock's families is the door's DEFAULT; Shape & Motion announces the
     // one actually chosen and that wins when present

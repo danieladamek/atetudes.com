@@ -101,7 +101,7 @@ export const collectionBoard = {
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId, view = d.defaultView;
-    fieldDimmer(ctx.doc);
+    fieldDimmer(ctx.doc, ctx.byId("cxNeck"));
     /* PRIVATE STATE. The configuration this board announces, and the walk's position. */
     let cfg = { key: "C", collection: "sixth-dim-major", k: 2, family: "drop2", strings: [4, 3, 2, 1] };
     let w = null, pos = 0, dir = 1;
