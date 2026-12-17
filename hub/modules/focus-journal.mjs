@@ -386,6 +386,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       const node = el("section", "fj-sec"), head = el("div", "fj-head"), top = el("div", "fj-col"), under = el("div", "fj-col");
       const num = el("span"), name = el("input", "fj-h");
       name.type = "text"; name.value = s.title; name.placeholder = "Untitled"; name.setAttribute("aria-label", "Section title");
+      name.addEventListener("focus", () => current(s.id));
       name.addEventListener("input", () => { s.title = name.value; paintList(); touched(); });
       head.append(num, btn("↑", () => shift(s.id, -1), "Move this section up"), btn("↓", () => shift(s.id, 1), "Move this section down"), btn("Remove", () => drop(s.id), "Remove this section"));
       const no = el("div", "fj-no"); no.setAttribute("aria-hidden", "true");
@@ -477,19 +478,29 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
         const at = live.get(s.id).node.dataset, many = page.dataset.many === "true";
         b.dataset.sec = s.id; b.dataset.opens = at.opens; b.dataset.in = String(many && at.opens !== "true");
         b.append(...(many ? (at.opens === "true" ? [el("span", "", String(chapter.get(s.id)))] : []) : [el("span", "", String(i + 1))]), el("span", "", s.title || "Untitled")); list.append(b); });
-      current(here);
+      point(here);
     };
-    let here = "s1";
-    const current = (id) => { here = id; for (const b of list.children) b.setAttribute("aria-current", String(b.dataset.sec === id)); };
+    /* WHERE YOU ARE: the section you wrote in or chose stays the current one for as long as any of it is on screen,
+     * however the page scrolls under it (a repaint moves it too); once it has gone, the section at the top is. */
+    let here = "s1", pinned = null;
+    const current = (id) => { pinned = id; point(id); };
+    const point = (id) => { here = id; for (const b of list.children) b.setAttribute("aria-current", String(b.dataset.sec === id)); };
+    for (const kind of ["pointerdown", "input"]) page.addEventListener(kind, (e) => {   // back in words that never lost the cursor
+      const words = e.target.closest(".fj-ed, .fj-h"), at = words && [...live].find(([, x]) => x.node.contains(words));
+      if (at && at[0] !== pinned) current(at[0]);
+    });
     page.addEventListener("scroll", () => {
-      const y = page.getBoundingClientRect().top + 90;
+      const box = page.getBoundingClientRect(), y = box.top + 90, at = live.get(pinned), r = at && at.node.getBoundingClientRect();
+      if (r && r.bottom > y && r.top < box.bottom) return;
+      pinned = null;
       const s = j && [...j.sections].reverse().find((x) => live.get(x.id) && live.get(x.id).node.getBoundingClientRect().top <= y);
-      if (s && s.id !== here) current(s.id);
+      if (s && s.id !== here) point(s.id);
     });
     const shift = (id, dir) => { if (moveSection(j, id, dir)) { paintPage(); live.get(id).node.scrollIntoView({ block: "nearest" }); touched(); } };
     const drop = (id) => {
       const was = removeSection(j, id);
       if (!was) { say("A journal keeps at least one section."); return; }
+      if (here === id) current(j.sections[Math.max(0, was.at - 1)].id);
       paintPage(); touched();
       say(`Removed “${was.section.title || "Untitled"}”.`, () => { j.sections.splice(Math.min(was.at, j.sections.length), 0, was.section); paintPage(); touched(); });
     };

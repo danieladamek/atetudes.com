@@ -137,6 +137,11 @@ def run():
         check(pg.evaluate(boxed) == 0, "2. a title sits on the page, not in a field box")
         pg.select_option("#fjTheme", was); check(pg.evaluate(boxed) == 0, "2. …in both themes"); pg.click("#fjLook"); check(paper() == one, "2. and back")
         # ---- 3
+        pg.locator("#fj .fj-ed").nth(1).click(); pg.evaluate("() => { const p = document.querySelector('#fjPage'); p.scrollTop = 60; }"); pg.wait_for_timeout(100); pg.evaluate("() => { document.querySelector('#fjPage').scrollTop = 0; }"); pg.wait_for_timeout(150)
+        check(pg.get_attribute("#fjList [aria-current=true]", "data-sec") == "s2", "3. the section being written stays the current one when the page scrolls under it")
+        pg.evaluate("() => { const p = document.querySelector('#fjPage'); p.scrollTop = p.scrollHeight; }"); pg.wait_for_timeout(150)
+        check(pg.get_attribute("#fjList [aria-current=true]", "data-sec") == "s3", "3. …until it has gone")
+        pg.locator("#fj .fj-ed").nth(1).click(); pg.evaluate("() => { document.querySelector('#fjPage').scrollTop = 0; }"); pg.wait_for_timeout(150)
         pg.click("#fjAdd"); items = pg.locator("#fjAddPop button b").all_inner_texts()
         check(items[:4] == ["Writing", "On the keys", "The chart line", "Metronome"] and len(items) == 10, f"3. Add offers what is not here: {items}")
         axe(pg, "#fj", "3. the page, written, with Add open"); shot(pg, "4-add"); pg.locator("#fjAddPop button", has_text="On the keys").click(); pg.wait_for_timeout(200)
