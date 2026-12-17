@@ -5,6 +5,13 @@
   --stage: #0B0B0E; --panel: #17171C; --panel-up: #222229; --edge: #4A4A54; --soft: #B9B9C2; --light: #FFFFFF;
   --ink: #212126; --gray-text: #65656C; --line: #D8D8DC;
   --side: 48px; --head: 80px; --read: 700px;
+  --chip: #1D1D23; --chip-up: #2D2D35; --glow: #34343D; --dusk: #191920; --ring5: #FFFFFF;
+}
+/* LIGHT MODE (Daniel, 2026-12-17): the same page on paper. The toggle in the header sets html[data-theme="light"]
+   (assets/theme.js, remembered in this browser only). The art swaps to its paper twin, drawn by tools/site_art.mjs. */
+html[data-theme="light"] {
+  --stage: #ECECEE; --panel: #FFFFFF; --panel-up: #F7F7F9; --edge: #C9C9CF; --soft: #5C5C64; --light: #212126;
+  --line: #D8D8DC; --chip: #FFFFFF; --chip-up: #F7F7F9; --glow: #FFFFFF; --dusk: #F4F4F6; --ring5: transparent;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--stage); }
@@ -18,7 +25,7 @@ img { max-width: 100%; height: auto; }
 a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 3px; }
 .skip { position: absolute; left: -9999px; }
-.skip:focus { left: 12px; top: 12px; z-index: 10; background: var(--light); color: var(--ink); padding: 8px 12px; }
+.skip:focus { left: 12px; top: 12px; z-index: 10; background: var(--light); color: var(--stage); padding: 8px 12px; }
 .wrap { width: 100%; max-width: 1640px; margin: 0 auto; padding-left: var(--side); padding-right: var(--side); }
 
 /* ---- header and footer (the shared regions) */
@@ -32,9 +39,14 @@ a { color: inherit; text-underline-offset: 3px; }
 .site-nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
 .site-search {
   display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; cursor: pointer;
-  background: #1D1D23; color: inherit; border: 0; border-radius: 22px; font: bold 15px Helvetica, Arial, sans-serif;
+  background: var(--chip); color: inherit; border: 0; border-radius: 22px; font: bold 15px Helvetica, Arial, sans-serif;
 }
-.site-search:hover { background: #2D2D35; }
+.site-search:hover, .theme-toggle:hover { background: var(--chip-up); }
+.theme-toggle { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; cursor: pointer;
+  background: var(--chip); color: inherit; }
+.theme-toggle svg { width: 19px; height: 19px; }
+.theme-toggle .sun, html[data-theme="light"] .theme-toggle .moon { display: none; }
+html[data-theme="light"] .theme-toggle .sun { display: block; }
 .site-search svg { width: 18px; height: 18px; flex: none; }
 .site-search kbd { font: bold 12px Helvetica, Arial, sans-serif; color: var(--soft); margin-left: 18px; }
 @media (hover: none) { .site-search kbd { display: none; } }
@@ -42,7 +54,7 @@ a { color: inherit; text-underline-offset: 3px; }
 
 /* ---- the landing page: the neck, full width, and the chords that relight it */
 .hero { margin-top: calc(-1 * var(--head)); padding-top: calc(var(--head) + 28px); overflow: hidden;
-  background: radial-gradient(60% 75% at 58% 62%, #34343D 0, #191920 48%, var(--stage) 100%); }
+  background: radial-gradient(60% 75% at 58% 62%, var(--glow) 0, var(--dusk) 48%, var(--stage) 100%); }
 .hero h1 { font-size: clamp(44px, 8vw, 134px); line-height: .93; letter-spacing: -.055em; white-space: nowrap; }
 .neck { display: block; width: 112%; max-width: none; margin: 26px 0 0 1.5%; }
 .chords { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; padding-top: 20px; padding-bottom: 44px; }
@@ -58,7 +70,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .intro p { max-width: 66ch; }
 .degrees { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; }
 .degrees li { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: bold; }
-.degrees li:nth-child(5) { box-shadow: 0 0 0 2px #fff; }   /* the black 5 on a black ground: the Spec's white outer ring */
+.degrees li:nth-child(5) { box-shadow: 0 0 0 2px var(--ring5); }   /* the black 5 on a black ground: the Spec's white outer ring */
 .caption { color: var(--soft); font-size: 14px; }
 
 /* ---- pages */
@@ -94,31 +106,25 @@ main.wrap { padding-bottom: 72px; }
 .tile.wide .about + .about { margin-top: 8px; }
 .tile.wide .actions { margin-top: 0; }
 
-/* ---- the Slog, on white: the one lit page in the room */
-.slog-band { margin-top: 96px; background: var(--light); color: var(--ink); }
-.slog-band .wrap { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; padding-top: 64px; padding-bottom: 64px; align-items: center; }
-.slog-band h2 { font-size: clamp(50px, 5.6vw, 92px); letter-spacing: -.05em; line-height: 1; }
-.slog-band h3 { font-size: 24px; letter-spacing: -.02em; line-height: 1.2; margin-top: 26px; }
-.slog-band p { margin-top: 12px; font-size: 18px; }
-.slog-band p.date { font-size: 14px; margin-top: 4px; }
-.slog-band img { display: block; width: 100%; }
+/* ---- the Slog: a shelf like the others, its latest post a wide tile with the art across it (2026-12-17: the white band went) */
+.slog .tile > a { padding: 34px 60px 10px; }
+.slog .tile > a img { max-height: 360px; }
+.slog .tile.wide h3 { font-size: 34px; }
 .date { color: var(--soft); font-size: 14px; }
-.slog-band .date, .post .date { color: var(--gray-text); }
-.post-item { background: var(--light); color: var(--ink); border-radius: 6px; padding: 36px 40px 40px; margin-top: 30px; }
+.post-item { background: var(--panel); border-radius: 6px; padding: 36px 40px 40px; margin-top: 30px; }
 .post-item h2 { font-size: clamp(32px, 4.2vw, 64px); letter-spacing: -.045em; line-height: 1; text-wrap: balance; }
 .post-item p { margin-top: 14px; max-width: 62ch; font-size: 18px; }
-.post-item p.date { color: var(--gray-text); font-size: 14px; }
+.post-item p.date { font-size: 14px; }
 
-.post-page { background: var(--light); color: var(--ink); }
 .post { width: 100%; max-width: 1096px; margin: 0 auto; padding: 72px var(--side) 88px; font-size: 18px; line-height: 1.6; }
 .post h1 { font-size: clamp(40px, 6.6vw, 92px); line-height: .96; letter-spacing: -.05em; text-wrap: balance; }
 .post > .date { margin: 20px 0 48px; font-size: 15px; }
 .post > p, .post > ul { max-width: var(--read); margin: 0 0 20px; }
 .post h2 { font-size: 34px; line-height: 1.1; letter-spacing: -.035em; margin: 56px 0 14px; }
 .post li { margin-bottom: 8px; }
-.post hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; max-width: var(--read); }
+.post hr { border: 0; border-top: 1px solid var(--edge); margin: 40px 0; max-width: var(--read); }
 .post > p:has(> img) { max-width: none; margin: 34px 0; }
-.post img { display: block; border: 1px solid var(--line); border-radius: 6px; }
+.post img { display: block; border: 1px solid var(--edge); border-radius: 6px; }
 .post .etude-embed { margin: 34px 0; }
 .post .etude-embed p { font-size: 15px; margin: 10px 0 0; }
 
@@ -142,7 +148,7 @@ code { font: .9em ui-monospace, Menlo, monospace; background: var(--panel-up); p
 
 /* ---- search (site.js builds the dialog) */
 .find { border: 0; padding: 0; width: min(760px, calc(100vw - 24px)); max-height: min(760px, calc(100vh - 48px)); margin: min(9vh, 72px) auto auto;
-  overflow: auto; overscroll-behavior: contain; background: #1D1D23; color: var(--light); border-radius: 10px; }
+  overflow: auto; overscroll-behavior: contain; background: var(--chip); color: var(--light); border-radius: 10px; }
 .find::backdrop { background: rgba(5, 5, 7, .78); }
 .find form { display: flex; align-items: center; gap: 14px; padding: 18px 22px; position: sticky; top: 0; background: inherit; z-index: 1; }
 .find form svg { width: 24px; height: 24px; flex: none; }
@@ -154,9 +160,8 @@ code { font: .9em ui-monospace, Menlo, monospace; background: var(--panel-up); p
 .find .status { padding: 0 22px 10px; font-size: 13px; color: var(--soft); }
 .find ul { list-style: none; margin: 0; padding: 0 10px 14px; }
 .find li a { display: grid; grid-template-columns: 112px 1fr; gap: 18px; align-items: center; padding: 12px; text-decoration: none; border-radius: 6px; }
-.find li a:hover, .find li a:focus { background: #2D2D35; outline: 0; }
+.find li a:hover, .find li a:focus { background: var(--chip-up); outline: 0; }
 .find .thumb { display: grid; place-items: center; height: 74px; padding: 7px; background: var(--stage); border-radius: 4px; overflow: hidden; }
-.find .thumb.paper { background: var(--light); }
 .find .thumb img { width: 100%; height: 100%; object-fit: contain; }
 .find b, .find i, .find em { display: block; font-style: normal; }
 .find b { font-size: 17px; line-height: 1.25; }
@@ -188,7 +193,7 @@ code { font: .9em ui-monospace, Menlo, monospace; background: var(--panel-up); p
   .tile.bleed > a { padding: 22px 0; place-items: start; } .tile.bleed > a img { width: 680px; max-width: none; margin-left: -130px; }
   .tile-body, .tile.wide .tile-body { display: block; padding: 0 20px 22px; }
   .tile.wide h2, .tile.wide h3 { font-size: 38px; } .tile.wide .about { margin-top: 10px; } .tile.wide .actions { margin-top: 16px; }
-  .slog-band { margin-top: 60px; } .slog-band .wrap { display: block; padding-top: 44px; padding-bottom: 44px; } .slog-band img { margin-top: 24px; }
+  .slog .tile > a { padding: 22px 16px 4px; }
   .page-head { padding-top: 24px; } .page-head p { font-size: 17px; }
   .row { display: block; padding: 18px; } .row > div { margin-top: 20px; } .row h3 { font-size: 30px; }
   .post { padding-top: 40px; padding-bottom: 56px; font-size: 17px; } .post h2 { font-size: 28px; margin-top: 44px; } .post > .date { margin-bottom: 32px; }

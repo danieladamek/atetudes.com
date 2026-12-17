@@ -3,6 +3,36 @@
 (function () {
   "use strict";
 
+  /* ---- After Hours or light (assets/theme.js set it before paint): the toggle, and the art's paper twins */
+  var root = document.documentElement, KEY = "atetudes-theme";
+  function light() { return root.getAttribute("data-theme") === "light"; }
+  function art(src) {   // /assets/art/x.svg on the stage, /assets/art/paper/x.svg on paper; the logo likewise
+    if (/\/assets\/logo(-stage)?\.svg$/.test(src)) return src.replace(/logo(-stage)?\.svg$/, light() ? "logo.svg" : "logo-stage.svg");
+    var m = src.match(/^(.*\/assets\/art\/)(?:paper\/)?([^\/]+\.svg)$/);
+    return m ? m[1] + (light() ? "paper/" : "") + m[2] : src;
+  }
+  function paint() {
+    [].forEach.call(document.querySelectorAll("img"), function (im) { var a = im.getAttribute("src"), b = art(a); if (a !== b) im.setAttribute("src", b); });
+    [].forEach.call(document.querySelectorAll("[data-neck]"), function (b) { b.dataset.neck = art(b.dataset.neck); });
+    [].forEach.call(document.querySelectorAll("[data-theme-toggle]"), function (t) {
+      t.setAttribute("aria-pressed", String(light()));
+      t.setAttribute("aria-label", light() ? "After Hours (dark) mode" : "Light mode");
+    });
+  }
+  [].forEach.call(document.querySelectorAll("[data-theme-toggle]"), function (t) {
+    t.addEventListener("click", function () {
+      if (light()) root.removeAttribute("data-theme"); else root.setAttribute("data-theme", "light");
+      try { localStorage.setItem(KEY, light() ? "light" : "dark"); } catch (e) {}
+      paint();
+    });
+  });
+  window.addEventListener("storage", function (e) {   // another tab, or a study app, changed it
+    if (e.key !== KEY) return;
+    if (e.newValue === "light") root.setAttribute("data-theme", "light"); else root.removeAttribute("data-theme");
+    paint();
+  });
+  paint();
+
   /* ---- the chord row: press a chord and the neck above shows it (both drawn by tools/site_art.mjs) */
   var neck = document.querySelector(".neck"), chords = [].slice.call(document.querySelectorAll("[data-neck]"));
   function warm() { chords.forEach(function (b) { new Image().src = b.dataset.neck; }); }
@@ -79,8 +109,8 @@
     found.forEach(function (d) {
       var a = add(add(list, "li"), "a"), thumb, text;
       a.href = d.u;
-      thumb = add(a, "span", "", "thumb" + (d.k === "Slog" ? " paper" : ""));
-      var img = add(thumb, "img"); img.alt = ""; img.src = "/assets/art/" + d.a + ".svg";
+      thumb = add(a, "span", "", "thumb");
+      var img = add(thumb, "img"); img.alt = ""; img.src = art("/assets/art/" + d.a + ".svg");
       text = add(a, "span");
       marked(text, "b", d.t, terms);
       add(text, "i", d.k + (d.p ? " · " + d.p : ""));

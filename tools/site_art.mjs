@@ -103,17 +103,21 @@ function meter(th,{w=1000,h=460}={}){let b="";for(let i=0;i<16;i++){const H=i===
 
 /* ---------------- what the site carries */
 const STAGE = { dark: 1, ink: "#fff", fret: "#42424b", nut: "#fff", string: "#8a8a94", inlay: "#3a3a43", loop: "#c6c6cd", ribbon: .32 };
-const PAPER = { ink: "#212126", fret: "#ddd" };
+/* LIGHT MODE (Daniel, 2026-12-17: "toggle between after hours and a light mode"): every cover is drawn twice, once for the
+ * black stage and once on paper, into art/paper/. On paper the 5 is the Spec's plain black dot — no ring. */
+const PAPER = { ink: "#212126", fret: "#D2D2D7", nut: "#212126", string: "#8E8E97", inlay: "#DADADE", loop: "#8E8E97", ribbon: .28 };
 const ART = fileURLToPath(new URL("../site/assets/art/", import.meta.url)), HOME = fileURLToPath(new URL("../site/index.html", import.meta.url));
 const pass = heroPass();
 const files = {};
-pass.forEach((s, i) => { files[`neck-${i}`] = neckStep(STAGE, s, { faint: .34 }); });
-Object.assign(files, {
-  multetudes: neckStep(STAGE, pass[4], { cw: 100, rh: 72, f1: 12, faint: .34 }),
-  triadetudes: triads(STAGE, "D", { f1: 12, rh: 120, cw: 84, r: 33 }),
-  tetradetudes: grips(STAGE), metronome: meter(STAGE), "tetrad-voice-leading": ribbons(STAGE, { r: 24 }),
-  "modes-from-pentatonic-boxes": box(STAGE), riffraft: roll(STAGE, { h: 300 }), slog: guides(PAPER),
-});
+for (const [dir, th] of [["", STAGE], ["paper/", PAPER]]) {
+  pass.forEach((s, i) => { files[`${dir}neck-${i}`] = neckStep(th, s, { faint: .34 }); });
+  Object.assign(files, Object.fromEntries(Object.entries({
+    multetudes: neckStep(th, pass[4], { cw: 100, rh: 72, f1: 12, faint: .34 }),
+    triadetudes: triads(th, "D", { f1: 12, rh: 120, cw: 84, r: 33 }),
+    tetradetudes: grips(th), metronome: meter(th), "tetrad-voice-leading": ribbons(th, { r: 24 }),
+    "modes-from-pentatonic-boxes": box(th), riffraft: roll(th, { h: 300 }), slog: guides(th),
+  }).map(([k, v]) => [dir + k, v])));
+}
 const tidy = (s) => s.replace(/-?\d+\.\d{3,}/g, (n) => String(Math.round(n * 100) / 100)) + "\n";
 const want = Object.fromEntries(Object.entries(files).map(([k, v]) => [path.join(ART, k + ".svg"), tidy(v)]));
 const row = pass.map((s, i) => `          <button type="button" data-neck="/assets/art/neck-${i}.svg" aria-pressed="${i === 0}"><b>${s.sym}</b><span>${s.rom}</span></button>\n`).join("");
@@ -121,7 +125,7 @@ const home = fs.readFileSync(HOME, "utf8"), MARK = /(<!-- CHORD ROW[^>]*-->\n)[\
 ok(MARK.test(home), "the home page holds the chord row's place");
 want[HOME] = home.replace(MARK, (_, a, b) => a + row + b);
 const stale = Object.keys(want).filter((f) => !fs.existsSync(f) || fs.readFileSync(f, "utf8") !== want[f]);
-const extra = fs.existsSync(ART) ? fs.readdirSync(ART).filter((f) => f.endsWith(".svg") && !(path.join(ART, f) in want)) : [];
+const extra = ["", "paper/"].flatMap((d) => fs.existsSync(ART + d) ? fs.readdirSync(ART + d).filter((f) => f.endsWith(".svg") && !(path.join(ART, d + f) in want)).map((f) => d + f) : []);
 const rel = (f) => path.relative(path.dirname(path.dirname(HOME)), f);
 if (process.argv.includes("--check")) {
   for (const f of stale) console.log(`PROBLEM: ${rel(f)} is not what tools/site_art.mjs draws — run node tools/site_art.mjs`);
@@ -129,7 +133,7 @@ if (process.argv.includes("--check")) {
   console.log(`site art: ${Object.keys(want).length} file(s) compared, ${asserted} musical assertions, ${stale.length + extra.length} problem(s)`);
   process.exit(stale.length + extra.length ? 1 : 0);
 }
-fs.mkdirSync(ART, { recursive: true });
+fs.mkdirSync(path.join(ART, "paper"), { recursive: true });
 for (const f of stale) fs.writeFileSync(f, want[f]);
 console.log(`site art: ${asserted} musical assertions; wrote ${stale.map(rel).join(", ") || "nothing; all current"}`);
 for (const s of pass) console.log(`  ${s.sym.padEnd(7)} ${s.rom.padEnd(7)} ` + s.notes.filter((n) => n.on).map((n) => `${n.l} string ${n.string} fret ${n.fret}`).join(" · "));
