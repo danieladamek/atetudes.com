@@ -32,6 +32,17 @@
     paint();
   });
   paint();
+  /* one switch on the page: a study framed here hides its own button (Multetudes and its siblings carry one for when they
+     are opened alone). It is only hidden, never removed: the Focus journal's Appearance setting still works through it. */
+  function oneSwitch(f) {
+    var d; try { d = f.contentDocument; } catch (e) { return; }
+    var b = d && d.getElementById("themeBtn");
+    if (b) b.style.display = "none";
+  }
+  [].forEach.call(document.querySelectorAll("iframe.study-frame"), function (f) {
+    f.addEventListener("load", function () { oneSwitch(f); });
+    oneSwitch(f);
+  });
 
   /* ---- the chord row: press a chord and the neck above shows it (both drawn by tools/site_art.mjs) */
   var neck = document.querySelector(".neck"), chords = [].slice.call(document.querySelectorAll("[data-neck]"));
