@@ -5,7 +5,8 @@
  *   node tools/site_art.mjs --check    fail, by name, if a written file is not what this script draws now
  *
  * Every dot is a note the engine placed: its pitch is checked against its chord or its field, and its colour is the degree
- * family read against the root sounding at that moment (Spec §2.1). On the black ground a 5 wears the white outer ring the
+ * family read against its root (Spec §2.1): the chord's root where a cover shows chords by themselves, the KEY's root on the
+ * home page's neck, which is one étude in Bb — there a note keeps its colour and label while the chords pass (Daniel, 2026-12-17). On the black ground a 5 wears the white outer ring the
  * Spec gives a dot on a black key. Nothing here is drawn by hand, and nothing here is edited: change this script, run it again.
  */
 import fs from "node:fs";
@@ -37,13 +38,16 @@ function grid(th,{f0,f1,cw,rh,x0,y0,strings=[1,2,3,4,5,6]}){let b="";const n=str
   if(n===6)for(let f=f0+1;f<=f1;f++){const m=mod(f);if([3,5,7,9].includes(m))b+=`<circle cx="${x0+(f-f0-.5)*cw}" cy="${y0+H/2}" r="${rh*.13}" fill="${th.inlay}"/>`;if(m===0)for(const k of[1.5,3.5])b+=`<circle cx="${x0+(f-f0-.5)*cw}" cy="${y0+k*rh}" r="${rh*.13}" fill="${th.inlay}"/>`}
   strings.forEach((s,i)=>b+=`<line x1="${x0-(f0===0?cw*.0:0)}" x2="${x0+(f1-f0)*cw}" y1="${y0+i*rh}" y2="${y0+i*rh}" stroke="${th.string}" stroke-width="${r1(rh*(.018+.008*s))}"/>`);
   return b}
-/* HERO: the fourths pass in Bb; every step relights the neck, and every colour is read against that step's root */
-function heroPass(key="Bb",setIndex=2){const p=tetradPass({key,cycle:"fourths",setIndex});
-  return p.steps.map(st=>{const fld=field({key,scale:"major",ref:st.degree}); ok(fld.refNote.pc===st.chord.root.pc,"ref is the root");
+/* HERO: the fourths pass in Bb; every step relights the neck, and every colour is read against the key's root, Bb: the chords
+ * pass, the map stands still (Daniel, 2026-12-17). Only which four notes are lit may differ from step to step — asserted. */
+function heroPass(key="Bb",setIndex=2){const p=tetradPass({key,cycle:"fourths",setIndex}),fld=field({key,scale:"major"}),tonic=parseChord(key).root.pc;
+  ok(fld.refNote.pc===tonic,"ref is the key's root");const map=ns=>ns.map(n=>[n.string,n.fret,n.f,n.l].join(":")).join();let still=null;
+  return p.steps.map(st=>{
     const lit=st.voicing.notes.map((n,i)=>{ok(OPEN_MIDI[n.string]+n.fret===n.midi,"fret→pitch");ok(st.chord.pcs.includes(mod(n.midi)),"chord tone");return n.string+":"+n.fret});
     ok(new Set(st.voicing.notes.map(n=>mod(n.midi))).size===4,"all four tones");
     const notes=[1,2,3,4,5,6].flatMap(s=>notesOn(s,fld,15)).map(n=>({...n,...read(fld,n),on:lit.includes(n.string+":"+n.fret)}));
-    ok(notes.filter(n=>n.on).length===4,"four lit"); return {sym:st.symbol.replace("m7b5","m7b5").replace(/^([A-G])b/,"$1b"),rom:st.roman,notes}})}
+    ok(notes.filter(n=>n.on).length===4,"four lit");notes.forEach(n=>ok(n.l===({0:"R",2:"2",4:"3",5:"4",7:"5",9:"6",11:"7"})[mod(n.midi-tonic)],"label is the degree of the key"));
+    ok(map(notes)===(still??=map(notes)),"the map stands still"); return {sym:st.symbol.replace("m7b5","m7b5").replace(/^([A-G])b/,"$1b"),rom:st.roman,notes}})}
 function neckStep(th,step,{cw=100,rh=58,r=.36,R=.47,faint=.26,f1=15,f0=0}={}){const x0=f0?cw*.12:cw*.75,y0=rh*.75;let b=grid(th,{f0,f1,cw,rh,x0,y0});
   const pos=n=>[n.fret===0?x0-cw*.36:x0+(n.fret-f0-.5)*cw,y0+(n.string-1)*rh];
   for(const n of step.notes.filter(n=>!n.on&&n.fret<=f1&&(!f0||n.fret>f0))){const[x,y]=pos(n);b+=dot(x,y,rh*r,n.f,n.l,th,{op:faint})}
