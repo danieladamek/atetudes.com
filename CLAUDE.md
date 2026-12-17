@@ -32,8 +32,9 @@ in the thread.
   render, the screenshots at 1280 and 390 px, the test counts. Then set **`inreview`**.
 - **Daniel accepts in the thread**; the same thread then sets **`closed`**. An item never rests at
   `inreview` across threads: if acceptance has not come, say so in the thread's reply.
-- **Git:** work on a branch, commit with a clear message, and do not push. Daniel pushes (or
-  publishes from the Sitebuilder once it exists). Give him the exact commands.
+- **Git:** work on a branch, commit with a clear message, and **push the branch** (Daniel,
+  2026-12-17). **Merging to `main` deploys the site**, so a merge to `main`, or going live,
+  waits for Daniel's explicit OK in the thread.
 
 ## Verification doctrine
 
@@ -200,12 +201,12 @@ permanent.**
 ## Workflows
 
 - **Ingest / refresh a publication.** Copy the built HTML to `static/studies/<slug>/study.html`
-  → rebuild (`hugo`) → `CHANGELOG.md` line naming the source edition → verify → commit; Daniel
-  pushes. If the study is new, add its wrapper page and its landing-page card in the same change.
+  → rebuild (`hugo`) → `CHANGELOG.md` line naming the source edition → verify → commit and push the
+  branch; merge to `main` on Daniel's OK. If the study is new, add its wrapper page and its landing-page card in the same change.
 - **Extend a study page.** Feature branch. The interaction shell may be developed here; musical
   data arrives as generator payloads. Verify by exercising the new controls, not just loading.
 - **New blog post.** Add `content/blog/<slug>.md` → rebuild → verify index and post → changelog
-  line → commit; Daniel pushes.
+  line → commit and push the branch; merge to `main` on Daniel's OK.
 - **Site-wide chrome change.** Patch at the CSS or layout level, rebuild, re-verify every
   affected page — never patch built HTML by hand.
 - **URL change (rare, discouraged).** Only with Daniel's approval: leave a redirect stub at the
@@ -270,4 +271,4 @@ version superseded to `notes/archive/instructions/`.*
 
 *v2.2, 2026-12-17 — Daniel's rulings of 2026-12-16/17: no hand-offs (threads build, verify and
 commit directly), no scrum or ruling notes, one `CHANGELOG.md` with `SITELOG.md` and the Update
-Log frozen. Prior version superseded to `notes/archive/instructions/`.*
+Log frozen. Threads push their branches; merges to `main` wait for Daniel's OK. Prior version superseded to `notes/archive/instructions/`.*
