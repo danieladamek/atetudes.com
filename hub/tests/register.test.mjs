@@ -7,7 +7,7 @@
  * lists in the register must equal the derivation — a fork nobody wrote down
  * fails CI by name, and a register row that outlives its module fails too.
  *
- * The register lives in notes/specs/ (the item names the path), and notes/ is
+ * The register lives in notes/archive/2026-vault/specs/ (moved 2026-12-17), and notes/ is
  * untracked — so in a checkout without it this suite SKIPS VISIBLY, naming
  * why, rather than passing vacuously or failing on an absent file. A skip is
  * printed by the runner; silence is not.
@@ -18,14 +18,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { listDoors, resolveDoor, REPO } from "../tools/resolve.mjs";
 
-const REGISTER = join(REPO, "notes", "specs", "multetudes-divergence-register.md");
+const REGISTER = join(REPO, "notes", "archive", "2026-vault", "specs", "multetudes-divergence-register.md");
 
 const hubModules = (r) =>
   r.modulesIn.filter((m) => m.rel.startsWith("hub/modules/")).map((m) => m.id);
 
 test("the register's census equals the door's own build — family-shared and local variants", async (t) => {
   if (!existsSync(REGISTER)) {
-    t.skip("notes/specs/multetudes-divergence-register.md is not in this checkout (notes/ is untracked) — the census is asserted only where the register exists");
+    t.skip("notes/archive/2026-vault/specs/multetudes-divergence-register.md is not in this checkout (notes/ is untracked) — the census is asserted only where the register exists");
     return;
   }
   const mine = new Set(hubModules(await resolveDoor("multetudes")));

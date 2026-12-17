@@ -1,0 +1,31 @@
+# Roadmap
+
+The queue, in order. Take the top unfinished line unless Daniel names another. When something ships, remove its line
+here and add one to `CHANGELOG.md`. The old backlog is kept, for reference only, in the untracked
+`notes/archive/2026-vault/Backlog/`.
+
+1. **Sitebuilder 1: URL ledger.** Every published address listed; CI fails if one goes missing.
+2. **Sitebuilder 2: plain-HTML site.** Converted once from Hugo into `site/`; Hugo, Hextra and Go removed.
+3. **Sitebuilder 3: the editor.** Edit in place on this Mac; Publish to staging; Go live.
+4. **Slog desk.** New post, études pasted from app links, images, audio, tags; lists and feeds rebuilt.
+5. **Studies desk.** Take in a built study byte for byte, refresh its card, write the changelog line.
+6. **Open Mic: the Share page.** How to share an étude by file or by link.
+7. **Platetudes.** The print library: each PDF with an HTML twin. Daniel names the URL before it publishes.
+8. **RiffRaft.** A complete new build as an At-Etudes family tool, scoped in its own thread. The published address
+   `/tools/riffraft/` stays. The old `obsidian-riffraft` repo is not ported.
+9. **Overnight mutation run, targeted;** then door conversions: metronome → modes-from-pentatonic-boxes → triadetudes.
+10. **Diminetudes: publish.**
+11. **Notepad: the fenced block** renders as a card.
+
+Plan for 1–5: `docs/sitebuilder.md`.
+
+## Surfaces
+
+| Surface | Address | Holds |
+|---|---|---|
+| Gallery | `/` and `/studies/` | The studies |
+| Tools | `/tools/` | RiffRaft, and the home for bigger tools. A tool tier that may leave the single-file promise (charter §5) is a **proposed option, not an amendment** |
+| Open Mic | `/blog/` | The Slog, and later the Share page |
+| Platetudes | Daniel to name | The print library |
+
+A surface joins the site's header when its first page is live.

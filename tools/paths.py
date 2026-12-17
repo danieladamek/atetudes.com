@@ -33,7 +33,7 @@ SETS = {
     "site": ["content/", "layouts/", "assets/", "data/", "i18n/", "hugo.yaml", "go.mod", "go.sum",
              "static/assets/", "static/tools/", "static/CNAME", "static/.nojekyll", "SITELOG.md"],
     "all":  [".github/", "tools/", ".gitignore"],
-    "meta": ["CLAUDE.md", "CHANGELOG.md"],   # CHANGELOG.md: the one log from 261217 (SITELOG.md frozen)
+    "meta": ["CLAUDE.md", "CHANGELOG.md", "ROADMAP.md"],   # CHANGELOG.md: the one log from 261217 (SITELOG.md frozen)
 }
 APP_GATE = {"app", "all"}   # the sets whose change owes the app gate
 
@@ -96,6 +96,8 @@ def selftest():
     pin(sets_of(".github/workflows/pages.yaml") == ["all"], "the pipeline is all")
     pin(sets_of("CLAUDE.md") == ["meta"], "the contract is meta")
     pin(sets_of("CHANGELOG.md") == ["meta"], "the changelog is meta")
+    pin(sets_of("ROADMAP.md") == ["meta"], "the roadmap is meta")
+    pin(sets_of("docs/sitebuilder.md") == ["app"], "the site plan sits in docs/, which is app")
     pin(sets_of("static/robots.txt") == [], "a new file loose in static/ is in NO set")
     pin(bool(check(["static/robots.txt"])), "…and that is an error, named")
     pin(sets_of("hugo.yaml.bak") == [], "a file prefix claims one file, not its namesakes")
