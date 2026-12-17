@@ -39,6 +39,7 @@ def main():
     ("parity", ["python3", "hub/tests/player_parity.py"]),   # 261121: the player plays what Multetudes plays, every object
         ("voices", ["python3", "hub/tests/voice_render.py"]),   # 261121b: the voices, offline-rendered — the pad holds the barline, no click, the ceiling
         ("hugo", ["hugo", "--quiet"]),
+        ("urls", ["python3", "tools/check_urls.py"]),                # the URL ledger: no published address disappears
         ("check_site", ["python3", "tools/check_site.py"]),          # the site: links, CNAME, .nojekyll, deploy records
         ("fence", ["python3", "tools/etude_fence.py", "--minify"]),  # 261120: an etude fence renders the player; bad/custom fails
         ("check_studies", ["python3", "tools/check_studies.py"]),    # the permanent-URL guard (night 82)

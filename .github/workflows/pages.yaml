@@ -128,6 +128,8 @@ jobs:
         id: pages
       - name: Build the site
         run: hugo --gc --minify
+      - name: URL ledger — every published address still serves (tools/url_ledger.txt)
+        run: python3 tools/check_urls.py
       - name: Studies check — the permanent-URL guard (every study present and byte-identical in the built site)
         run: python3 tools/check_studies.py
       - name: Tools check — every pinned tool (static/tools/<slug>/) is its PIN's sha256, byte-identical in the built site, offered on /tools/
