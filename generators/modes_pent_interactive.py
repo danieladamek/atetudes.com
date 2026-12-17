@@ -848,7 +848,11 @@ const npFallback = () => "modes-from-pentatonic-boxes journal — " + new Date()
 const npSafeName = (t) => t.replace(/[\\/:*?"<>|]+/g, "").replace(/[\s—–-]+/g, "-").replace(/^-+|-+$/g, "");
 const HOST = { app: "modes-from-pentatonic-boxes", version: 1,
   nouns: { item: "note", apply: "Restore map" },
-  snapshot: () => ({ key: state.key, set: state.set, root: state.root, bpm: state.bpm }),
+  /* a box flipped on its own (261217: a journal keeps the map as it stands) is said only when it differs from the rest,
+     so a map that is all one way saves exactly what it always did: { box: "its hearing, its mode tones" } */
+  snapshot: () => { const own = Object.entries(boxState).filter(([, b]) => b.root !== state.root || b.melt !== state.melt);
+    return { key: state.key, set: state.set, root: state.root, bpm: state.bpm, ...(state.melt ? {} : { tones: false }),
+      ...(own.length ? { boxes: Object.fromEntries(own.map(([n, b]) => ["box" + dispNum(n), `${b.root} ${b.melt ? "in" : "out"}`])) } : {}) }; },
   apply: (data) => {
     if (!data || typeof data !== "object") return;
     if (DATA.keys.includes(data.key)) state.key = data.key;
@@ -856,7 +860,9 @@ const HOST = { app: "modes-from-pentatonic-boxes", version: 1,
     if (data.root === "C" || data.root === "A") state.root = data.root;
     if (typeof data.bpm === "number") { state.bpm = Math.max(15, Math.min(300, data.bpm)); METRO.setBpm(state.bpm); }
     document.querySelectorAll("#keySeg button").forEach(x => x.classList.toggle("on", x.textContent === state.key));
-    buildBoxes(); syncMetro();
+    state.melt = data.tones !== false;
+    buildBoxes(); setAllMelt(state.melt); syncMetro();
+    for (const num of kd().order) { const m = /^([CA]) (in|out)$/.exec((data.boxes || {})["box" + dispNum(num)] || ""); if (m) { boxState[num] = { root: m[1], melt: m[2] === "in" }; updateBox(num, true); } }
   },
   summarize: (d) => !d || typeof d !== "object" ? "no map attached"
     : `${d.key} major · box set ${(d.set ?? 0) + 1}${d.root === "A" ? " (relative minor)" : ""} · ${d.bpm} bpm`,
@@ -916,6 +922,20 @@ buildBoxes();
 /* After Hours or light — hub/stage.mjs's wireThemeToggle, verbatim (the bridge) */
 __THEME_WIRE__
 wireThemeToggle(document, document.getElementById("themeBtn"));
+/* Focus — hub/focus-seam.mjs's focusSeam, verbatim (the bridge): this map in a focus journal, and the button to it */
+__FOCUS_SEAM__
+focusSeam({ doc: document, app: HOST.app, v: HOST.version, title: "Modes from Pentatonic Boxes",
+  snapshot: () => HOST.snapshot(), apply: (d) => HOST.apply(d),
+  stop: () => { if (METRO.running) metroToggle(); stopTour(); Object.values(playTimers).flat().forEach(clearTimeout); if (droneSrc !== null) setDroneSrc(droneSrc); },
+  name: (d) => `${d.root === "A" ? DATA.keydata[d.key].min : DATA.keydata[d.key].maj} ${DATA.sets[d.set][d.root].mode} from the pentatonic boxes`,
+  say: (d) => { const k = DATA.keydata[d.key], m = DATA.sets[d.set][d.root], home = d.root === "A" ? k.min : k.maj, deg = (l) => l.replace("b", "♭").replace("#", "♯").replace("2", "2nd").replace("3", "3rd").replace(/([4-7])$/, "$1th");
+    return (`These are the five pentatonic boxes of ${k.maj} major and ${k.min} minor, in order up the neck. Adding the ${deg(m.adds[0].lab)} and the ${deg(m.adds[1].lab)} to each box turns it into ${home} ${m.mode}. ` +
+      `Squares are the pentatonic you already know; circles are the two added mode tones. Colours show each note’s function against ${home}. It is set at ${d.bpm} beats a minute, played in eighth notes.`).replace(/([A-G])b\b/g, "$1♭").replace(/([A-G])#/g, "$1♯"); },
+  cards: [1, 2, 3, 4, 5].map((n) => ({ id: "box-" + n, title: "Box " + n, hint: "the box, its notes and its play buttons", chosen: n === 1,
+      find: () => [...document.querySelectorAll("#boxes .boxrow")].find((r) => r.querySelector(".boxtitle").textContent === "Box " + n) }))
+    .concat([{ id: "caption", title: "The mode’s name", hint: "the mode and its two added tones", find: () => document.getElementById("caption") },
+      { id: "metronome", title: "Metronome", hint: "the click, and the tempo the boxes play at", find: () => document.querySelector(".card.metro") }]),
+  bury: ["header", "footer", "#notepadCard", ".board"], read: M_ETUDE_LINK.fromFragment, notes: () => NOTE.getDoc() });
 </script>
 </body>
 </html>
@@ -955,6 +975,7 @@ html = (TEMPLATE
         .replace("__STAGE_CSS__", STAGE_CSS)
         .replace("__THEME_TOGGLE__", ST["markup"])
         .replace("__THEME_WIRE__", ST["wire"])
+        .replace("__FOCUS_SEAM__", ST["seam"])
         .replace("__GRAMMAR_CSS__", bridge.FAMILY_GRAMMAR_CSS.strip("\n"))
         .replace("__SHELL_CSS__", bridge.shell_css())
         .replace("__NOTEPAD_CSS__", bridge.card_styles("notepad-card").strip("\n"))
@@ -964,7 +985,7 @@ html = (TEMPLATE
         .replace("__METRONOME_GUARANTEE__", bridge.metronome_guarantee())
         .replace("__NOTEPAD_PAD__", bridge.card_part("notepad-card", "pad"))
         .replace("__NOTEPAD_BOARD__", bridge.card_markup("notepad-card", seated=("pad",)))
-        .replace("__ENGINE__", bridge.engine_inline(["notepad-surface", "metronome", "voices"]))
+        .replace("__ENGINE__", bridge.engine_inline(["notepad-surface", "metronome", "voices", "etude-link"]))
         .replace("__DATA__", json.dumps(DATA)))
 # where this output is PUBLISHED — tools/generator_identity.py asserts the page is byte-identical to what this emits
 PUBLISHED = "site/studies/modes-from-pentatonic-boxes/study.html"

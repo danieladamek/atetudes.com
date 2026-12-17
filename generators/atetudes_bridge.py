@@ -115,9 +115,9 @@ def stage_bits():
     applies the choice before paint, the stage's body tokens, the STAGE prefix and its board rules, and the toggle
     (hub/modules/theme-switch.mjs's markup and styles, hub/stage.mjs's wireThemeToggle source). One copy, read live."""
     r = subprocess.run(["node", "--input-type=module", "-e",
-                        'import * as S from "./hub/stage.mjs"; import { themeSwitch as T } from "./hub/modules/theme-switch.mjs"; '
+                        'import * as S from "./hub/stage.mjs"; import { themeSwitch as T } from "./hub/modules/theme-switch.mjs"; import { focusSeam } from "./hub/focus-seam.mjs"; '
                         'process.stdout.write(JSON.stringify({ stage: S.STAGE, boot: S.THEME_BOOT, body: S.stageBodyCss(), '
-                        'markup: T.markup, styles: T.styles, wire: String(S.wireThemeToggle), '
+                        'markup: T.markup, styles: T.styles, wire: String(S.wireThemeToggle), seam: String(focusSeam), '
                         'rules: Object.fromEntries(Object.entries(S.STAGE_RULES).map(([k, f]) => [k, f("SCOPE")])) }));'],
                        cwd=REPO, capture_output=True, text=True)
     if r.returncode != 0:

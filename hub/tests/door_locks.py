@@ -5722,7 +5722,9 @@ console.log(JSON.stringify(out));
         page.locator("#fj .fj-ed").first.press_sequentially("# A **b** *c* `d` [e](https://example.com)")
         for line in ("## B♭", "### C", "> quoted", "", "- one", "", "1. one", "", "---"):
             page.keyboard.press("Enter"); page.keyboard.type(line)
-        page.click("#fjAdd")
+        page.click("#fjMore"); page.locator("#fjMorePop button").first.click()   # an étude in a frame of its own
+        page.locator("#fj iframe.fj-guest").scroll_into_view_if_needed(); page.wait_for_selector("#fj .fj-gbar button")
+        page.click("#fjMore"); page.click("#fjAdd")
         kinds = page.evaluate("() => [...document.querySelectorAll('#fj .fj-ln')].map(n => n.dataset.k)")
         check({"h1", "h2", "h3", "quote", "ul", "ol", "hr", "nil"} <= set(kinds) and page.query_selector("#fj .fj-el #kySvg") is not None
               and page.query_selector("#fj .fj-pic svg") is not None,

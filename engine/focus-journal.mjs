@@ -5,6 +5,9 @@
  *   etudes   the other études it carries (v2 — Daniel, 261217: "multiple embedded instances"), each a block's body too
  *   of       the id in `etudes` a section belongs to; absent means the journal's own étude
  *   from     the notepad entry a section came from, or "pad" for the note that was being typed
+ *   said     on an étude (and on the journal, for its own): the paragraph its app wrote, where this one cannot
+ *   link     the fragment that opens that étude in its own app ("" for an app that reads none, null when it may not travel)
+ *   words    the player's own description of that étude, once they have changed the one the app wrote
  *   prose    the paragraph etude-prose.mjs last wrote, so the page can tell the player's words from its own
  *   element  null for plain writing, or { type } — what is embedded there
  *
@@ -21,25 +24,27 @@ import { etudeBlockBody, readEtudeBlock, ETUDE_FENCE } from "./etude-block.mjs";
 export const FOCUS_V = 2;
 /** the id of the element a saved page carries its journal in */
 export const PAGE_DATA_ID = "focusJournalData";
+/** and of the one it carries the other apps in (261217): { app: that app's page } */
+export const PAGE_APPS_ID = "focusJournalApps";
 
 const freshId = (j) => { let n = 1; while (j.sections.some((s) => s.id === `s${n}`)) n++; return `s${n}`; };
 
 /** a new journal: the description first, then one section per chosen element, in the order given ({ type, title }) */
 export function newJournal({ id, title, snapshot, envelope, prose, elements = [], notes = [] }) {
   const j = { focus: FOCUS_V, id: String(id), title: String(title), app: envelope.app, etude: etudeBlockBody(snapshot, envelope), prose, etudes: [],
-    sections: [{ id: "s1", title: "The étude", text: prose, element: null },
-      ...elements.map((e, i) => ({ id: `s${i + 2}`, title: e.title, text: "", element: { type: e.type } }))] };
+    sections: [{ id: "s1", title: String(title), text: prose, element: null },
+      ...elements.map((e, i) => ({ id: `s${i + 2}`, title: e.title, text: "", element: e.element || { type: e.type } }))] };
   for (const n of notes) addNote(j, n);
   return j;
 }
 
 /** put a note in the journal → its section. { title, text, from, etude?: a block's body, name? } — with an étude, the étude
  * comes too, and `element` is the card that shows it */
-export function addNote(j, { title, text = "", from = null, etude = null, element = { type: "neck" }, after = null }) {
+export function addNote(j, { title, text = "", from = null, etude = null, said = "", link, element = { type: "neck" }, after = null }) {
   let of;
   if (etude) {
     let n = 1; while (j.etudes.some((e) => e.id === `e${n}`)) n++;
-    of = `e${n}`; j.etudes.push({ id: of, title, etude });
+    of = `e${n}`; j.etudes.push({ id: of, title, etude, ...(said ? { said } : {}), ...(link !== undefined ? { link } : {}) });
   }
   const s = insertSection(j, { title, element: etude ? element : null, after, of });
   s.text = text; if (from) s.from = from;
@@ -103,14 +108,15 @@ export function removeSection(j, id) {
 
 /** the note: the words, and each étude's block once, under its first section. An embedded card has no Markdown form, so its
  * section keeps its title and its words; a section with neither words nor étude is left out */
-export function toMarkdown(j) {
+export function toMarkdown(j, linkOf = () => null) {
   const out = [`# ${j.title || "Journal"}`], said = new Set();
   const fence = (body) => "```" + ETUDE_FENCE + "\n" + body + "\n```";
   if (j.sections.every((s) => s.of)) out.push(fence(j.etude));   // its own étude has no section left: it still travels
   j.sections.forEach((s) => {
     const of = s.of || null, block = said.has(of) ? null : bodyOf(j, of);
     if (!block && !s.text.trim()) return;
-    out.push([`## ${s.title || "Untitled"}`, s.text.trim()].filter(Boolean).join("\n\n"));
+    const e = block && of ? j.etudes.find((x) => x.id === of) : null, link = block ? linkOf(of) : null;
+    out.push([`## ${s.title || "Untitled"}`, e ? (e.words ?? e.said ?? "").trim() : "", link ? `[${link.text}](${link.url})` : "", s.text.trim()].filter(Boolean).join("\n\n"));
     if (block) { said.add(of); out.push(fence(block)); }
   });
   return out.join("\n\n") + "\n";
@@ -119,13 +125,13 @@ export function toMarkdown(j) {
 const escHtml = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
 /** the page: the app's own source with the journal in its head. `source` is the page as it loaded, with no journal in it */
-export function toPage(j, source) {
+export function toPage(j, source, apps = {}) {
   const at = source.indexOf("</head>");
   if (at < 0) throw new Error("focus journal: the page's source has no head to carry the journal");
   const head = source.slice(0, at).replace(/<title>[^<]*<\/title>/, () => `<title>${escHtml(j.title || "Journal")}</title>`);
   // "<" never appears in the data, so nothing a player writes can end the element early
-  const data = JSON.stringify(tidy(j)).replace(/</g, "\\u003c");
-  return `${head}<script type="application/json" id="${PAGE_DATA_ID}">${data}</` + `script>\n${source.slice(at)}`;
+  const carry = (name, v) => `<script type="application/json" id="${name}">${JSON.stringify(v).replace(/</g, "\\u003c")}</` + "script>\n";
+  return head + carry(PAGE_DATA_ID, tidy(j)) + (Object.keys(apps).length ? carry(PAGE_APPS_ID, apps) : "") + source.slice(at);
 }
 
 /** a file name from a title, safe on every system */

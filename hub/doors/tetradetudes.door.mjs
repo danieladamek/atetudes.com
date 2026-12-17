@@ -164,7 +164,8 @@ export default {
     /* v0.6.25 (261121b, Daniel's picks by ear): carried along — the shared voices (engine/voices.mjs) are the ones he
      * picked on the audition pages: tone and sustain detuned, filters that follow the note, a softer and shorter pluck,
      * softer drawbars, the bass a sine and its octave. This door has no pad; nothing on its face moves. */
-    blurb: "four voices, moving as little as they have to — hub door #1 · v0.6.25",
+    /* v0.6.26 (261217, Daniel): a Focus button — this étude in a focus journal (hub/modules/focus-door.mjs). */
+    blurb: "four voices, moving as little as they have to — hub door #1 · v0.6.26",
     footer: "A hub door built from hub/doors/tetradetudes.door.mjs · At-Etudes.",
   },
 };

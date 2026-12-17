@@ -366,7 +366,10 @@ export default {
      * paragraph that describes the étude, then the cards the player chose, live, each over room to write. It
      * carries the notepad and any number of études, one up at a time. It saves as a page that opens offline and plays
      * them all, or as a Markdown note (hub/modules/focus-journal.mjs). */
-    blurb: "one tool that holds many études · v1.1.23",
+    /* v1.1.24 (261217, Daniel — *"only from multetudes. Is that correct?"* and *"better delineation of new études"*): a
+     * journal holds études of every app, each its own app in a frame (hub/focus-guests.mjs); "Add another étude" ends the
+     * page; a numeral and a change of paper set each étude apart. */
+    blurb: "one tool that holds many études · v1.1.24",
     footer: "A hub door built from hub/doors/multetudes.door.mjs · At-Etudes. " +
       "Colour is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes. " +
       "The bracket right of the string numbers is the figure's order (child 3b).",

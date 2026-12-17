@@ -13,7 +13,7 @@ here and add one to `CHANGELOG.md`. The old backlog is kept, for reference only,
 9. **Overnight mutation run, targeted;** then door conversions: metronome → modes-from-pentatonic-boxes → triadetudes.
 10. **Diminetudes: publish.**
 11. **Notepad: the fenced block** renders as a card.
-12. **Focus journal: elements from the journal** (Daniel, 2026-12-16). The second direction: build an element inside the journal and insert it there. `hub/focus-elements.mjs` is the list a new element joins, and a section can already hold an element with settings of its own. The elements themselves come one at a time.
+12. **Focus journal: elements from the journal** (Daniel, 2026-12-16). The second direction: build an element inside the journal and insert it there. `hub/focus-elements.mjs` is the list a new element joins, and a section can already hold an element with settings of its own. Since 2026-12-17 a whole étude, from any app, can be added and set up inside the journal (`hub/focus-guests.mjs`); smaller elements come one at a time.
 
 Plan for 3–5 (1 and 2 are done): `docs/sitebuilder.md`.
 

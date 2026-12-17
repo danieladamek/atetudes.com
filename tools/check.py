@@ -36,6 +36,7 @@ def main():
         ("player", ["python3", "hub/tests/player_door.py"]),   # 261120: the player door's own Done when, cross-origin
         ("link", ["python3", "hub/tests/multetudes_link.py"]),   # 261120: Multetudes opens a link, copies embed code
         ("focus", ["python3", "hub/tests/focus_journal.py"]),   # 261217: the focus journal — written, saved, opened again offline
+        ("focus-apps", ["python3", "hub/tests/focus_apps.py"]),   # 261217: one journal, études of every app, live and saved
         ("foot", ["python3", "hub/tests/neck_foot.py"]),   # 261120: the sequence above the legend, still through every chord
     ("parity", ["python3", "hub/tests/player_parity.py"]),   # 261121: the player plays what Multetudes plays, every object
         ("voices", ["python3", "hub/tests/voice_render.py"]),   # 261121b: the voices, offline-rendered — the pad holds the barline, no click, the ceiling

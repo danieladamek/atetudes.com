@@ -101,7 +101,7 @@ def reinline_add(page, mod, before_mod):
     page_names = {b[3]: b[0] for b in blocks if b[3]}
     for _, dep in imports_of(module_source(mod)):
         if dep not in page_names:
-            page = reinline_add(page, dep, before_mod=mod)
+            page = reinline_add(page, dep, before_mod=before_mod)   # beside this one, which is not on the page yet
             blocks = blocks_of(page); page_names = {b[3]: b[0] for b in blocks if b[3]}
     name = mod.upper().replace("-", "_")
     new = block_text(name, mod, page_names)
