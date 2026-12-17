@@ -7,11 +7,14 @@ status: approved direction (Daniel, 2026-12-17, "Go as planned")
 description: RiffRaft rebuilt from scratch as an At-Etudes family door. What it is, what carries over from the old obsidian-riffraft, the file, the build order and the open questions.
 ---
 
-# RiffRaft, the family door
+# RiffRaft Too, the family door
+
+**Named, Daniel 2026-12-17:** the new build is **RiffRaft Too**, published at `/tools/riffraft-too/`. The original
+RiffRaft stays at `/tools/riffraft/`, pinned and unchanged, with a short history on the Tools page.
 
 **Ruled, Daniel 2026-12-17.** RiffRaft becomes another tool in the At-Etudes family: a complete new build
 inside the AtEtudes repo, not bound by the old `obsidian-riffraft` code. The old repo is frozen as it is.
-The plan was approved as proposed: a hub door, one offline file at `/tools/riffraft/`, riffs saved as
+The plan was approved as proposed: a hub door, one offline file at `/tools/riffraft-too/`, riffs saved as
 `.atchart.md`, web first.
 
 ## 1. What it is
@@ -25,7 +28,7 @@ North star, kept from the old product: **fast · familiar · lossless capture**.
 
 ## 2. How it's built
 
-- **A door** (`hub/doors/riffraft.door.mjs`), built by `hub/tools/build.mjs` into one self-contained
+- **A door** (`hub/doors/riffraft-too.door.mjs`), built by `hub/tools/build.mjs` into one self-contained
   file, offline from a double-click (charter §5). The lock suite and file:// check apply.
 - **Reused from the hub:** shell and card grammar (shell bundle), transport card, metronome card,
   keys board or keyboard strip, staff board, mixer, audio, notepad palette, progression/chord timeline,
@@ -58,9 +61,9 @@ one parser for every surface, and `//` comment lines survive in place. A triplet
 Old `midi-loop` blocks and `.md` riff files **import** losslessly. Every other family app round-trips the
 file untouched (§2.6–2.7).
 
-## 4. Parity before it replaces the old page
+## 4. Parity before it publishes
 
-The old web edition stays at `/tools/riffraft/` until the door does what it does: four tracks, record
+RiffRaft Too publishes once it does what the original does: four tracks, record
 with count-in and metronome, Web MIDI, computer-keyboard play, step input, quantize, velocity, rec speed,
 chord insert, the roll's gestures and undo, loop, save and open, MIDI import and export, the changes lane
 with Comp, chart import and copy-as-chart, the palette, degree colour. The old web test's riffs
@@ -74,8 +77,9 @@ plays the same notes.
 2. **Capture:** roll editing, record and overdub, count-in, Web MIDI, computer keys, quantize, undo.
 3. **Tracks and step input:** four tracks, instrument icons, mixer, step input, MIDI import and export.
 4. **Family interop:** degree colour, changes lane and Comp, palette, chart import and export, readout.
-5. **Publish:** parity check against the old fixtures, then `/tools/riffraft/` switches from the pinned
-   copy to the door's build (ingested like a study; `check_tools.py` learns the hub/build source).
+5. **Publish:** parity check against the old fixtures, then the door's build goes to `/tools/riffraft-too/`
+   (a new permanent URL in the ledger, locked like a study) with its card on the Tools page. The original's pin
+   at `/tools/riffraft/` is never touched.
 
 ## 6. Later, not now
 
@@ -88,7 +92,7 @@ plays the same notes.
 - `engine/midi-loop.mjs` (the block) and `engine/riff.mjs` (riff ↔ family file, the readout sentence), with
   `engine/tests/midi-loop.test.mjs`: every riff of the old web test reads; canonical ones come back
   byte-identical; each saves as an `.atchart.md`, the family parser reads it, and the notes come back the same.
-- `hub/doors/riffraft.door.mjs` with two new modules: `riff-file-card` (Open, Save, Copy block, Apply, the file
+- `hub/doors/riffraft-too.door.mjs` with two new modules: `riff-file-card` (Open, Save, Copy block, Apply, the file
   as text, the readout) and `riff-roll` (the notes drawn on a time-by-pitch grid, ink on the Spec's grays).
   The family metronome comes with the door. The `RIFF` message (`hub/bus.mjs`) carries the whole riff.
 - Not yet: the metronome does not follow the riff's tempo and meter, nothing plays, the roll does not edit.
