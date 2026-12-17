@@ -66,6 +66,10 @@ engine/
 │                        (#etude=, percent-encoded, no compression) and back, through
 │                        etude-block's writer and reader; linkable() is the one place the
 │                        §6 refusal of typed changes (source: custom) lives (pure)
+├── etude-prose.mjs      THE ÉTUDE AS A PARAGRAPH (261217): prose(snapshot) → sentences a reader can play from.
+│                        The phrases are fixed; every fact is read off etude-timeline's notes (pure)
+├── focus-journal.mjs    THE FOCUS JOURNAL as a value (261217): sections of { title, text, element }, and the two
+│                        files it is saved as: the app's own page with the journal in it, and a Markdown note (pure)
 ├── progression.mjs      THE PROGRESSION (Multetudes child 7): cycle · form ·
 │                        custom into one walkable shape. The bar count is
 │                        DERIVED (the walk comes home; nothing says "eight");

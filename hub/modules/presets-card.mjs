@@ -18,6 +18,7 @@ import { field } from "../../engine/field.mjs";
 import { positionOf, materialIn } from "../../engine/position.mjs";
 import { diatonicTones, objectOffsets, oneOfEach, everyOccurrence, scaleTake } from "../../engine/selection.mjs";
 import { CONFIG_CHANGED, listen, announce } from "../bus.mjs";
+import { FOCUS } from "../focus-request.mjs";
 import { mountMini } from "../mini.mjs";
 import { etudeRecord } from "../etude-record.mjs";
 import { describe } from "../../engine/etude-describe.mjs";
@@ -49,7 +50,7 @@ export const presetsCard = {
   requires: { surface: "multetudes" },
   mount_point: "cards",
   order: 12,
-  controls: ["psMini", "psSel", "psCopyBlock", "psCopyEmbed", "psPasteBlock"],
+  controls: ["psMini", "psSel", "psCopyBlock", "psCopyEmbed", "psFocus", "psPasteBlock"],
 
   /* THE SETTINGS CARD (261024, night 66 — Daniel, 261014: "a complete view of the étude the user has just
    * structured… all of that content should echo what then gets saved in the practice log"). The FACE renames;
@@ -70,12 +71,13 @@ export const presetsCard = {
   <div class="ps-block">
     <button id="psCopyBlock" data-control="psCopyBlock">Copy note block</button>
     <button id="psCopyEmbed" data-control="psCopyEmbed">Copy embed code</button>
+    <button id="psFocus" data-control="psFocus">Focus</button>
     <textarea id="psPasteBlock" data-control="psPasteBlock" rows="1" aria-label="paste an étude block to bring that étude back"
       placeholder="or paste a block here"></textarea>
     <div class="hint ps-blockmsg" id="psEmbedWhy"></div>
     <div class="hint ps-blockmsg" id="psBlockMsg" role="status"></div>
   </div>
-  <div class="hint ps-note info">A preset sets up one of the journal page's exercises — the strings, the placement, the object and its tones — and leaves every control live to change; the key, the scale and the centre stay whatever you set them to. The card remembers which preset you started from, and says so once you've changed what it set. Below, it describes the whole étude as it stands, in words, updating as you change anything; the transport along the top plays and steps it from here. Copy note block copies the étude's settings (never its notes) as an etude block, to paste into an Obsidian note where RiffRaft plays it; paste such a block into the field beside it and the étude comes back here, every setting at once. Copy embed code copies a player of this étude for a web page: an iframe, its height measured for this étude at every column width, with a plain link beneath it for sites that take no iframes. A link to an étude opens it here the same way; an étude with typed changes travels in neither, and the button says why.</div>`,
+  <div class="hint ps-note info">A preset sets up one of the journal page's exercises — the strings, the placement, the object and its tones — and leaves every control live to change; the key, the scale and the centre stay whatever you set them to. The card remembers which preset you started from, and says so once you've changed what it set. Below, it describes the whole étude as it stands, in words, updating as you change anything; the transport along the top plays and steps it from here. Copy note block copies the étude's settings (never its notes) as an etude block, to paste into an Obsidian note where RiffRaft plays it; paste such a block into the field beside it and the étude comes back here, every setting at once. Copy embed code copies a player of this étude for a web page: an iframe, its height measured for this étude at every column width, with a plain link beneath it for sites that take no iframes. A link to an étude opens it here the same way; an étude with typed changes travels in neither, and the button says why. Focus opens a quiet page to write on: a paragraph describing this étude, then the cards you choose, still playing, each with room for your words under it.</div>`,
 
   styles: `
 .ps-miniseat{margin:0 0 8px}
@@ -89,8 +91,8 @@ export const presetsCard = {
 .ps-desc{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;line-height:1.45}
 .ps-desc .ps-line{margin:0 0 3px}
 .ps-block{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
-#psCopyBlock,#psCopyEmbed{font:inherit;font-size:11px;padding:2px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;color:var(--ink);line-height:1.5}
-#psCopyBlock:hover,#psCopyEmbed:hover{border-color:var(--ink)}
+#psCopyBlock,#psCopyEmbed,#psFocus{font:inherit;font-size:11px;padding:2px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;color:var(--ink);line-height:1.5}
+#psCopyBlock:hover,#psCopyEmbed:hover,#psFocus:hover{border-color:var(--ink)}
 #psCopyEmbed:disabled{color:var(--gray);cursor:default;border-color:var(--line)}
 #psPasteBlock{flex:1 1 120px;min-width:0;font:inherit;font-size:11px;padding:2px 7px;border:1px solid var(--line);border-radius:6px;color:var(--ink);resize:none;height:22px;line-height:1.5}
 .ps-blockmsg{flex-basis:100%;margin:0}
@@ -175,6 +177,7 @@ export const presetsCard = {
       try { await d.defaultView.navigator.clipboard.writeText(text); say("copied: an etude block, ready to paste into a note"); }
       catch (_) { say("clipboard unavailable: this browser would not let the page copy"); }
     });
+    byId("psFocus").addEventListener("click", () => announce(d, FOCUS, {}));
     const paste = byId("psPasteBlock");
     paste.addEventListener("paste", (e) => {
       e.preventDefault();

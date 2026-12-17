@@ -362,7 +362,10 @@ export default {
      * a frame whose height follows its column's width, with one measured number beneath it for a host that drops the
      * width-following part (hub/embed-fit.mjs); embed.height below stays the general height — the fence's no-script
      * height, and the code's height when the player cannot be reached. */
-    blurb: "one tool that holds many études · v1.1.22",
+    /* v1.1.23 (261217, Daniel — *the Focus journal*): Focus, beside the two copy buttons, opens a page to write on: a
+     * paragraph that describes the étude, then the cards the player chose, live, each over room to write. It saves as a
+     * page that opens offline and plays, or as a Markdown note (hub/modules/focus-journal.mjs). */
+    blurb: "one tool that holds many études · v1.1.23",
     footer: "A hub door built from hub/doors/multetudes.door.mjs · At-Etudes. " +
       "Colour is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes. " +
       "The bracket right of the string numbers is the figure's order (child 3b).",

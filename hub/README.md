@@ -26,6 +26,10 @@ hub/
 │                       reaches another's state, so pruning a sender makes a
 │                       SMALLER door, not a broken one. Not a contribution —
 │                       reached through the imports of the modules that use it
+├── focus-elements.mjs  WHAT A FOCUS JOURNAL CAN EMBED (261217): one entry per element, the only list. A new
+│                       element is a new entry; a journal keeps the entries a build does not know
+├── prose-editor.mjs    Markdown formatted as it is typed, for the focus journal
+├── focus-request.mjs   the one message that opens it
 ├── modules/            contributions: { id, requires, controls, markup, styles, mount }
 │   ├── metronome-card.mjs   the family constant — requires {}, every door reaches it
 │   ├── notepad-card.mjs     the gate case — wraps engine/notepad-surface.mjs and owns
@@ -49,6 +53,7 @@ hub/
 │   │                        (there is no separate Sound card). Owns no clock:
 │   │                        it subscribes to the metronome's grid and walks
 │   │                        engine/transport.mjs along it
+│   ├── focus-journal.mjs    the focus journal's page (261217): the picker, the sections, the two saves
 │   └── audio-card.mjs       THE HUB'S EARS, with no surface of its own (mounted
 │                            `hidden`): the AudioContext (created on the first
 │                            gesture, never on load), the buses, the realisation

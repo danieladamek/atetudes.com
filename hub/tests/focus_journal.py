@@ -1,0 +1,180 @@
+"""focus_journal.py — the focus journal, exercised in a real browser on the built Multetudes (261217).
+
+  1. Focus asks, and opens a page: the paragraph is the engine's for the étude on the bench, the chosen cards are the
+     bench's own (moved, not copied), and they play
+  2. writing: formatted as typed, the text stays Markdown, undo and redo, lists, paste as text
+  3. Add, move, remove and undo a section; the étude's paragraph follows the étude until the player changes it
+  4. Done gives every card back where it stood; Continue brings the journal and its étude back after a reload
+  5. the saved page opens offline from a file on its journal, plays, and saves again with one journal in it
+  6. the note is the words and the étude block, read back by the engine's reader
+  7. typed changes travel in both files (they are the player's own files) — and nothing is ever requested
+  8. at 390 px nothing is wider than the screen
+
+Prints its assertion count; exits 1 on any failure. --shots DIR keeps pictures."""
+import json, re, subprocess, sys, tempfile
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+REPO = Path(__file__).resolve().parent.parent.parent
+MAC = sys.platform == "darwin"   # Home and End move the page there, not the cursor
+TO_START, TO_END, ALL_END = ("Shift+Meta+ArrowLeft", "Meta+ArrowRight", "Meta+ArrowDown") if MAC else ("Shift+Home", "End", "Control+End")
+URL = (REPO / "hub" / "build" / "multetudes.html").as_uri()
+SHOTS = Path(sys.argv[sys.argv.index("--shots") + 1]) if "--shots" in sys.argv else None
+fails, n = [], 0
+
+
+def check(ok, msg):
+    global n
+    n += 1
+    if not ok: fails.append(msg)
+
+
+def engine(js, data):
+    return json.loads(subprocess.run(["node", "--input-type=module", "-e", js], cwd=REPO, input=json.dumps(data), capture_output=True, text=True, check=True).stdout)
+
+
+def page_of(b, url, dirt, w=1280, h=900):
+    pg = b.new_page(viewport={"width": w, "height": h}, accept_downloads=True)
+    pg.on("pageerror", lambda e: dirt.append(str(e)))
+    pg.on("console", lambda m: m.type in ("error", "warning") and dirt.append(m.text))
+    pg.on("request", lambda r: r.url.startswith(("file:", "data:", "blob:")) or dirt.append("request " + r.url))
+    pg.goto(url); pg.wait_for_timeout(500)
+    return pg
+
+
+def journal(pg): return pg.evaluate("() => JSON.parse(localStorage.getItem('multetudes.v1.focus'))")
+def shot(pg, name): SHOTS and pg.screenshot(path=str(SHOTS / f"{name}.png"))
+
+
+def save(pg, which, to):
+    pg.click("#fjSave")
+    with pg.expect_download() as dl: pg.click(which)
+    p = Path(to) / dl.value.suggested_filename
+    dl.value.save_as(p)
+    return p
+
+
+def axe(pg, root, tag):
+    """WCAG 2 A and AA on the journal's own parts (the cards' are the door gate's)"""
+    pg.add_script_tag(path=str(REPO / "hub/tests/vendor/axe.min.js"))
+    bad = pg.evaluate("""r => axe.run({ include: [[r]], exclude: [['.fj-el .board'], ['.fj-el .card']] }, { runOnly: ['wcag2a', 'wcag2aa'] })
+      .then(x => x.violations.map(v => v.id + ' ' + v.nodes.map(n => n.target).join(' ')))""", root)
+    check(not bad, f"{tag}: axe {bad}")
+
+
+def plays(pg, tag):
+    was = pg.inner_text("#fdMode")
+    pg.locator("#fj .fj-el .board button", has_text="▶").first.click(); pg.wait_for_timeout(2700)
+    now = pg.inner_text("#fdMode")
+    check(was != now and pg.inner_text("#stMode") == now, f"{tag}: the cards do not play together ({was!r} → {now!r}, staff {pg.inner_text('#stMode')!r})")
+    pg.locator("#fj .fj-el .board button", has_text="⏹").first.click()
+
+
+def main():
+    dirt = []
+    with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
+        b = p.chromium.launch()
+        pg = page_of(b, URL, dirt)
+        order = "() => [...document.querySelectorAll('#boards > .board, #cards .card')].map(e => e.querySelector('[id]').id)"
+        before = pg.evaluate(order)
+        # ---- 1
+        pg.click("#psFocus")
+        check(pg.is_visible("#fjPick") and not pg.is_visible("#fjLast"), "1. Focus asks, with nothing to continue the first time")
+        check(pg.locator("#fjChoices input").count() == 5 and pg.locator("#fjChoices input:checked").count() == 2, "1. five elements, two chosen")
+        axe(pg, "#fjPick", "1. the picker"); shot(pg, "1-picker"); pg.click("#fjOpen"); pg.wait_for_timeout(300)
+        j = journal(pg)
+        want = engine("""import { prose } from './engine/etude-prose.mjs'; import { readEtudeBlock } from './engine/etude-block.mjs'; import { readFileSync } from 'node:fs';
+          process.stdout.write(JSON.stringify(prose(readEtudeBlock(JSON.parse(readFileSync(0, 'utf8'))).snapshot)));""", j["etude"])
+        eds = pg.locator("#fj .fj-ed")
+        check(eds.nth(0).inner_text().strip() == want and want.startswith("This étude "), f"1. the paragraph is not the engine's: {eds.nth(0).inner_text()!r}")
+        check([s["element"] and s["element"]["type"] for s in j["sections"]] == [None, "neck", "staff"], "1. a section per element")
+        check(pg.locator("#fieldSvg").count() == 1 and pg.locator("#fj #fieldSvg").is_visible() and pg.locator("#fj #stSvg").is_visible(), "1. the cards are the bench's own, moved")
+        check(pg.evaluate("() => document.querySelector('.wrap').inert"), "1. the bench behind is inert")
+        shot(pg, "2-journal"); plays(pg, "1")
+        # ---- 2
+        eds.nth(1).click(); pg.keyboard.type("Start **slow** and *even*.")
+        check(journal_text(pg, 1) == "Start **slow** and *even*.", f"2. typed text: {journal_text(pg, 1)!r}")
+        check(pg.locator("#fj .fj-tk[data-k=strong]").inner_text() == "slow", f"2. bold shows without its symbols: {pg.locator('#fj .fj-tk[data-k=strong]').inner_text()!r}")
+        pg.keyboard.press("Enter"); pg.keyboard.type("## Plan"); pg.keyboard.press("Enter"); pg.keyboard.type("- one"); pg.keyboard.press("Enter"); pg.keyboard.type("two")
+        pg.keyboard.press("Enter"); pg.keyboard.press("Enter"); pg.keyboard.type("Last <b>x</b>")
+        want2 = "Start **slow** and *even*.\n\n## Plan\n\n- one\n- two\nLast <b>x</b>"
+        check(journal_text(pg, 1) == want2, f"2. {journal_text(pg, 1)!r}")
+        check(pg.locator("#fj .fj-ed b").count() == 0, "2. typed HTML became markup")
+        check(eds.nth(1).evaluate("e => [...e.childNodes].map(n => n.textContent).join('\\n')") == want2, "2. the page and the text hold different characters")
+        pg.keyboard.press("ControlOrMeta+z"); undone = journal_text(pg, 1); pg.keyboard.press("ControlOrMeta+Shift+z")
+        check(undone != want2 and journal_text(pg, 1) == want2, "2. undo and redo")
+        pg.keyboard.press(TO_START); pg.locator("#fjTools button", has_text="B").click()
+        check(journal_text(pg, 1).endswith("\n**Last <b>x</b>**"), f"2. the B button: {journal_text(pg, 1)!r}")
+        pg.keyboard.press(TO_END); pg.keyboard.press("Enter"); pg.keyboard.type("ab"); pg.keyboard.press("ArrowLeft"); pg.keyboard.type("X"); pg.keyboard.press("Backspace"); pg.keyboard.press("Delete")
+        check(journal_text(pg, 1).endswith("**\n\na"), f"2. arrows, Backspace and Delete: {journal_text(pg, 1)!r}")
+        shot(pg, "3-writing")
+        # ---- 3
+        pg.click("#fjAdd"); items = pg.locator("#fjAddPop button b").all_inner_texts()
+        check(items == ["Writing", "On the keys", "The chart line", "Metronome"], f"3. Add offers what is not here: {items}")
+        axe(pg, "#fj", "3. the page, written, with Add open"); shot(pg, "4-add"); pg.locator("#fjAddPop button", has_text="On the keys").click(); pg.wait_for_timeout(200)
+        check(pg.locator("#fj #kySvg").is_visible() and [s["title"] for s in state(pg)] == ["The étude", "On the neck", "On the keys", "End to end"], f"3. added after the section being written: {state(pg)}")
+        pg.locator("#fj .fj-sec").nth(2).get_by_label("Move this section down").click()
+        check([s["title"] for s in state(pg)][2:] == ["End to end", "On the keys"], "3. moved down")
+        pg.locator("#fj .fj-sec").nth(1).get_by_label("Remove this section").click()
+        check(pg.locator("#fj #fieldSvg").count() == 0 and pg.locator("#fieldSvg").count() == 1, "3. a removed card goes back to the bench")
+        pg.click("#fjUndo"); pg.wait_for_timeout(100)
+        check(pg.locator("#fj #fieldSvg").count() == 1 and journal_text(pg, 1).startswith("Start **slow**"), "3. undo brings the card and the words back")
+        pg.fill("#fj #fdBpm" if pg.locator("#fj #fdBpm").count() else "#fj .board input[type=number]", "96"); pg.keyboard.press("Tab"); pg.wait_for_timeout(400)
+        check("set at 96 beats" in eds.nth(0).inner_text(), f"3. the paragraph follows the étude: {eds.nth(0).inner_text()[-90:]!r}")
+        eds.nth(0).click(); pg.keyboard.press(ALL_END); pg.keyboard.type(" Mine.")
+        check(pg.get_by_text("Write it again").is_visible() and state(pg)[0]["text"].endswith("Mine."), "3. an edited paragraph is the player's, and can be written again")
+        pg.fill("#fjTitle", "B♭: week 1")
+        # ---- 5, 6
+        html = save(pg, "#fjHtml", tmp); md = save(pg, "#fjMd", tmp)
+        check(html.name == "Bb week 1.html" and md.name == "Bb week 1.md", f"5. file names: {html.name} {md.name}")
+        saved = journal_after(pg)
+        back = engine("""import { findEtudeBlock, readEtudeBlock } from './engine/etude-block.mjs'; import { readFileSync } from 'node:fs';
+          process.stdout.write(JSON.stringify(readEtudeBlock(findEtudeBlock(JSON.parse(readFileSync(0, 'utf8'))))));""", md.read_text())
+        check(back["snapshot"]["bpm"] == 96 and not back["flagged"] and "Mine." in md.read_text() and "## Plan" in md.read_text(), "6. the note holds the words and the étude")
+        # ---- 4
+        pg.click("#fjDone"); pg.wait_for_timeout(200)
+        check(not pg.is_visible("#fj") and pg.evaluate(order) == before, "4. every card is back where it stood")
+        check(not pg.evaluate("() => document.querySelector('.wrap').inert || document.getElementById('fdRail').classList.contains('fd-shut')"), "4. the bench is live, its rail as it was")
+        pg.reload(); pg.wait_for_timeout(500); pg.click("#psFocus")
+        check(pg.is_visible("#fjLast") and "week 1" in pg.inner_text("#fjLastNote"), "4. the draft is offered")
+        pg.click("#fjContinue"); pg.wait_for_timeout(400)
+        check(state(pg) == saved["sections"] and "96" in pg.locator("#fj .fj-ed").nth(0).inner_text() and journal(pg)["etude"] == saved["etude"], "4. Continue brings the words and the étude back")
+        pg.close()
+        # ---- 5
+        f = page_of(b, html.as_uri(), dirt)
+        check(f.is_visible("#fj") and f.title() == "B♭: week 1" and state_dom(f) == [s["text"] for s in saved["sections"]], "5. the saved page opens on its journal")
+        plays(f, "5"); shot(f, "5-saved-page")
+        f.locator("#fj .fj-ed").nth(2).click(); f.keyboard.type("Again </script> ok"); again = save(f, "#fjHtml", tmp + "/")
+        g = page_of(b, again.as_uri(), dirt)
+        src = again.read_text()
+        check(src.count('type="application/json" id="focusJournalData"') == 1 and abs(len(src) - len(html.read_text())) < 400, f"5. saved again: one journal, no growth ({len(src)} vs {len(html.read_text())})")
+        check("Again </script> ok" in state_dom(g), "5. the second save holds the new words")
+        g.close(); f.close()
+        # ---- 7
+        c = page_of(b, URL, dirt)
+        c.click('#pgSrcSeg button[data-src="custom"]'); c.fill("#pgCustom", "Cm7 F7 Bbmaj7"); c.wait_for_timeout(200)
+        c.click("#psFocus"); c.click("#fjOpen"); c.wait_for_timeout(300)
+        check("changes of your own" in c.locator("#fj .fj-ed").nth(0).inner_text() and "custom: Cm7 F7 Bbmaj7" in save(c, "#fjMd", tmp).read_text(), "7. typed changes are the player's own, in their own file")
+        c.close()
+        # ---- 8
+        m = page_of(b, URL, dirt, 390, 844)
+        m.click("#psFocus"); shot(m, "6-phone-picker"); m.click("#fjOpen"); m.wait_for_timeout(400)
+        wide = m.evaluate("() => [...document.querySelectorAll('#fj *')].filter(e => e.offsetParent && e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('svg') && !e.closest('#fj .board')).map(e => e.id || e.className)")
+        check(not wide and m.evaluate("() => document.getElementById('fjPage').scrollWidth <= innerWidth"), f"8. wider than the phone: {wide}")
+        shot(m, "7-phone"); m.evaluate("() => document.querySelectorAll('#fj .fj-sec')[1].scrollIntoView()"); m.wait_for_timeout(200); shot(m, "8-phone-neck")
+        m.click("#fjSave"); r = m.locator("#fjSavePop").bounding_box(); check(r["x"] >= 0 and r["x"] + r["width"] <= 390, f"8. the Save menu leaves the screen: {r}")
+        b.close()
+    check(not dirt, f"console, page errors or requests: {dirt[:5]}")
+    for f in fails: print("FAIL", f)
+    print(f"{n} assertions, {len(fails)} failed")
+    return 1 if fails else 0
+
+
+def journal_after(pg): pg.wait_for_timeout(600); return journal(pg)
+def state(pg): return journal_after(pg)["sections"]
+def journal_text(pg, i): return state(pg)[i]["text"]
+def state_dom(pg): return pg.evaluate("() => [...document.querySelectorAll('#fj .fj-ed')].map(e => [...e.childNodes].map(n => n.textContent).join('\\n'))")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

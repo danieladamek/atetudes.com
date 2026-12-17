@@ -5669,6 +5669,23 @@ console.log(JSON.stringify(out));
         page.evaluate("() => document.getElementById('mxMini').closest('.board').querySelector('.clpsBtn').click()")
         mixer_shut_for_check = True
 
+    # 261217: THE FOCUS JOURNAL open, with every kind of line written, going into the check — its page is built when it
+    # opens, so a door that never opened it would call its rules orphans (the .clpsd lesson); Done after the sweep
+    journal_for_check = False
+    if door_id == "multetudes":
+        page.click("#psFocus")
+        for box, title in ((b, b.evaluate("e => e.parentElement.textContent")) for b in page.query_selector_all("#fjChoices input")):
+            box.set_checked(title.startswith("On the keys"))
+        page.click("#fjOpen")
+        page.locator("#fj .fj-ed").first.fill("")
+        page.locator("#fj .fj-ed").first.press_sequentially("# A **b** *c* `d` [e](https://example.com)")
+        for line in ("## B♭", "### C", "> quoted", "", "- one", "", "1. one", "", "---"):
+            page.keyboard.press("Enter"); page.keyboard.type(line)
+        kinds = page.evaluate("() => [...document.querySelectorAll('#fj .fj-ln')].map(n => n.dataset.k)")
+        check({"h1", "h2", "h3", "quote", "ul", "ol", "hr", "nil"} <= set(kinds) and page.query_selector("#fj .fj-el #kySvg") is not None,
+              f"{tag} the focus journal did not enter its states for the orphan check: {kinds}")
+        journal_for_check = True
+
     # ---------------- 4. no orphan selector ---------------------------------
     selectors = page.evaluate(SELECTOR_JS)
     check(len(selectors) > 10, f"{tag} only {len(selectors)} selectors found — the check is vacuous")
@@ -5683,6 +5700,9 @@ console.log(JSON.stringify(out));
                     orphans.append(sel)
         except Exception:
             orphans.append(sel + "  (unparseable)")
+    if journal_for_check:
+        page.click("#fjDone")
+        check(page.evaluate("() => !document.querySelector('#fj #kySvg') && document.getElementById('fj').hidden"), f"{tag} the focus journal kept a card after Done")
     # 261012b: TWO STATES THAT NEVER COEXIST — a LIT tuning name and an INERT stepper (no named tuning has an inert step:
     # measured over the whole table, standard included). Until 261012b the names row rode the rail's grouped .on rule,
     # which another seg kept matched; on its own board its lit rule needs its own state. The sweep above ran in the
