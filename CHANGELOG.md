@@ -4,7 +4,7 @@ One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
 
-- 2026-12-17 — After Hours in the apps: Multetudes, Tetradetudes, the player, Triadetudes, Metronome and Modes open on the black stage, the 5th black with a white ring (Daniel's option C); a moon/sun button switches the site and every app to the paper look, remembered in this browser (`atetudes-theme`, or `?theme=light`) (4f4752d, APPS).
+- 2026-12-17 — After Hours in the apps: Multetudes, Tetradetudes, the player, Triadetudes, Metronome and Modes open on the black stage, the 5th black with a white ring (Daniel's option C); a moon/sun button switches the site and every app to the paper look, remembered in this browser (`atetudes-theme`, or `?theme=light`) (4f4752d, 5493f49).
 - 2026-12-17 — After Hours: the site's new look (black stage, white type, the notes as the only colour), engine-drawn cover art and a home neck that relights through the cycle of fourths, and static search over the studies, RiffRaft, the Slog and the words in each app (b0d37e9, 115b24c).
 - 2026-12-16 — Charter §5: the pointer to the archived Triadetudes roadmap is gone; the line now reads "(Adopted 2026-08-08.)" (Daniel, 2026-12-16).
 - 2026-12-16 — The At-Etudes Sitebuilder (`_editor/`, `edit.command`): click-to-edit for atetudes.com, with generated pages locked.
