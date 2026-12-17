@@ -61,7 +61,7 @@ test("golden rule 8: the degree red appears only as the key, the token and the p
   const unclaimed = [];
   let allowed = 0, keyFound = 0, gap = 0;
   for (const rel of [...sources, ...pages]) {
-    const generated = GENERATED.has(rel), isPage = rel.startsWith("static/");
+    const generated = GENERATED.has(rel), isPage = rel.startsWith("site/");
     let inStyle = false;
     readFileSync(join(REPO, rel), "utf8").split("\n").forEach((line, i) => {
       if (/<style[\s>]/.test(line)) inStyle = true;

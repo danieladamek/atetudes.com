@@ -1,81 +1,50 @@
 #!/usr/bin/env python3
-"""check_studies.py — THE PERMANENT-URL GUARD, gate side (night 82, ruling 261045; split from check_site.py by SUBJECT).
+"""check_studies.py — THE PERMANENT-URL GUARD, gate side (night 82, ruling 261045; reads site/ since Sitebuilder 2).
 
-A study is a self-contained file at static/studies/<slug>/study.html. The site may wrap it, link it and list it; the site
-may never modify it, and may never be required for it to work (draft web contract §9). This check is that sentence,
-enforced on the artifact a deploy would publish: every study in the repo is present in the BUILT site, byte for byte.
+A study is a self-contained file at site/studies/<slug>/study.html. The site may wrap it, link it and list it; the site may
+never modify it, and may never be required for it to work. This check is that sentence, enforced on the artifact:
 
-    hugo && python3 tools/check_studies.py
+    python3 tools/check_studies.py            every study, embedded player and embedded étude is what was published: its
+                                              sha256 is the one recorded in tools/site_locks.txt
+    python3 tools/check_studies.py FOLDER     also: FOLDER (the assembled upload) carries every study and player, byte for
+                                              byte, and none the repo lacks
 
-It runs on EVERY publish, whatever changed — it exists to protect the studies FROM the site (a Hugo config change, a
-layout writing to /studies/<slug>/study.html, an overhaul), so it can never be gated on an app change. It must survive
-any site overhaul intact: it knows nothing of Hugo, only of two directories. tools/deploy_record.py is its live-side twin
-(the published bytes, fetched).
-
-The list of studies is COMPUTED from static/studies/ (rule 6). Not covered: the wrapper pages at /studies/<slug>/ (the
-site's — tools/check_site.py follows their links).
+It runs on EVERY publish, whatever changed. tools/deploy_record.py is its live-side twin (the published bytes, fetched).
+The list is COMPUTED from site/ (rule 6). Not covered: the wrapper pages at /studies/<slug>/ (tools/check_site.py).
 """
-import hashlib
 import sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
-SRC = REPO / "static" / "studies"
-OUT = REPO / "public" / "studies"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import site_locks   # noqa: E402
+
+SITE = site_locks.SITE
 
 
-def check(src=SRC, out=OUT):
-    problems, seen = [], []
-    if not out.parent.is_dir():
-        return ["public/ not found — run `hugo` first"], seen
-    for f in sorted(src.glob("*/study.html")):
-        slug = f.parent.name
-        built = out / slug / "study.html"
-        seen.append(slug)
-        if not built.exists():
-            problems.append(f"{slug}: the published study is MISSING from the built site ({built.relative_to(REPO)})")
-            continue
-        a, b = f.read_bytes(), built.read_bytes()
-        if a != b:
-            problems.append(f"{slug}: the built study is NOT byte-identical to the repo's "
-                            f"({hashlib.sha256(a).hexdigest()[:12]} in the repo, {hashlib.sha256(b).hexdigest()[:12]} built) — "
-                            f"the site may wrap a study, never modify it")
-    stray = sorted(p.parent.name for p in out.glob("*/study.html") if p.parent.name not in seen)
-    if stray:
-        problems.append(f"the built site publishes study file(s) the repo does not have: {stray}")
-    if len(seen) < 1:
-        problems.append("no study found in static/studies/ — the check would pass on nothing")
-    return problems, seen
+def files(root):
+    return {f.relative_to(root).as_posix(): f for pat in ("studies/*/study.html", "embed/*/index.html") for f in sorted(root.glob(pat))}
 
 
-EMBED_SRC = REPO / "static" / "embed"
-EMBED_OUT = REPO / "public" / "embed"
-
-
-def check_embeds(src=EMBED_SRC, out=EMBED_OUT):
-    """THE EMBED PLAYERS (261120): /embed/<app>/ is a permanent URL from the first embed on someone else's page — the
-    same guard as a study's: every player in the repo is in the built site, byte for byte, and none the repo lacks"""
-    problems, seen = [], []
-    for f in sorted(src.glob("*/index.html")):
-        app = f.parent.name
-        built = out / app / "index.html"
-        seen.append(app)
-        if not built.exists():
-            problems.append(f"embed/{app}: the published player is MISSING from the built site"); continue
-        if f.read_bytes() != built.read_bytes():
-            problems.append(f"embed/{app}: the built player is NOT byte-identical to the repo's — the site never modifies it")
-    stray = sorted(p.parent.name for p in out.glob("*/index.html") if p.parent.name not in seen) if out.is_dir() else []
-    if stray:
-        problems.append(f"the built site publishes player(s) the repo does not have: {stray}")
-    return problems, seen
+def check_upload(out, src=SITE):
+    """every study and player in the repo is in the upload, byte for byte, and none the repo does not have"""
+    mine, theirs = files(src), files(out)
+    problems = [f"{r}: MISSING from the upload" for r in mine if r not in theirs]
+    problems += [f"{r}: NOT byte-identical in the upload — the site may wrap a study, never modify it"
+                 for r in mine if r in theirs and mine[r].read_bytes() != theirs[r].read_bytes()]
+    problems += [f"{r}: in the upload, but not in the repo" for r in theirs if r not in mine]
+    return problems
 
 
 if __name__ == "__main__":
-    probs, seen = check()
-    eprobs, eseen = check_embeds()
-    for p in probs + eprobs:
+    probs, n = site_locks.check()
+    seen = files(SITE)
+    if not any(r.startswith("studies/") for r in seen):
+        probs.append("no study found in site/studies/ — the check would pass on nothing")
+    if len(sys.argv) > 1:
+        probs += check_upload(Path(sys.argv[1]).resolve())
+    for p in probs:
         print("PROBLEM: " + p)
-    if probs or eprobs:
+    if probs:
         sys.exit(1)
-    print(f"studies: {len(seen)} published, each byte-identical in the built site: {', '.join(seen)}")
-    print(f"embeds: {len(eseen)} published, each byte-identical in the built site: {', '.join(eseen) or '(none)'}")
+    print(f"studies: {len(seen)} studies and players; {n} locked item(s), each as published"
+          + ("; byte-identical in the upload" if len(sys.argv) > 1 else "") + f": {', '.join(seen)}")

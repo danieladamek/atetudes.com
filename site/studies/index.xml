@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>At-Etudes – Studies</title>
+    <link>https://atetudes.com/studies/</link>
+    <description>The studies on At-Etudes</description>
+    <language>en-us</language>
+    <atom:link href="https://atetudes.com/studies/index.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Metronome</title>
+      <link>https://atetudes.com/studies/metronome/</link>
+      <guid>https://atetudes.com/studies/metronome/</guid>
+      <description>A full metronome — three click voices, tap tempo, accents, subdivisions to 16ths — plus a notepad that saves each idea with the settings it arrived at. Works offline.</description>
+    </item>
+    <item>
+      <title>Modes from Pentatonic Boxes</title>
+      <link>https://atetudes.com/studies/modes-from-pentatonic-boxes/</link>
+      <guid>https://atetudes.com/studies/modes-from-pentatonic-boxes/</guid>
+      <description>Every mode is a guitar pentatonic box you already know, plus two notes. An interactive fretboard map in every key — see it, flip it, hear it.</description>
+    </item>
+    <item>
+      <title>Multetudes — the Étude Designer</title>
+      <link>https://atetudes.com/studies/multetudes/</link>
+      <guid>https://atetudes.com/studies/multetudes/</guid>
+      <description>Build an étude from the ground up. Choose a key and a scale, frame a position on the neck, pick what sits on it — a scale, a dyad, a triad, a tetrad or a shell — and say how it moves: blocked or arpeggiated, gripped or along a line. Write the figure in slots or in chord tones, run it through a progression, and watch it on the neck, the staff and the keyboard while you hear it. Notes and charts save to a file that never leaves your machine. Works offline.</description>
+    </item>
+    <item>
+      <title>Tetrad Voice Leading — Cycling Through a Scale</title>
+      <link>https://atetudes.com/studies/tetrad-voice-leading/</link>
+      <guid>https://atetudes.com/studies/tetrad-voice-leading/</guid>
+      <description>Four-note chords walk through a scale one smooth voice-leading move at a time — on a guitar neck and a keyboard. Any key, five cycles, sound included.</description>
+    </item>
+    <item>
+      <title>Tetradetudes — the Tetrad Étude Designer</title>
+      <link>https://atetudes.com/studies/tetradetudes/</link>
+      <guid>https://atetudes.com/studies/tetradetudes/</guid>
+      <description>Design a four-voice tetrad étude — pick a key, a cycle, a string set and a voicing family; walk close, drop-2 and drop-3 chords through progressions with minimal voice movement; arpeggiate them or enclose a target tone; see it on the neck, the staff and the keyboard, hear it, and log the practice. Works offline.</description>
+    </item>
+    <item>
+      <title>Triadetudes — the Triad Étude Designer</title>
+      <link>https://atetudes.com/studies/triadetudes/</link>
+      <guid>https://atetudes.com/studies/triadetudes/</guid>
+      <description>Design your own triad isolation étude — pick a key, a string set, and three pivot notes; cycle triads through progressions with minimal voice movement; see it, hear it, log the practice.</description>
+    </item>
+  </channel>
+</rss>

@@ -20,14 +20,14 @@ import { FAMILY, appsOf, SURFACE_NAMES, KINDS, FLOOR_SCOPE, isMaintained } from 
 import { CENSUS } from "./_carriers.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const studiesDir = join(here, "..", "..", "static", "studies");
+const studiesDir = join(here, "..", "..", "site", "studies");
 
 test("§4.3 family: every published study has exactly one register entry", () => {
   const dirs = readdirSync(studiesDir)
     .filter((d) => statSync(join(studiesDir, d)).isDirectory())
     .sort();
   assert.deepEqual([...FAMILY.keys()].sort(), dirs,
-    "the register and static/studies/ disagree — a study cannot ship " +
+    "the register and site/studies/ disagree — a study cannot ship " +
     "unregistered, and a register entry cannot outlive its study");
 });
 

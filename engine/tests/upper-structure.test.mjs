@@ -231,7 +231,7 @@ test("every app carrying the harmony engine matches the modules verbatim (no dri
   assert.ok(CARRIERS.length >= 1, "the census lost the harmony engine's carriers");
   for (const slug of CARRIERS) {
     const src = readFileSync(
-      join(here, "..", "..", "static", "studies", slug, "study.html"), "utf8");
+      join(here, "..", "..", "site", "studies", slug, "study.html"), "utf8");
     for (const file of ["chord.mjs", "upper-structure.mjs"])
       assert.ok(src.includes(inlineForm(file)),
         `${slug}/study.html has drifted from engine/${file} — re-inline it`);

@@ -1,7 +1,7 @@
 /* isolation.test.mjs — THE SAFETY NET, used the way engine/README.md says.
  *
  * "The characterization tests are read-only. They load the shipped
- *  static/studies/triadetudes/study.html verbatim and pin its current
+ *  site/studies/triadetudes/study.html verbatim and pin its current
  *  behaviour... When Phase B extracts the hub, these tests are the safety net —
  *  the extracted engine must produce identical output before the study file is
  *  regenerated."

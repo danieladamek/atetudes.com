@@ -62,7 +62,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent
-OUT = REPO / "static" / "assets" / "cards"
+OUT = REPO / "site" / "assets" / "cards"
 RATIO = 16 / 10
 PAD = 6                 # the hairline around the subject, CSS px
 MAX_BLEED = 1.25        # cover area / padded subject area, at most
@@ -209,7 +209,7 @@ def fresh(browser, slug, dsf, width=1280, height=1400):
     ctx = browser.new_context(viewport={"width": width, "height": height},
                               device_scale_factor=dsf)
     page = ctx.new_page()
-    page.goto((REPO / "static" / "studies" / slug / "study.html").as_uri())
+    page.goto((REPO / "site" / "studies" / slug / "study.html").as_uri())
     page.wait_for_timeout(800)
     return page
 

@@ -811,7 +811,7 @@ html = (TEMPLATE
         .replace("__ENGINE__", bridge.engine_inline(["notepad-surface", "metronome", "voices", "chart-line", "roman"]))
         .replace("__DATA__", json.dumps(DATA)))
 # where this output is PUBLISHED — tools/generator_identity.py asserts the page is byte-identical to what this emits
-PUBLISHED = "static/studies/tetrad-voice-leading/study.html"
+PUBLISHED = "site/studies/tetrad-voice-leading/study.html"
 out = "Voicing_Cycles_Interactive.html"
 with open(out, "w") as f:
     f.write(html)

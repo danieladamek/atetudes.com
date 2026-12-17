@@ -199,7 +199,7 @@ test("every app carrying the metronome matches the module verbatim (no drift)", 
   const drifted = [];
   for (const slug of CARRIERS) {
     const src = readFileSync(
-      join(here, "..", "..", "static", "studies", slug, "study.html"), "utf8");
+      join(here, "..", "..", "site", "studies", slug, "study.html"), "utf8");
     for (const def of defs) {
       if (!src.includes(def))
         drifted.push(`${slug}/study.html is missing or has drifted from:\n${def.slice(0, 60)}…`);

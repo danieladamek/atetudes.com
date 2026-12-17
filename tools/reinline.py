@@ -119,7 +119,7 @@ def main(argv):
     if not mods:
         print(__doc__); return 2
     for slug in pages:
-        path = REPO / "static/studies" / slug / "study.html"
+        path = REPO / "site/studies" / slug / "study.html"
         page = path.read_text(); before = page
         for mod in mods:
             page, what = reinline(page, mod)

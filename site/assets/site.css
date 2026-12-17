@@ -1,0 +1,102 @@
+/* atetudes.com — the one stylesheet for the site's own pages. Study pages never load it: they are self-contained.
+   The look is the study pages' own: ground, white cards, hairlines, Helvetica, 10px corners, 12px uppercase card headings.
+   Neutrals only. Degree colours mean musical function; the one use here is the colour code on the landing page. */
+:root {
+  --ground: #ECECEE; --card: #FFFFFF; --ink: #212126; --gray: #73737A; --line: #D8D8DC;
+  --gray-text: #65656C;   /* the gray, a step darker: small text on the ground reads at 4.5:1 or better */
+  --radius: 10px; --wide: 1080px; --read: 700px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+  background: var(--ground); color: var(--ink);
+  font: 16px/1.6 Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; }
+a { color: var(--ink); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 12px; top: 12px; z-index: 10; background: var(--card); padding: 8px 12px; }
+.wrap { width: 100%; max-width: calc(var(--wide) + 32px); margin: 0 auto; padding: 0 16px; }
+
+/* ---- header and footer (the shared regions) */
+.site-header { background: var(--card); border-bottom: 1px solid var(--line); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; }
+.site-logo { display: block; }
+.site-logo img { display: block; width: 118px; height: auto; }
+.site-nav { display: flex; gap: 20px; }
+.site-nav a { font-size: 14px; color: var(--gray-text); text-decoration: none; padding: 8px 0; white-space: nowrap; }
+.site-nav a:hover { color: var(--ink); text-decoration: underline; }
+.site-nav a[aria-current="page"] { color: var(--ink); font-weight: bold; }
+.site-footer { margin-top: auto; padding: 28px 0; border-top: 1px solid var(--line); color: var(--gray-text); font-size: 12px; }
+.site-footer p { margin: 0; }
+
+/* ---- pages */
+main.wrap { padding-top: 24px; padding-bottom: 56px; }
+h1 { font-size: 26px; line-height: 1.25; margin: 8px 0 6px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.intro { padding: 28px 28px 24px; }
+.intro p { max-width: var(--read); margin: 0 0 14px; }
+.intro .tagline { color: var(--gray-text); font-size: 20px; margin: 18px 0 16px; }
+.intro .lead { font-weight: bold; font-size: 18px; }
+.intro h2 { font-size: 16px; margin: 20px 0 4px; }
+.intro .logo { display: block; width: 340px; }
+.degrees { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 8px; padding: 0; list-style: none; }
+.degrees li { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: bold; }
+.intro .caption { color: var(--gray-text); font-size: 13px; margin: 0; }
+.page-head { max-width: var(--read); margin-bottom: 8px; }
+.page-head p { margin: 0 0 10px; color: var(--gray-text); }
+
+/* ---- shelves: a section heading, its one line, its cards */
+.shelf { margin-top: 36px; }
+.shelf > h2 { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--gray-text); margin: 0; }
+.shelf > p { margin: 4px 0 0; font-size: 15px; max-width: var(--read); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.tile { display: flex; flex-direction: column; overflow: hidden; }
+.tile > a:first-child:has(img) { display: block; border-bottom: 1px solid var(--line); }
+.tile > a > img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+.tile-body { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+.tile h2, .tile h3, .row h3 { font-size: 17px; line-height: 1.3; margin: 0 0 6px; }
+.tile h2 a, .tile h3 a, .row h3 a, .post-item h2 a { text-decoration: none; }
+.tile h2 a:hover, .tile h3 a:hover, .row h3 a:hover, .post-item h2 a:hover { text-decoration: underline; }
+.tile p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--gray-text); }
+.actions { margin-top: auto; display: flex; gap: 20px; font-size: 14px; font-weight: bold; }
+
+/* ---- /studies/: one study to a row */
+.row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; padding: 16px; margin-top: 14px; }
+.row > a img { display: block; width: 100%; border: 1px solid var(--line); border-radius: 6px; }
+.row p { margin: 0 0 12px; font-size: 15px; }
+code { font: 0.9em ui-monospace, Menlo, monospace; background: var(--ground); padding: 1px 4px; border-radius: 4px; }
+
+/* ---- /studies/<slug>/: the study itself, full width under one bar */
+.study-page { display: flex; flex-direction: column; }
+.study-bar { background: var(--card); border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.study-bar .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 8px; padding-bottom: 8px; }
+.study-bar h1 { font-size: 13.5px; font-weight: normal; color: var(--gray-text); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.study-bar .actions { margin: 0; font-weight: normal; font-size: inherit; gap: 16px; flex-shrink: 0; }
+.study-bar .note { color: var(--gray-text); }
+.study-frame { display: block; width: 100%; height: calc(100vh - 96px); height: calc(100dvh - 96px); border: 0; background: var(--ground); }
+
+/* ---- the Slog */
+.post-item { padding: 18px 20px; margin-top: 14px; max-width: calc(var(--read) + 56px); }
+.post-item h2 { font-size: 20px; line-height: 1.3; margin: 0 0 4px; }
+.post-item p { margin: 8px 0 0; }
+.date { color: var(--gray-text); font-size: 13px; margin: 0; }
+.post { max-width: calc(var(--read) + 56px); margin: 0 auto; padding: 24px 28px 32px; }
+.post h1 { margin-top: 0; }
+.post h2 { font-size: 20px; line-height: 1.3; margin: 34px 0 8px; }
+.post p, .post ul { margin: 0 0 16px; }
+.post li { margin-bottom: 8px; }
+.post hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.post img { display: block; border: 1px solid var(--line); border-radius: 6px; }
+.post .etude-embed { margin: 0 0 16px; }
+.post .etude-embed p { font-size: 14px; margin: 6px 0 0; }
+
+@media (max-width: 640px) {
+  .grid, .row { grid-template-columns: minmax(0, 1fr); }
+  .intro { padding: 20px 18px; }
+  .post { padding: 18px 16px 24px; }
+  .study-bar .note { display: none; }
+  .site-nav { gap: 16px; }
+}

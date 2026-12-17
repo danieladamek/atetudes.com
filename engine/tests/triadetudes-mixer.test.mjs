@@ -20,7 +20,7 @@ import { loadTriadetudesEngine } from "./_load-triadetudes.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = readFileSync(
-  join(here, "..", "..", "static", "studies", "triadetudes", "study.html"), "utf8");
+  join(here, "..", "..", "site", "studies", "triadetudes", "study.html"), "utf8");
 const e = loadTriadetudesEngine();
 
 test("two levels with unity defaults — the buses are transparent until touched", () => {

@@ -86,7 +86,7 @@ test("every app carrying note-events matches the module verbatim (no drift)", ()
   const { bound: CARRIERS } = driftScope(preHubCarriersOf("note-events"), "note-events.mjs verbatim");
   assert.ok(CARRIERS.length >= 1, "the census lost note-events' pre-hub carriers");
   const drifted = CARRIERS.filter((slug) => !readFileSync(
-      join(here, "..", "..", "static", "studies", slug, "study.html"), "utf8").includes(inlineForm))
+      join(here, "..", "..", "site", "studies", slug, "study.html"), "utf8").includes(inlineForm))
     .map((slug) => `${slug}/study.html has drifted from engine/note-events.mjs — re-inline it`);
   assert.equal(drifted.length, 0, drifted.join("\n"));
 });

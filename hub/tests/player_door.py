@@ -8,7 +8,7 @@ to its OWN Done when (*Player door — the neck, chord symbols, transport and te
   3. Open in Multetudes carries the same étude (the link it writes reads back to the player's)
   4. two players on a host page served from a DIFFERENT origin stop each other (BroadcastChannel, partitioned by site)
   5. §5: the embedded player makes no request beyond its own page load; the host learns nothing else
-  6. the published embed is the build, byte for byte (static/embed/multetudes/index.html = hub/build/player.html)
+  6. the published embed is the build, byte for byte (site/embed/multetudes/index.html = hub/build/player.html)
   --- *Player - the chart line travels with the neck* (261120) ---
   7. the chart line shows under the neck: its playhead follows playback; a chip click jumps there, playing and stopped
   8. no chord name is ever cut in the readout, across or down — every chord of every linkable corpus étude, at every width below
@@ -18,14 +18,14 @@ to its OWN Done when (*Player door — the neck, chord symbols, transport and te
      --- *Player - the frame fits the étude, no white space under it* (261123) ---
      9b. the height the player REPORTS to the page holding it (hub/embed-fit.mjs HEIGHT_MSG) is its tallest chord's,
      as stepped here, for every étude at every width (to the rounding pixel) — read from a host page of another site
-     12. THE FENCE ON ATETUDES.COM: a content page built by Hugo with the shortest and the tallest corpus étude — each
+     12. THE ÉTUDE ON ATETUDES.COM: a Slog page (tools/etude_embed.py) with the shortest and the tallest corpus étude — each
      frame is set to what ITS player reported, ends within a few px of the player's last line at its tallest chord,
      never overflows at any chord, holds its height while playing, and the page logs no console error; at 390/740/1280
   --- *Player - the @ mark replaces the card title, and the header holds its shape* (261120) ---
  10. THE HEADER HOLDS ITS SHAPE: at each of the seven widths, through every chord of every étude in 8/9 — and Daniel's
      G harmonic minor cycle, whose F#dim7 — F# Altered ♭♭7 dropped the transport a row (his shot, 17:23) — the
      transport's top and the neck's top never move from chord to chord: the header's rows depend on the width alone
- 11. the card title is the logo's @ — its typeface and colour READ FROM static/assets/logo.svg, not typed here — linking
+ 11. the card title is the logo's @ — its typeface and colour READ FROM site/assets/logo.svg, not typed here — linking
      to atetudes.com in a new tab, named for a screen reader; and Multetudes still says "On the neck", with no @
 
 Prints its assertion count; exits 1 on any failure. Two throwaway local servers stand in for atetudes.com and a
@@ -39,7 +39,7 @@ from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent.parent
 BUILD = REPO / "hub" / "build" / "player.html"
-PUBLISHED = REPO / "static" / "embed" / "multetudes" / "index.html"
+PUBLISHED = REPO / "site" / "embed" / "multetudes" / "index.html"
 fails, n = [], 0
 
 def check(ok, msg):
@@ -81,7 +81,7 @@ def readout(f):
 def main():
     check(BUILD.exists(), "no hub/build/player.html — run node hub/tools/build.mjs")
     check(PUBLISHED.exists() and PUBLISHED.read_bytes() == BUILD.read_bytes(),
-          "6. static/embed/multetudes/index.html is not the build byte for byte — copy hub/build/player.html there")
+          "6. site/embed/multetudes/index.html is not the build byte for byte — copy hub/build/player.html there")
     L = links()
     with tempfile.TemporaryDirectory() as tmp:
         site, blog = Path(tmp) / "site", Path(tmp) / "blog"
@@ -210,16 +210,14 @@ def main():
             # ---- 12. the fence on an atetudes.com content page: each frame is what its player reported, ending at its last line ----
             by_max = sorted({name for _, name in T}, key=lambda nm: max(T[(w, nm)] for w in worst))
             fence_names = [by_max[0], by_max[-1]]
-            fence_dir = Path(tmp) / "fence"; shutil.copytree(REPO / "content", fence_dir / "content")
+            fence_dir = Path(tmp) / "fence"; shutil.copytree(REPO / "site", fence_dir / "public")
             blocks = subprocess.run(["node", "--input-type=module", "-e", """import { etudeBlock, ETUDE_V } from './engine/etude-block.mjs';
               import { readFileSync } from 'node:fs'; const c = JSON.parse(readFileSync('hub/tests/fixtures/etude-corpus.json', 'utf8'));
               const want = JSON.parse(process.argv[1]); process.stdout.write(JSON.stringify(want.map((n) => etudeBlock(c.find((x) => x.name === n).saved, { app: 'multetudes', v: ETUDE_V }))));""",
               json.dumps(fence_names)], cwd=REPO, capture_output=True, text=True, check=True).stdout
-            (fence_dir / "content" / "blog" / "fence-gate.md").write_text("---\ntitle: the fence gate\ndate: 2026-11-23\n---\n\nBefore.\n\n"
-                + "\n\nBetween.\n\n".join(json.loads(blocks)) + "\n\nAfter.\n")
-            hugo = subprocess.run(["hugo", "--quiet", "--contentDir", str(fence_dir / "content"), "--destination", str(fence_dir / "public")],
-                                  cwd=REPO, capture_output=True, text=True)
-            check(hugo.returncode == 0, f"12. Hugo built the fence page: {hugo.stderr[-300:]}")
+            sys.path.insert(0, str(REPO / "tools")); import etude_embed
+            etude_embed.test_post(fence_dir / "public", "fence-gate", "<p>Before.</p>\n"
+                + "\n<p>Between.</p>\n".join(etude_embed.markup(x) for x in json.loads(blocks)) + "\n<p>After.</p>")
             (fence_dir / "public" / "embed" / "multetudes" / "index.html").write_bytes(BUILD.read_bytes())
             hf, pf = serve(fence_dir / "public", "127.0.0.1")
             LAST = """() => Math.max(...[...document.querySelectorAll('.wrap *')].filter((e) => e.getClientRects().length
@@ -274,7 +272,7 @@ def main():
             pg.close()
             # ---- 11. the @ is the title, the logo's own; Multetudes keeps its title ----
             import re
-            logo = (REPO / "static" / "assets" / "logo.svg").read_text()
+            logo = (REPO / "site" / "assets" / "logo.svg").read_text()
             at_attrs = re.findall(r'<text\b([^>]*)>\s*@\s*</text>', logo)
             check(len(at_attrs) == 1, f"11. the logo draws one @ ({len(at_attrs)})")
             la = (lambda k: (re.search(rf'\b{k}="([^"]*)"', at_attrs[0]) or [None, ""])[1]) if at_attrs else (lambda k: "")

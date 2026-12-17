@@ -1,6 +1,6 @@
 /* _load-tetrad-oracle.mjs — the frozen study's payload, READ-ONLY.
  *
- * `static/studies/tetrad-voice-leading/study.html` is 1,184,559 bytes across 386
+ * `site/studies/tetrad-voice-leading/study.html` is 1,184,559 bytes across 386
  * lines, of which ONE line is 1,164,245 bytes of precomputed known-good
  * voicings. Family spec §5.2.1 preserves that study precisely so this corpus
  * stays live: "the oracle stays live… a running reference".
@@ -34,7 +34,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const STUDY = join(here, "..", "..", "static", "studies",
+export const STUDY = join(here, "..", "..", "site", "studies",
   "tetrad-voice-leading", "study.html");
 
 /** the payload line, parsed. Read-only: the file is opened for reading and

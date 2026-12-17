@@ -31,7 +31,7 @@ import { loadTriadetudesEngine, unwrap } from "./_load-triadetudes.mjs";
 
 const eng = loadTriadetudesEngine();
 const STUDY = readFileSync(
-  new URL("../../static/studies/triadetudes/study.html", import.meta.url), "utf8");
+  new URL("../../site/studies/triadetudes/study.html", import.meta.url), "utf8");
 
 /* ================= 1. the pinned half — exact, against the shipped engine ============ */
 

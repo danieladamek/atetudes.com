@@ -49,7 +49,7 @@ export function specBorrowings(specText) {
   return out;
 }
 
-export const P = (slug) => `static/studies/${slug}/study.html`;
+export const P = (slug) => `site/studies/${slug}/study.html`;
 /* THE LEDGER — every use of the red outside the key, the token and the palette. Each entry is EITHER `granted` (cites a
  * GRANT, never expires) OR `awaiting` (cites an OPEN question, expires when it closes) — never both, never neither.
  * `match` identifies the line; `n` is how many lines. */

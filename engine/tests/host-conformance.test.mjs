@@ -26,7 +26,7 @@ import { isMaintained } from "./_family.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const studyOf = (slug) =>
-  readFileSync(join(here, "..", "..", "static", "studies", slug, "study.html"), "utf8");
+  readFileSync(join(here, "..", "..", "site", "studies", slug, "study.html"), "utf8");
 
 // ================= notepad-surface.mjs: THE HOST LIST =================
 // Adding a host is ONE entry here. mounts maps the surface's els keys to the

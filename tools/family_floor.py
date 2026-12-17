@@ -50,7 +50,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-STUDIES = REPO / "static" / "studies"
+STUDIES = REPO / "site" / "studies"
 
 AUDIO_TAP = """() => {
   if (!window.__srcTapped) {

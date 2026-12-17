@@ -46,7 +46,7 @@
  *   silent divergence, in the register.
  *
  * COMPLETENESS is asserted by family-register.test.mjs: every directory under
- * static/studies/ has exactly one entry here. A new study cannot ship
+ * site/studies/ has exactly one entry here. A new study cannot ship
  * unregistered — the same "cannot slip in unpinned" rule the carrier census
  * enforces for modules.
  */

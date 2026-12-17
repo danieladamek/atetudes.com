@@ -11,6 +11,7 @@ import { emptyDoc, makeEntry, addEntry, editEntry, deleteEntry, reorderEntry,
   fromMetronomeV1, fromTriadetudesV1, toAtchart, fromAtchart } from "../notepad.mjs";
 import { parseAtchart, serializeAtchart, readApp } from "../atchart.mjs";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { CENSUS, OWED_DRIFT, driftScope } from "./_carriers.mjs";
 
 const strip = (doc) => ({ pad: doc.pad,
@@ -234,7 +235,7 @@ test("no derived musical data: the module stores exactly what it was handed, not
 // ---- anti-drift: the Metronome host's inlined copies match the modules ----
 
 test("metronome and triadetudes carry atchart, markdown and notepad verbatim (no drift)", () => {
-  const here2 = new URL(".", import.meta.url).pathname;
+  const here2 = fileURLToPath(new URL(".", import.meta.url));
   const inlineForm = (file) =>
     readFileSync(here2 + "../" + file, "utf8")
       .split("\n").filter((l) => !l.startsWith("import ")).join("\n")
@@ -264,7 +265,7 @@ test("metronome and triadetudes carry atchart, markdown and notepad verbatim (no
    * EXEMPT by name, never passed, never re-inlined. */
   const { bound } = driftScope(Object.keys(CARRIERS), "whole-module inline (atchart, markdown, notepad…)");
   for (const [slug, files] of Object.entries(CARRIERS).filter(([slug]) => bound.includes(slug))) {
-    const src = readFileSync(here2 + "../../static/studies/" + slug + "/study.html", "utf8");
+    const src = readFileSync(here2 + "../../site/studies/" + slug + "/study.html", "utf8");
     for (const file of files) {
       if (OWED_DRIFT.has(file.slice(0, -4))) {
         if (!src.includes(inlineForm(file))) owedSeen++;

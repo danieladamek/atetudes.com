@@ -1,5 +1,5 @@
 # THE URL LEDGER — every address atetudes.com has published. Published addresses are permanent: never delete a line.
-# Recorded 2026-12-17 from the last Hugo build (main 4f3d777). Read by tools/check_urls.py, which explains the kinds.
+# Recorded 2026-12-16 from the last Hugo build (main 4f3d777). Read by tools/check_urls.py, which explains the kinds.
 # Left out on purpose: the theme's fingerprinted CSS and JS, its search index and its own logo images. Their names
 # changed with every build, so they were never addresses anyone could keep.
 page /

@@ -38,7 +38,7 @@ test("pattern() can no longer silently swallow an out-of-range index", () => {
   // and every meter-change path goes through splitFor. Pin the source form —
   // reintroducing the swallow must fail loudly here.
   const src = readFileSync(
-    new URL("../../static/studies/triadetudes/study.html", import.meta.url), "utf8");
+    new URL("../../site/studies/triadetudes/study.html", import.meta.url), "utf8");
   const def = src.match(/function pattern\(\)\{[^\n]*\}/);
   assert.ok(def, "pattern() found");
   assert.ok(!def[0].includes("||"), `no fallback in: ${def[0]}`);

@@ -9,12 +9,12 @@ THE PARTITION — every tracked path falls in EXACTLY ONE set, by non-overlappin
 never a default: a filter that is wrong silently skips a gate (night 81's `.hp-strip`, with a yaml accent).
 
     app    the apps and what proves them: the expensive gate (the browser door gate, the generator identity) runs
-    site   the Hugo site and its plumbing: no extra gate
+    site   the hand-owned pages, the Sitebuilder and the site's plumbing: no extra gate
     all    the pipeline and the shared tools: EVERY gate runs (a change to CI or a tool is never trusted to be narrow)
     meta   repository contracts that ship nothing: no extra gate — declared here, not defaulted
 
 What runs on EVERY publish whatever changed (cheap, and some read both sides): the engine and hub suites (the
-spec-version check reads site content), the Hugo build, the studies check (the permanent-URL guard — it exists to protect
+spec-version check reads the site's pages), the URL ledger, the studies check (the permanent-URL guard — it exists to protect
 the studies FROM the site, so it can never be gated on an app change) and the site check.
 
   python3 tools/paths.py check                       every tracked path in exactly one set — or name the ones that are not
@@ -22,6 +22,7 @@ the studies FROM the site, so it can never be gated on an app change) and the si
                                                      no set. A release or a manual run, or an unknown BEFORE, runs every gate.
   python3 tools/paths.py selftest                    the rules, pinned on synthetic paths
 """
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -29,19 +30,30 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 
 SETS = {
-    "app":  ["hub/", "engine/", "generators/", "static/studies/", "static/embed/", "docs/", "build/vendor/"],   # static/embed: the player door's build (261120)   # build/vendor: the engine bundle RiffRaft vendors (261011c)
-    "site": ["content/", "layouts/", "assets/", "data/", "i18n/", "hugo.yaml", "go.mod", "go.sum",
-             "static/assets/", "static/tools/", "static/CNAME", "static/.nojekyll", "SITELOG.md"],
+    "app":  ["hub/", "engine/", "generators/", "docs/", "build/vendor/",   # build/vendor: the engine bundle RiffRaft vendors (261011c)
+             "site/studies/*/study.html", "site/embed/"],                  # the published apps; everything else in site/ is the site's
+    "site": ["site/index.html", "site/404.html", "site/studies/index.html", "site/studies/index.xml", "site/studies/*/index.html",
+             "site/blog/", "site/tools/", "site/tags/", "site/categories/", "site/assets/", "site/index.xml", "site/sitemap.xml",
+             "site/robots.txt", "site/site.webmanifest", "site/CNAME", "site/.nojekyll", "site/favicon.ico", "site/favicon.svg",
+             "site/favicon-16x16.png", "site/favicon-32x32.png", "site/apple-touch-icon.png", "site/android-chrome-192x192.png",
+             "site/android-chrome-512x512.png", "_editor/", "edit.command", "SITELOG.md"],
     "all":  [".github/", "tools/", ".gitignore"],
-    "meta": ["CLAUDE.md", "CHANGELOG.md", "ROADMAP.md"],   # CHANGELOG.md: the one log from 261217 (SITELOG.md frozen)
+    "meta": ["CLAUDE.md", "CHANGELOG.md", "ROADMAP.md"],   # CHANGELOG.md: the one log from 261216 (SITELOG.md frozen)
 }
 APP_GATE = {"app", "all"}   # the sets whose change owes the app gate
 
 
+def claims(prefix, path):
+    """a prefix ending in "/" claims a directory; one with "*" claims that shape of path ("*" is one folder name); any other
+    claims one file"""
+    if "*" in prefix:
+        return bool(re.fullmatch("[^/]+".join(re.escape(x) for x in prefix.split("*")), path))
+    return path.startswith(prefix) if prefix.endswith("/") else path == prefix
+
+
 def sets_of(path):
-    """every set whose prefix claims `path` — a prefix ending in "/" claims a directory, any other claims one file"""
-    return [s for s, prefixes in SETS.items()
-            if any(path.startswith(p) if p.endswith("/") else path == p for p in prefixes)]
+    """every set that claims `path`"""
+    return [s for s, prefixes in SETS.items() if any(claims(p, path) for p in prefixes)]
 
 
 def check(paths):
@@ -89,18 +101,21 @@ def selftest():
         print(("  ok    " if c else "  FAIL  ") + what)
         if not c: fails.append(what)
     pin(sets_of("hub/modules/x.mjs") == ["app"], "a hub module is app")
-    pin(sets_of("static/studies/metronome/study.html") == ["app"], "a published study is app")
-    pin(sets_of("content/blog/post.md") == ["site"], "a blog post is site")
-    pin(sets_of("static/assets/logo.svg") == ["site"], "a site asset is site")
-    pin(sets_of("static/tools/riffraft/index.html") == ["site"], "a pinned tool is site (its own gate: tools/check_tools.py)")
+    pin(sets_of("site/studies/metronome/study.html") == ["app"], "a published study is app")
+    pin(sets_of("site/blog/post/index.html") == ["site"], "a blog post is site")
+    pin(sets_of("site/assets/logo.svg") == ["site"], "a site asset is site")
+    pin(sets_of("site/tools/riffraft/index.html") == ["site"], "a pinned tool is site (its own gate: tools/check_tools.py)")
+    pin(sets_of("site/studies/metronome/index.html") == ["site"], "the page that wraps a study is site")
+    pin(sets_of("site/studies/a/b/study.html") == [], "a * is one folder name, never a path")
+    pin(sets_of("_editor/editor.py") == ["site"], "the Sitebuilder is site")
     pin(sets_of(".github/workflows/pages.yaml") == ["all"], "the pipeline is all")
     pin(sets_of("CLAUDE.md") == ["meta"], "the contract is meta")
     pin(sets_of("CHANGELOG.md") == ["meta"], "the changelog is meta")
     pin(sets_of("ROADMAP.md") == ["meta"], "the roadmap is meta")
     pin(sets_of("docs/sitebuilder.md") == ["app"], "the site plan sits in docs/, which is app")
-    pin(sets_of("static/robots.txt") == [], "a new file loose in static/ is in NO set")
-    pin(bool(check(["static/robots.txt"])), "…and that is an error, named")
-    pin(sets_of("hugo.yaml.bak") == [], "a file prefix claims one file, not its namesakes")
+    pin(sets_of("site/loose.txt") == [], "a new file loose in site/ is in NO set")
+    pin(bool(check(["site/loose.txt"])), "…and that is an error, named")
+    pin(sets_of("edit.command.bak") == [], "a file prefix claims one file, not its namesakes")
     for k, v in SETS.items():
         for p in v:
             others = [s for s in SETS if s != k and any(p.startswith(q) or q.startswith(p) for q in SETS[s])]

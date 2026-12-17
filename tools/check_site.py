@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Static integrity checks for atetudes.com (Site Charter, Verification #4) — THE SITE half (night 82).
 
-Walks every .html file in the BUILT site (public/ — run `hugo` first),
+Walks every .html file in site/ (or the folder named: the assembled upload),
 parses it, and verifies that every internal link and asset reference
 resolves to a real file. Also checks the Pages plumbing (CNAME, .nojekyll).
 Stdlib only. Exit code 0 = clean.
 
-    hugo && python3 tools/check_site.py
+    python3 tools/check_site.py [FOLDER]
 """
 
 import sys
@@ -14,7 +14,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse, unquote
 
-ROOT = Path(__file__).resolve().parent.parent / "public"
+REPO = Path(__file__).resolve().parent.parent
+ROOT = Path(sys.argv[1]).resolve() if __name__ == "__main__" and len(sys.argv) > 1 else REPO / "site"
 SKIP_DIRS = ()
 
 
@@ -45,11 +46,12 @@ class LinkCollector(HTMLParser):
 
 
 def site_title():
-    """the site's own title, read from hugo.yaml — never restated here"""
-    for line in (ROOT.parent / "hugo.yaml").read_text().splitlines():
-        if line.startswith("title:"):
-            return line.split(":", 1)[1].strip().strip('"').strip("'")
-    raise SystemExit("hugo.yaml states no title")
+    """the site's own title, read from the landing page — never restated here"""
+    parser = LinkCollector()
+    parser.feed((ROOT / "index.html").read_text(encoding="utf-8"))
+    if not (parser.title or "").strip():
+        raise SystemExit("the landing page states no <title>")
+    return parser.title.strip()
 
 
 def site_pages():
@@ -77,11 +79,11 @@ def resolve(link, page_dir):
 
 def check_downloads():
     """EVERY STUDY GETS A DOWNLOAD LINK (item, 261012): its study page, its landing card and its /studies/ row each link
-    to its own study.html with download="<slug>.html". The studies are COMPUTED from static/studies/ (rule 6)."""
+    to its own study.html with download="<slug>.html". The studies are COMPUTED from site/studies/ (rule 6)."""
     problems, found = [], 0
-    slugs = sorted(f.parent.name for f in (ROOT.parent / "static" / "studies").glob("*/study.html"))
+    slugs = sorted(f.parent.name for f in (REPO / "site" / "studies").glob("*/study.html"))
     if not slugs:
-        return ["downloads: no study found in static/studies/ — the check would pass on nothing"], 0
+        return ["downloads: no study found in site/studies/ — the check would pass on nothing"], 0
     pages = {}
     for rel in ["index.html", "studies/index.html"] + [f"studies/{s}/index.html" for s in slugs]:
         parser = LinkCollector()
@@ -112,15 +114,14 @@ class EmbedCollector(HTMLParser):
             self.players[-1]["link"] = d["href"]
 
 
-def check_etude_embeds(root=ROOT, content=(ROOT.parent / "content",)):
-    """AN ETUDE FENCE NEVER SHIPS AS A BROKEN PLAYER (261120 — child 5 of the étude embed epic). Read on the ARTIFACT:
-    every player iframe in the built pages (layouts/_markup/render-codeblock-etude.html writes them from `etude`
-    fences) is asked the player's OWN question — hub/modules/etude-player.mjs playable(hash, app), the function that
+def check_etude_embeds(root=None):
+    """AN EMBEDDED ÉTUDE NEVER SHIPS AS A BROKEN PLAYER (261120). Every player iframe in the pages (tools/etude_embed.py's
+    markup) is asked the player's OWN question — hub/modules/etude-player.mjs playable(hash, app), the function that
     decides what /embed/<app>/ plays — so a bad or custom block fails here, by page and by name, exactly as the player
     would refuse it; nothing here restates a rule. Also: the fallback link carries the same étude; the iframe's height is
-    the app door's measured embed.height. The fences in the content sources are counted, and every one must have
-    become a player — a check that found no iframe because the hook stopped running would otherwise pass on nothing."""
+    the app door's measured embed.height. That no étude has gone missing is tools/site_locks.py's, which lists each one."""
     import json, re, subprocess
+    root = root or ROOT
     problems, found = [], []
     for path in sorted(root.rglob("*.html")):
         rel = path.relative_to(root)
@@ -130,11 +131,7 @@ def check_etude_embeds(root=ROOT, content=(ROOT.parent / "content",)):
         c.feed(path.read_text(encoding="utf-8"))
         for i, pl in enumerate(c.players, 1):
             found.append({"page": str(rel), "n": i, "of": len(c.players), **pl})
-    fences = sum(len(re.findall(r"^```etude[ \t]*$", f.read_text(encoding="utf-8"), re.M))
-                 for d in content for f in Path(d).rglob("*.md"))
     pages_with = {f["page"] for f in found}
-    if len(found) < fences:
-        problems.append(f"etude fences: {fences} in the content, but {len(found)} player(s) in the built pages — the render hook did not run on every fence")
     js = """import { playable } from './hub/modules/etude-player.mjs';
       import { existsSync } from 'node:fs';
       const out = [];
@@ -152,26 +149,26 @@ def check_etude_embeds(root=ROOT, content=(ROOT.parent / "content",)):
         if (!p.style.includes(`height:${h}px`)) out.push(`${name}: its height is not the ${app} door's measured embed.height (${h}px)`);
       }
       process.stdout.write(JSON.stringify(out));"""
-    # THE FRAME FITS ITS ÉTUDE (261123): every page with a player carries the fence's one script, listening for the
+    # THE FRAME FITS ITS ÉTUDE (261123): every page with a player carries the one script, listening for the
     # message the player sends — its name read from the module that names it (hub/embed-fit.mjs HEIGHT_MSG)
-    msg = re.search(r'export const HEIGHT_MSG = "([^"]+)";', (ROOT.parent / "hub" / "embed-fit.mjs").read_text(encoding="utf-8"))
+    msg = re.search(r'export const HEIGHT_MSG = "([^"]+)";', (REPO / "hub" / "embed-fit.mjs").read_text(encoding="utf-8"))
     for page in sorted(pages_with):
         n = (root / page).read_text(encoding="utf-8").count(f'"{msg.group(1)}"') if msg else -1
         if n != 1:
-            problems.append(f"etude fence: {page} carries {n} frame-fitting script(s) listening for the player's height — one per page")
+            problems.append(f"etude: {page} carries {n} frame-fitting script(s) listening for the player's height — one per page")
     if found:
-        r = subprocess.run(["node", "--input-type=module", "-e", js, json.dumps(found)], cwd=ROOT.parent, capture_output=True, text=True)
+        r = subprocess.run(["node", "--input-type=module", "-e", js, json.dumps(found)], cwd=REPO, capture_output=True, text=True)
         if r.returncode:
-            problems.append("etude fences: the player's reader did not run — " + r.stderr.strip()[:300])
+            problems.append("etudes: the player's reader did not run — " + r.stderr.strip()[:300])
         else:
-            problems += [f"etude fence: {x}" for x in json.loads(r.stdout)]
-    return problems, len(found), fences, len(pages_with)
+            problems += [f"etude: {x}" for x in json.loads(r.stdout)]
+    return problems, len(found), len(pages_with)
 
 
 def main():
     problems = []
     if not ROOT.is_dir():
-        print("public/ not found — run `hugo` first")
+        print(f"{ROOT} not found")
         sys.exit(1)
 
     for plumbing in ("CNAME", ".nojekyll"):
@@ -194,7 +191,7 @@ def main():
             target = resolve(link, path.parent)
             if target is not None and not target.exists():
                 problems.append(f"{rel}: broken internal link -> {link}")
-        # THE TAB SAYS THE SITE'S NAME ONCE (night 84, item 1): Hextra composes "<page> – <site>", so a page whose OWN
+        # THE TAB SAYS THE SITE'S NAME ONCE (night 84, item 1): a page's title is composed "<page> – <site>", so a page whose OWN
         # title is the site's ("At-Etudes", the section index since b236e6c) read "At-Etudes – At-Etudes". A title that
         # merely contains the name ("Welcome to At-Etudes – At-Etudes") is a title, not the defect.
         if parser.title is not None:
@@ -207,9 +204,9 @@ def main():
     dl_problems, dl_found = check_downloads()
     problems += dl_problems
     print(f"downloads: {dl_found} study Download link(s) found (study page, landing card, /studies/ row per study)")
-    em_problems, em_found, em_fences, em_pages = check_etude_embeds()
+    em_problems, em_found, em_pages = check_etude_embeds()
     problems += em_problems
-    print(f"etude fences: {em_fences} in the content; {em_found} player(s) on {em_pages} built page(s), each read by the player's own playable()")
+    print(f"etudes: {em_found} player(s) on {em_pages} page(s), each read by the player's own playable()")
     # THE DEPLOY RECORDS ARE VERIFIED AGAINST GITHUB (260921, night 27 item 3): every
     # SITELOG deploy record above the mechanism marker must carry the `record:` line
     # tools/deploy_record.py wrote from the fetched run, and its run id, conclusion

@@ -42,7 +42,7 @@ import { isMaintained, FAMILY, FLOOR_SCOPE } from "./_family.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ENGINE = join(here, "..");
-const STUDIES = join(here, "..", "..", "static", "studies");
+const STUDIES = join(here, "..", "..", "site", "studies");
 
 export const ENGINE_MODULES = readdirSync(ENGINE)
   .filter((f) => f.endsWith(".mjs")).map((f) => f.slice(0, -4)).sort();

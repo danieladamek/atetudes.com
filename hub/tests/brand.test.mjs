@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
 import { BRAND_AT } from "../brand.mjs";
 
 const REPO = new URL("../../", import.meta.url);
-const logo = readFileSync(new URL("static/assets/logo.svg", REPO), "utf8");
+const logo = readFileSync(new URL("site/assets/logo.svg", REPO), "utf8");
 
 test("the logo draws exactly one @, and it is hub/brand.mjs's glyph, typeface and colour", () => {
   const ats = [...logo.matchAll(/<text\b([^>]*)>\s*@\s*<\/text>/g)];

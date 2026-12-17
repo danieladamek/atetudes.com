@@ -8,7 +8,7 @@ byte-identity checked at every deploy; generators had nothing. This is that chec
 tools/check_site.py locally and in CI.
 
 Nothing here lists the generators: each generator DECLARES where its output is published
-(`PUBLISHED = "static/studies/<slug>/study.html"`) and what it emits (`out = "<file>.html"`),
+(`PUBLISHED = "site/studies/<slug>/study.html"`) and what it emits (`out = "<file>.html"`),
 and this scans generators/*.py for those declarations. Each declared generator is run in a
 scratch directory with generators/ on the path and its emitted bytes compared to the published
 page. Byte-identical, or a failure that says what to do.

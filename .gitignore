@@ -3,16 +3,14 @@ notes/
 🚀 *.md
 
 # Built publications — rebuildable from generators/ by definition.
-# The published interactive editions live (tracked) in static/studies/.
+# The published interactive editions live (tracked) in site/studies/.
 publications/
 
 # Hub door builds — regenerable from hub/ by definition, same rule as publications/
 hub/build/
 
-# Hugo
-public/
-resources/
-.hugo_build.lock
+# The assembled upload (CI makes it; tools/assemble.sh locally)
+_site/
 
 # harness logs (bite --log artifacts)
 hub/tests/out/

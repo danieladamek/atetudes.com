@@ -80,17 +80,17 @@ test("ONE COPY: every door, both hand pages and both generator pages carry the b
     const html = page(`hub/build/${d}.html`);
     assert.ok(html.includes(door), `door ${d} carries tokensCss("door")`); n++;
   }
-  for (const p of ["static/studies/multetudes/study.html", "static/studies/tetradetudes/study.html"]) { assert.ok(page(p).includes(door), `${p}: tokensCss("door")`); n++; }
-  for (const p of ["static/studies/triadetudes/study.html", "static/studies/metronome/study.html"]) {
+  for (const p of ["site/studies/multetudes/study.html", "site/studies/tetradetudes/study.html"]) { assert.ok(page(p).includes(door), `${p}: tokensCss("door")`); n++; }
+  for (const p of ["site/studies/triadetudes/study.html", "site/studies/metronome/study.html"]) {
     const html = page(p);
     assert.ok(html.includes(pg), `${p}: tokensCss("page") byte for byte`);
     assert.equal((html.match(/:root\s*\{/g) || []).length, 1, `${p}: one :root, the bundle's`); n++;
   }
   // the bridge's maintained page; tetrad-voice-leading is frozen (R3) and named in the manifest as outside 1.0.0
-  for (const p of ["static/studies/modes-from-pentatonic-boxes/study.html"]) {
+  for (const p of ["site/studies/modes-from-pentatonic-boxes/study.html"]) {
     assert.ok(page(p).includes(door), `${p}: the bridge emits tokensCss("door") byte for byte`); n++;
   }
-  assert.ok(!page("static/studies/tetrad-voice-leading/study.html").includes(door), "the frozen page is untouched — if it ever carries the shell, re-site this pin");
+  assert.ok(!page("site/studies/tetrad-voice-leading/study.html").includes(door), "the frozen page is untouched — if it ever carries the shell, re-site this pin");
   assert.equal(n, 9, "nine carriers checked");
 });
 

@@ -1,0 +1,10 @@
+# THE LOCKS — sha256 of every generated file and embedded étude in site/. Written by tools/site_locks.py update, after a
+# deliberate publish; never by hand. tools/check_studies.py fails if one differs.
+5953ec2d91a1af760dc7be0c8d599625a485f8ff9d11546e3b89d0c159db9275  blog/c-major-cycle-of-4ths-on-3rds-and-7ths/index.html#etude-1
+6cf22ffa4e8f0bdbfcd1f8ebaa9be707211e7956e59b3012d41740906989de79  embed/multetudes/index.html
+58567df7eaeb4e9c157c1465e165f45eaab0f185972fd73f37f783664649ac34  studies/metronome/study.html
+ca2985adb494322e56183ed73db32074ef185e61fe82248b1017ebc45ae42682  studies/modes-from-pentatonic-boxes/study.html
+608bac599a71d51ef2572e2af3126356a7858a69c92d91edf1a18789f6ca7432  studies/multetudes/study.html
+7bc8a175ee8e9a1560d5d9bbbc16e29bbe0a58ea341fcd38976cc8e86eaa1ad3  studies/tetrad-voice-leading/study.html
+fb370e3dead3b86893574374c3877431ef25e83bfb9c08f228db38db90e4cefe  studies/tetradetudes/study.html
+651359d9d1173ba93bc50ceed2bb2b7576732c2968750ed5f9b79a657705b42d  studies/triadetudes/study.html

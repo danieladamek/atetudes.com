@@ -1,19 +1,23 @@
-# Gate the apps, build the site, deploy to GitHub Pages.
+# Gate the apps, check the site, deploy to GitHub Pages. The site is plain HTML in site/; nothing builds it.
 #
 # NIGHT 82 (Daniel 2026-10-01, ruling 261045: "separate the site build from the apps build").
-# THE BUILDS AND THE GATES SEPARATE; THE DEPLOY DOES NOT — one Pages site takes one artifact (public/, with the
-# studies inside it), so every deploy still builds the whole site. What separates is which GATE a change owes:
+# THE BUILDS AND THE GATES SEPARATE; THE DEPLOY DOES NOT — one Pages site takes one artifact (site/, with the
+# studies inside it), so every deploy still uploads the whole site. What separates is which GATE a change owes:
 #
 #   classify   tools/paths.py — the ONE partition of the repository (app · site · all · meta); a changed path in no
 #              set FAILS here, loudly, and nothing downstream runs.
 #   app-gate   the expensive gate (the browser door gate with the red effect-scan, ~8 min; the generator identity) —
 #              only when an app (or all) path changed, or on a release / manual run.
-#   publish    EVERY run: the engine and hub suites (some read site content), the Hugo build, the studies check (the
+#   publish    EVERY run: the engine and hub suites (some read site pages), the URL ledger, the studies check (the
 #              permanent-URL guard — it protects the studies FROM the site, so it is never gated on an app change), the
 #              site check. It runs only if the app gate SUCCEEDED, or was skipped BECAUSE classify proved no app path
 #              changed. A skipped gate is never read as a passed gate.
 #   trap-a     EVERY run: asserts that invariant on the run's own job results, so it is proved continuously, not once.
 #   deploy     main only, after a successful publish.
+#
+# THE STAGING BRANCH (Sitebuilder, 2026-12-16): "Publish to staging" pushes `staging`. It runs every gate and never deploys.
+# Its change is measured against main, not against the last staging push, so a green staging run has answered for
+# everything that Go live would publish. The github-pages environment also refuses any branch but main.
 #
 # Every downstream condition is written out with always(): GitHub's default skip propagation is exactly the trap.
 # `ci-proof/**` branches run everything but the upload and the deploy — the place a workflow change is proved on a
@@ -23,7 +27,7 @@ name: Deploy Pages
 
 on:
   push:
-    branches: [main, "ci-proof/**"]
+    branches: [main, staging, "ci-proof/**"]
   release:
     types: [published]
   workflow_dispatch:
@@ -52,7 +56,11 @@ jobs:
           fetch-depth: 0
       - name: Classify the change (tools/paths.py — one partition, every path in exactly one set)
         id: c
-        run: python3 tools/paths.py classify "${{ github.event_name }}" "${{ github.event.before }}" "${{ github.sha }}" >> "$GITHUB_OUTPUT"
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_REF" = refs/heads/staging ]; then BEFORE=$(git merge-base origin/main "$GITHUB_SHA"); fi
+          python3 tools/paths.py classify "$GITHUB_EVENT_NAME" "$BEFORE" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
   app-gate:
     needs: classify
@@ -66,18 +74,6 @@ jobs:
         # a runner-managed Python, so `pip install` below is not fighting ubuntu's externally-managed interpreter
         with:
           python-version: "3.12"
-      # 261123: player_door.py §12 builds a content page with étude fences through Hugo (the fence's frame-fitting
-      # script, checked on the artifact) — the same Hugo as publish's, set up the same way
-      - uses: actions/setup-go@v5
-        with:
-          go-version: "1.24"
-      - name: Setup Hugo (for player_door.py's fence page)
-        env:
-          HUGO_VERSION: "0.164.0"
-        run: |
-          wget -O ${{ runner.temp }}/hugo.deb \
-            https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb
-          sudo dpkg -i ${{ runner.temp }}/hugo.deb
       - name: Door lock suite (browser) — with the empty-lookup guard and the red effect-scan (night 81)
         # family spec §4.2.2's AUTHORITATIVE half. Playwright is a CI devDependency, approved by Daniel 2026-08-16,
         # pinned to the version the gate was developed against; it ships in nothing.
@@ -101,8 +97,6 @@ jobs:
       (needs.app-gate.result == 'success' ||
        (needs.app-gate.result == 'skipped' && needs.classify.outputs.app == 'false'))
     runs-on: ubuntu-latest
-    env:
-      HUGO_VERSION: "0.164.0"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -115,37 +109,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - uses: actions/setup-go@v5
-        with:
-          go-version: "1.24"
-      - name: Setup Hugo
-        run: |
-          wget -O ${{ runner.temp }}/hugo.deb \
-            https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb
-          sudo dpkg -i ${{ runner.temp }}/hugo.deb
       - uses: actions/configure-pages@v5
         if: github.ref == 'refs/heads/main'
         id: pages
-      - name: Build the site
-        run: hugo --gc --minify
+      - name: Assemble the upload — site/ and nothing private (fails if a private file gets in)
+        run: bash tools/assemble.sh _site
+      # every check below reads _site: the very folder that would be published
       - name: URL ledger — every published address still serves (tools/url_ledger.txt)
-        run: python3 tools/check_urls.py
-      - name: Studies check — the permanent-URL guard (every study present and byte-identical in the built site)
-        run: python3 tools/check_studies.py
-      - name: Tools check — every pinned tool (static/tools/<slug>/) is its PIN's sha256, byte-identical in the built site, offered on /tools/
-        run: python3 tools/check_tools.py
+        run: python3 tools/check_urls.py _site
+      - name: Studies check — every study, player and embedded étude is as published (tools/site_locks.txt), byte-identical in the upload
+        run: python3 tools/check_studies.py _site
+      - name: Tools check — every pinned tool (site/tools/<slug>/) is its PIN's sha256, byte-identical in the upload, offered on /tools/
+        run: python3 tools/check_tools.py _site
+      - name: Feeds — the RSS feeds and the sitemap say what the pages say
+        run: python3 tools/feeds.py --check
       - name: Site check — links, CNAME, .nojekyll, the deploy records
         env:
           GH_TOKEN: ${{ github.token }}   # tools/deploy_record.py verify re-fetches every recorded run (260921)
-        run: python3 tools/check_site.py
-      - name: Etude fence — a bad or custom etude block on a content page fails the build, by name (261120)
-        # a throwaway post mounted into a temp Hugo build, minified as deployed; the browser half (two players playing,
-        # stopping each other) is tools/check.py's, and the player's own behaviour is the app gate's player_door.py
-        run: python3 tools/etude_fence.py --no-browser --minify
+        run: python3 tools/check_site.py _site
+      - name: Étude gate — a bad or custom étude on a page fails, by name (261120)
+        # a throwaway post in a temp copy of the site; the browser half (two players playing, stopping each other) is
+        # tools/check.py's, and the player's own behaviour is the app gate's player_door.py
+        run: python3 tools/etude_fence.py --no-browser
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
-          path: ./public
+          path: ./_site
 
   trap-a:
     # THE INVARIANT, asserted on this run's own results: when an app path changed (or every gate was owed), a successful

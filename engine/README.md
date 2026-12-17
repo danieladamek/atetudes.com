@@ -253,7 +253,7 @@ engine/
     │                                 family, app vs chart, and where each
     │                                 floor surface lives — the answer to
     │                                 "which APPS?" for a shared idiom
-    ├── family-register.test.mjs      register completeness vs static/studies/
+    ├── family-register.test.mjs      register completeness vs site/studies/
     │                                 and the census; registered handles exist
     │                                 in the published bytes (the browser floor
     │                                 itself runs in tools/family_floor.py)
@@ -311,7 +311,7 @@ Every carrier comes back tagged with its SHAPE, and the shape decides the work:
    (N4 finding 2: bumping after rebuilding forced a second rebuild; bump first):
    - **`derived` (a hub door):** bump the version in `present.blurb`, THEN rebuild once
      (`node hub/tools/build.mjs`) and copy the build output over
-     `static/studies/<slug>/study.html`, byte-identical (`cmp` it). **Never hand-edit a door's
+     `site/studies/<slug>/study.html`, byte-identical (`cmp` it). **Never hand-edit a door's
      published file** — the door source (`hub/doors/*.door.mjs`, `hub/modules/*`) is the only thing
      a hand touches.
    - **`detected` (a pre-hub, hand-authored study):** the published file IS the source. Apply the
@@ -325,14 +325,14 @@ Every carrier comes back tagged with its SHAPE, and the shape decides the work:
 3. **Hunt the change's OTHER consumers — the census cannot see them** (N4 finding 1, the procedure's
    first failure: it ran GREEN while an artifact still shipped the old string through a documented
    app-side duplicate). **Grep every built artifact for the OLD form** — the string, spelling, or
-   value the change retired — in `static/studies/*/study.html` and `hub/build/*.html`. A hit is an
+   value the change retired — in `site/studies/*/study.html` and `hub/build/*.html`. A hit is an
    app-side consumer the module change did not reach; fix it at its own source (a door module, a
    hand-authored region) and say so in the report.
 4. **Prove the drift is gone:** the census pin and every module pin green again. Then the full
    ritual for every changed study — `file://` with the network disabled, zero console errors — and
-   the studies you did NOT change byte-identical (`git status static/`).
-5. **Log it:** SITELOG names every changed study and states that the URLs are unchanged; the Update
-   Log entry names the census as the carrier list used.
+   the studies you did NOT change byte-identical (`git status site/`).
+5. **Log it:** `CHANGELOG.md` names every changed study and states that the URLs are unchanged; the
+   commit message names the census as the carrier list used.
 
 **The safety net, not the plan:** if a carrier is missed, `carrier-census.test.mjs` fails naming the
 study and the fix ("rebuild the door and re-publish" / "re-inline the module"). It was proven to
@@ -368,7 +368,7 @@ surfaces) is asserted at the artifact level by `tools/family_floor.py`.
 - **No hand-placed musical data.** Interval formulas are named rules (`maj7 = R 3 5 7`),
   asserted structurally (root present, intervals ascending, pcs unique) at module load.
 - **The characterization tests are read-only.** They load the shipped
-  `static/studies/triadetudes/study.html` verbatim and pin its current behaviour; they
+  `site/studies/triadetudes/study.html` verbatim and pin its current behaviour; they
   never modify it. When Phase B extracts the hub, these tests are the safety net — the
   extracted engine must produce identical output before the study file is regenerated.
   **Used exactly that way on 2026-08-16** (Update Log 260816.2): `isolation.mjs` and

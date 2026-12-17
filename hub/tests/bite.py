@@ -1438,7 +1438,7 @@ def m52_the_speller_keeps_the_letter_again():
 # assemblies). A word drifts in the metronome study's carried placeholder (its column head until 261012b) —
 # the drift an "edit the copy, not the module" slip would make.
 def m53_a_carried_card_drifts_in_a_hand_page():
-    p, original, mutated = patch("static/studies/metronome/study.html",
+    p, original, mutated = patch("site/studies/metronome/study.html",
         'placeholder="Type your session notes here in plain text."',   # repointed 261012b: the column head it patched is gone
         'placeholder="Type your session notes here in plain prose."')
     try:
@@ -1790,7 +1790,7 @@ def m71_a_perfect_fifth_gains_no_mark():
 # 261009 (night 45): the struck colour function returns to a published page — one approach
 # painted by the raw hex again. The sweep is BY VALUE; the pin on the artifact must bite.
 def m72_violet_returns_to_a_published_page():
-    p, original, mutated = patch("static/studies/triadetudes/study.html",
+    p, original, mutated = patch("site/studies/triadetudes/study.html",
         '      const col=chrom?chromaticColour(ev.midi):FAM_COLOR[ivlOf(((ev.midi%12)+12)%12,ref,ch.q).fam];\n      if(chrom) el("polygon",{points:starburst(fx(ev.fret),fy(ev.string),14*0.6),fill:"#fff",',
         '      const col=chrom?"#" + ["78", "47", "A8"].join(""):FAM_COLOR[ivlOf(((ev.midi%12)+12)%12,ref,ch.q).fam];\n      if(chrom) el("polygon",{points:starburst(fx(ev.fret),fy(ev.string),14*0.6),fill:"#fff",')
     try:
@@ -2179,7 +2179,7 @@ def m95_a_mixer_row_returns_to_the_transport_card():
         '  <div class="bpmrow"><span class="trLab">a level that came back</span><input type="range" min="0" max="100" value="100"></div>\n  <div class="clpsum">The étude\'s walk — Play joins the grid at the next bar.</div>')
     # night 77 (ruling 261037 §1): the published page is RESTORED TO ITS OWN BYTES afterwards — it was restored by copying
     # a rebuild over it, which equals the page only when the tree equals what was published
-    published = REPO / "static/studies/tetradetudes/study.html"
+    published = REPO / "site/studies/tetradetudes/study.html"
     published_bytes = published.read_bytes()
     try:
         p.write_text(mutated)
@@ -3066,7 +3066,7 @@ def m148_an_emptied_box_asks_for_zero():
 def m149_a_maintained_page_loses_the_field_look():
     # night 77: a maintained hand carrier loses the one bpm field's look — its box would ship unstyled. host-conformance's
     # carriage pin for hub/bpm-field.mjs's rule must bite, naming the page.
-    p, original, mutated = patch("static/studies/triadetudes/study.html",
+    p, original, mutated = patch("site/studies/triadetudes/study.html",
         ".clk-bpm{font:inherit;font-size:12.5px;width:58px;",
         ".clk-bpm{font:inherit;font-size:12px;width:58px;")
     if PREFLIGHT["on"]:
@@ -3284,7 +3284,7 @@ def preflight(fns):
     # seven weeks because build and page are normally equal. The guard does not trust the stubs to be complete: every
     # published page is hashed before and after, and a changed one is RESTORED and refuses the run by name.
     import hashlib
-    STATIC = REPO / "static"
+    STATIC = REPO / "site"
     def _pub():
         return {f: f.read_bytes() for f in sorted(STATIC.rglob("*")) if f.is_file()}
     pub_before = _pub()
@@ -3315,7 +3315,7 @@ def preflight(fns):
                     f.unlink()
                 PREFLIGHT["rotted"].append(f"THE PREFLIGHT WROTE A PUBLISHED FILE: {f.relative_to(REPO)} "
                                            f"(restored to its bytes before the preflight) — stub whatever wrote it")
-        log_line(f"published-file guard: {len(pub_before)} file(s) under static/ hashed before and after the preflight")
+        log_line(f"published-file guard: {len(pub_before)} file(s) under site/ hashed before and after the preflight")
     # THE GREP-TARGET PREFLIGHT (260905, the carried item): m23's expected
     # message rotted when a pin was renamed, and the anchor pass cannot see
     # it. Cheap version, no suite run: every `"…" in r.stdout` literal in

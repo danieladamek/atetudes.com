@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check_urls.py — THE URL LEDGER: no published address disappears (Sitebuilder 1, 2026-12-17).
+"""check_urls.py — THE URL LEDGER: no published address disappears (Sitebuilder 1, 2026-12-16).
 
 tools/url_ledger.txt lists every address atetudes.com has published, recorded from the last Hugo build. This check reads
 the folder a deploy would publish and fails, by name, on any address that no longer serves.
@@ -77,7 +77,7 @@ def check(root, ledger=None):
 
 
 if __name__ == "__main__":
-    root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPO / "public"
+    root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPO / "site"
     if not root.is_dir():
         sys.exit(f"{root} not found")
     probs, n = check(root)

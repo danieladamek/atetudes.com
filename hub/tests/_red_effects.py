@@ -206,7 +206,7 @@ def effect_scan(browser, check, build_dir, log=print):
     for s in L["frozen"]:
         log(f"  EXMT  {s} · golden rule 8 effect-scan — exempt, not passing: {L['r3']}")
     pages = [(f"door:{p.stem}", p, None) for p in sorted(Path(build_dir).glob("*.html"))]
-    pages += [(s, REPO / f"static/studies/{s}/study.html", f"static/studies/{s}/study.html") for s in L["pages"]]
+    pages += [(s, REPO / f"site/studies/{s}/study.html", f"site/studies/{s}/study.html") for s in L["pages"]]
     tmp = Path(tempfile.mkdtemp(prefix="red-effects-"))
     total = {"elements": 0, "pages": 0}
     table = {}   # entry index → {"tinted": pages, "painted": count}

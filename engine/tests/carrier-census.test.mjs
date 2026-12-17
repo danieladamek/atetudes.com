@@ -32,7 +32,7 @@ import { isMaintained } from "./_family.mjs";
 import { CENSUS, STUDY_SLUGS, ENGINE_MODULES, carriersOf, driftScope, defSegmentsOf, studyPath,
   OWED_DRIFT } from "./_carriers.mjs";
 
-test("the census is COMPLETE: every directory under static/studies/ is in it, with a real study file", () => {
+test("the census is COMPLETE: every directory under site/studies/ is in it, with a real study file", () => {
   // the eleventh-instance stopper: a new study nobody wired in must fail the
   // suite, not pass quietly. The census scans the directory, so membership is
   // constructive — this asserts the scan saw what the filesystem holds and

@@ -7,7 +7,7 @@
  * SUBJECT: a CLAIM a visitor reads — "Design Spec vX.Y" / "Spec vX.Y" in a page's visible text.
  * SCOPE, stated (rule 16) —
  *   COVERED: the visible text of every maintained published study (driftScope — doors and hand pages alike, read as
- *     artifacts), and the site's own content/ and layouts/ sources.
+ *     artifacts), and the site's own hand-owned pages (site/).
  *   NOT COVERED, named: (1) scripts, styles and HTML comments — a code comment such as "Design Spec v1.4 §2.6" cites
  *     WHERE a clause came from (provenance), and stays true when the Spec moves on; (2) text a script writes at
  *     runtime; (3) tetrad-voice-leading — frozen (R3), printed EXMT; (4) generators' source comments ("palette, Spec
@@ -42,8 +42,10 @@ test("a page names only the Spec version the Spec itself claims — read from th
   const spec = readFileSync(join(REPO, "docs", "design-language-and-engine-spec.md"), "utf8");
   const own = (spec.match(/^doc_version:\s*(v\d+\.\d+)\s*$/m) || [])[1];
   assert.ok(own, "the Spec's frontmatter states no doc_version — the check has nothing to compare against");
-  const pages = driftScope(STUDY_SLUGS, "the Spec version a page claims").bound.map((s) => `static/studies/${s}/study.html`);
-  const site = [...walk("content"), ...walk("layouts")];
+  const pages = driftScope(STUDY_SLUGS, "the Spec version a page claims").bound.map((s) => `site/studies/${s}/study.html`);
+  // the hand-owned pages: not the studies (scanned above), the embedded players or the pinned tools
+  const site = walk("site").filter((r) => !/\/study\.html$|^site\/embed\/|^site\/tools\/[^/]+\//.test(r));
+  assert.ok(site.length >= 10, `not vacuous: ${site.length} site pages scanned`);
   const wrong = [], claims = [];
   for (const rel of [...pages, ...site]) {
     const text = visibleText(readFileSync(join(REPO, rel), "utf8"));

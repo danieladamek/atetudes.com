@@ -1,6 +1,6 @@
 /* _load-triadetudes.mjs — extracts the shipped Triadetudes engine for headless tests.
  *
- * Reads static/studies/triadetudes/study.html VERBATIM (never modifies it), slices
+ * Reads site/studies/triadetudes/study.html VERBATIM (never modifies it), slices
  * its <script> up to the audio section — everything musical is above that line; DOM,
  * audio and rendering are below it — and evaluates the slice in a vm sandbox. The
  * harvest line exposes the pure functions and the st state object.
@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import vm from "node:vm";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const STUDY = join(here, "..", "..", "static", "studies", "triadetudes", "study.html");
+const STUDY = join(here, "..", "..", "site", "studies", "triadetudes", "study.html");
 const CUT = "/* ============ audio ============ */";
 
 const HARVEST = [

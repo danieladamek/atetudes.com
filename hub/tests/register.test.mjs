@@ -7,7 +7,7 @@
  * lists in the register must equal the derivation — a fork nobody wrote down
  * fails CI by name, and a register row that outlives its module fails too.
  *
- * The register lives in notes/archive/2026-vault/specs/ (moved 2026-12-17), and notes/ is
+ * The register lives in notes/archive/2026-vault/specs/ (moved 2026-12-16), and notes/ is
  * untracked — so in a checkout without it this suite SKIPS VISIBLY, naming
  * why, rather than passing vacuously or failing on an absent file. A skip is
  * printed by the runner; silence is not.

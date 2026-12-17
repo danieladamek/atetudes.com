@@ -33,7 +33,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-STUDIES = REPO / "static" / "studies"
+STUDIES = REPO / "site" / "studies"
 SITE = "https://atetudes.com"
 MARKER = "<!-- deploy records below this line predate tools/deploy_record.py (260921); records above it are written from the run -->"
 RECORD_RE = re.compile(r"^- record: run (\d+) · (\w+) · commit ([0-9a-f]{7,40}) · fetched (\S+) · (\d+)/(\d+) studies byte-identical · digest ([0-9a-f]{12})$", re.M)
@@ -71,10 +71,13 @@ def local_shasums(sha=None):
         for d in sorted(p for p in STUDIES.iterdir() if p.is_dir() and (p / "study.html").exists()):
             out[d.name] = hashlib.sha1((d / "study.html").read_bytes()).hexdigest()[:12]
         return out
-    listing = sh("git", "-C", str(REPO), "ls-tree", "--name-only", sha, "static/studies/")
+    # the studies lived in static/ until Sitebuilder 2 (2026-12-16): read whichever folder that commit has
+    listing, base = sh("git", "-C", str(REPO), "ls-tree", "--name-only", sha, "site/studies/"), "site"
+    if not listing.strip():
+        listing, base = sh("git", "-C", str(REPO), "ls-tree", "--name-only", sha, "static/studies/"), "static"
     for line in listing.split():
         slug = line.rstrip("/").split("/")[-1]
-        r = subprocess.run(["git", "-C", str(REPO), "show", f"{sha}:static/studies/{slug}/study.html"], capture_output=True)
+        r = subprocess.run(["git", "-C", str(REPO), "show", f"{sha}:{base}/studies/{slug}/study.html"], capture_output=True)
         if r.returncode != 0:
             continue
         out[slug] = hashlib.sha1(r.stdout).hexdigest()[:12]

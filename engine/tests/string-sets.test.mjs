@@ -186,7 +186,7 @@ test("every app carrying string-sets matches the module verbatim (no drift)", ()
   assert.ok(CARRIERS.length >= 1, "the census lost string-sets' carriers");
   for (const slug of CARRIERS) {
     const src = readFileSync(
-      join(here, "..", "..", "static", "studies", slug, "study.html"), "utf8");
+      join(here, "..", "..", "site", "studies", slug, "study.html"), "utf8");
     assert.ok(src.includes(inlineForm),
       `${slug}/study.html has drifted from engine/string-sets.mjs — re-inline it`);
   }
