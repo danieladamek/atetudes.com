@@ -3,7 +3,7 @@
 
 A tool is a self-contained file someone else builds, copied in BYTE-IDENTICAL at a named commit:
 static/tools/<slug>/index.html, with static/tools/<slug>/PIN recording the commit and the file's sha256. The site never
-edits the copy; updating it is a deliberate re-pin (both files in one commit, plus a SITELOG entry).
+edits the copy; updating it is a deliberate re-pin (both files in one commit, plus a CHANGELOG.md line).
 
     python3 tools/check_tools.py             the pins: every copy's sha256 is its PIN's — always
                                              and, if public/ exists (`hugo` first): every copy is byte-identical in the
@@ -51,7 +51,7 @@ def check():
         got = hashlib.sha256(copy.read_bytes()).hexdigest()
         if got != pin.get("sha256"):
             problems.append(f"{slug}: the copy's sha256 is {got}, its PIN says {pin.get('sha256')} — the site never "
-                            f"edits a pinned tool; re-pin deliberately (both files, one commit, a SITELOG entry)")
+                            f"edits a pinned tool; re-pin deliberately (both files, one commit, a CHANGELOG.md line)")
     loose = sorted(d.name for d in SRC.iterdir() if d.is_dir() and not (d / "PIN").exists()) if SRC.is_dir() else []
     if loose:
         problems.append(f"tool folder(s) without a PIN: {loose}")

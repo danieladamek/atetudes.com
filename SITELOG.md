@@ -1,3 +1,5 @@
+> **Frozen 2026-12-16 (Daniel).** No new entries. Shipped changes are one line each in `CHANGELOG.md`; the deploy records below stay verifiable by `tools/deploy_record.py`.
+
 ## 2026-11-25 — The blog is the Slog (Daniel, 261125)
 
 - **`/blog/`** is titled **Slog**, in the navigation, on the section page and on the landing shelf. The URL, the feed

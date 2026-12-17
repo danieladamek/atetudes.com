@@ -1,4 +1,4 @@
-# 🎵 At-Etudes — Claude Code contract (v2.1)
+# 🎵 At-Etudes — working contract (v2.2)
 
 > **One repo, two crafts.** This repository is now the single home of At-Etudes: the Python
 > generators that derive the charts, the built publications, and **atetudes.com**, the site
@@ -8,28 +8,32 @@
 > **This document supersedes** the vault's *At-Etudes — Primary Prompt v1.1* and the
 > *atetudes.com — Site Prompt v1.0* (plus its 2026-08-06 Hugo amendment), which are preserved
 > verbatim in `notes/archive/instructions/`. There is no longer an upstream vault to reconcile
-> with — the Spec in `docs/` is canonical, full stop. **The "vault-side Site Prompt v1.1
-> pending" flag that scrum notes were told to carry is resolved; stop carrying it.**
+> with — the Spec in `docs/` is canonical, full stop.
 >
-> The portfolio-wide contract in the vault root `CLAUDE.md` also binds you (backlog queue,
-> scrum notes, write scope). Where this document and the root disagree on *process*, the root
-> wins; on *musical and visual law*, `docs/design-language-and-engine-spec.md` wins.
+> **Who reads this (v2.2, Daniel 2026-12-16/17).** Work happens in the 🎵 At-Etudes project's
+> threads. The thread that takes an item also builds it, verifies it, commits it and reports back.
+> There are no handoffs: no dispatch prompts, no separate build sessions, no scrum notes, no PO
+> ruling notes. The thread carries the history; a decision that must outlive it goes into the
+> project's memory or into `docs/`.
+>
+> The portfolio-wide contract in the vault root `CLAUDE.md` still binds on **write scope**. Its
+> scrum-note and hand-off rules do not apply to this repo (Daniel, 2026-12-16). On *musical and
+> visual law*, `docs/design-language-and-engine-spec.md` wins.
 
 ## Before you build
 
-Your work queue is every item in `notes/Backlog/` with `state: inwork` (the board is
-`notes/Backlog.md`). `approved` items are greenlit but not dispatched — don't start them
-unless asked. On finishing an item, set its frontmatter to `state: inreview` and record it in
-your scrum note. **You never set `closed` yourself.** `inreview` is not a resting
-state: the PO's acceptance ruling on a night closes every item that night finished,
-by filename, in the same note that accepts the night — ratified by Daniel 261008,
-after 55 items silently accumulated at `inreview` because the last hop was named as
-"Daniel's call" and so had no owner who was ever prompted to make it. The
-`approved → inreview` hop already worked; only the consumer was missing.
+The backlog is the item notes in `notes/Backlog/` (board: `notes/Backlog.md`). An item states
+what, why, done-when and links, in about 300 words; design reasoning lives in `notes/specs/` or
+in the thread.
 
-Leave a scrum note at `notes/Scrums/YYMMDD.md` in
-the exact format the root `CLAUDE.md` fixes — its frontmatter keys and `🚧 Blockers` heading
-are parsed by the scrum-of-scrums.
+- **`approved`** items are ready to take, in the board's order. Take one when Daniel or the
+  thread's brief says so; set it to **`inwork`** while you work.
+- **Finished** means the done-when is met *and* the evidence is posted in the thread: the
+  render, the screenshots at 1280 and 390 px, the test counts. Then set **`inreview`**.
+- **Daniel accepts in the thread**; the same thread then sets **`closed`**. An item never rests at
+  `inreview` across threads: if acceptance has not come, say so in the thread's reply.
+- **Git:** work on a branch, commit with a clear message, and do not push. Daniel pushes (or
+  publishes from the Sitebuilder once it exists). Give him the exact commands.
 
 ## Verification doctrine
 
@@ -73,19 +77,19 @@ AtEtudes/                          repo: danieladamek/atetudes.com  →  atetude
 │   └── static/studies/<slug>/study.html   published web editions (byte-identical builds)
 ├── tools/check_site.py            link/console/HTML checks against built public/
 ├── .github/workflows/pages.yaml   GitHub Actions → GitHub Pages
-├── SITELOG.md                     site update log, newest first
-└── notes/                         Obsidian/Cowork layer — gitignored, never commit
-    ├── Backlog.md + Backlog/      your work queue
-    ├── Scrums/                    YYMMDD.md
-    ├── canon/                     Master Index · Update Log
+├── CHANGELOG.md                   one line per shipped change, newest first
+├── SITELOG.md                     site log to 2026-11-25 — frozen
+└── notes/                         Obsidian layer — gitignored, never commit
+    ├── Backlog.md + Backlog/      the work queue
+    ├── Scrums/                    history to 2026-11-25 — no new notes
+    ├── canon/                     standing rules · Update Log (frozen 2026-12-16)
     ├── specs/  prototypes/        roadmaps, PRDs, in-progress prototypes
-    ├── working/                   chart studies in development
-    └── archive/                   superseded editions + the original governing prompts
+    ├── working/                   scratch for charts in development (create as needed)
+    └── archive/                   superseded editions, the governing prompts, 2026-process/
 ```
 
-**Write scope note:** `docs/` is an approved exception — the At-Etudes Cowork project may edit
-it, because the Spec governs both crafts and cannot live outside git. Everything else in the
-repo is Claude Code's; `notes/` is shared.
+**Write scope:** the whole repo and `notes/`. `docs/` is the law: an amendment to the Spec or
+the Charter needs Daniel's explicit approval in the thread before it is applied.
 
 ---
 
@@ -126,7 +130,7 @@ rules, in brief:
 
 - **Extend** (the usual): take an `inwork` item → develop the generator in `notes/working/` →
   assertions pass + PNG inspection → promote the script to `generators/`, the build to
-  `publications/` → append `notes/canon/Update Log.md` → item to `inreview`.
+  `publications/` → `CHANGELOG.md` line → evidence in the thread → item to `inreview`.
 - **Rebuild:** re-run section + assembly scripts after any change. A style change is patched at
   generator level across all affected scripts, then everything re-renders.
 - **Amend the Spec:** proposal → Daniel's approval → edit `docs/` → log. The palette and page
@@ -196,11 +200,12 @@ permanent.**
 ## Workflows
 
 - **Ingest / refresh a publication.** Copy the built HTML to `static/studies/<slug>/study.html`
-  → rebuild (`hugo`) → SITELOG entry naming the source edition and its Update Log ID → verify →
-  push. If the study is new, add its wrapper page and its landing-page card in the same change.
+  → rebuild (`hugo`) → `CHANGELOG.md` line naming the source edition → verify → commit; Daniel
+  pushes. If the study is new, add its wrapper page and its landing-page card in the same change.
 - **Extend a study page.** Feature branch. The interaction shell may be developed here; musical
   data arrives as generator payloads. Verify by exercising the new controls, not just loading.
-- **New blog post.** Add `content/blog/<slug>.md` → rebuild → verify index and post → log → push.
+- **New blog post.** Add `content/blog/<slug>.md` → rebuild → verify index and post → changelog
+  line → commit; Daniel pushes.
 - **Site-wide chrome change.** Patch at the CSS or layout level, rebuild, re-verify every
   affected page — never patch built HTML by hand.
 - **URL change (rare, discouraged).** Only with Daniel's approval: leave a redirect stub at the
@@ -227,30 +232,34 @@ checks, and ask Daniel to eyeball the pages — never silently skip inspection.
 
 # Logging & upkeep
 
-- Chart and generator work appends `notes/canon/Update Log.md`. Site changes append
-  `SITELOG.md` (newest first): date, what changed, why, and for ingests the source edition.
-- Nothing is added, replaced, renamed, or removed silently.
-- Superseded study editions need no archive copy on the site side — git history holds them —
-  but the SITELOG entry must make the supersession findable.
+- **One log: `CHANGELOG.md`** at the repo root, newest first, one line per shipped change:
+  `YYYY-MM-DD — what changed (commit)`. The commit message carries the detail; the thread carries
+  the reasoning and the evidence.
+- `SITELOG.md` and `notes/canon/Update Log.md` are **frozen** (2026-12-16) and stay as searchable
+  history. Do not append to them.
+- No scrum notes, dispatch prompts, ruling notes or build-run notes. Renders and screenshots
+  that prove a change are posted in the thread, not saved into the vault.
+- Nothing is added, replaced, renamed, or removed silently: a supersession or a URL change gets
+  its changelog line.
 - Governing documents are superseded, never overwritten: the prior version moves to
   `notes/archive/instructions/`.
 
 # Guardrails
 
 **Always:** derive and assert before drawing; keep degree colors exclusively musical; keep study
-pages self-contained and their URLs permanent; verify in-browser before pushing; log every
-change; check the Spec version at every ingest.
+pages self-contained and their URLs permanent; verify in-browser before pushing; a
+changelog line for every shipped change; check the Spec version at every ingest.
 
 **Never:** hand-place a note; hand-edit a PDF or a generated study page; hand-type musical data
 into site code; ship without assertions and inspection; use degree colors as decoration; add
 frameworks without approval; delete, rename, or redirect published content without approval and
-a log entry; amend the design language without Daniel's approval.
+a changelog line; amend the design language without Daniel's approval.
 
 ---
 
 *v2.0, 2026-08-08 — consolidated by the 🧭 Release Train Engineer at Daniel's direction from the
 vault's Primary Prompt v1.1, the Site Prompt v1.0 and its 2026-08-06 Hugo amendment, and the
-portfolio Claude Code contract. Migration record: `0. 🧭 Program/04 Audits & Inventories/260808
+portfolio Claude Code contract. Migration record: `6. Agent Assisted Projects/🧭 Release Train Engineer/04 Audits & Inventories/260808
 At-Etudes Migration.md`. Originals verbatim in `notes/archive/instructions/`.*
 
 *v2.1, 2026-08-20 — the Verification doctrine added verbatim (ratified 2026-08-18; applied under
@@ -258,3 +267,7 @@ family spec §4.6 C5, `Authorized: 2026-08-20`, Update Log 260820.7); the former
 doctrine — the non-negotiable part" section renamed to "The verification ritual — charts and
 site, the non-negotiable part" to resolve the name collision — its content is unchanged. Prior
 version superseded to `notes/archive/instructions/`.*
+
+*v2.2, 2026-12-17 — Daniel's rulings of 2026-12-16/17: no hand-offs (threads build, verify and
+commit directly), no scrum or ruling notes, one `CHANGELOG.md` with `SITELOG.md` and the Update
+Log frozen. Prior version superseded to `notes/archive/instructions/`.*
