@@ -37,7 +37,7 @@ The site's interactive studies operate under the Contracts above, plus:
    published `study.html` per app, with shared code duplicated into each file by design.
    Every proposed dependency must pass the inline test; CI loads the built file from
    `file://` with network disabled and asserts zero failed requests, zero console errors.
-   (Full text: `ROADMAP.md`; adopted 2026-08-08.)
+   (Adopted 2026-08-08.)
 6. **Copyright posture.** At-Etudes publishes no copyrighted musical works. Substitute
    Teacher ships with an empty library; example charts, if any, are original or public
    domain. Charts live in the user's browser storage and their own files; nothing is
