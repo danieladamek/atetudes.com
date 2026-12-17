@@ -4,8 +4,6 @@ The queue, in order. Take the top unfinished line unless Daniel names another. W
 here and add one to `CHANGELOG.md`. The old backlog is kept, for reference only, in the untracked
 `notes/archive/2026-vault/Backlog/`.
 
-1. **Sitebuilder 1: URL ledger.** Every published address listed; CI fails if one goes missing.
-2. **Sitebuilder 2: plain-HTML site.** Converted once from Hugo into `site/`; Hugo, Hextra and Go removed.
 3. **Sitebuilder 3: the editor.** Edit in place on this Mac; Publish to staging; Go live.
 4. **Slog desk.** New post, études pasted from app links, images, audio, tags; lists and feeds rebuilt.
 5. **Studies desk.** Take in a built study byte for byte, refresh its card, write the changelog line.
@@ -16,7 +14,7 @@ here and add one to `CHANGELOG.md`. The old backlog is kept, for reference only,
 10. **Diminetudes: publish.**
 11. **Notepad: the fenced block** renders as a card.
 
-Plan for 1–5: `docs/sitebuilder.md`.
+Plan for 3–5 (1 and 2 are done): `docs/sitebuilder.md`.
 
 ## Surfaces
 

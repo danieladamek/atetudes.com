@@ -73,8 +73,9 @@ style at generator level, then re-render everything it touches.
 docs/            THE LAW: the Spec, the charter, the file formats. Also sitebuilder.md, the site plan
 engine/  hub/    the JavaScript engine, and the door modules the apps are built from (hub/tools/build.mjs)
 generators/      the Python chart engines: the source of truth for the PDFs and generated studies
-content/ layouts/ assets/ data/ i18n/ static/    the Hugo site, until Sitebuilder 2 replaces it with site/
-static/studies/<slug>/study.html                 the published studies: byte-identical builds
+site/            atetudes.com itself: plain HTML, served exactly as it stands. No build step
+  studies/<slug>/study.html · embed/ · tools/<slug>/    generated or pinned: LOCKED, never edited
+_editor/         the At-Etudes Sitebuilder (double-click edit.command, port 8030). Never uploaded
 tools/           the gates; tools/check.py runs them all
 publications/    built PDFs and HTML (untracked, rebuildable)
 notes/           untracked: scratch in working/, history in archive/
@@ -86,12 +87,16 @@ Old comments that cite `notes/specs/…`, `notes/Backlog/…` or `notes/canon/�
 ## The site
 
 - **Studies are published byte-identical.** Fix the generator or the app and publish again; never edit the page. Each stays
-  one self-contained file that works offline (charter §5). `static/tools/` and `static/embed/` are locked the same way.
+  one self-contained file that works offline (charter §5). `site/embed/`, `site/tools/<slug>/` and every étude in a post are
+  locked the same way. After publishing a new build, record it: `python3 tools/site_locks.py update <path>`.
+- **Daniel edits words, links and pictures in the Sitebuilder**; threads edit `site/` directly. After changing a page run
+  `python3 tools/feeds.py` (RSS and sitemap), then `python3 _editor/editor.py --check`.
+- **`staging` runs every gate and never deploys.** Only `main` deploys. Go live in the Sitebuilder is Daniel's button.
 - **Musical data reaches the site only as generator or engine payloads**, with their assertions. What a visitor types is
   data, not authored content; everything derived from it passes the same assertions (charter §7).
 - **Degree colours mean musical function only.** Site chrome is neutral: ink `#212126`, gray `#73737A`, ground `#ECECEE`,
   white cards, Helvetica.
-- **Published URLs are permanent.** A change needs Daniel's approval, a redirect and a changelog line.
+- **Published URLs are permanent**, listed in `tools/url_ledger.txt` and checked. A change needs Daniel's approval, a redirect and a changelog line.
 - Hosted on GitHub Pages by `.github/workflows/pages.yaml`.
 
 # The verification ritual — charts and site, the non-negotiable part
@@ -105,7 +110,7 @@ actually looked at. Assertions cannot catch layout bugs.
    Chromium; screenshots at desktop width and ~390 px phone width) and look at them.
 2. **Zero console errors** on load for every changed page.
 3. **Exercise changed behavior.** A page that loads is not a page that works.
-4. **Link integrity.** Run `hugo`, then `tools/check_site.py` against the built `public/`.
+4. **Link integrity.** Run `python3 tools/check_site.py` (it reads `site/`, which is what gets published).
 5. **After deploy**, spot-check the live URL.
 
 If a browser engine is genuinely unavailable in your session, say so explicitly, run the static
