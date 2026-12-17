@@ -41,6 +41,8 @@ engine/
 ├── upper-structure.mjs  parsed chord → ranked upper-structure triads + auto bass,
 │                        by named rule (pure) — Triadetudes break-down mode / ST-2
 ├── metronome.mjs        metronome core: beat grid, tempo bends, tap tempo (pure)
+├── midi-loop.mjs        THE MIDI-LOOP BLOCK, v1 (RiffRaft, 261217): note lines read and written losslessly —
+│                        exact durations, spelling kept, a fifth track refused, comments kept (pure)
 ├── isolation.mjs        THE ISOLATION BOX as a first-class voicing constraint:
 │                        the zone as a VALUE, the two cost terms, the named
 │                        placements and their tie rules, the ladder wrap, line
@@ -216,6 +218,8 @@ engine/
 │                        name a chord role, the stack position does; the
 │                        accidental computed against the major distance. The
 │                        chord symbol and the chip row's labels read it (pure)
+├── riff.mjs             A RIFF AS A FAMILY FILE (RiffRaft, 261217): riff ↔ .atchart.md — changes in the chart
+│                        block, notes in a midi-loop fence, the loop length in apps.riffraft; old blocks import (pure)
 ├── roman.mjs            ONE ROMAN SPELLING, one named reduction (261006 ruling): functionRoman —
 │                        the chip's function-only spelling from the full roman (viiø7 → vii°),
 │                        asserted equal to progression.mjs's on every diatonic tetrad (pure)
