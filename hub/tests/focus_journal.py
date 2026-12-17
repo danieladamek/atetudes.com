@@ -39,7 +39,7 @@ THEME = ""
 
 
 def page_of(b, url, dirt, w=1280, h=900):
-    pg = b.new_page(viewport={"width": w, "height": h}, accept_downloads=True)
+    pg = b.new_page(viewport={"width": w, "height": h}, accept_downloads=True) if hasattr(b, "contexts") else b.new_page()   # a context: a second tab
     pg.on("pageerror", lambda e: dirt.append(str(e)))
     pg.on("console", lambda m: m.type in ("error", "warning") and dirt.append(m.text))
     pg.on("request", lambda r: r.url.startswith(("file:", "data:", "blob:")) or dirt.append("request " + r.url))
@@ -51,8 +51,8 @@ def journal(pg): return pg.evaluate("() => JSON.parse(localStorage.getItem('mult
 def shot(pg, name): SHOTS and pg.screenshot(path=str(SHOTS / f"{name}{'-light' if THEME else ''}.png"))
 
 
-def save(pg, which, to):
-    pg.click("#fjSave")
+def save(pg, which, to, menu=True):
+    if menu: pg.click("#fjSave")
     with pg.expect_download() as dl: pg.click(which)
     p = Path(to) / dl.value.suggested_filename
     dl.value.save_as(p)
@@ -255,6 +255,33 @@ def several(b, dirt, tmp):
     check(sorted(e["payload"]["data"]["key"] for e in got if e["payload"]) == ["Bb", "C", "F", "G"] and any(e["text"] == "still typing this" for e in got), f"9. filed back into the notepad: {[(e['heading'], e['text'][:20]) for e in got]} · {f.inner_text('#fjSay')}")
     f.click("#fjSave"); f.click("#fjLog"); f.wait_for_timeout(200); check(len(log(f)) == len(got), "9. filing twice files once")
     f.close()
+
+    # ---- 10 · a started journal is never replaced unasked (Daniel, 261217: "content is lost")
+    q = page_of(b.new_context(viewport={"width": 1440, "height": 900}, accept_downloads=True), URL, dirt)   # one context, so a second tab shares its storage
+    q.click("#psFocus"); check(q.inner_text("#fjOpen") == "Open the journal", "10. the first journal opens with no warning"); q.click("#fjOpen"); q.wait_for_timeout(300)
+    check(q.is_visible("#fj"), "10. …at once")
+    q.locator("#fj .fj-ed").first.click(); q.keyboard.type("Words I would hate to lose. "); q.fill("#fjTitle", "Mine"); mine = journal_after(q); q.click("#fjDone")
+    q.click("#psFocus"); check(q.inner_text("#fjOpen") == "Start a new journal", "10. with one started, the button says what it does")
+    q.click("#fjOpen"); axe(q, "#fjWarn", "10. the warning"); shot(q, "10-warning")
+    check(q.is_visible("#fjWarn") and "Mine" in q.inner_text("#fjWarn") and journal_after(q) == mine and q.evaluate("document.activeElement.id") == "fjKeepOld", f"10. it warns first, and nothing has changed: {q.inner_text('#fjWarn')!r}")
+    q.click("#fjBack"); check(q.is_visible("#fjAsk") and not q.is_visible("#fjWarn"), "10. Go back goes back")
+    q.click("#fjOpen"); q.keyboard.press("Escape"); check(not q.is_visible("#fjPick") and journal_after(q) == mine, "10. Escape leaves it alone")
+    q.click("#psFocus"); check(q.is_visible("#fjAsk") and not q.is_visible("#fjWarn"), "10. and the next time starts at the beginning"); q.click("#fjOpen")
+    old = save(q, "#fjKeepOld", tmp + "/", menu=False); q.wait_for_timeout(500)
+    check(journal_after(q)["title"] != "Mine" and old.name in q.inner_text("#fjSay"), f"10. saved, then the new one: {q.inner_text('#fjSay')!r}"); shot(q, "10-after")
+    r = page_of(b, old.as_uri(), dirt); check("hate to lose" in r.locator("#fj .fj-ed").first.inner_text() and r.input_value("#fjTitle") == "Mine", "10. the file is the old journal"); r.close()
+    q.locator("#fj .fj-ed").first.click(); q.keyboard.type("New words. "); q.wait_for_timeout(600)
+    q.click("#fjUndo"); check(journal_after(q)["title"] == "Mine" and "hate to lose" in q.locator("#fj .fj-ed").first.inner_text(), "10. Undo brings the old one back")
+    q.click("#fjUndo"); check("New words." in q.locator("#fj .fj-ed").first.inner_text() and "New words." in json.dumps(journal_after(q)), "10. and again, the new one: neither is lost"); q.click("#fjUndo"); q.wait_for_timeout(500); q.click("#fjDone")
+    q.click("#psFocus"); q.click("#fjOpen"); q.click("#fjJoinOld"); q.wait_for_timeout(500); k = journal_after(q)
+    check(k["title"] == "Mine" and len(k["etudes"]) == 1 and "hate to lose" in json.dumps(k), "10. or the étude joins it"); q.click("#fjDone")
+    # a second tab goes on with it: the first neither shows the old copy nor writes over the newer one
+    t = page_of(q.context, URL, dirt); t.click("#psFocus"); t.click("#fjContinue"); t.locator("#fj .fj-ed").first.click(); t.keyboard.type("Second tab. "); t.wait_for_timeout(700)
+    q.click("#psFocus"); q.click("#fjContinue"); check("Second tab." in q.locator("#fj .fj-ed").first.inner_text(), "10. another tab's words are here when it is continued")
+    t.keyboard.type("More. "); t.wait_for_timeout(700); q.locator("#fj .fj-ed").first.click(); q.keyboard.type("Clash. ")
+    check("More." in json.dumps(journal_after(q)) and "Another tab" in q.inner_text("#fjSay"), f"10. and never written over: {q.inner_text('#fjSay')!r}"); t.close(); q.click("#fjDone")
+    q.click("#psFocus"); q.click("#fjOpen"); q.click("#fjDropOld"); q.wait_for_timeout(400); check("Mine" in q.inner_text("#fjSay") and q.is_visible("#fjUndo") and journal_after(q)["title"] != "Mine", "10. replaced only when told to, and Undo still has it")
+    q.close()
 
 
 def journal_after(pg): pg.wait_for_timeout(600); return journal(pg)

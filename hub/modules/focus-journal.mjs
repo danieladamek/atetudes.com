@@ -61,16 +61,21 @@ export const focusJournal = {
   requires: { surface: "multetudes" },
   mount_point: "hidden",
   order: 95,
-  controls: ["fjContinue", "fjJoin", "fjAll", "fjOpen", "fjCancel", "fjLog", "fjMore", "fjToc", "fjAdd", "fjTitle", "fjLook", "fjFace", "fjSize", "fjTheme", "fjFull", "fjSave", "fjHtml", "fjMd", "fjDone"],
+  controls: ["fjContinue", "fjJoin", "fjAll", "fjOpen", "fjCancel", "fjKeepOld", "fjJoinOld", "fjDropOld", "fjBack", "fjLog", "fjMore", "fjToc", "fjAdd", "fjTitle", "fjLook", "fjFace", "fjSize", "fjTheme", "fjFull", "fjSave", "fjHtml", "fjMd", "fjDone"],
 
   markup: `
-  <div class="fj-veil" id="fjPick" role="dialog" aria-modal="true" aria-labelledby="fjPickHead" hidden><div class="fj-ask">
+  <div class="fj-veil" id="fjPick" role="dialog" aria-modal="true" aria-labelledby="fjPickHead" hidden><div class="fj-ask" id="fjAsk">
     <p class="fj-big" id="fjPickHead">Open a journal page with</p>
     <div id="fjChoices"></div>
     <div id="fjNotes"><label class="fj-choice fj-all"><input type="checkbox" id="fjAll" data-control="fjAll" checked><span>From the notepad</span><span class="fj-small" id="fjNotesSay"></span></label><div class="fj-notes" id="fjNoteList"></div></div>
     <p class="fj-small">The page starts with a paragraph describing this étude. You can add or remove anything later.</p>
     <div class="fj-row"><button class="fj-main" id="fjOpen" data-control="fjOpen">Open the journal</button><button id="fjCancel" data-control="fjCancel">Cancel</button></div>
     <div class="fj-last" id="fjLast"><span class="fj-small" id="fjLastNote"></span><span class="fj-row"><button id="fjJoin" data-control="fjJoin">Add this étude to it</button><button id="fjContinue" data-control="fjContinue">Continue it</button></span></div>
+  </div><div class="fj-ask" id="fjWarn" role="alertdialog" aria-labelledby="fjWarnHead" aria-describedby="fjWarnNote" hidden>
+    <p class="fj-big" id="fjWarnHead"></p>
+    <p class="fj-small" id="fjWarnNote"></p>
+    <div class="fj-ways"><button class="fj-main" id="fjKeepOld" data-control="fjKeepOld">Save it, then start the new one</button><button id="fjJoinOld" data-control="fjJoinOld">Add this étude to it instead</button><button id="fjDropOld" data-control="fjDropOld">Start the new one without saving</button><button id="fjBack" data-control="fjBack">Go back</button></div>
+    <p class="fj-small" id="fjWarnSay" role="status"></p>
   </div></div>
   <div id="fj" role="region" aria-label="Focus journal" hidden>
     <div class="fj-bar">
@@ -105,6 +110,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
 .fj-choice{display:flex;gap:9px;align-items:baseline;font-size:14px;margin:0;padding:6px 0;color:var(--fj-ink);cursor:pointer}
 .fj-choice .fj-small{margin:0}
 .fj-row{display:flex;gap:8px}
+.fj-ways{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .fj-last{border-top:1px solid var(--fj-line);margin-top:16px;padding-top:14px;gap:10px;flex-direction:column}
 .fj-last:not([hidden]){display:flex}
 .fj-last .fj-small{margin:0}
@@ -228,10 +234,14 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
 
     /* ---- keeping ---- */
     let timer = 0;
+    let stored = null, kept = true;   // the draft as this tab last read or wrote it, and whether the browser is keeping one
+    const held = () => JSON.stringify(store.get(KEY) ?? null);
     const keep = () => {
       timer = 0;
       if (!j || inFile) return;
-      if (store.set(KEY, tidy(j))) { if (!undone) say("Draft kept in this browser. Save makes a file you can move."); }
+      if (stored !== null && held() !== stored) { say("Another tab has changed the journal kept in this browser, so this one is not being kept. Use Save so you do not lose it."); return; }
+      kept = store.set(KEY, tidy(j)); stored = held();
+      if (kept) { if (!undone) say("Draft kept in this browser. Save makes a file you can move."); }
       else say("This browser is not keeping a draft: use Save before you leave.");
     };
     const touched = () => { dirty = true; if (inFile) { if (!undone) say("Changed since it was saved: Save writes a new file."); return; } if (!timer) timer = win.setTimeout(keep, 400); };
@@ -597,10 +607,14 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     };
     const carried = () => [...new Set(etudesIn(j).map((e) => appOf(e.id)))].filter((a) => a !== env.app);
     byId("fjSave").addEventListener("click", () => { const n = carried().length; byId("fjHow").textContent = n ? `Carries ${n + 1} apps so it needs no connection, so it is a few MB` : "About 1 MB"; });
+    const saveWeb = async () => {   // → the file's name; throws why not
+      const apps = {};
+      for (const a of carried()) { try { apps[a] = await source(a); } catch (e) { throw new Error(`Not saved: ${(guestOf(a) || { title: a }).title} could not be put in the file (${e.message}). Try again when you are online.`); } }
+      return file(toPage(j, PAGE.source, apps), "text/html", "html");
+    };
     byId("fjHtml").addEventListener("click", async () => {
-      follow(); pops(); const apps = {};
-      for (const a of carried()) { try { apps[a] = await source(a); } catch (e) { say(`Not saved: ${(guestOf(a) || { title: a }).title} could not be put in the file (${e.message}). Try again when you are online.`); return; } }
-      const n = file(toPage(j, PAGE.source, apps), "text/html", "html"); flush(); dirty = false; say(`Saved ${n} to your downloads. Open it to go on writing.`);
+      follow(); pops(); let n; try { n = await saveWeb(); } catch (e) { say(e.message); return; }
+      flush(); dirty = false; say(`Saved ${n} to your downloads. Open it to go on writing.`);
     });
     byId("fjMd").addEventListener("click", () => { follow(); const n = file(toMarkdown(j, (id) => { const l = linkOf(id, true); return l && l.url ? l : null; }), "text/markdown", "md"); flush(); say(`Saved ${n} to your downloads. The web page is the one that opens here again.`); });
 
@@ -629,14 +643,21 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       if (hand) tellHost("done"); else byId("psFocus").focus();
     };
     byId("fjDone").addEventListener("click", leave);
-    const draft = () => { if (j) return j; const r = readJournal(store.get(KEY)); return r.journal || null; };
+    /* the journal kept here. Another tab may have gone on with it, so the browser's copy is read again, unless this tab
+     * holds the only one (a saved page, or a browser that keeps nothing). */
+    const draft = () => {
+      if (j && (inFile || !kept || !root.hidden)) return j;
+      const r = readJournal(store.get(KEY)); stored = held(); return r.journal || null;
+    };
     const ask = (on) => {
       pick.hidden = !on; if (!root.hidden) return;
       bench.inert = on;
+      byId("fjAsk").hidden = false; byId("fjWarn").hidden = true;
       if (!on) { if (!hand) byId("psFocus").focus(); return; }
       const last = draft();
       byId("fjLast").hidden = !last;
-      if (last) byId("fjLastNote").textContent = `“${last.title || "Journal"}” is your last journal. Opening a new one replaces it here; files you saved stay as they are.`;
+      if (last) byId("fjLastNote").textContent = `“${last.title || "Journal"}” is the journal you started.`;
+      byId("fjOpen").textContent = last ? "Start a new journal" : "Open the journal";
       paintNotes();
       byId("fjOpen").focus();
     };
@@ -675,7 +696,32 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     byId("fjCancel").addEventListener("click", no);
     pick.addEventListener("pointerdown", (e) => { if (e.target === pick) no(); });
     const guestCard = () => ({ type: "app", cards: chosen().length ? chosen().map((c) => c.id) : [hand.cards[0].id] });
+    /* A NEW JOURNAL NEVER TAKES A STARTED ONE'S PLACE UNASKED (261217, Daniel: "content is lost. Need a warning and save
+     * option"): save it as a page, add to it, or say so; and Undo brings back the one that was replaced. */
     byId("fjOpen").addEventListener("click", () => {
+      const old = draft(); if (!old) { start(); return; }
+      const n = old.sections.length;
+      byId("fjWarnHead").textContent = `Save “${old.title || "Journal"}” first?`;
+      byId("fjWarnNote").textContent = `You have already started that journal (${n} section${n === 1 ? "" : "s"}). ${inFile ? "This page shows one journal at a time" : "This browser keeps one journal at a time"}, so a new one takes its place.`;
+      byId("fjWarnSay").textContent = ""; byId("fjAsk").hidden = true; byId("fjWarn").hidden = false; byId("fjKeepOld").focus();
+    });
+    byId("fjBack").addEventListener("click", () => { byId("fjWarn").hidden = true; byId("fjAsk").hidden = false; byId("fjOpen").focus(); });
+    byId("fjJoinOld").addEventListener("click", () => byId("fjJoin").click());
+    byId("fjDropOld").addEventListener("click", () => { const old = draft(); start(); if (old) say(`This new journal took the place of “${old.title || "Journal"}”.`, () => swap(old)); });
+    byId("fjKeepOld").addEventListener("click", async () => {
+      const b = byId("fjKeepOld"), old = draft(), was = j; if (b.disabled) return;
+      b.disabled = true; byId("fjWarnSay").textContent = "Saving…"; j = old;
+      try { const n = await saveWeb(); if (byId("fjWarn").hidden) { j = was; return; } start(); say(`“${old.title || "Journal"}” is in your downloads as ${n}. This is a new journal.`, () => swap(old)); }
+      catch (e) { j = was; byId("fjWarnSay").textContent = e.message; }
+      finally { b.disabled = false; }
+    });
+    const swap = (to) => {   // Undo, both ways: neither journal is lost
+      follow(); called.clear(); const from = j; for (const id of [...live.keys()]) close(id);
+      j = to; on = null; bring(null); show(); dirty = true; if (!inFile) keep();
+      say(`“${to.title || "Journal"}” is back.`, () => swap(from));
+    };
+    const start = () => {
+      called.clear();
       if (hand) {
         j = newJournal({ id: Date.now().toString(36), title: hand.name, snapshot: hand.data, envelope: { app: hand.app, v: hand.v }, prose: hand.said,
           elements: [{ title: hand.title, element: guestCard() }], notes: offered.filter(([, b]) => b.checked).map(([n]) => n) });
@@ -686,7 +732,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
         notes: offered.filter(([, b]) => b.checked).map(([n]) => n) });
       saw(); on = null; asIs = j.etude;
       show(); dirty = true; if (!inFile) keep();
-    });
+    };
     const chosen = () => boxes.filter(([, b]) => b.checked).map(([e]) => e);
     byId("fjJoin").addEventListener("click", () => {   // the étude on the bench joins the last journal, with the cards and the notes ticked above
       if (hand) {

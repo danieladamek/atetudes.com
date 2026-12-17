@@ -5718,6 +5718,7 @@ console.log(JSON.stringify(out));
         for box, title in ((b, b.evaluate("e => e.parentElement.textContent")) for b in page.query_selector_all("#fjChoices input")):
             box.set_checked(title.startswith("On the keys"))
         page.click("#fjOpen")
+        if page.is_visible("#fjWarn"): page.click("#fjDropOld")
         page.locator("#fj .fj-ed").first.fill("")
         page.locator("#fj .fj-ed").first.press_sequentially("# A **b** *c* `d` [e](https://example.com)")
         for line in ("## B♭", "### C", "> quoted", "", "- one", "", "1. one", "", "---"):

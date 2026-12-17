@@ -104,6 +104,28 @@ def run(p, theme, base):
         check(g.locator("iframe[title='Focus journal']").count() == 0 and g.evaluate("document.activeElement.id") == "focusBtn", f"{tag} {app}: Done gives the app back")
         g.context.close()
 
+    # from another app too, a started journal is saved before a new one takes its place (Daniel, 261217)
+    h = page(f"{base}/studies/triadetudes/study.html")
+    for go in (0, 1):
+        h.click("#focusBtn")
+        j = h.frame_locator("iframe[title='Focus journal']")
+        j.locator("#fjOpen").click(timeout=15000)
+        if not go:
+            j.locator("#fjTitle").fill("Mine")
+            h.wait_for_timeout(700)
+            j.locator("#fjDone").click()
+            h.wait_for_timeout(300)
+    check("Mine" in j.locator("#fjWarn").inner_text(), f"{tag} from Triadetudes: it warns before replacing")
+    with h.expect_download(timeout=60000) as dl:
+        j.locator("#fjKeepOld").click()
+    kept = Path(tempfile.mkdtemp()) / "kept.html"
+    dl.value.save_as(kept)
+    h.wait_for_timeout(500)
+    check("downloads" in j.locator("#fjSay").inner_text() and j.locator("#fjTitle").input_value() != "Mine", f"{tag} …saves it, and starts the new one")
+    r = page(kept.as_uri(), offline=True)
+    check(r.input_value("#fjTitle") == "Mine" and guest(r, 0).evaluate("st.key") == "C", f"{tag} …and the saved one opens offline")
+    r.context.close()
+    h.context.close()
     # ---- 2-4 · one journal, every app
     g = page(f"{base}/studies/multetudes/study.html")
     g.click("#psFocus")
