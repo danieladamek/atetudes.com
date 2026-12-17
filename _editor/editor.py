@@ -111,6 +111,8 @@ def locked_image(src):
     """Generated pictures: the card captures (tools/capture_cards.py) and the logo drawings."""
     if "/assets/cards/" in src:
         return "a capture of the real app"
+    if "/assets/art/" in src:
+        return "drawn by the engine"
     return "the logo" if src.split("?")[0].endswith(".svg") else None
 
 
