@@ -48,11 +48,14 @@ function heroPass(key="Bb",setIndex=2){const p=tetradPass({key,cycle:"fourths",s
     const notes=[1,2,3,4,5,6].flatMap(s=>notesOn(s,fld,15)).map(n=>({...n,...read(fld,n),on:lit.includes(n.string+":"+n.fret)}));
     ok(notes.filter(n=>n.on).length===4,"four lit");notes.forEach(n=>ok(n.l===({0:"R",2:"2",4:"3",5:"4",7:"5",9:"6",11:"7"})[mod(n.midi-tonic)],"label is the degree of the key"));
     ok(map(notes)===(still??=map(notes)),"the map stands still"); return {sym:st.symbol.replace("m7b5","m7b5").replace(/^([A-G])b/,"$1b"),rom:st.roman,notes}})}
-function neckStep(th,step,{cw=100,rh=58,r=.36,R=.47,faint=.26,f1=15,f0=0}={}){const x0=f0?cw*.12:cw*.75,y0=rh*.75;let b=grid(th,{f0,f1,cw,rh,x0,y0});
+function neckStep(th,step,{cw=100,rh=58,r=.36,R=.47,faint=.26,f1=15,f0=0}={}){const x0=f0?cw*.12:cw*.75,y0=rh*.75,W=x0+(f1-f0)*cw+cw*.12,H=rh*6.5;
   const pos=n=>[n.fret===0?x0-cw*.36:x0+(n.fret-f0-.5)*cw,y0+(n.string-1)*rh];
+  // a faint dot is see-through, so the strings stop at its edge: no line runs through a degree (Daniel, 2026-12-17)
+  const holes=step.notes.filter(n=>!n.on&&n.fret>0&&n.fret<=f1&&(!f0||n.fret>f0)).map(n=>{const[x,y]=pos(n);return `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(rh*r)}"/>`}).join("");
+  let b=`<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${r1(W)}" height="${r1(H)}"><rect width="${r1(W)}" height="${r1(H)}" fill="#fff"/>${holes}</mask><g mask="url(#m)">${grid(th,{f0,f1,cw,rh,x0,y0})}</g>`;
   for(const n of step.notes.filter(n=>!n.on&&n.fret<=f1&&(!f0||n.fret>f0))){const[x,y]=pos(n);b+=dot(x,y,rh*r,n.f,n.l,th,{op:faint})}
   for(const n of step.notes.filter(n=>n.on)){const[x,y]=pos(n);b+=dot(x,y,rh*R,n.f,n.l,th)}
-  ok(step.notes.filter(n=>n.on).every(n=>n.fret<=f1&&(!f0||n.fret>f0)),"the window holds the chord");return svg(x0+(f1-f0)*cw+cw*.12,rh*6.5,b)}
+  ok(step.notes.filter(n=>n.on).every(n=>n.fret<=f1&&(!f0||n.fret>f0)),"the window holds the chord");return svg(W,H,b)}
 /* TRIADS: every closed inversion of one triad on the top three strings */
 function triads(th,sym="D",{f1=15,rh=90,cw=84,r=27}={}){const ch=parseChord(sym),set=[3,2,1];
   const c=triadCandidates(ch,{set:set.map(s=>OPEN_MIDI[s]),strings:set,nfrets:f1,reach:0}).sort((a,b)=>a.notes[0].fret-b.notes[0].fret);

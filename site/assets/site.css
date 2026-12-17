@@ -61,9 +61,10 @@ html[data-theme="light"] .theme-toggle .sun { display: block; }
 .neck { display: block; width: 112%; max-width: none; margin: 26px 0 0 1.5%; }
 .chords { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; padding-top: 20px; padding-bottom: 44px; }
 .chords button { background: none; border: 0; border-top: 3px solid var(--edge); color: var(--soft); text-align: left;
-  font: 13px Helvetica, Arial, sans-serif; padding: 10px 0 8px; cursor: pointer; }
+  font: 13px Helvetica, Arial, sans-serif; padding: 10px 4px 10px 10px; cursor: pointer; }
 .chords b { display: block; font-size: 16px; }
 .chords button:hover { color: var(--light); }
+.chords button:focus-visible { outline-offset: -3px; }   /* the ring stays inside its own cell: outside, it covered the next chord's name */
 .chords [aria-pressed="true"] { border-color: var(--light); color: var(--light); }
 .intro { display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px 72px; padding-top: 52px; align-items: start; }
 .intro .tagline { font-size: 18px; font-weight: bold; letter-spacing: -.02em; line-height: 1.3; margin-bottom: 14px; }
