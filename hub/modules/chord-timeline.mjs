@@ -59,7 +59,7 @@ export const chordTimeline = {
 ` + chartLineStyles("#tlBars") + `
 #tlMini{display:flex;gap:4px;flex:0 0 auto}
 #tlMini button{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);
-  border-radius:6px;background:#fff;cursor:pointer;color:var(--ink);line-height:1.5}
+  border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink);line-height:1.5}
 #tlMini button:hover{border-color:var(--ink)}`,
   wrap_class: "tl-strip",
 

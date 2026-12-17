@@ -7,6 +7,7 @@
 <meta name="description" content="Learn the modes the easy way: every mode is a guitar pentatonic box you already know, plus two notes. Interactive fretboard map in every key — see it, flip it, hear it.">
 <meta property="og:title" content="Modes from Pentatonic Boxes">
 <meta property="og:description" content="Every mode is a guitar pentatonic box plus two notes. An interactive fretboard map in every key — see it, flip it, hear it.">
+<script id="themeBoot">(function(){var t=null;try{t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("atetudes-theme")}catch(e){}if(t==="light")document.documentElement.setAttribute("data-theme","light")})();</script>
 <style>
   :root { --ink:#212126; --gray:#73737A; --light:#CCCCCE; }
   /* ===== hub/shell.mjs · the door shell's tokens and its .hint rule, VERBATIM (the bridge) ===== */
@@ -105,13 +106,13 @@
 #dragBar{flex:0 0 8px;cursor:col-resize;border-left:2px solid var(--line);
   border-radius:2px;touch-action:none}
 #dragBar:hover{border-left-color:var(--ink)}
-#journalIn{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%;resize:vertical;color:var(--ink);min-height:210px}
+#journalIn{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%;resize:vertical;color:var(--ink);background:var(--field,#fff);min-height:210px}
 #importFile{display:none}
 /* 215px (260916, item 2a): wide enough to show the whole pre-populated
  * default, "multetudes journal — 2026-09-16" — a field that clips the value
  * it holds does not visibly hold it (170px clipped the date) */
 #npTitle{font:inherit;font-size:11.5px;padding:2px 7px;border:1px solid var(--line);
-  border-radius:6px;color:var(--ink);width:215px}
+  border-radius:6px;color:var(--ink);background:var(--field,#fff);width:215px}
 .journalcontrols{margin-top:10px}
 .journalconfirm{display:none;margin-top:6px}
 .padmsgs{margin-top:6px;min-height:0}
@@ -124,8 +125,8 @@
 .hist .note{color:var(--ink);margin:2px 0;white-space:pre-wrap}
 .hist .acts{display:flex;gap:6px;margin-top:6px}
 .hist .acts button{font:inherit;font-size:11px;padding:2px 9px;border:1px solid var(--line);
-  border-radius:6px;background:#fff;cursor:pointer;color:var(--ink)}
-.hist .acts button.danger{color:var(--red)}
+  border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink)}
+.hist .acts button.danger{color:var(--red)} html:not([data-theme="light"]) .hist .acts button.danger{color:var(--ink)}
 /* a NAMED entry (260916, item 2b) leads with its name in bold and carries
  * its derived summary on the line below — v0.9's own row shape */
 .hist .sum{color:var(--gray);font-size:11.5px;margin:1px 0 2px}
@@ -180,6 +181,9 @@
 #beatLamp span{width:9px;height:9px;border-radius:50%;background:#44444C;display:block}
 #beatLamp span.on{background:#ECECEE}
 #beatLamp span.acc{background:var(--red)}
+/* on the stage every card is dark, so the inverted card is a raised panel; its white primary keeps ink text */
+html:not([data-theme="light"]) .card.metro{background:#222229;border-color:#33333B}
+html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B0E}
   /* ===== hub/bpm-field.mjs · the one bpm field's look, VERBATIM (the bridge, night 77) ===== */
 .clk-bpm{font:inherit;font-size:12.5px;width:58px;padding:3px 5px;border:1px solid var(--line);
   border-radius:6px;color:var(--ink)}
@@ -202,10 +206,44 @@
     #caption .capname { font-size:22px; }
     #hint { font-size:11px; }
   }
+  /* ===== AFTER HOURS (Daniel, 2026-12-17): the black stage by default; html[data-theme="light"] is this page as it
+     always was. The tokens, the toggle and the board rules are hub/stage.mjs's (the bridge); the rest is this page's. ===== */
+html:not([data-theme="light"]) body{--ground:#0B0B0E;--card:#17171C;--ink:#FFFFFF;--gray:#9A9AA3;--line:#4A4A54;--edge:#2A2A31;--field:#222229;--onink:#0B0B0E;--barline:#4A4A54;--curbar:#26262D;--ring5:#FFFFFF;--mark:#FFFFFF;color-scheme:dark}
+html:not([data-theme="light"]) body{background:var(--ground)}
+html:not([data-theme="light"]) .seg{border-color:#33333B} html:not([data-theme="light"]) .seg button+button{border-left-color:#33333B}
+html:not([data-theme="light"]) .seg button:not(.on),html:not([data-theme="light"]) .pb:not(.on){background:var(--field);color:var(--ink);border-color:#33333B}
+html:not([data-theme="light"]) .seg button.on,html:not([data-theme="light"]) .pb.on{background:#FFFFFF;color:#0B0B0E;border-color:#FFFFFF}
+html:not([data-theme="light"]) .boxrow{background:var(--card);box-shadow:none}
+html:not([data-theme="light"]) select,html:not([data-theme="light"]) input[type=text],html:not([data-theme="light"]) textarea{background:var(--field)}
+html:not([data-theme="light"]) .transport button:not(.primary){background:var(--field)} html:not([data-theme="light"]) .transport button.primary{color:var(--onink)}
+html:not([data-theme="light"]) .chip[style*="33, 33, 38"],html:not([data-theme="light"]) .chip[style*="#212126"]{box-shadow:0 0 0 1.5px #FFFFFF}
+#boxes text[fill="#73737A"]:not([class*="lab"]){fill:#9A9AA3}
+html:not([data-theme="light"]) #boxes line[stroke="\23 CCCCCE"]{stroke:#4A4A54}
+html:not([data-theme="light"]) #boxes circle[fill="\23 DDDDE1"]{fill:#3A3A42}
+html:not([data-theme="light"]) #boxes rect.mk[fill="\23 212126"]{stroke:#FFFFFF;stroke-width:1.5px}
+html:not([data-theme="light"]) .card{background:var(--card)}
+html:not([data-theme="light"]) .board{background:var(--card)}
+html:not([data-theme="light"]) .card,html:not([data-theme="light"]) .boxrow,html:not([data-theme="light"]) .board{border-color:#33333B}
+html:not([data-theme="light"]) .card.metro .hint{color:var(--gray)}
+html:not([data-theme="light"]) .leg{background:var(--c);color:#FFFFFF!important;border-radius:4px;padding:0 5px}
+html:not([data-theme="light"]) .leg[data-fam="4"],html:not([data-theme="light"]) .leg[data-fam="6"],html:not([data-theme="light"]) .leg[data-fam="7"]{color:#212126!important}
+html:not([data-theme="light"]) .leg[data-fam="5"]{box-shadow:0 0 0 1.5px #FFFFFF}
+html:not([data-theme="light"]) #caption .capsub span:not(.deg){color:var(--gray)!important}
+html:not([data-theme="light"]) #caption .capsub .deg{background:var(--c);color:#FFFFFF!important;border-radius:4px;padding:0 6px}
+html:not([data-theme="light"]) #caption .capsub .deg[data-dark="true"]{color:#212126!important}
+html:not([data-theme="light"]) #setSeg button.on .mn{opacity:.6} html:not([data-theme="light"]) #setSeg button.on .mn.act{opacity:1}
+#themeBtn{float:right;display:grid;place-items:center;width:34px;height:34px;padding:0;margin:2px 0 0 12px;cursor:pointer;
+  border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--ink)}
+#themeBtn:hover{border-color:var(--ink)}
+#themeBtn svg{width:16px;height:16px}
+#themeBtn .tsSun{display:none}
+html[data-theme="light"] #themeBtn .tsSun{display:block}
+html[data-theme="light"] #themeBtn .tsMoon{display:none}
 </style>
 </head>
 <body>
 <header>
+<button type="button" id="themeBtn" data-control="themeBtn" aria-pressed="false" aria-label="Light mode" title="Light mode / After Hours"><svg class="tsMoon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z"/></svg><svg class="tsSun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></button>
   <h1>Modes from Pentatonic Boxes</h1>
   <div class="tag">the modes, built from the guitar pentatonic boxes you already know — see it, flip it, hear it</div>
   <p>Every mode is a pentatonic scale you already know, plus two notes. Pick a key — the selector sets the <b>major tonal center</b> — and the five pentatonic boxes appear in order down the neck, each showing the two <b>mode tones</b> that turn that box into the full mode. Flip a mode pair to its relative minor and watch the same physical notes change color and meaning; switch the mode tones out to strip back to the bare pentatonic; press play on any box to hear what you see.</p>
@@ -327,13 +365,13 @@
 </div>
 <footer>
   square = pentatonic core · circle + dashed loop = the two mode tones · one color per degree (click to pin):
-  <span class="leg" data-fam="R" style="color:#B82929">red R</span> ·
-  <span class="leg" data-fam="2" style="color:#3D8C2E">green 2</span> ·
-  <span class="leg" data-fam="3" style="color:#2959A6">blue 3</span> ·
-  <span class="leg" data-fam="4" style="color:#8A8D96">silver 4</span> ·
-  <span class="leg" data-fam="5" style="color:#212126">black 5</span> ·
-  <span class="leg" data-fam="6" style="color:#149AAF">cyan 6</span> ·
-  <span class="leg" data-fam="7" style="color:#B8820B">amber 7</span><br>
+  <span class="leg" data-fam="R" style="color:#B82929;--c:#B82929">red R</span> ·
+  <span class="leg" data-fam="2" style="color:#3D8C2E;--c:#3D8C2E">green 2</span> ·
+  <span class="leg" data-fam="3" style="color:#2959A6;--c:#2959A6">blue 3</span> ·
+  <span class="leg" data-fam="4" style="color:#8A8D96;--c:#8A8D96">silver 4</span> ·
+  <span class="leg" data-fam="5" style="color:#212126;--c:#212126">black 5</span> ·
+  <span class="leg" data-fam="6" style="color:#149AAF;--c:#149AAF">cyan 6</span> ·
+  <span class="leg" data-fam="7" style="color:#B8820B;--c:#B8820B">amber 7</span><br>
   color = function vs. the current root, never absolute pitch — flipping major ↔ minor recolors the same physical notes<br>
   box numbers match the print edition: Box 1 is rooted on the relative minor root — numbering is fixed per key and never changes with the hearing
 </footer>
@@ -4881,12 +4919,14 @@ function refreshAll(instant) {
   cap.appendChild(name);
   const sub = document.createElement("div");
   sub.className = "capsub";
-  const span = (txt, col) => { const s = document.createElement("span");
-    s.textContent = txt; if (col) s.style.color = col; sub.appendChild(s); };
+  const span = (txt, col, deg) => { const s = document.createElement("span");
+    s.textContent = txt; if (col) s.style.color = col;
+    if (deg) { s.className = "deg"; s.style.setProperty("--c", col); s.dataset.dark = String(deg.dark); }   // After Hours: a filled tag on the stage
+    sub.appendChild(s); };
   span("add ", "#73737A");
-  span(meta.adds[0].lab, meta.adds[0].color);
+  span(meta.adds[0].lab, meta.adds[0].color, meta.adds[0]);
   span(" & ", "#73737A");
-  span(meta.adds[1].lab, meta.adds[1].color);
+  span(meta.adds[1].lab, meta.adds[1].color, meta.adds[1]);
   span("   (" + meta.tens + ")", "#73737A");
   cap.appendChild(sub);
   updateSetSeg();
@@ -5159,6 +5199,23 @@ document.querySelectorAll(".leg").forEach(s => {
   });
 });
 buildBoxes();
+/* After Hours or light — hub/stage.mjs's wireThemeToggle, verbatim (the bridge) */
+function wireThemeToggle(doc, btn) {
+  const root = doc.documentElement, KEY = "atetudes-theme";
+  const light = () => root.getAttribute("data-theme") === "light";
+  const show = () => {
+    btn.setAttribute("aria-pressed", String(light()));
+    btn.setAttribute("aria-label", light() ? "After Hours (dark) mode" : "Light mode");
+  };
+  const set = (lt) => { if (lt) root.setAttribute("data-theme", "light"); else root.removeAttribute("data-theme"); show(); };
+  btn.addEventListener("click", () => {
+    set(!light());
+    try { doc.defaultView.localStorage.setItem(KEY, light() ? "light" : "dark"); } catch (e) { /* storage refused: the choice holds for this visit */ }
+  });
+  doc.defaultView.addEventListener("storage", (e) => { if (e.key === KEY) set(e.newValue === "light"); });
+  show();
+}
+wireThemeToggle(document, document.getElementById("themeBtn"));
 </script>
 </body>
 </html>

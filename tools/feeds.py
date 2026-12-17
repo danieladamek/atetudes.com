@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""feeds.py — the RSS feeds and the sitemap, written from the pages themselves (Sitebuilder 2, 2026-12-16). Stdlib only.
+"""feeds.py — the RSS feeds, the sitemap and the search index, written from the pages themselves (Sitebuilder 2,
+2026-12-16). Stdlib only.
 
     python3 tools/feeds.py            write them
     python3 tools/feeds.py --check    fail if a written feed is not what the pages say now
 
 A POST is a page under site/blog/ with an article:published_time. Its feed title is its own <h1>, its text what stands
 between the POST BODY comments. A post marked <meta name="atetudes:listed" content="no"> is in no feed, no sitemap and no
-list. Item addresses and GUIDs are the permanent URL, as Hugo wrote them, so no reader sees an old post as new.
+list. The search index holds every listed study, tool and post (each post by its sections), plus the words inside each
+study's app (tools/search_words.py). Item addresses and GUIDs are the permanent URL, as Hugo wrote them, so no reader sees an old post as new.
 """
 import html
+import json
 import re
 import sys
 from datetime import datetime, timezone
@@ -64,6 +67,32 @@ def rss(url, title, about, items):
             + "".join(rows) + "  </channel>\n</rss>\n")
 
 
+def search_index(site, ps):
+    """what site/assets/site.js searches: t title · d description · k kind · u address · a its art · p the post it is in · b body"""
+    words = json.loads((Path(__file__).resolve().parent / "search_words.json").read_text(encoding="utf-8"))
+    rows = []
+    for p in ps:
+        study = re.fullmatch(r"/studies/([^/]+)/", p["url"])
+        if study:
+            rows.append({"u": p["url"], "k": "Study", "a": study[1], "t": p["title"], "d": p["summary"],
+                         "b": words.get(study[1], {}).get("words", "")})
+        elif p["date"]:
+            parts = re.split(r"<h2\b([^>]*)>(.*?)</h2>", re.sub(r"<script\b.*?</script>", "", p["body"], flags=re.S), flags=re.S)
+            rows.append({"u": p["url"], "k": "Slog", "a": "slog", "t": p["title"], "d": p["summary"], "b": text_of(parts[0])})
+            for attrs, head, body in zip(parts[1::3], parts[2::3], parts[3::3]):
+                at = one(r'id="([^"]+)"', attrs)
+                rows.append({"u": p["url"] + (f"#{at}" if at else ""), "k": "Slog", "a": "slog", "t": text_of(head), "p": p["title"],
+                             "d": "", "b": text_of(body)})
+    # a pinned tool is offered on /tools/: its card there is its entry
+    for card in re.findall(r"<article\b.*?</article>", (site / "tools" / "index.html").read_text(encoding="utf-8"), re.S):
+        at = one(r'<h2[^>]*><a href="([^"]+)"', card)
+        if at:
+            rows.append({"u": at, "k": "Tool", "a": at.strip("/").split("/")[-1], "t": text_of(one(r"<h2[^>]*>(.*?)</h2>", card)),
+                         "d": " ".join(text_of(x) for x in re.findall(r"<p\b[^>]*>(.*?)</p>", card, re.S)), "b": ""})
+    rows.sort(key=lambda r: ["Study", "Tool", "Slog"].index(r["k"]))
+    return json.dumps(rows, ensure_ascii=False, indent=0) + "\n"
+
+
 def build(site=SITE):
     """{path under site/: text}"""
     ps = [p for p in pages(site) if p["listed"]]
@@ -84,6 +113,7 @@ def build(site=SITE):
         "tags/index.xml": rss("/tags/", "At-Etudes – Tags", "Recent content in Tags on At-Etudes", []),
         "categories/index.xml": rss("/categories/", "At-Etudes – Categories", "Recent content in Categories on At-Etudes", []),
         "sitemap.xml": '<?xml version="1.0" encoding="utf-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n",
+        "assets/search-index.json": search_index(site, ps),
     }
 
 

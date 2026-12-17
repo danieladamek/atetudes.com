@@ -58,6 +58,7 @@ function paintText(d, text, now) {
     const dot = d.createElement("i"); dot.className = "readdot";
     dot.setAttribute("data-role", "degree-dot"); dot.setAttribute("data-deg", FAM[cur.degree]);
     dot.style.background = FAM_COLOR[FAM[cur.degree]]; text.appendChild(dot);
+    if (FAM[cur.degree] === "5") dot.style.setProperty("--five", "1");   // the stage's white ring on the black 5 (After Hours)
   }
   const ch = d.createElement("b"); ch.className = "readchord"; ch.textContent = cur.symbol;
   const md = d.createElement("span"); md.className = "readmode";

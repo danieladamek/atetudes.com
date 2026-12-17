@@ -33,6 +33,7 @@ import { triads, tetrads, triadPairs, pentatonics, pentatonicRefusal, normalizeG
 import { LEXICON } from "../lexicon.mjs";
 // the scale's one word (night 41's vocabulary) — one statement, nothing after the semicolon: the build binds exactly this form
 import { SHARED } from "../../engine/shared-config.mjs";
+import { STAGE } from "../stage.mjs";
 
 const KEYS = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 const SCALES = [["major", "Major"], ["harm", "Harmonic minor"], ["mel", "Melodic minor"]];
@@ -140,6 +141,11 @@ export const harmonyCard = {
   <div class="hint info">This card sets the ground everything stands on: the key and its scale — major, harmonic minor or melodic minor — and so the seven notes the neck draws faintly. When the object is a scale, you can narrow those seven to a pentatonic, a pair of triads or any set of degrees, from the list or by clicking the note buttons, and choose the centre the mode is read from: held as a pedal, or following each chord's root. Under a chord the note buttons can't be clicked; they light as the étude plays each tone, with its role above it.</div>`,
 
   styles: `
+/* on the stage an unlit chip's faded fill sits on the black card, so its name goes light; the 5's chip wears the
+ * white ring the boards give the 5 (the inline fill and text are the palette's, so only !important reaches them) */
+${STAGE} .hc-chip[data-lit="false"]{color:#C9C9D0!important}
+${STAGE} .hc-chip[data-deg="5"]{box-shadow:0 0 0 1.5px #FFFFFF}
+${STAGE} #hcKey{background:var(--red);border-color:var(--red);color:#FFFFFF}
 /* THE 390 GRID (night 59 — the precondition, raised 260922): a 1fr track carries min-width:auto and cannot
  * shrink below its select's longest option, so at 390 the Object select ran 100 px past the card's edge
  * (measured 261013: its right at 366 against the card's 266). minmax(0,1fr) lets the tracks share the
@@ -149,8 +155,8 @@ export const harmonyCard = {
 .hc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px;margin-top:4px;align-items:end}   /* night 64: two tracks — Object left */
 .hc-srcseg{display:flex;gap:6px;margin-top:6px}
 .hc-srcseg button{font:inherit;font-size:12.5px;padding:5px 9px;border:1px solid var(--line);
-  border-radius:7px;background:#fff;color:var(--ink);cursor:pointer}
-.hc-srcseg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  border-radius:7px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
+.hc-srcseg button.on{background:var(--ink);color:var(--onink,#fff);border-color:var(--ink)}
 .hc-srcseg[hidden]{display:none}
 #hcRefLab{display:block;margin-top:10px}
 #hcNote{margin-top:7px}

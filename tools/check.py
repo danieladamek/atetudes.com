@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check.py — EVERY GATE, ONE COMMAND (2026-09-30, Daniel's ruling: a change closes on the gates).
 
-  python3 tools/check.py            engine · hub · the door gate in every door · urls · feeds · check_site · check_studies · check_tools ·
+  python3 tools/check.py            engine · hub · the door gate in every door · urls · art · search · feeds · check_site · check_studies · check_tools ·
                                     generator identity · the CI path partition   (~7–8 min)
   python3 tools/check.py --doors plain,scribe
                                     the same, with the door gate limited to the named doors
@@ -40,7 +40,9 @@ def main():
     ("parity", ["python3", "hub/tests/player_parity.py"]),   # 261121: the player plays what Multetudes plays, every object
         ("voices", ["python3", "hub/tests/voice_render.py"]),   # 261121b: the voices, offline-rendered — the pad holds the barline, no click, the ceiling
         ("urls", ["python3", "tools/check_urls.py"]),                # the URL ledger: no published address disappears
-        ("feeds", ["python3", "tools/feeds.py", "--check"]),         # the RSS feeds and the sitemap say what the pages say
+        ("art", ["node", "tools/site_art.mjs", "--check"]),          # the cover art is what the engine derives
+        ("search", ["python3", "tools/search_words.py", "--check"]), # search has read every study as it is published now
+        ("feeds", ["python3", "tools/feeds.py", "--check"]),         # the feeds, the sitemap and the search index say what the pages say
         ("check_site", ["python3", "tools/check_site.py"]),          # the site: links, CNAME, .nojekyll, deploy records
         ("fence", ["python3", "tools/etude_fence.py"]),              # 261120: an étude block becomes a player; bad/custom fails
         ("check_studies", ["python3", "tools/check_studies.py"]),    # the locks: every study, player and étude as published

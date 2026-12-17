@@ -44,21 +44,24 @@ import { FAM, FAM_COLOR } from "./degree-palette.mjs";
 
 /** the strip's rules, Multetudes' values verbatim; SCOPE is the host's strip selector */
 export const CHART_LINE_CSS = `SCOPE{display:flex;flex:1 1 auto;overflow-x:auto;align-items:stretch;padding:2px 0}
-SCOPE .tl-bar{display:flex;flex:1 0 auto;align-items:stretch;gap:4px;border-left:2px solid #B9B9BF;
+SCOPE .tl-bar{display:flex;flex:1 0 auto;align-items:stretch;gap:4px;border-left:2px solid var(--barline,#B9B9BF);
   padding:3px 8px;min-width:88px;border-radius:2px}
-SCOPE .tl-bar:last-child{border-right:2px solid #B9B9BF}
-SCOPE .tl-bar.tl-curbar{background:#E9E9EC}
+SCOPE .tl-bar:last-child{border-right:2px solid var(--barline,#B9B9BF)}
+SCOPE .tl-bar.tl-curbar{background:var(--curbar,#E9E9EC)}
 SCOPE .tl-bar button{font:inherit;font-size:12.5px;padding:2px 6px;border:1.4px solid transparent;
   border-radius:999px;background:transparent;cursor:pointer;color:var(--ink);min-width:0;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex;
   flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
-SCOPE .tl-bar button:hover{border-color:var(--line);background:#fff}
+SCOPE .tl-bar button:hover{border-color:var(--line);background:var(--field,#fff)}
 /* SELECTION IS WEIGHT AND NEUTRAL INK (260918, item 2 — golden rule 8's own remedy): the
  * current chip keeps its outline and fill; its text is ink. The red text it wore said
  * "root" about chords that were not one. --red means the key, nowhere else. */
-SCOPE .tl-bar button.tl-cur{border-color:var(--ink);font-weight:bold;background:#fff}
+SCOPE .tl-bar button.tl-cur{border-color:var(--ink);font-weight:bold;background:var(--field,#fff)}
 /* the chord's ROOT DEGREE dot — the legend's mark, the one palette, painted per chip */
 SCOPE .tl-bar button .tl-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-bottom:1px}
+/* AFTER HOURS (2026-12-17): on the black stage the 5's black dot wears the white outer ring (Spec §2.3's black-key rule).
+ * The dot of a 5 carries --five:1; --ring5 is the stage's white and unset (transparent) on paper, so light is unchanged */
+SCOPE .tl-bar button .tl-dot{box-shadow:0 0 0 calc(var(--five,0) * 1.5px) var(--ring5,transparent)}
 SCOPE .tl-bar button .tl-rn{font-size:9px;font-weight:normal;color:var(--gray);font-style:italic}
 SCOPE .tl-bar button.tl-cur .tl-rn{color:var(--gray)}`;
 
@@ -97,6 +100,7 @@ export function renderChartLine(host, { doc, bars, index, onPick, keepInView = t
         const dot = d.createElement("i"); dot.className = "tl-dot";
         dot.setAttribute("data-role", "degree-dot"); dot.setAttribute("data-deg", FAM[c.degree]);
         dot.style.background = FAM_COLOR[FAM[c.degree]]; b.appendChild(dot);
+        if (FAM[c.degree] === "5") dot.style.setProperty("--five", "1");   // the stage's white ring on the black 5 (After Hours)
       }
       const top = d.createElement("span"); top.textContent = c.symbol; b.appendChild(top);
       /* the roman: data, drawn verbatim when the host hands one */

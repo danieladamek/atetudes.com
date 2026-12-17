@@ -189,6 +189,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta name="description" content="Learn the modes the easy way: every mode is a guitar pentatonic box you already know, plus two notes. Interactive fretboard map in every key — see it, flip it, hear it.">
 <meta property="og:title" content="Modes from Pentatonic Boxes">
 <meta property="og:description" content="Every mode is a guitar pentatonic box plus two notes. An interactive fretboard map in every key — see it, flip it, hear it.">
+<script id="themeBoot">__THEME_BOOT__</script>
 <style>
   :root { --ink:#212126; --gray:#73737A; --light:#CCCCCE; }
   /* ===== hub/shell.mjs · the door shell's tokens and its .hint rule, VERBATIM (the bridge) ===== */
@@ -278,10 +279,14 @@ __CLOCK_FIELD_CSS__
     #caption .capname { font-size:22px; }
     #hint { font-size:11px; }
   }
+  /* ===== AFTER HOURS (Daniel, 2026-12-17): the black stage by default; html[data-theme="light"] is this page as it
+     always was. The tokens, the toggle and the board rules are hub/stage.mjs's (the bridge); the rest is this page's. ===== */
+__STAGE_CSS__
 </style>
 </head>
 <body>
 <header>
+__THEME_TOGGLE__
   <h1>Modes from Pentatonic Boxes</h1>
   <div class="tag">the modes, built from the guitar pentatonic boxes you already know — see it, flip it, hear it</div>
   <p>Every mode is a pentatonic scale you already know, plus two notes. Pick a key — the selector sets the <b>major tonal center</b> — and the five pentatonic boxes appear in order down the neck, each showing the two <b>mode tones</b> that turn that box into the full mode. Flip a mode pair to its relative minor and watch the same physical notes change color and meaning; switch the mode tones out to strip back to the bare pentatonic; press play on any box to hear what you see.</p>
@@ -329,13 +334,13 @@ __METRONOME_ROWS__    <!-- ===== /hub/modules/metronome-card.mjs ===== -->
 </div>
 <footer>
   square = pentatonic core · circle + dashed loop = the two mode tones · one color per degree (click to pin):
-  <span class="leg" data-fam="R" style="color:#B82929">red R</span> ·
-  <span class="leg" data-fam="2" style="color:#3D8C2E">green 2</span> ·
-  <span class="leg" data-fam="3" style="color:#2959A6">blue 3</span> ·
-  <span class="leg" data-fam="4" style="color:#8A8D96">silver 4</span> ·
-  <span class="leg" data-fam="5" style="color:#212126">black 5</span> ·
-  <span class="leg" data-fam="6" style="color:#149AAF">cyan 6</span> ·
-  <span class="leg" data-fam="7" style="color:#B8820B">amber 7</span><br>
+  <span class="leg" data-fam="R" style="color:#B82929;--c:#B82929">red R</span> ·
+  <span class="leg" data-fam="2" style="color:#3D8C2E;--c:#3D8C2E">green 2</span> ·
+  <span class="leg" data-fam="3" style="color:#2959A6;--c:#2959A6">blue 3</span> ·
+  <span class="leg" data-fam="4" style="color:#8A8D96;--c:#8A8D96">silver 4</span> ·
+  <span class="leg" data-fam="5" style="color:#212126;--c:#212126">black 5</span> ·
+  <span class="leg" data-fam="6" style="color:#149AAF;--c:#149AAF">cyan 6</span> ·
+  <span class="leg" data-fam="7" style="color:#B8820B;--c:#B8820B">amber 7</span><br>
   color = function vs. the current root, never absolute pitch — flipping major ↔ minor recolors the same physical notes<br>
   box numbers match the print edition: Box 1 is rooted on the relative minor root — numbering is fixed per key and never changes with the hearing
 </footer>
@@ -628,12 +633,14 @@ function refreshAll(instant) {
   cap.appendChild(name);
   const sub = document.createElement("div");
   sub.className = "capsub";
-  const span = (txt, col) => { const s = document.createElement("span");
-    s.textContent = txt; if (col) s.style.color = col; sub.appendChild(s); };
+  const span = (txt, col, deg) => { const s = document.createElement("span");
+    s.textContent = txt; if (col) s.style.color = col;
+    if (deg) { s.className = "deg"; s.style.setProperty("--c", col); s.dataset.dark = String(deg.dark); }   // After Hours: a filled tag on the stage
+    sub.appendChild(s); };
   span("add ", "#73737A");
-  span(meta.adds[0].lab, meta.adds[0].color);
+  span(meta.adds[0].lab, meta.adds[0].color, meta.adds[0]);
   span(" & ", "#73737A");
-  span(meta.adds[1].lab, meta.adds[1].color);
+  span(meta.adds[1].lab, meta.adds[1].color, meta.adds[1]);
   span("   (" + meta.tens + ")", "#73737A");
   cap.appendChild(sub);
   updateSetSeg();
@@ -906,12 +913,48 @@ document.querySelectorAll(".leg").forEach(s => {
   });
 });
 buildBoxes();
+/* After Hours or light — hub/stage.mjs's wireThemeToggle, verbatim (the bridge) */
+__THEME_WIRE__
+wireThemeToggle(document, document.getElementById("themeBtn"));
 </script>
 </body>
 </html>
 """
 
+ST = bridge.stage_bits()
+S = ST["stage"]
+STAGE_CSS = "\n".join([
+    ST["body"],
+    f"{S} body{{background:var(--ground)}}",
+    f"{S} .seg{{border-color:#33333B}} {S} .seg button+button{{border-left-color:#33333B}}",
+    f"{S} .seg button:not(.on),{S} .pb:not(.on){{background:var(--field);color:var(--ink);border-color:#33333B}}",
+    f"{S} .seg button.on,{S} .pb.on{{background:#FFFFFF;color:#0B0B0E;border-color:#FFFFFF}}",
+    f"{S} .boxrow{{background:var(--card);box-shadow:none}}",
+    f"{S} select,{S} input[type=text],{S} textarea{{background:var(--field)}}",
+    f"{S} .transport button:not(.primary){{background:var(--field)}} {S} .transport button.primary{{color:var(--onink)}}",
+    f'{S} .chip[style*="33, 33, 38"],{S} .chip[style*="#212126"]{{box-shadow:0 0 0 1.5px #FFFFFF}}',
+    bridge.stage_rules("#boxes", ["grayText"]),
+    f'{S} #boxes line[stroke="\\23 CCCCCE"]{{stroke:#4A4A54}}',
+    f'{S} #boxes circle[fill="\\23 DDDDE1"]{{fill:#3A3A42}}',
+    f'{S} #boxes rect.mk[fill="\\23 212126"]{{stroke:#FFFFFF;stroke-width:1.5px}}',
+    f"{S} .card{{background:var(--card)}}",
+    f"{S} .board{{background:var(--card)}}",
+    f"{S} .card,{S} .boxrow,{S} .board{{border-color:#33333B}}",
+    f"{S} .card.metro .hint{{color:var(--gray)}}",
+    f'{S} .leg{{background:var(--c);color:#FFFFFF!important;border-radius:4px;padding:0 5px}}',
+    f'{S} .leg[data-fam="4"],{S} .leg[data-fam="6"],{S} .leg[data-fam="7"]{{color:#212126!important}}',
+    f'{S} .leg[data-fam="5"]{{box-shadow:0 0 0 1.5px #FFFFFF}}',
+    f"{S} #caption .capsub span:not(.deg){{color:var(--gray)!important}}",
+    f'{S} #caption .capsub .deg{{background:var(--c);color:#FFFFFF!important;border-radius:4px;padding:0 6px}}',
+    f'{S} #caption .capsub .deg[data-dark="true"]{{color:#212126!important}}',
+    f"{S} #setSeg button.on .mn{{opacity:.6}} {S} #setSeg button.on .mn.act{{opacity:1}}",
+    ST["styles"].strip("\n"),
+])
 html = (TEMPLATE
+        .replace("__THEME_BOOT__", ST["boot"])
+        .replace("__STAGE_CSS__", STAGE_CSS)
+        .replace("__THEME_TOGGLE__", ST["markup"])
+        .replace("__THEME_WIRE__", ST["wire"])
         .replace("__GRAMMAR_CSS__", bridge.FAMILY_GRAMMAR_CSS.strip("\n"))
         .replace("__SHELL_CSS__", bridge.shell_css())
         .replace("__NOTEPAD_CSS__", bridge.card_styles("notepad-card").strip("\n"))

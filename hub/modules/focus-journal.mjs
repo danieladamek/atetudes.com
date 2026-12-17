@@ -15,6 +15,7 @@ import { listen } from "../bus.mjs";
 import { FOCUS } from "../focus-request.mjs";
 import { FOCUS_ELEMENTS, elementOf } from "../focus-elements.mjs";
 import { mountProse } from "../prose-editor.mjs";
+import { STAGE } from "../stage.mjs";
 import { checkEtude, etudeBlockBody, ETUDE_V } from "../../engine/etude-block.mjs";
 import { prose } from "../../engine/etude-prose.mjs";
 import { newJournal, readJournal, etudeOfJournal, insertSection, moveSection, removeSection, toMarkdown, toPage, fileName, PAGE_DATA_ID } from "../../engine/focus-journal.mjs";
@@ -25,7 +26,11 @@ const PAGE = (() => {
   if (typeof document === "undefined" || !document.documentElement) return { source: null, data: null };
   const el = document.getElementById(PAGE_DATA_ID), data = el ? el.textContent : null;
   if (el) el.remove();
-  return { source: "<!doctype html>\n" + document.documentElement.outerHTML + "\n", data };
+  const root = document.documentElement, light = root.getAttribute("data-theme");   // the reader's theme is theirs, not the page's
+  root.removeAttribute("data-theme");
+  const source = "<!doctype html>\n" + root.outerHTML + "\n";
+  if (light) root.setAttribute("data-theme", light);
+  return { source, data };
 })();
 
 const FORMATS = [["B", "Bold", { type: "strong" }], ["I", "Italic", { type: "em" }], ["H", "Heading", { type: "heading", level: 2 }], ["•", "Bulleted list", { type: "bullet" }],
@@ -39,7 +44,7 @@ export const focusJournal = {
   requires: { surface: "multetudes" },
   mount_point: "hidden",
   order: 95,
-  controls: ["fjContinue", "fjOpen", "fjCancel", "fjToc", "fjAdd", "fjTitle", "fjLook", "fjFace", "fjSize", "fjFull", "fjSave", "fjHtml", "fjMd", "fjDone"],
+  controls: ["fjContinue", "fjOpen", "fjCancel", "fjToc", "fjAdd", "fjTitle", "fjLook", "fjFace", "fjSize", "fjTheme", "fjFull", "fjSave", "fjHtml", "fjMd", "fjDone"],
 
   markup: `
   <div class="fj-veil" id="fjPick" role="dialog" aria-modal="true" aria-labelledby="fjPickHead" hidden><div class="fj-ask">
@@ -57,7 +62,8 @@ export const focusJournal = {
       <input type="text" class="fj-name" id="fjTitle" data-control="fjTitle" aria-label="Name of this journal" maxlength="80" autocomplete="off">
       <span class="fj-wrap"><button id="fjLook" data-control="fjLook" aria-expanded="false" aria-controls="fjLookPop">Appearance ▾</button><span class="fj-pop" id="fjLookPop" hidden>
         <label for="fjFace">Typeface</label><select id="fjFace" data-control="fjFace"><option value="serif">Serif</option><option value="sans">Sans</option></select>
-        <label for="fjSize">Text size</label><select id="fjSize" data-control="fjSize"><option value="17">Small</option><option value="19" selected>Medium</option><option value="22">Large</option></select></span></span>
+        <label for="fjSize">Text size</label><select id="fjSize" data-control="fjSize"><option value="17">Small</option><option value="19" selected>Medium</option><option value="22">Large</option></select>
+        <label for="fjTheme">Colours</label><select id="fjTheme" data-control="fjTheme"><option value="stage">After Hours</option><option value="light">Light</option></select></span></span>
       <button id="fjFull" data-control="fjFull">Full screen</button>
       <span class="fj-wrap"><button class="fj-main" id="fjSave" data-control="fjSave" aria-expanded="false" aria-controls="fjSavePop">Save ▾</button><span class="fj-pop fj-right" id="fjSavePop" hidden>
         <button id="fjHtml" data-control="fjHtml"><b>Web page</b><span class="fj-small">Opens in any browser, offline, with your words and the étude playing. About 1 MB</span></button>
@@ -69,11 +75,12 @@ export const focusJournal = {
   </div>`,
 
   styles: `
-#fj,#fjPick{--fj-paper:#fbfaf7;--fj-ink:#24211c;--fj-soft:#625c52;--fj-line:#e4ded2;--fj-wash:#f1ede4;color:var(--fj-ink);font-size:13px}
+#fj,#fjPick{--fj-paper:#fbfaf7;--fj-sheet:#fff;--fj-ink:#24211c;--fj-soft:#625c52;--fj-line:#e4ded2;--fj-wash:#f1ede4;color:var(--fj-ink);font-size:13px}
+${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--fj-ink:#ECEBE7;--fj-soft:#A3A3AC;--fj-line:#34343C;--fj-wash:#26262D}
 #fj{position:fixed;inset:0;z-index:40;background:var(--fj-paper);flex-direction:column}
 #fj:not([hidden]),#fjPick:not([hidden]){display:flex}
 .fj-veil{position:fixed;inset:0;z-index:41;background:rgba(33,33,38,.35);align-items:center;justify-content:center;padding:16px}
-.fj-ask{background:#fff;border-radius:12px;padding:20px 22px;width:100%;max-width:400px;max-height:100%;overflow:auto;box-shadow:0 16px 50px rgba(0,0,0,.25)}
+.fj-ask{background:var(--fj-sheet);border-radius:12px;padding:20px 22px;width:100%;max-width:400px;max-height:100%;overflow:auto;box-shadow:0 16px 50px rgba(0,0,0,.25)}
 .fj-big{font-size:17px;font-weight:600;margin:0 0 10px}
 .fj-small{font-size:12px;line-height:1.45;color:var(--fj-soft);font-weight:400;margin:10px 0}
 .fj-choice{display:flex;gap:9px;align-items:baseline;font-size:14px;margin:0;padding:6px 0;color:var(--fj-ink);cursor:pointer}
@@ -85,13 +92,14 @@ export const focusJournal = {
 .fj-ask button,.fj-bar button,.fj-foot button,.fj-head button{font:inherit;color:inherit;border:0;background:none;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
 .fj-ask button{border:1px solid var(--fj-line);flex:none}
 .fj-ask button:hover,.fj-bar button:hover,.fj-foot button:hover,.fj-head button:hover{background:var(--fj-wash)}
-.fj-ask .fj-main,.fj-bar .fj-main{background:var(--ink);color:#fff}
-.fj-ask .fj-main:hover,.fj-bar .fj-main:hover{background:#000}
+.fj-ask .fj-main,.fj-bar .fj-main{background:var(--ink);color:var(--onink,#fff)}
+.fj-ask .fj-main:hover,.fj-bar .fj-main:hover{background:var(--ink);opacity:.86}
 .fj-bar{flex:none;display:flex;align-items:center;gap:2px;padding:8px 14px;color:var(--fj-soft);border-bottom:1px solid var(--fj-line)}
 .fj-tools{display:flex;border-left:1px solid var(--fj-line);margin-left:6px;padding-left:6px}
-.fj-bar .fj-name{flex:1;min-width:60px;border:0;background:none;text-align:center;font-weight:600;font-size:14px;color:var(--fj-ink)}
+#fj .fj-name,#fj .fj-h{background:none}
+.fj-bar .fj-name{flex:1;min-width:60px;border:0;text-align:center;font-weight:600;font-size:14px;color:var(--fj-ink)}
 .fj-wrap{position:relative}
-.fj-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:270px;background:#fff;color:var(--fj-ink);border:1px solid var(--fj-line);border-radius:10px;padding:8px;box-shadow:0 10px 32px rgba(0,0,0,.16)}
+.fj-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:270px;background:var(--fj-sheet);color:var(--fj-ink);border:1px solid var(--fj-line);border-radius:10px;padding:8px;box-shadow:0 10px 32px rgba(0,0,0,.16)}
 .fj-right{left:auto;right:0}
 .fj-pop button{display:block;width:100%;text-align:left;white-space:normal}
 .fj-pop .fj-small{display:block;margin:1px 0 0}
@@ -108,7 +116,7 @@ export const focusJournal = {
 .fj-head button{font-weight:400;font-size:12px;padding:4px 8px}
 .fj-col .fj-small button{font:inherit;color:inherit;border:0;background:none;padding:0;margin-left:4px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .fj-col .fj-small button:hover{color:var(--fj-ink)}
-.fj-page .fj-h{display:block;width:100%;border:0;background:none;padding:0;margin:0 0 10px;font-family:var(--fj-face);font-size:28px;font-weight:650;color:var(--fj-ink)}
+.fj-page .fj-h{display:block;width:100%;border:0;padding:0;margin:0 0 10px;font-family:var(--fj-face);font-size:28px;font-weight:650;color:var(--fj-ink)}
 .fj-ed{outline:0;font-family:var(--fj-face);font-size:var(--fj-size);line-height:1.65;min-height:1.65em;white-space:pre-wrap;overflow-wrap:break-word}
 .fj-ed[data-ph]::before{content:attr(data-ph);float:left;height:0;color:var(--fj-soft);pointer-events:none}
 .fj-mk{color:var(--fj-soft);font-weight:400;font-style:normal}
@@ -285,6 +293,10 @@ export const focusJournal = {
     };
     for (const [id, k] of [["fjFace", "face"], ["fjSize", "size"]]) byId(id).addEventListener("change", (e) => { look[k] = e.target.value; store.set(LOOK, look); paintLook(); });
     paintLook();
+    /* COLOURS: the page's one theme, by its own button (theme-switch), which the journal covers while it is open */
+    const theme = () => (d.documentElement.getAttribute("data-theme") === "light" ? "light" : "stage");
+    byId("fjLook").addEventListener("click", () => { byId("fjTheme").value = theme(); });
+    byId("fjTheme").addEventListener("change", (e) => { if (e.target.value !== theme()) byId("themeBtn").click(); });
     if (!d.documentElement.requestFullscreen) byId("fjFull").hidden = true;
     byId("fjFull").addEventListener("click", () => { const p = d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => say("This browser would not go full screen.")); });
 

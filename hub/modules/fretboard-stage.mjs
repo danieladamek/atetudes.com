@@ -29,6 +29,7 @@ import { CONFIG_CHANGED, STEP_CHANGED, CLOCK_STATE, ATTACK, NOTE, listen, announ
 // the degree palette, stated once (260918, item 2a — was a hand-copied literal here)
 import { FAM_COLOR, FAM_TEXT, FAM } from "../palette.mjs";
 import { DEFAULT_BPM } from "../tempo.mjs";
+import { stageSvg } from "../stage.mjs";
 
 const SVGNS = "http://www.w3.org/2000/svg";
 /* THE REFERENCE'S GEOMETRY, verbatim: a 15-fret neck across a 1160-wide
@@ -79,7 +80,7 @@ export const fretboardStage = {
 
   /* Every rule names an `fs` token. The three transitions below are the whole
    * animation; they travel with the stage and cannot outlive it. */
-  styles: `
+  styles: `${stageSvg("#fretSvg", ["inkLine", "paleLine", "inlay", "midLine", "midText", "grayText", "fiveDot"])}
 #fretSvg{width:100%;height:auto;display:block}
 #fretSvg .dot-label{font-weight:bold;pointer-events:none;user-select:none}
 .fsTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}

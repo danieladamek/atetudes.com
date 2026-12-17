@@ -94,8 +94,10 @@ Old comments that cite `notes/specs/…`, `notes/Backlog/…` or `notes/canon/�
 - **`staging` runs every gate and never deploys.** Only `main` deploys. Go live in the Sitebuilder is Daniel's button.
 - **Musical data reaches the site only as generator or engine payloads**, with their assertions. What a visitor types is
   data, not authored content; everything derived from it passes the same assertions (charter §7).
-- **Degree colours mean musical function only.** Site chrome is neutral: ink `#212126`, gray `#73737A`, ground `#ECECEE`,
-  white cards, Helvetica.
+- **Degree colours mean musical function only.** The site's look is **After Hours** (Daniel, 2026-12-16): a black stage
+  `#0B0B0E`, panels `#17171C`, white type, Helvetica, and the notes as the only colour. Notes reach a page only as
+  engine-drawn art (`tools/site_art.mjs`, checked by `--check`) or as the colour code itself; never as decoration. Slog
+  posts read on white. Study pages keep their own look: they never load the site's CSS.
 - **Published URLs are permanent**, listed in `tools/url_ledger.txt` and checked. A change needs Daniel's approval, a redirect and a changelog line.
 - Hosted on GitHub Pages by `.github/workflows/pages.yaml`.
 

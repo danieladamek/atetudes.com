@@ -7,6 +7,7 @@
 <meta name="description" content="Design a triad isolation étude: pick a key, a string set, and three pivot notes; cycle triads through progressions with minimal voice movement; see it on the neck, the staff, and the keyboard; hear it with a metronome; log the practice.">
 <meta property="og:title" content="Triadetudes — the triad étude designer">
 <meta property="og:description" content="Design an isolation exercise, see it, hear it, practice it — triads cycling with minimal voice movement, notation and playable keyboard included.">
+<script id="themeBoot">(function(){var t=null;try{t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("atetudes-theme")}catch(e){}if(t==="light")document.documentElement.setAttribute("data-theme","light")})();</script>
 <style>
   /* the page skin's tokens: hub/card-shell.mjs tokensCss("page"), carried byte for byte (shell 1.0.0, 261119) */
 :root{
@@ -29,7 +30,7 @@
   label{font-size:12px;color:var(--gray);display:block;margin:8px 0 3px}
   select,input[type=text]{
     font:inherit;font-size:13px;padding:5px 7px;border:1px solid var(--line);
-    border-radius:6px;background:#fff;color:var(--ink);max-width:100%}
+    border-radius:6px;background:var(--field,#fff);color:var(--ink);max-width:100%}
   /* the inverted card's own rules ship with metronome-card.mjs (below); this one is the
      page's — face prose on the dark card, which the module keeps in a popout */
   .card.metro .hint{color:#85858D}
@@ -40,8 +41,8 @@
   .row2.alignEnd{align-items:flex-end}   /* selects share a baseline when a label wraps */
   .seg{display:flex;flex-wrap:wrap;gap:6px}
   .seg button{font:inherit;font-size:12.5px;padding:5px 9px;border:1px solid var(--line);
-    border-radius:6px;background:#fff;cursor:pointer;color:var(--ink)}
-  .seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+    border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink)}
+  .seg button.on{background:var(--ink);color:var(--onink,#fff);border-color:var(--ink)}
   .seg button:disabled{opacity:.45;cursor:not-allowed}
   /* Shape & Motion as a full-width strip above the neck (layout experiment,
      reversible in one commit): the chip row's slot and shape, second instance.
@@ -59,21 +60,24 @@
   .tlrow{display:flex;align-items:center;gap:12px}
   /* ===== engine/chart-line.mjs · the family's chart line, scoped under #tlBars, VERBATIM — no sub-line: this study has no bass reference (night 43) ===== */
 #tlBars{display:flex;flex:1 1 auto;overflow-x:auto;align-items:stretch;padding:2px 0}
-#tlBars .tl-bar{display:flex;flex:1 0 auto;align-items:stretch;gap:4px;border-left:2px solid #B9B9BF;
+#tlBars .tl-bar{display:flex;flex:1 0 auto;align-items:stretch;gap:4px;border-left:2px solid var(--barline,#B9B9BF);
   padding:3px 8px;min-width:88px;border-radius:2px}
-#tlBars .tl-bar:last-child{border-right:2px solid #B9B9BF}
-#tlBars .tl-bar.tl-curbar{background:#E9E9EC}
+#tlBars .tl-bar:last-child{border-right:2px solid var(--barline,#B9B9BF)}
+#tlBars .tl-bar.tl-curbar{background:var(--curbar,#E9E9EC)}
 #tlBars .tl-bar button{font:inherit;font-size:12.5px;padding:2px 6px;border:1.4px solid transparent;
   border-radius:999px;background:transparent;cursor:pointer;color:var(--ink);min-width:0;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex;
   flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
-#tlBars .tl-bar button:hover{border-color:var(--line);background:#fff}
+#tlBars .tl-bar button:hover{border-color:var(--line);background:var(--field,#fff)}
 /* SELECTION IS WEIGHT AND NEUTRAL INK (260918, item 2 — golden rule 8's own remedy): the
  * current chip keeps its outline and fill; its text is ink. The red text it wore said
  * "root" about chords that were not one. --red means the key, nowhere else. */
-#tlBars .tl-bar button.tl-cur{border-color:var(--ink);font-weight:bold;background:#fff}
+#tlBars .tl-bar button.tl-cur{border-color:var(--ink);font-weight:bold;background:var(--field,#fff)}
 /* the chord's ROOT DEGREE dot — the legend's mark, the one palette, painted per chip */
 #tlBars .tl-bar button .tl-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-bottom:1px}
+/* AFTER HOURS (2026-12-17): on the black stage the 5's black dot wears the white outer ring (Spec §2.3's black-key rule).
+ * The dot of a 5 carries --five:1; --ring5 is the stage's white and unset (transparent) on paper, so light is unchanged */
+#tlBars .tl-bar button .tl-dot{box-shadow:0 0 0 calc(var(--five,0) * 1.5px) var(--ring5,transparent)}
 #tlBars .tl-bar button .tl-rn{font-size:9px;font-weight:normal;color:var(--gray);font-style:italic}
 #tlBars .tl-bar button.tl-cur .tl-rn{color:var(--gray)}
   #timeline .mini{position:static;flex:0 0 auto;margin-right:26px}
@@ -83,7 +87,7 @@
      is the product, same discipline as describe(). */
   .card{position:relative}
   .clpsBtn{position:absolute;top:8px;right:10px;font:inherit;font-size:11px;
-    padding:1px 7px;border:1px solid var(--line);border-radius:6px;background:#fff;
+    padding:1px 7px;border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);
     cursor:pointer;color:var(--gray);z-index:6}
   .clpsBtn:hover{border-color:var(--ink);color:var(--ink)}
   .clpsSum{display:none;font-size:12px;color:var(--gray);margin:0;
@@ -97,7 +101,7 @@
      guarantees stay on the face whatever their length. Never a dialog element
      — the file:// gate forbids a modal. */
   .infoBtn{position:absolute;top:8px;right:38px;font:inherit;font-size:11px;
-    padding:1px 7px;border:1px solid var(--line);border-radius:6px;background:#fff;
+    padding:1px 7px;border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);
     cursor:pointer;color:var(--gray);z-index:7}
   .infoBtn:hover{border-color:var(--ink);color:var(--ink)}
   .infoPop{position:absolute;top:32px;left:10px;right:10px;z-index:20;
@@ -120,7 +124,7 @@
   .rowEnd .chk{margin:0}
   .transport{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
   .transport button{font:inherit;font-size:14px;padding:7px 13px;border:1px solid var(--line);
-    border-radius:8px;background:#fff;cursor:pointer}
+    border-radius:8px;background:var(--field,#fff);cursor:pointer}
   .transport button.primary{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:bold}
   #playBtn{background:var(--red);border-color:var(--red)}   /* Play keeps the Root's red BY ROLE — Spec v1.5 §7 rule 8, borrowing 1 (N2); Save and every other .primary are ink */
   .bpmrow{display:flex;align-items:center;gap:8px;margin-top:10px}
@@ -128,7 +132,7 @@
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
   #chipsDock .chips{margin:10px 0 2px}
   .chips button{font:inherit;font-size:12.5px;padding:4px 10px;border:1.4px solid var(--line);
-    border-radius:14px;background:#fff;cursor:pointer;color:var(--ink)}
+    border-radius:14px;background:var(--field,#fff);cursor:pointer;color:var(--ink)}
   .chips button.cur{border-color:var(--ink);color:var(--ink);font-weight:bold}
   /* break-down chips: big triad identity over small source-symbol identity */
   .chips button.bd{display:inline-flex;flex-direction:column;align-items:center;
@@ -152,30 +156,30 @@
   .chipEd h3:first-child{margin-top:0}
   .chipEd .wheel{display:flex;flex-wrap:wrap;gap:4px}
   .chipEd .wheel button{font:inherit;font-size:12px;padding:3px 0;width:32px;
-    border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
-  .chipEd .wheel button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+    border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer}
+  .chipEd .wheel button.on{background:var(--ink);color:var(--onink,#fff);border-color:var(--ink)}
   .chipEd .usList button{display:block;width:100%;text-align:left;font:inherit;font-size:12.5px;
-    padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;
+    padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);
     cursor:pointer;margin-bottom:4px}
   .chipEd .usList button.on{border-color:var(--ink);color:var(--ink);font-weight:bold}
   .chipEd .usList .deg{color:var(--gray);font-size:11px}
   .chipEd .usList button.on .deg{color:var(--ink)}
   .chipEd .acts{display:flex;gap:6px;margin-top:10px}
   .chipEd .acts button{font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--line);
-    border-radius:6px;background:#fff;cursor:pointer}
+    border-radius:6px;background:var(--field,#fff);cursor:pointer}
   .chipEd .acts button.danger{color:var(--red)}
   .chipEd .err{color:var(--red);font-size:11.5px;margin-top:4px}
   .board{background:var(--card);border:1px solid var(--line);border-radius:10px;
          padding:10px 12px;margin-bottom:12px;position:relative}
   .mini{position:absolute;top:8px;right:12px;display:flex;gap:4px;z-index:5}
   .mini button{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);
-    border-radius:6px;background:#fff;cursor:pointer;color:var(--ink);line-height:1.5}
+    border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink);line-height:1.5}
   .mini button:hover{border-color:var(--ink)}
   .board svg{width:100%;height:auto;display:block}
   .board .bh{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);
              font-weight:bold;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
   .bh button{font:inherit;font-size:11px;padding:2px 9px;border:1px solid var(--line);
-    border-radius:6px;background:#fff;cursor:pointer;color:var(--gray)}
+    border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--gray)}
   .readout{font-size:14px;margin:2px 2px 10px;color:var(--ink)}
   .readout b{font-size:16px}
   .readout .sub{color:var(--gray);font-size:12.5px}
@@ -184,7 +188,7 @@
   details pre{white-space:pre-wrap;font-size:11px;color:var(--ink);
               background:var(--ground);padding:8px;border-radius:6px}
   details button{font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--line);
-    border-radius:6px;background:#fff;cursor:pointer}
+    border-radius:6px;background:var(--field,#fff);cursor:pointer}
   textarea{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);
     border-radius:6px;width:100%;resize:vertical;color:var(--ink)}
   /* the title's seat at phone width (night 35): the host's placement rule — in flow above
@@ -203,13 +207,13 @@
 #dragBar{flex:0 0 8px;cursor:col-resize;border-left:2px solid var(--line);
   border-radius:2px;touch-action:none}
 #dragBar:hover{border-left-color:var(--ink)}
-#journalIn{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%;resize:vertical;color:var(--ink);min-height:210px}
+#journalIn{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%;resize:vertical;color:var(--ink);background:var(--field,#fff);min-height:210px}
 #importFile{display:none}
 /* 215px (260916, item 2a): wide enough to show the whole pre-populated
  * default, "multetudes journal — 2026-09-16" — a field that clips the value
  * it holds does not visibly hold it (170px clipped the date) */
 #npTitle{font:inherit;font-size:11.5px;padding:2px 7px;border:1px solid var(--line);
-  border-radius:6px;color:var(--ink);width:215px}
+  border-radius:6px;color:var(--ink);background:var(--field,#fff);width:215px}
 .journalcontrols{margin-top:10px}
 .journalconfirm{display:none;margin-top:6px}
 .padmsgs{margin-top:6px;min-height:0}
@@ -222,8 +226,8 @@
 .hist .note{color:var(--ink);margin:2px 0;white-space:pre-wrap}
 .hist .acts{display:flex;gap:6px;margin-top:6px}
 .hist .acts button{font:inherit;font-size:11px;padding:2px 9px;border:1px solid var(--line);
-  border-radius:6px;background:#fff;cursor:pointer;color:var(--ink)}
-.hist .acts button.danger{color:var(--red)}
+  border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink)}
+.hist .acts button.danger{color:var(--red)} html:not([data-theme="light"]) .hist .acts button.danger{color:var(--ink)}
 /* a NAMED entry (260916, item 2b) leads with its name in bold and carries
  * its derived summary on the line below — v0.9's own row shape */
 .hist .sum{color:var(--gray);font-size:11.5px;margin:1px 0 2px}
@@ -278,14 +282,54 @@
 #beatLamp span{width:9px;height:9px;border-radius:50%;background:#44444C;display:block}
 #beatLamp span.on{background:#ECECEE}
 #beatLamp span.acc{background:var(--red)}
+/* on the stage every card is dark, so the inverted card is a raised panel; its white primary keeps ink text */
+html:not([data-theme="light"]) .card.metro{background:#222229;border-color:#33333B}
+html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B0E}
   /* ===== hub/bpm-field.mjs · the one bpm field's look, VERBATIM (night 77) ===== */
 .clk-bpm{font:inherit;font-size:12.5px;width:58px;padding:3px 5px;border:1px solid var(--line);
   border-radius:6px;color:var(--ink)}
+
+/* AFTER HOURS (Daniel, 2026-12-17): the black stage by default, html[data-theme="light"] the page as it always was.
+   The tokens and the toggle are hub/stage.mjs's and hub/modules/theme-switch.mjs's, carried verbatim. */
+html:not([data-theme="light"]) body{--ground:#0B0B0E;--card:#17171C;--ink:#FFFFFF;--gray:#9A9AA3;--line:#4A4A54;--edge:#2A2A31;--field:#222229;--onink:#0B0B0E;--barline:#4A4A54;--curbar:#26262D;--ring5:#FFFFFF;color-scheme:dark}
+html:not([data-theme="light"]) select,html:not([data-theme="light"]) input[type=text],html:not([data-theme="light"]) textarea,html:not([data-theme="light"]) .transport button:not(.primary),html:not([data-theme="light"]) .clpsBtn,html:not([data-theme="light"]) .infoBtn{background:var(--field)}
+html:not([data-theme="light"]) .transport button.primary{color:var(--onink)}
+
+#themeBtn{float:right;display:grid;place-items:center;width:34px;height:34px;padding:0;margin:2px 0 0 12px;cursor:pointer;
+  border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--ink)}
+#themeBtn:hover{border-color:var(--ink)}
+#themeBtn svg{width:16px;height:16px}
+#themeBtn .tsSun{display:none}
+html[data-theme="light"] #themeBtn .tsSun{display:block}
+html[data-theme="light"] #themeBtn .tsMoon{display:none}
+
+/* the boards on the stage — hub/stage.mjs's STAGE_RULES, scoped to this page's own drawings */
+#fret line[stroke="#212126"]{stroke:#C9C9D0}
+#fret line[stroke="#D8D8DC"]{stroke:#34343C}
+#fret circle[fill="#D8D8DC"]{fill:#3A3A42}
+#fret line[stroke="#B9B9BF"]{stroke:#55555F}
+#fret text[fill="#B9B9BF"]{fill:#6E6E78}
+#fret text[fill="#73737A"]:not([class*="lab"]){fill:#9A9AA3}
+#fret circle[fill="#212126"]{stroke:#FFFFFF;stroke-width:1.5px}
+html:not([data-theme="light"]) #fret rect[fill="\23 fff"]{fill:var(--card)}
+#score line[stroke="#212126"]{stroke:#C9C9D0}
+#score text[fill="#212126"]:not([class*="lab"]){fill:#FFFFFF}
+#score line[stroke="#73737A"]{stroke:#8A8A94}
+#score text[fill="#73737A"]:not([class*="lab"]){fill:#9A9AA3}
+#score line[stroke="#B9B9BF"]{stroke:#55555F}
+#score ellipse[fill="#212126"]{stroke:#FFFFFF;stroke-width:1.2px}
+#score ellipse[stroke="#212126"]{stroke:#FFFFFF}
+html:not([data-theme="light"]) #score rect[fill^="rgba"]{fill:#FFFFFF;fill-opacity:.08}
+#kbd text[fill="#B9B9BF"]{fill:#6E6E78}
+#kbd circle[fill="#212126"]{stroke:#FFFFFF;stroke-width:1.5px}
+
+html:not([data-theme="light"]) #playBtn{color:#FFFFFF}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
+<button type="button" id="themeBtn" data-control="themeBtn" aria-pressed="false" aria-label="Light mode" title="Light mode / After Hours"><svg class="tsMoon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z"/></svg><svg class="tsSun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></button>
   <h1>Triadetudes</h1>
   <div class="tag">the triad étude designer · isolate, see it, hear it, practice it — At-Etudes · v0.9.9</div>
 </header>
@@ -3918,21 +3962,24 @@ const { FAM, FAM_COLOR } = DEGREE_PALETTE;
 
 /** the strip's rules, Multetudes' values verbatim; SCOPE is the host's strip selector */
 const CHART_LINE_CSS = `SCOPE{display:flex;flex:1 1 auto;overflow-x:auto;align-items:stretch;padding:2px 0}
-SCOPE .tl-bar{display:flex;flex:1 0 auto;align-items:stretch;gap:4px;border-left:2px solid #B9B9BF;
+SCOPE .tl-bar{display:flex;flex:1 0 auto;align-items:stretch;gap:4px;border-left:2px solid var(--barline,#B9B9BF);
   padding:3px 8px;min-width:88px;border-radius:2px}
-SCOPE .tl-bar:last-child{border-right:2px solid #B9B9BF}
-SCOPE .tl-bar.tl-curbar{background:#E9E9EC}
+SCOPE .tl-bar:last-child{border-right:2px solid var(--barline,#B9B9BF)}
+SCOPE .tl-bar.tl-curbar{background:var(--curbar,#E9E9EC)}
 SCOPE .tl-bar button{font:inherit;font-size:12.5px;padding:2px 6px;border:1.4px solid transparent;
   border-radius:999px;background:transparent;cursor:pointer;color:var(--ink);min-width:0;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex;
   flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
-SCOPE .tl-bar button:hover{border-color:var(--line);background:#fff}
+SCOPE .tl-bar button:hover{border-color:var(--line);background:var(--field,#fff)}
 /* SELECTION IS WEIGHT AND NEUTRAL INK (260918, item 2 — golden rule 8's own remedy): the
  * current chip keeps its outline and fill; its text is ink. The red text it wore said
  * "root" about chords that were not one. --red means the key, nowhere else. */
-SCOPE .tl-bar button.tl-cur{border-color:var(--ink);font-weight:bold;background:#fff}
+SCOPE .tl-bar button.tl-cur{border-color:var(--ink);font-weight:bold;background:var(--field,#fff)}
 /* the chord's ROOT DEGREE dot — the legend's mark, the one palette, painted per chip */
 SCOPE .tl-bar button .tl-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-bottom:1px}
+/* AFTER HOURS (2026-12-17): on the black stage the 5's black dot wears the white outer ring (Spec §2.3's black-key rule).
+ * The dot of a 5 carries --five:1; --ring5 is the stage's white and unset (transparent) on paper, so light is unchanged */
+SCOPE .tl-bar button .tl-dot{box-shadow:0 0 0 calc(var(--five,0) * 1.5px) var(--ring5,transparent)}
 SCOPE .tl-bar button .tl-rn{font-size:9px;font-weight:normal;color:var(--gray);font-style:italic}
 SCOPE .tl-bar button.tl-cur .tl-rn{color:var(--gray)}`;
 
@@ -3971,6 +4018,7 @@ function renderChartLine(host, { doc, bars, index, onPick, keepInView = true }) 
         const dot = d.createElement("i"); dot.className = "tl-dot";
         dot.setAttribute("data-role", "degree-dot"); dot.setAttribute("data-deg", FAM[c.degree]);
         dot.style.background = FAM_COLOR[FAM[c.degree]]; b.appendChild(dot);
+        if (FAM[c.degree] === "5") dot.style.setProperty("--five", "1");   // the stage's white ring on the black 5 (After Hours)
       }
       const top = d.createElement("span"); top.textContent = c.symbol; b.appendChild(top);
       /* the roman: data, drawn verbatim when the host hands one */
@@ -8280,6 +8328,24 @@ renderHist();
   // the pass line (261012d): a test that is silent on success cannot be told from one that never ran
   if(!failed)console.info("TEST: popouts pass — "+prosed.map(named).join(", ")+" ("+pops.length+" popouts)");
 })();
+
+/* After Hours or light — hub/stage.mjs's wireThemeToggle, verbatim */
+function wireThemeToggle(doc, btn) {
+  const root = doc.documentElement, KEY = "atetudes-theme";
+  const light = () => root.getAttribute("data-theme") === "light";
+  const show = () => {
+    btn.setAttribute("aria-pressed", String(light()));
+    btn.setAttribute("aria-label", light() ? "After Hours (dark) mode" : "Light mode");
+  };
+  const set = (lt) => { if (lt) root.setAttribute("data-theme", "light"); else root.removeAttribute("data-theme"); show(); };
+  btn.addEventListener("click", () => {
+    set(!light());
+    try { doc.defaultView.localStorage.setItem(KEY, light() ? "light" : "dark"); } catch (e) { /* storage refused: the choice holds for this visit */ }
+  });
+  doc.defaultView.addEventListener("storage", (e) => { if (e.key === KEY) set(e.newValue === "light"); });
+  show();
+}
+wireThemeToggle(document, document.getElementById("themeBtn"));
 </script>
 </body>
 </html>

@@ -18,122 +18,154 @@
   <link rel="manifest" href="/site.webmanifest">
   <link rel="alternate" type="application/rss+xml" title="At-Etudes" href="/index.xml">
   <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/theme.js"></script>
+  <script src="/assets/site.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
   <!-- SHARED HEADER: the same on every page. The Sitebuilder changes all of them together. -->
   <header class="site-header">
     <div class="wrap">
-      <a class="site-logo" href="/"><img src="/assets/logo.svg" alt="At-Etudes" width="118" height="37"></a>
+      <a class="site-logo" href="/"><img src="/assets/logo-stage.svg" alt="At-Etudes" width="150" height="48"></a>
       <nav class="site-nav" aria-label="Site">
         <a href="/studies/">At-Etudes</a>
         <a href="/tools/">Tools</a>
         <a href="/blog/">Slog</a>
       </nav>
+      <button class="site-search" type="button" data-search data-locked="the search button" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg><span>Search</span><kbd>/</kbd></button>
+      <button class="theme-toggle" type="button" data-theme-toggle data-locked="the light/After Hours toggle" aria-label="Light mode" aria-pressed="false"><svg class="moon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></button>
     </div>
   </header>
 
-  <main id="content" class="wrap">
-    <section class="card intro">
-      <h1 style="margin:0"><img class="logo" src="/assets/logo.svg" alt="At-Etudes" width="600" height="190"></h1>
-      <p class="tagline">Interactive Fretboard Logic</p>
-      <p class="lead">See the shapes. Hear the relationships. Understand the fretboard.</p>
-      <p>Explore the patterns that make melody and harmony work on the guitar — chords, scales, modes, intervals, and their relationships across the neck.</p>
-      <p>Each étude is a living, interactive fretboard study. Choose the harmony, shapes, and movement you want to explore, and the chart adapts to what you’re working on right now. This isn’t about memorizing more diagrams. It’s about seeing how the pieces connect and turning fretboard knowledge into musical instinct.</p>
-      <h2>Study. Explore. Keep Track.</h2>
-      <p>Every étude includes its own Journal, with a notepad and practice log for capturing discoveries, recording what you worked on, and tracking your progress over time.</p>
-      <!-- The degree colour code: musical content, fixed by the Spec. Not editable in the Sitebuilder. -->
-      <ul class="degrees" aria-label="Degree color code" data-locked="the degree colour code">
-        <li style="background:#B82929;color:#fff">R</li>
-        <li style="background:#3C8B2F;color:#fff">2·9</li>
-        <li style="background:#2959A6;color:#fff">3</li>
-        <li style="background:#A9ABB4;color:#212126">4·11</li>
-        <li style="background:#212126;color:#fff">5</li>
-        <li style="background:#1CB8D1;color:#212126">6·13</li>
-        <li style="background:#D99A08;color:#212126">7</li>
-      </ul>
-      <p class="caption">The degree color code — one color per scale-degree family, flats and sharps included.</p>
+  <main id="content">
+    <section class="hero">
+      <div class="wrap">
+        <h1>See the shapes.<br> Hear the relationships.<br> Understand the fretboard.</h1>
+      </div>
+      <img class="neck" src="/assets/art/neck-0.svg" alt="Bbmaj7 lit on the guitar neck, inside the B flat major scale." width="1585" height="377">
+      <div class="chords wrap" role="group" aria-label="The cycle of fourths in B flat major: choose a chord to see it on the neck" data-locked="drawn by the engine">
+        <!-- CHORD ROW: written by tools/site_art.mjs, never by hand -->
+          <button type="button" data-neck="/assets/art/neck-0.svg" aria-pressed="true"><b>Bbmaj7</b><span>Imaj7</span></button>
+          <button type="button" data-neck="/assets/art/neck-1.svg" aria-pressed="false"><b>Ebmaj7</b><span>IVmaj7</span></button>
+          <button type="button" data-neck="/assets/art/neck-2.svg" aria-pressed="false"><b>Am7b5</b><span>viiø7</span></button>
+          <button type="button" data-neck="/assets/art/neck-3.svg" aria-pressed="false"><b>Dm7</b><span>iii-7</span></button>
+          <button type="button" data-neck="/assets/art/neck-4.svg" aria-pressed="false"><b>Gm7</b><span>vi-7</span></button>
+          <button type="button" data-neck="/assets/art/neck-5.svg" aria-pressed="false"><b>Cm7</b><span>ii-7</span></button>
+          <button type="button" data-neck="/assets/art/neck-6.svg" aria-pressed="false"><b>F7</b><span>V7</span></button>
+          <button type="button" data-neck="/assets/art/neck-7.svg" aria-pressed="false"><b>Bbmaj7</b><span>Imaj7</span></button>
+        <!-- /CHORD ROW -->
+      </div>
     </section>
-    <section class="shelf" aria-labelledby="aptetudes">
+    <section class="intro wrap">
+      <div>
+        <p class="lead">Explore the patterns that make melody and harmony work on the guitar — chords, scales, modes, intervals, and their relationships across the neck.</p>
+        <p>Each étude is a living, interactive fretboard study. Choose the harmony, shapes, and movement you want to explore, and the chart adapts to what you’re working on right now. This isn’t about memorizing more diagrams. It’s about seeing how the pieces connect and turning fretboard knowledge into musical instinct.</p>
+        <h2>Study. Explore. Keep Track.</h2>
+        <p>Every étude includes its own Journal, with a notepad and practice log for capturing discoveries, recording what you worked on, and tracking your progress over time.</p>
+      </div>
+      <div>
+        <p class="tagline">Interactive Fretboard Logic</p>
+        <!-- The degree colour code: musical content, fixed by the Spec. Not editable in the Sitebuilder. -->
+        <ul class="degrees" aria-label="Degree color code" data-locked="the degree colour code">
+          <li style="background:#B82929;color:#fff">R</li>
+          <li style="background:#3C8B2F;color:#fff">2·9</li>
+          <li style="background:#2959A6;color:#fff">3</li>
+          <li style="background:#A9ABB4;color:#212126">4·11</li>
+          <li style="background:#212126;color:#fff">5</li>
+          <li style="background:#1CB8D1;color:#212126">6·13</li>
+          <li style="background:#D99A08;color:#212126">7</li>
+        </ul>
+        <p class="caption">The degree color code — one color per scale-degree family, flats and sharps included.</p>
+      </div>
+    </section>
+    <section class="shelf wrap" aria-labelledby="aptetudes">
       <h2 id="aptetudes">AptÉtudes</h2>
       <p>Tools you shape: set the key, the position, the harmony and the motion, and the étude is whatever you built.</p>
       <div class="grid">
-        <article class="card tile">
-          <a href="/studies/metronome/" aria-hidden="true" tabindex="-1"><img src="/assets/cards/metronome.png" alt="" width="1688" height="1054" loading="lazy"></a>
+        <article class="tile wide bleed">
+          <a href="/studies/multetudes/" aria-hidden="true" tabindex="-1"><img src="/assets/art/multetudes.svg" alt="" width="1287" height="468" loading="lazy"></a>
+          <div class="tile-body">
+            <div><h3><a href="/studies/multetudes/">Multetudes</a></h3><p class="sub">The Étude Designer</p></div>
+            <p class="about">Build an étude from the ground up: frame a position on the neck, pick what sits on it — scale, dyad, triad, tetrad or shell — write the figure in slots or chord tones, run it through a progression, and hear it on the neck, the staff and the keys.</p>
+            <div class="actions"><a href="/studies/multetudes/">Open</a> <a href="/studies/multetudes/study.html" download="multetudes.html">Download</a></div>
+          </div>
+        </article>
+        <article class="tile seven">
+          <a href="/studies/triadetudes/" aria-hidden="true" tabindex="-1"><img src="/assets/art/triadetudes.svg" alt="" width="1075" height="384" loading="lazy"></a>
+          <div class="tile-body">
+            <h3><a href="/studies/triadetudes/">Triadetudes</a></h3>
+            <p class="sub">The Triad Étude Designer</p>
+            <p class="about">Design your own triad isolation étude: pick a key, a string set and three pivot notes; cycle triads through progressions with minimal voice movement; see it, hear it, log the practice.</p>
+            <div class="actions"><a href="/studies/triadetudes/">Open</a> <a href="/studies/triadetudes/study.html" download="triadetudes.html">Download</a></div>
+          </div>
+        </article>
+        <article class="tile five">
+          <a href="/studies/metronome/" aria-hidden="true" tabindex="-1"><img src="/assets/art/metronome.svg" alt="" width="1000" height="460" loading="lazy"></a>
           <div class="tile-body">
             <h3><a href="/studies/metronome/">Metronome</a></h3>
-            <p>The At-Etudes metronome, standing alone — three click voices, tap tempo, accents, subdivisions — with a notepad that saves every idea alongside the tempo it arrived at.</p>
-            <div class="actions"><a href="/studies/metronome/">Open →</a> <a href="/studies/metronome/study.html" download="metronome.html">Download</a></div>
+            <p class="about">The At-Etudes metronome, standing alone — three click voices, tap tempo, accents, subdivisions — with a notepad that saves every idea alongside the tempo it arrived at.</p>
+            <div class="actions"><a href="/studies/metronome/">Open</a> <a href="/studies/metronome/study.html" download="metronome.html">Download</a></div>
           </div>
         </article>
-        <article class="card tile">
-          <a href="/studies/multetudes/" aria-hidden="true" tabindex="-1"><img src="/assets/cards/multetudes.png" alt="" width="2320" height="1450" loading="lazy"></a>
+        <article class="tile wide">
+          <a href="/studies/tetradetudes/" aria-hidden="true" tabindex="-1"><img src="/assets/art/tetradetudes.svg" alt="" width="1080" height="524" loading="lazy"></a>
           <div class="tile-body">
-            <h3><a href="/studies/multetudes/">Multetudes — the Étude Designer</a></h3>
-            <p>Build an étude from the ground up: frame a position on the neck, pick what sits on it — scale, dyad, triad, tetrad or shell — write the figure in slots or chord tones, run it through a progression, and hear it on the neck, the staff and the keys.</p>
-            <div class="actions"><a href="/studies/multetudes/">Open →</a> <a href="/studies/multetudes/study.html" download="multetudes.html">Download</a></div>
-          </div>
-        </article>
-        <article class="card tile">
-          <a href="/studies/triadetudes/" aria-hidden="true" tabindex="-1"><img src="/assets/cards/triadetudes.png" alt="" width="1680" height="1050" loading="lazy"></a>
-          <div class="tile-body">
-            <h3><a href="/studies/triadetudes/">Triadetudes — the Triad Étude Designer</a></h3>
-            <p>Design your own triad isolation étude: pick a key, a string set and three pivot notes; cycle triads through progressions with minimal voice movement; see it, hear it, log the practice.</p>
-            <div class="actions"><a href="/studies/triadetudes/">Open →</a> <a href="/studies/triadetudes/study.html" download="triadetudes.html">Download</a></div>
-          </div>
-        </article>
-        <article class="card tile">
-          <a href="/studies/tetradetudes/" aria-hidden="true" tabindex="-1"><img src="/assets/cards/tetradetudes.png" alt="" width="1824" height="1140" loading="lazy"></a>
-          <div class="tile-body">
-            <h3><a href="/studies/tetradetudes/">Tetradetudes — the Tetrad Étude Designer</a></h3>
-            <p>Four voices deep: close, drop-2 and drop-3 chords walking through progressions with minimal movement — arpeggiate them or enclose a target tone, then log the practice.</p>
-            <div class="actions"><a href="/studies/tetradetudes/">Open →</a> <a href="/studies/tetradetudes/study.html" download="tetradetudes.html">Download</a></div>
+            <div><h3><a href="/studies/tetradetudes/">Tetradetudes</a></h3><p class="sub">The Tetrad Étude Designer</p></div>
+            <p class="about">Four voices deep: close, drop-2 and drop-3 chords walking through progressions with minimal movement — arpeggiate them or enclose a target tone, then log the practice.</p>
+            <div class="actions"><a href="/studies/tetradetudes/">Open</a> <a href="/studies/tetradetudes/study.html" download="tetradetudes.html">Download</a></div>
           </div>
         </article>
       </div>
     </section>
-    <section class="shelf" aria-labelledby="soletudes">
+    <section class="shelf wrap" aria-labelledby="soletudes">
       <h2 id="soletudes">SolÉtudes</h2>
       <p>Studies that teach one thing: the shape is fixed, and you change the key, the hearing and the tempo.</p>
       <div class="grid">
-        <article class="card tile">
-          <a href="/studies/tetrad-voice-leading/" aria-hidden="true" tabindex="-1"><img src="/assets/cards/tetrad-voice-leading.png" alt="" width="2088" height="1305" loading="lazy"></a>
+        <article class="tile seven">
+          <a href="/studies/tetrad-voice-leading/" aria-hidden="true" tabindex="-1"><img src="/assets/art/tetrad-voice-leading.svg" alt="" width="1000" height="620" loading="lazy"></a>
           <div class="tile-body">
-            <h3><a href="/studies/tetrad-voice-leading/">Tetrad Voice Leading — Cycling Through a Scale</a></h3>
-            <p>Four-note chords walk through a scale one smooth voice-leading move at a time, on the neck and the keyboard. Any key, five cycles, sound included.</p>
-            <div class="actions"><a href="/studies/tetrad-voice-leading/">Open →</a> <a href="/studies/tetrad-voice-leading/study.html" download="tetrad-voice-leading.html">Download</a></div>
+            <h3><a href="/studies/tetrad-voice-leading/">Tetrad Voice Leading</a></h3>
+            <p class="sub">Cycling Through a Scale</p>
+            <p class="about">Four-note chords walk through a scale one smooth voice-leading move at a time, on the neck and the keyboard. Any key, five cycles, sound included.</p>
+            <div class="actions"><a href="/studies/tetrad-voice-leading/">Open</a> <a href="/studies/tetrad-voice-leading/study.html" download="tetrad-voice-leading.html">Download</a></div>
           </div>
         </article>
-        <article class="card tile">
-          <a href="/studies/modes-from-pentatonic-boxes/" aria-hidden="true" tabindex="-1"><img src="/assets/cards/modes-from-pentatonic-boxes.png" alt="" width="1974" height="1233" loading="lazy"></a>
+        <article class="tile five">
+          <a href="/studies/modes-from-pentatonic-boxes/" aria-hidden="true" tabindex="-1"><img src="/assets/art/modes-from-pentatonic-boxes.svg" alt="" width="620" height="492" loading="lazy"></a>
           <div class="tile-body">
             <h3><a href="/studies/modes-from-pentatonic-boxes/">Modes from Pentatonic Boxes</a></h3>
-            <p>Every mode is a guitar pentatonic box you already know, plus two notes. An interactive fretboard map in every key</p>
-            <div class="actions"><a href="/studies/modes-from-pentatonic-boxes/">Open →</a> <a href="/studies/modes-from-pentatonic-boxes/study.html" download="modes-from-pentatonic-boxes.html">Download</a></div>
+            <p class="about">Every mode is a guitar pentatonic box you already know, plus two notes. An interactive fretboard map in every key</p>
+            <div class="actions"><a href="/studies/modes-from-pentatonic-boxes/">Open</a> <a href="/studies/modes-from-pentatonic-boxes/study.html" download="modes-from-pentatonic-boxes.html">Download</a></div>
           </div>
         </article>
       </div>
     </section>
-    <section class="shelf" aria-labelledby="tools">
+    <section class="shelf wrap" aria-labelledby="tools">
       <h2 id="tools">Tools</h2>
       <div class="grid">
-        <article class="card tile">
+        <article class="tile wide">
+          <a href="/tools/riffraft/" aria-hidden="true" tabindex="-1"><img src="/assets/art/riffraft.svg" alt="" width="1000" height="300" loading="lazy"></a>
           <div class="tile-body">
-            <h3><a href="/tools/riffraft/">RiffRaft</a></h3>
-            <p>Catch a riff from a MIDI controller or step it in by hand — melody, bass, drums and a pad — play it back, and save it as a plain-text file.</p>
-            <p>MIDI input needs Chrome, Edge or Firefox.</p>
-            <div class="actions"><a href="/tools/riffraft/">Open →</a> <a href="/tools/riffraft/index.html" download="riffraft.html">Download</a></div>
+            <div><h3><a href="/tools/riffraft/">RiffRaft</a></h3></div>
+            <div>
+              <p class="about">Catch a riff from a MIDI controller or step it in by hand — melody, bass, drums and a pad — play it back, and save it as a plain-text file.</p>
+              <p class="about">MIDI input needs Chrome, Edge or Firefox.</p>
+            </div>
+            <div class="actions"><a href="/tools/riffraft/">Open</a> <a href="/tools/riffraft/index.html" download="riffraft.html">Download</a></div>
           </div>
         </article>
       </div>
     </section>
-    <section class="shelf" aria-labelledby="slog">
+    <section class="shelf slog wrap" aria-labelledby="slog">
       <h2 id="slog">Slog</h2>
+      <p>An open practice journal. Intentions, observations, challenges and discoveries from the practice room.</p>
       <div class="grid">
-        <article class="card tile">
+        <article class="tile wide">
+          <a href="/blog/c-major-cycle-of-4ths-on-3rds-and-7ths/" aria-hidden="true" tabindex="-1"><img src="/assets/art/slog.svg" alt="The 3rd and 7th of each chord in C major’s cycle of fourths, drawn as two descending lines." width="1000" height="460" loading="lazy"></a>
           <div class="tile-body">
-            <h3><a href="/blog/">An open practice journal</a></h3>
-            <p>Intentions, observations, challenges and discoveries from the practice room.</p>
+            <div><h3><a href="/blog/c-major-cycle-of-4ths-on-3rds-and-7ths/">C Major — Cycle of 4ths on 3rds and 7ths</a></h3><p class="date">November 25, 2026</p></div>
+            <p class="about">The 3rd and 7th of every chord through the C major cycle of fourths, on the top three strings.</p>
+            <div class="actions"><a href="/blog/c-major-cycle-of-4ths-on-3rds-and-7ths/">Read</a> <a href="/blog/">Every post</a></div>
           </div>
         </article>
       </div>

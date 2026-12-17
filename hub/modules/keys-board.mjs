@@ -28,6 +28,7 @@ import { FAM, FAM_COLOR, FAM_TEXT } from "../palette.mjs";
 // 260917 item 1: the pick, and the ONE alias site for saved études' `dyad`
 import { tonePick, pickOf } from "../../engine/selection.mjs";
 import { objectFollowsTones } from "../object-of-tones.mjs";
+import { stageSvg } from "../stage.mjs";
 
 const SVGNS = "http://www.w3.org/2000/svg";
 /* 260920 (night 26): the palette's, not a copy — night 24 retired five hand
@@ -51,12 +52,12 @@ export const keysBoard = {
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
   <div class="hint info">This bar's notes on a piano, C2 to C6: dots in their degree colours, each labelled with its role, and the reference tone as a dashed ring. A key rings as its note sounds. Click any key to hear it.</div>`,
 
-  styles: `
+  styles: `${stageSvg("#kySvg", ["midText", "fiveDot"])}
 #kySvg{width:100%;height:auto;display:block}
 #kySvg rect{cursor:pointer}
 #kyMini{display:flex;gap:4px;flex:0 0 auto}   /* 260920: IN FLOW in the header row, after the readout's spacer — it was absolute at the shell buttons' own offsets (a copied number) and covered the readout at phone width */
 #kyMini button{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);
-  border-radius:6px;background:#fff;cursor:pointer;color:var(--ink);line-height:1.5}
+  border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink);line-height:1.5}
 #kyMini button:hover{border-color:var(--ink)}
 .ky-lab{font-weight:bold;pointer-events:none;user-select:none}`,
 
@@ -201,7 +202,7 @@ export const keysBoard = {
       ];
       for (const c of hits) {
         const ring = el("circle", { class: "ky-pulse", cx: c.getAttribute("cx"),
-          cy: c.getAttribute("cy"), r: 16, fill: "none", stroke: "#212126",
+          cy: c.getAttribute("cy"), r: 16, fill: "none", stroke: "#212126", style: "stroke:var(--mark,#212126)",
           "stroke-width": 2.4, opacity: 0.9, "pointer-events": "none" }, layer);
         pulseTimers.push(d.defaultView.setTimeout(() => ring.remove(), ttl));
       }

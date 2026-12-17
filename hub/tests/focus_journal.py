@@ -33,17 +33,20 @@ def engine(js, data):
     return json.loads(subprocess.run(["node", "--input-type=module", "-e", js], cwd=REPO, input=json.dumps(data), capture_output=True, text=True, check=True).stdout)
 
 
+THEME = ""
+
+
 def page_of(b, url, dirt, w=1280, h=900):
     pg = b.new_page(viewport={"width": w, "height": h}, accept_downloads=True)
     pg.on("pageerror", lambda e: dirt.append(str(e)))
     pg.on("console", lambda m: m.type in ("error", "warning") and dirt.append(m.text))
     pg.on("request", lambda r: r.url.startswith(("file:", "data:", "blob:")) or dirt.append("request " + r.url))
-    pg.goto(url); pg.wait_for_timeout(500)
+    pg.goto(url + THEME); pg.wait_for_timeout(500)
     return pg
 
 
 def journal(pg): return pg.evaluate("() => JSON.parse(localStorage.getItem('multetudes.v1.focus'))")
-def shot(pg, name): SHOTS and pg.screenshot(path=str(SHOTS / f"{name}.png"))
+def shot(pg, name): SHOTS and pg.screenshot(path=str(SHOTS / f"{name}{'-light' if THEME else ''}.png"))
 
 
 def save(pg, which, to):
@@ -71,6 +74,18 @@ def plays(pg, tag):
 
 
 def main():
+    """the whole of it twice: After Hours, as the app opens, and the light look (?theme=light)"""
+    global THEME
+    for THEME in ("", "?theme=light"):
+        before = len(fails)
+        run()
+        fails[before:] = [f"[{THEME or 'stage'}] {f}" for f in fails[before:]]
+    for f in fails: print("FAIL", f)
+    print(f"{n} assertions, {len(fails)} failed")
+    return 1 if fails else 0
+
+
+def run():
     dirt = []
     with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         b = p.chromium.launch()
@@ -110,6 +125,15 @@ def main():
         pg.keyboard.press(TO_END); pg.keyboard.press("Enter"); pg.keyboard.type("ab"); pg.keyboard.press("ArrowLeft"); pg.keyboard.type("X"); pg.keyboard.press("Backspace"); pg.keyboard.press("Delete")
         check(journal_text(pg, 1).endswith("**\n\na"), f"2. arrows, Backspace and Delete: {journal_text(pg, 1)!r}")
         shot(pg, "3-writing")
+        # the journal changes the page's one theme from its own Appearance, and reads right in both
+        paper = lambda: pg.evaluate("() => getComputedStyle(document.getElementById('fj')).backgroundColor")
+        was, now = ("light", "stage") if THEME else ("stage", "light")
+        one = paper(); pg.click("#fjLook"); check(pg.input_value("#fjTheme") == was, "2. Colours says the theme the page is in")
+        pg.select_option("#fjTheme", now); two = paper(); axe(pg, "#fj", "2. the other theme")
+        check({one, two} == {"rgb(11, 11, 14)", "rgb(251, 250, 247)"}, f"2. Colours changes the paper: {one} → {two}")
+        boxed = "() => [...document.querySelectorAll('#fj .fj-h, #fj .fj-name')].filter(e => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)').length"
+        check(pg.evaluate(boxed) == 0, "2. a title sits on the page, not in a field box")
+        pg.select_option("#fjTheme", was); check(pg.evaluate(boxed) == 0, "2. …in both themes"); pg.click("#fjLook"); check(paper() == one, "2. and back")
         # ---- 3
         pg.click("#fjAdd"); items = pg.locator("#fjAddPop button b").all_inner_texts()
         check(items == ["Writing", "On the keys", "The chart line", "Metronome"], f"3. Add offers what is not here: {items}")
@@ -150,6 +174,7 @@ def main():
         f.locator("#fj .fj-ed").nth(2).click(); f.keyboard.type("Again </script> ok"); again = save(f, "#fjHtml", tmp + "/")
         g = page_of(b, again.as_uri(), dirt)
         src = again.read_text()
+        check('data-theme="light">' not in src.split("<head>")[0], "5. the reader's theme is not written into the file")
         check(src.count('type="application/json" id="focusJournalData"') == 1 and abs(len(src) - len(html.read_text())) < 400, f"5. saved again: one journal, no growth ({len(src)} vs {len(html.read_text())})")
         check("Again </script> ok" in state_dom(g), "5. the second save holds the new words")
         g.close(); f.close()
@@ -168,9 +193,6 @@ def main():
         m.click("#fjSave"); r = m.locator("#fjSavePop").bounding_box(); check(r["x"] >= 0 and r["x"] + r["width"] <= 390, f"8. the Save menu leaves the screen: {r}")
         b.close()
     check(not dirt, f"console, page errors or requests: {dirt[:5]}")
-    for f in fails: print("FAIL", f)
-    print(f"{n} assertions, {len(fails)} failed")
-    return 1 if fails else 0
 
 
 def journal_after(pg): pg.wait_for_timeout(600); return journal(pg)

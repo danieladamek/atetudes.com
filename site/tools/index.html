@@ -17,18 +17,22 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/theme.js"></script>
+  <script src="/assets/site.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
   <!-- SHARED HEADER: the same on every page. The Sitebuilder changes all of them together. -->
   <header class="site-header">
     <div class="wrap">
-      <a class="site-logo" href="/"><img src="/assets/logo.svg" alt="At-Etudes" width="118" height="37"></a>
+      <a class="site-logo" href="/"><img src="/assets/logo-stage.svg" alt="At-Etudes" width="150" height="48"></a>
       <nav class="site-nav" aria-label="Site">
         <a href="/studies/">At-Etudes</a>
         <a href="/tools/" aria-current="page">Tools</a>
         <a href="/blog/">Slog</a>
       </nav>
+      <button class="site-search" type="button" data-search data-locked="the search button" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg><span>Search</span><kbd>/</kbd></button>
+      <button class="theme-toggle" type="button" data-theme-toggle data-locked="the light/After Hours toggle" aria-label="Light mode" aria-pressed="false"><svg class="moon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></button>
     </div>
   </header>
 
@@ -38,12 +42,15 @@
       <p>Simple tools that sit outside the At-Etudes family. Each one is a single HTML file: open it here, or download it and it runs offline.</p>
     </div>
       <div class="grid">
-        <article class="card tile">
+        <article class="tile wide">
+          <a href="/tools/riffraft/" aria-hidden="true" tabindex="-1"><img src="/assets/art/riffraft.svg" alt="" width="1000" height="300" loading="lazy"></a>
           <div class="tile-body">
-            <h2><a href="/tools/riffraft/">RiffRaft</a></h2>
-            <p>Catch a riff from a MIDI controller or step it in by hand — melody, bass, drums and a pad — play it back, and save it as a plain-text file.</p>
-            <p>MIDI input needs Chrome, Edge or Firefox.</p>
-            <div class="actions"><a href="/tools/riffraft/">Open →</a> <a href="/tools/riffraft/index.html" download="riffraft.html">Download</a></div>
+            <div><h2><a href="/tools/riffraft/">RiffRaft</a></h2></div>
+            <div>
+              <p class="about">Catch a riff from a MIDI controller or step it in by hand — melody, bass, drums and a pad — play it back, and save it as a plain-text file.</p>
+              <p class="about">MIDI input needs Chrome, Edge or Firefox.</p>
+            </div>
+            <div class="actions"><a href="/tools/riffraft/">Open</a> <a href="/tools/riffraft/index.html" download="riffraft.html">Download</a></div>
           </div>
         </article>
       </div>

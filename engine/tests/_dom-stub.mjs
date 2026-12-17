@@ -24,7 +24,9 @@ export function makeDoc() {
     createElement(tag) {
       const el = {
         tagName: tag.toUpperCase(), ownerDocument: doc, childNodes: [],
-        attributes: {}, style: {}, value: "", _ls: {},
+        attributes: {}, value: "", _ls: {},
+        // style.setProperty, as the browser has it (non-enumerable, so a test reading the style's keys sees only properties)
+        style: Object.defineProperty({}, "setProperty", { value(k, v) { this[k] = String(v); } }),
         appendChild(n) { this.childNodes.push(n); return n; },
         removeChild(n) { this.childNodes = this.childNodes.filter((c) => c !== n); return n; },
         get firstChild() { return this.childNodes[0] ?? null; },

@@ -106,13 +106,13 @@ export const progressionCard = {
  * stays untouched. */
 #pgSrcSeg{display:flex;flex-wrap:wrap;gap:6px}
 #pgSrcSeg button{font:inherit;font-size:12.5px;padding:5px 9px;
-  border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;color:var(--ink)}
-#pgSrcSeg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink)}
+#pgSrcSeg button.on{background:var(--ink);color:var(--onink,#fff);border-color:var(--ink)}
 #pgNote.pg-err{color:#B82929;font-weight:bold}
 #pgCycle,#pgForm,#pgStart,#pgCustom,#hcObj,#hcTones{width:100%}
 #pgObjNote{margin:6px 0 10px}
 #pgChartBtn{font:inherit;font-size:12px;margin-top:6px;padding:4px 10px;
-  border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;color:var(--ink)}
+  border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink)}
 #pgChartBtn:hover:not(:disabled){border-color:var(--ink)}
 #pgChartBtn:disabled{color:var(--gray);cursor:default}`,
 

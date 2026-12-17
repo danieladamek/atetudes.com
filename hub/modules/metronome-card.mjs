@@ -20,6 +20,7 @@ import { createMetroCore, createTapTempo } from "../../engine/metronome.mjs";
 import { BEAT, CLOCK, CLOCK_STATE, announce, listen } from "../bus.mjs";
 import { DEFAULT_BPM } from "../tempo.mjs";
 import { bpmField } from "../bpm-field.mjs";
+import { STAGE } from "../stage.mjs";
 
 export const metronomeCard = {
   id: "metronome-card",
@@ -97,7 +98,10 @@ export const metronomeCard = {
 #beatLamp{display:flex;gap:5px;align-items:center;margin-left:4px}
 #beatLamp span{width:9px;height:9px;border-radius:50%;background:#44444C;display:block}
 #beatLamp span.on{background:#ECECEE}
-#beatLamp span.acc{background:var(--red)}`,
+#beatLamp span.acc{background:var(--red)}
+/* on the stage every card is dark, so the inverted card is a raised panel; its white primary keeps ink text */
+${STAGE} .card.metro{background:#222229;border-color:#33333B}
+${STAGE} .card.metro .transport button.primary{color:#0B0B0E}`,
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId;

@@ -121,7 +121,11 @@ jobs:
         run: python3 tools/check_studies.py _site
       - name: Tools check — every pinned tool (site/tools/<slug>/) is its PIN's sha256, byte-identical in the upload, offered on /tools/
         run: python3 tools/check_tools.py _site
-      - name: Feeds — the RSS feeds and the sitemap say what the pages say
+      - name: Cover art — every drawing is what the engine derives (tools/site_art.mjs)
+        run: node tools/site_art.mjs --check
+      - name: Search — it has read every study as published
+        run: python3 tools/search_words.py --check
+      - name: Feeds — the RSS feeds, the sitemap and the search index say what the pages say
         run: python3 tools/feeds.py --check
       - name: Site check — links, CNAME, .nojekyll, the deploy records
         env:
