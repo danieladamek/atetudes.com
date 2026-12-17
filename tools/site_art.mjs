@@ -6,17 +6,20 @@
  *
  * Every dot is a note the engine placed: its pitch is checked against its chord or its field, and its colour is the degree
  * family read against its root (Spec §2.1): the chord's root where a cover shows chords by themselves, the KEY's root on the
- * home page's neck, which is one étude in Bb — there a note keeps its colour and label while the chords pass (Daniel, 2026-12-17). On the black ground a 5 wears the white outer ring the
+ * home page's neck, which is one étude in Bb — there a note keeps its colour while the chords pass, and a lit note's number is its role in the chord (Daniel, 2026-12-17). On the black ground a 5 wears the white outer ring the
  * Spec gives a dot on a black key. Nothing here is drawn by hand, and nothing here is edited: change this script, run it again.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { FAM, FAM_COLOR } from "../engine/degree-palette.mjs";
-import { tetradPass, tetradOnDegree } from "../engine/tetrad-sequence.mjs";
+import { tetradPass, tetradOnDegree, romanOf } from "../engine/tetrad-sequence.mjs";
 import { field, notesOn, OPEN_MIDI } from "../engine/field.mjs";
 import { triadCandidates } from "../engine/triad-voicings.mjs";
 import { parseChord } from "../engine/chord.mjs";
+import { positionOf, regionOf, materialIn } from "../engine/position.mjs";
+import { progressionOf, chordAt } from "../engine/progression.mjs";
+import { oneOfEach, UNCAPPED } from "../engine/selection.mjs";
 
 const mod=(n,m=12)=>((n%m)+m)%m, MAJ=[0,2,4,5,7,9,11];
 const DARKTEXT=new Set(["4","6","7"]);
@@ -38,23 +41,33 @@ function grid(th,{f0,f1,cw,rh,x0,y0,strings=[1,2,3,4,5,6]}){let b="";const n=str
   if(n===6)for(let f=f0+1;f<=f1;f++){const m=mod(f);if([3,5,7,9].includes(m))b+=`<circle cx="${x0+(f-f0-.5)*cw}" cy="${y0+H/2}" r="${rh*.13}" fill="${th.inlay}"/>`;if(m===0)for(const k of[1.5,3.5])b+=`<circle cx="${x0+(f-f0-.5)*cw}" cy="${y0+k*rh}" r="${rh*.13}" fill="${th.inlay}"/>`}
   strings.forEach((s,i)=>b+=`<line x1="${x0-(f0===0?cw*.0:0)}" x2="${x0+(f1-f0)*cw}" y1="${y0+i*rh}" y2="${y0+i*rh}" stroke="${th.string}" stroke-width="${r1(rh*(.018+.008*s))}"/>`);
   return b}
-/* HERO: the fourths pass in Bb; every step relights the neck, and every colour is read against the key's root, Bb: the chords
- * pass, the map stands still (Daniel, 2026-12-17). Only which four notes are lit may differ from step to step — asserted. */
-function heroPass(key="Bb",setIndex=2){const p=tetradPass({key,cycle:"fourths",setIndex}),fld=field({key,scale:"major"}),tonic=parseChord(key).root.pc;
-  ok(fld.refNote.pc===tonic,"ref is the key's root");const map=ns=>ns.map(n=>[n.string,n.fret,n.f,n.l].join(":")).join();let still=null;
-  return p.steps.map(st=>{
-    const lit=st.voicing.notes.map((n,i)=>{ok(OPEN_MIDI[n.string]+n.fret===n.midi,"fret→pitch");ok(st.chord.pcs.includes(mod(n.midi)),"chord tone");return n.string+":"+n.fret});
-    ok(new Set(st.voicing.notes.map(n=>mod(n.midi))).size===4,"all four tones");
-    const notes=[1,2,3,4,5,6].flatMap(s=>notesOn(s,fld,15)).map(n=>({...n,...read(fld,n),on:lit.includes(n.string+":"+n.fret)}));
-    ok(notes.filter(n=>n.on).length===4,"four lit");notes.forEach(n=>ok(n.l===({0:"R",2:"2",4:"3",5:"4",7:"5",9:"6",11:"7"})[mod(n.midi-tonic)],"label is the degree of the key"));
-    ok(map(notes)===(still??=map(notes)),"the map stands still"); return {sym:st.symbol.replace("m7b5","m7b5").replace(/^([A-G])b/,"$1b"),rom:st.roman,notes}})}
+/* HERO: Multetudes' own opening étude — Bb major, tetrads, cycling 4ths, strings 4-3-2-1, the window framed from the 5th near fret 3 —
+ * placed by the modules the app's neck uses. Its three rules (Daniel, 2026-12-17): COLOUR is function against the key, so the map stands
+ * still; the NUMBER on a lit note is its role in the chord passing (R 3 5 7); and every chord stays inside ONE window. */
+function heroPass({key="Bb",strings=[4,3,2,1],startDeg=4,nearFret=3}={}){
+  const fld=field({key,scale:"major"}),tonic=parseChord(key).root.pc;ok(fld.refNote.pc===tonic,"ref is the key's root");
+  const pos=positionOf({field:fld,anchorString:Math.max(...strings),startDegree:startDeg,nearFret,strings}),reg=regionOf(pos,strings),pool=materialIn(pos,strings,fld);
+  ok(pos.covered,"the window holds the whole key");
+  const prog=progressionOf({source:"cycle",cycle:"fourths"},key),map=ns=>ns.map(n=>[n.string,n.fret,n.f,n.l].join(":")).join();let still=null;
+  return prog.bars.map((_,i)=>{const deg=prog.chords[i].degree,cur=chordAt(prog,i,fld,"tetrad"),t=tetradOnDegree(key,"major",deg);ok(cur.rootPc===t.chord.root.pc,"one root");
+    const r=oneOfEach(cur.tones,pool,{n:UNCAPPED,centre:pos.centre});ok(r.notes&&!r.missing?.length&&r.notes.length===4,"four tones placed");
+    const lit=new Map(r.notes.map(n=>{ok(OPEN_MIDI[n.string]+n.fret===n.midi,"fret→pitch");
+      ok(strings.includes(n.string)&&n.fret>=reg.fLo&&n.fret<=reg.fHi,"inside the window");
+      ok(t.chord.pcs.includes(mod(n.midi)),"chord tone");
+      const iv=mod(n.midi-t.chord.root.pc);ok(({R:[0],3:[3,4],5:[6,7],7:[10,11]})[n.role].includes(iv),"the role is the chord's");return [n.string+":"+n.fret,n.role]}));
+    ok(new Set(r.notes.map(n=>mod(n.midi))).size===4,"all four tones");ok(new Set(r.notes.map(n=>n.string)).size===4,"a note a string");
+    const notes=[1,2,3,4,5,6].flatMap(s=>notesOn(s,fld,15)).map(n=>({...n,...read(fld,n)})).map(n=>({...n,on:lit.has(n.string+":"+n.fret),role:lit.get(n.string+":"+n.fret)}));
+    ok(notes.filter(n=>n.on).length===4,"four lit");notes.forEach(n=>ok(n.l===({0:"R",2:"2",4:"3",5:"4",7:"5",9:"6",11:"7"})[mod(n.midi-tonic)],"colour is the degree of the key"));
+    ok(map(notes)===(still??=map(notes)),"the map stands still");return {sym:t.symbol,rom:romanOf(t),notes,win:reg}})}
 function neckStep(th,step,{cw=100,rh=58,r=.36,R=.47,faint=.26,f1=15,f0=0}={}){const x0=f0?cw*.12:cw*.75,y0=rh*.75,W=x0+(f1-f0)*cw+cw*.12,H=rh*6.5;
   const pos=n=>[n.fret===0?x0-cw*.36:x0+(n.fret-f0-.5)*cw,y0+(n.string-1)*rh];
   // a faint dot is see-through, so the strings stop at its edge: no line runs through a degree (Daniel, 2026-12-17)
   const holes=step.notes.filter(n=>!n.on&&n.fret>0&&n.fret<=f1&&(!f0||n.fret>f0)).map(n=>{const[x,y]=pos(n);return `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(rh*r)}"/>`}).join("");
   let b=`<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${r1(W)}" height="${r1(H)}"><rect width="${r1(W)}" height="${r1(H)}" fill="#fff"/>${holes}</mask><g mask="url(#m)">${grid(th,{f0,f1,cw,rh,x0,y0})}</g>`;
+  {const w=step.win,x=x0+(w.fLo-f0-1)*cw,y=y0+(w.strHi-1)*rh-rh*.5;   // the window, dashed, as the app draws it: one position, every chord inside it
+    b+=`<rect x="${r1(x)}" y="${r1(y)}" width="${r1((w.fHi-w.fLo+1)*cw)}" height="${r1((w.strLo-w.strHi+1)*rh)}" rx="${r1(rh*.28)}" fill="none" stroke="${th.loop}" stroke-width="2.5" stroke-dasharray="9 6.6"/>`}
   for(const n of step.notes.filter(n=>!n.on&&n.fret<=f1&&(!f0||n.fret>f0))){const[x,y]=pos(n);b+=dot(x,y,rh*r,n.f,n.l,th,{op:faint})}
-  for(const n of step.notes.filter(n=>n.on)){const[x,y]=pos(n);b+=dot(x,y,rh*R,n.f,n.l,th)}
+  for(const n of step.notes.filter(n=>n.on)){const[x,y]=pos(n);b+=dot(x,y,rh*R,n.f,n.role,th)}
   ok(step.notes.filter(n=>n.on).every(n=>n.fret<=f1&&(!f0||n.fret>f0)),"the window holds the chord");return svg(W,H,b)}
 /* TRIADS: every closed inversion of one triad on the top three strings */
 function triads(th,sym="D",{f1=15,rh=90,cw=84,r=27}={}){const ch=parseChord(sym),set=[3,2,1];
@@ -143,4 +156,4 @@ if (process.argv.includes("--check")) {
 fs.mkdirSync(path.join(ART, "paper"), { recursive: true });
 for (const f of stale) fs.writeFileSync(f, want[f]);
 console.log(`site art: ${asserted} musical assertions; wrote ${stale.map(rel).join(", ") || "nothing; all current"}`);
-for (const s of pass) console.log(`  ${s.sym.padEnd(7)} ${s.rom.padEnd(7)} ` + s.notes.filter((n) => n.on).map((n) => `${n.l} string ${n.string} fret ${n.fret}`).join(" · "));
+for (const s of pass) console.log(`  ${s.sym.padEnd(7)} ${s.rom.padEnd(7)} ` + s.notes.filter((n) => n.on).map((n) => `${n.role} (${n.l} of the key) string ${n.string} fret ${n.fret}`).join(" · "));

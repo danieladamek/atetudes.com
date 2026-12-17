@@ -185,7 +185,7 @@ code { font: .9em ui-monospace, Menlo, monospace; background: var(--panel-up); p
   .site-search span, .site-search kbd { display: none; }
   .hero { padding-top: calc(var(--head) + 18px); }
   .hero h1 { font-size: 8.1vw; line-height: 1; }
-  .neck { width: 800px; margin: 22px 0 0 -170px; }   /* the frets every chord of the pass sits on */
+  .neck { width: 800px; margin: 22px 0 0 -72px; }   /* the window, frets 3 to 7, centred */
   .chords { display: flex; overflow-x: auto; gap: 10px; padding-top: 16px; padding-bottom: 30px; }
   .chords button { flex: 0 0 92px; }
   .intro { grid-template-columns: minmax(0, 1fr); padding-top: 44px; } .intro .lead, .intro .tagline { font-size: 17px; }
