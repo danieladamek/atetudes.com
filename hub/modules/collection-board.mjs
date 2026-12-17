@@ -32,6 +32,7 @@ import { walk, setsFor, familiesFor, WALK_FAMILIES, NFRETS } from "../../engine/
 import { pcOfKey } from "../../engine/shared-config.mjs";
 import { CONFIG_CHANGED, CLOCK, CLOCK_STATE, BEAT, NOTE, MIXER, listen, announce, announceAfter } from "../bus.mjs";
 import { FAM_COLOR, FAM_TEXT } from "../palette.mjs";
+import { fieldDimmer } from "../field-dimmer.mjs";
 
 const SVGNS = "http://www.w3.org/2000/svg";
 const NECK = { X0: 34, FW: 44, Y0: 18, SG: 22, R: 11, r: 4.5 };   // the neck's geometry: nut x, fret width, top string y, string gap, dot radii
@@ -100,6 +101,7 @@ export const collectionBoard = {
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId, view = d.defaultView;
+    fieldDimmer(ctx.doc);
     /* PRIVATE STATE. The configuration this board announces, and the walk's position. */
     let cfg = { key: "C", collection: "sixth-dim-major", k: 2, family: "drop2", strings: [4, 3, 2, 1] };
     let w = null, pos = 0, dir = 1;
@@ -197,10 +199,11 @@ export const collectionBoard = {
       // the collection on the set's strings — small, unlabelled, in their degree colour (the field the chord sits in)
       const opens = Object.fromEntries(w.set.strings.map((s, i) => [s, w.set.opens[i]]));
       const pcs = new Map(c.notes.map((n) => [n.pc, n]));
+      const faint = el("g", { "data-nct": "", style: "opacity:var(--nct,1);transition:opacity .15s" }, svg);   // the faint notes' dimmer (hub/field-dimmer.mjs)
       for (const s of w.set.strings)
         for (let f = 0; f <= NFRETS; f++) {
           const n = pcs.get((opens[s] + f) % 12);
-          if (n) el("circle", { cx: fx(f), cy: sy(s), r: NECK.r, fill: FAM_COLOR[n.fam], "fill-opacity": "0.35", class: "cxField" }, svg);
+          if (n) el("circle", { cx: fx(f), cy: sy(s), r: NECK.r, fill: FAM_COLOR[n.fam], "fill-opacity": "0.35", class: "cxField" }, faint);
         }
       // the chord: full circles, the degree name inside
       for (const n of p.notes) {

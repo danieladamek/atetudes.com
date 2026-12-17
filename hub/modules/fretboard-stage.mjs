@@ -26,6 +26,7 @@ import { scaleNotes, alteredDegree } from "../../engine/chord.mjs";
 import { keysOf } from "../../engine/voice-identity.mjs";
 import { parseFigure, figureEvents, toneIndexOf, playbackWord } from "../../engine/figure.mjs";
 import { CONFIG_CHANGED, STEP_CHANGED, CLOCK_STATE, ATTACK, NOTE, listen, announce } from "../bus.mjs";
+import { fieldDimmer } from "../field-dimmer.mjs";
 // the degree palette, stated once (260918, item 2a — was a hand-copied literal here)
 import { FAM_COLOR, FAM_TEXT, FAM } from "../palette.mjs";
 import { DEFAULT_BPM } from "../tempo.mjs";
@@ -103,6 +104,7 @@ export const fretboardStage = {
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId;
+    fieldDimmer(ctx.doc);
     const lock = ctx.door.lock || {};
     // the lock's families is the door's DEFAULT; Shape & Motion announces the
     // one actually chosen and that wins when present
@@ -160,13 +162,15 @@ export const fretboardStage = {
         const t = el("text", { x: FX0 + NFRETS * FW + 8, y: fy(s2) + 4, "font-size": "11", fill: "#73737A" }, svg);
         t.textContent = s2;
       }
-      /* the whole scale, ghosted at 0.28 — the study's density comes from this */
+      /* the whole scale, ghosted at 0.28 — the study's density comes from this; one group, so the faint notes' dimmer
+       * (hub/field-dimmer.mjs) turns them down together and never the chord's own */
+      const faint = el("g", { "data-nct": "", style: "opacity:var(--nct,1);transition:opacity .15s" }, svg);
       for (let s2 = 1; s2 <= 6; s2++)
         for (let f = 0; f <= NFRETS; f++) {
           const pc = (pass.opens[s2] + f) % 12, di = keyPcs.indexOf(pc);
           if (di < 0) continue;
           const fam = ["R", "2", "3", "4", "5", "6", "7"][di];
-          const g = el("g", { opacity: 0.28, "data-midi": pass.opens[s2] + f, cursor: "pointer" }, svg);
+          const g = el("g", { opacity: 0.28, "data-midi": pass.opens[s2] + f, cursor: "pointer" }, faint);
           el("circle", { cx: fx(f), cy: fy(s2), r: 10.5, fill: FAM_COLOR[fam] }, g);
           const t = el("text", { x: fx(f), y: fy(s2) + 3.4, "text-anchor": "middle", "font-size": "9.5",
             fill: FAM_TEXT[fam], class: "dot-label" }, g);

@@ -7299,12 +7299,13 @@ function renderFret(){
     el("rect",{x:xLo,y:yLo,width:xHi-xLo,height:yHi-yLo,rx:12,fill:"none",
       stroke:"#73737A","stroke-width":1.6,"stroke-dasharray":"6 4"},svg);
   }
+  const faint=el("g",{"data-nct":"",style:"opacity:var(--nct,1);transition:opacity .15s"},svg);   // the faint notes' dimmer reads this group
   for(let s2=1;s2<=6;s2++){
     for(let f=0;f<=NFRETS;f++){
       const pc=(OPEN[s2]+f)%12, di=keyPcs.indexOf(pc);
       if(di<0)continue;
       const fam=["R","2","3","4","5","6","7"][di];
-      const g=el("g",{cursor:"pointer",opacity:0.28},svg);
+      const g=el("g",{cursor:"pointer",opacity:0.28},faint);
       el("circle",{cx:fx(f),cy:fy(s2),r:10.5,fill:FAM_COLOR[fam]},g);
       const t=el("text",{x:fx(f),y:fy(s2)+3.4,"text-anchor":"middle","font-size":"9.5",
         fill:FAM_TEXT[fam],class:"dot-label"},g);
@@ -8591,6 +8592,62 @@ function wireThemeToggle(doc, btn) {
   show();
 }
 wireThemeToggle(document, document.getElementById("themeBtn"));
+/* FIELD DIMMER — hub/field-dimmer.mjs's fieldDimmer, verbatim: tools/field_dimmer.py writes it, never by hand */
+function fieldDimmer(doc) {
+  const win = doc.defaultView, root = doc.documentElement, KEY = "atetudes-field";
+  const head = doc.querySelector("header");
+  const clamp = (v) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 100; };
+  let level = 100, last = 100;
+  try { const q = new URLSearchParams(win.location.search).get("field"); level = clamp(q != null ? q : (win.localStorage.getItem(KEY) ?? 100)); } catch (e) { /* no storage: as drawn */ }
+  const paint = () => { root.style.setProperty("--nct", String(level / 100)); };
+  paint();
+  if (!head || doc.getElementById("fieldDim")) return;
+
+  const box = doc.createElement("span");
+  box.id = "fieldDim"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "Faint notes");
+  box.title = "Faint notes: the key's other notes, under the chord's own";
+  box.style.cssText = "float:right;display:flex;align-items:center;gap:4px;height:34px;box-sizing:border-box;padding:0 10px 0 2px;margin:2px 0 0 12px;" +
+    "border:1px solid var(--line,#CCCCCE);border-radius:17px;background:var(--card,#fff);color:var(--ink,#212126)";
+  const btn = doc.createElement("button");
+  btn.type = "button"; btn.id = "fieldDimBtn";
+  btn.style.cssText = "display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:15px;background:none;color:inherit;cursor:pointer";
+  btn.innerHTML = '<svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="10" r="3"/>' +
+    '<circle class="fdFaint" cx="11" cy="10" r="2.5" opacity=".5"/><circle class="fdFaint" cx="16.5" cy="10" r="2" opacity=".25"/></svg>';
+  const range = doc.createElement("input");
+  range.type = "range"; range.id = "fieldDimRange"; range.min = "0"; range.max = "100"; range.step = "5";
+  range.setAttribute("aria-label", "Faint notes, brightness");
+  range.style.cssText = "width:64px;margin:0;accent-color:var(--gray,#73737A);cursor:pointer";
+  box.append(btn, range);
+
+  const show = () => {
+    range.value = String(level);
+    range.setAttribute("aria-valuetext", level === 0 ? "off" : `${level}%`);
+    btn.setAttribute("aria-pressed", String(level === 0));
+    btn.setAttribute("aria-label", level === 0 ? "Show the faint notes" : "Hide the faint notes");
+    btn.title = btn.getAttribute("aria-label");
+    for (const c of btn.querySelectorAll(".fdFaint")) c.style.opacity = level === 0 ? "0" : "";
+  };
+  const set = (v, keep) => {
+    level = clamp(v); if (level > 0) last = level;
+    paint(); show();
+    if (keep) try { win.localStorage.setItem(KEY, String(level)); } catch (e) { /* storage refused: it holds for this visit */ }
+  };
+  btn.addEventListener("click", () => set(level === 0 ? last : 0, true));
+  range.addEventListener("input", () => set(range.value, true));
+  win.addEventListener("storage", (e) => { if (e.key === KEY) set(e.newValue ?? 100, false); });
+  if (level > 0) last = level;
+  show();
+
+  /* beside the theme and Focus buttons, before the Focus note (which clears the floats): placed now, and again once the
+   * page has finished mounting, because the Focus button may arrive after this board */
+  const place = () => {
+    const after = doc.getElementById("focusBtn") || doc.getElementById("themeBtn");
+    if (after && after.parentNode === head) after.after(box); else if (box.parentNode !== head) head.insertBefore(box, head.firstChild);
+  };
+  place(); win.setTimeout(place, 0);
+}
+/* /FIELD DIMMER */
+fieldDimmer(document);
 /* FOCUS SEAM — hub/focus-seam.mjs's focusSeam, verbatim: tools/focus_seam.py writes it, never by hand */
 function focusSeam(host) {
   const d = host.doc, win = d.defaultView, root = d.documentElement;

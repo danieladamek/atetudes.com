@@ -4,6 +4,7 @@ One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
 
+- 2026-12-17 — A dimmer for the faint notes: Multetudes, Tetradetudes, Triadetudes and the player embed have a small control in the header (a fading dot and a slider) that turns the key's other notes down, to nothing, under the chord's own. Opacity only; remembered like the theme, `?field=0` for embeds (Daniel).
 - 2026-12-17 — Multetudes v1.1.26: the Focus journal’s Markdown note plays in Obsidian. Each Multetudes étude comes with its live player and a link, études from the other apps with a link, and the settings are folded underneath. With no internet the note still saves, with the player at its full height. The Focus journal button is now in the same place in every app: the end of the Notepad’s row of buttons (Tetradetudes v0.6.27, Triadetudes v0.9.11, Metronome v1.5.5).
 - 2026-12-17 — Multetudes v1.1.25: starting a new Focus journal no longer loses the one already started. It asks first, with a button that saves the old one as a web page; Undo brings it back; and two tabs no longer write over each other’s journal. A card you add lands after the section you are writing in, even if the page has scrolled.
 - 2026-12-17 — The home page's chord row: the highlight box stays inside its own cell instead of covering the next chord's name; on the neck, the strings no longer run through the faint degrees.

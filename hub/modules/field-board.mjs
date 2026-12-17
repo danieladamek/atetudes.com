@@ -53,6 +53,7 @@ import { STRING_SETS } from "../../engine/tetrad-sequence.mjs";
 import { NOTE_VOICE_NAMES } from "../../engine/voices.mjs";
 import { SPLITS } from "../../engine/drill.mjs";
 import { CONFIG_CHANGED, STEP_CHANGED, NOTE, MIXER, CLOCK, CLOCK_STATE, BEAT, listen, announce } from "../bus.mjs";
+import { fieldDimmer } from "../field-dimmer.mjs";
 import { mountMini } from "../mini.mjs";
 import { clockMarkup, mountClock } from "../clock.mjs";
 import { legendHTML } from "../legend.mjs";
@@ -370,6 +371,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId;
+    fieldDimmer(ctx.doc);
     let cfg = { key: "Bb", scale: "major", ref: 0, gamut: null,   // the gamut: degrees 1..7 or null, the whole field (night 48)
       /* the boot state is v0.9's (register 11): the B♭ tetrad block on
        * 4-3-2-1. The WINDOW moved 260904: the 5th (F) at the third
@@ -539,13 +541,14 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
       /* the field, subdued — and honesty for a skip: an excluded string's
        * dots dim further inside the frame */
       const inRun = new Set(run.strings);
+      const faint = el("g", { "data-nct": "", style: "opacity:var(--nct,1);transition:opacity .15s" }, svg);   // the faint notes' dimmer reads this group (hub/field-dimmer.mjs)
       for (const dot of dots) {
         const fam = FAM[dot.deg];
         const excludedInFrame = !inRun.has(dot.string)
           && dot.string >= region.strHi && dot.string <= region.strLo
           && dot.fret >= windowLo(pos) && dot.fret <= pos.fHi;   // the drawn window, reach included (261010)
         const g = el("g", { class: "fd-dot", opacity: excludedInFrame ? 0.1 : 0.28,
-          "data-midi": dot.midi, "data-str": dot.string, "data-fret": dot.fret }, svg);
+          "data-midi": dot.midi, "data-str": dot.string, "data-fret": dot.fret }, faint);
         el("circle", { cx: fx(dot.fret), cy: fy(dot.string), r: 10.5, fill: FAM_COLOR[fam] }, g);
         const t = el("text", { x: fx(dot.fret), y: fy(dot.string) + 3.4, "text-anchor": "middle",
           "font-size": "9.5", fill: FAM_TEXT[fam], class: "fd-lab" }, g);
