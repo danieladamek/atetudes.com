@@ -5871,12 +5871,74 @@ console.log(JSON.stringify(out));
         at2 = on_at(); click("#tchPUse")
         got = placed(at2 + 1, 3)
         check(STP and got == STP["shells"] and all(len(x) == 3 for x in got), f"{tag} shells: three notes each, the engine's chain on 6-4-3 / 5-4-3: {got}")
+        # ---- step 5: stand-ins (§5), a layer over a chord; the catalog, search behind and every count from the engine ----
+        _sts = subprocess.run(["node", "--input-type=module", "-e",
+            "const G = await import('./engine/grips.mjs'); const L = await import('./engine/chart-link.mjs'); const K = await import('./engine/key-finder.mjs');"
+            " const ch = G.placeChain(['Gm7', 'C7', 'Fmaj7'], { sets: [[4, 3, 2, 1]], kind: 'grip' }), from = ch[1].notes;"
+            " const real = (x) => { const ends = x.chords[x.chords.length - 1] === 'C7', syms = ends ? x.chords.slice(0, -1) : x.chords; let f = from, cost = 0;"
+            "   for (const s of ends ? [...syms].reverse() : syms) { const v = G.voiceLead(f, s); cost += v.cost; f = v.notes; }"
+            "   const into = G.voiceLead(ends ? from : f, 'Fmaj7').cost; return { family: x.family, chords: x.chords, moved: cost + into, shared: x.shared }; };"
+            " const keep = (xs) => xs.flatMap((x) => { try { return [real(x)]; } catch (e) { return []; } });"
+            " const chains = keep(L.searchBehind('C7', 2)), same = new Set(chains.map((x) => x.chords.join(' ')));"
+            " const F = K.keysHolding('C7').find((k) => k.tonic === 'F' && k.scale === 'major');"
+            " const cat = keep(L.substitutionsFor('C7', { key: F, next: 'Fmaj7', prev: 'Gm7' })).filter((x) => !same.has(x.chords.join(' ')));"
+            " console.log(JSON.stringify({ cat, chains, deep3: L.searchBehind('C7', 3)[0].chords }))"],
+            capture_output=True, text=True, cwd=REPO)
+        STS = json.loads(_sts.stdout) if _sts.returncode == 0 else {}
+        check(bool(STS), f"{tag} the engine's stand-in expectations could not be read: {_sts.stderr[-300:]}")
+        click("#tchPresetBtn"); preset("ii-V-I", "F", "sevenths", "led")
+        at3 = on_at(); click("#tchPUse")
+        page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({at3 + 3})').click()")   # C7, between Gm7 and Fmaj7
+        rows = lambda box: page.eval_on_selector_all(f"#{box} > div > button:first-child", "bs => bs.map(b => [b.querySelector('i').textContent, b.querySelector('b').textContent, b.querySelector('small').textContent])")
+        want_row = lambda x, n: (x["family"], " ".join(gl(c) for c in x["chords"]) + "  \u2192  Fmaj7",
+                                 f"{n(x)} \u00b7 {x['moved']} half step{'' if x['moved'] == 1 else 's'} moved through to Fmaj7")
+        got_cat = [(r[0], r[1], " \u00b7 ".join(r[2].split(" \u00b7 ")[-2:])) for r in rows("tchSubList")]
+        check(STS and got_cat == [want_row(x, lambda y: f"{y['shared']} shared") for x in STS["cat"]],
+              f"{tag} C7 \u2192 Fmaj7: the catalog's families, their shared tones and half steps, the engine's: {got_cat}")
+        check(STS and "Its ii, in front" not in [r[0] for r in got_cat] and "Tritone substitution" in [r[0] for r in got_cat],
+              f"{tag} the ii already in front (Gm7) is not offered again; the tritone substitution is")
+        got_ch = [(r[0], r[1], " \u00b7 ".join(r[2].split(" \u00b7 ")[-2:])) for r in rows("tchBehindList")]
+        check(STS and got_ch == [want_row(x, lambda y: f"{len(y['chords']) - 1} in front") for x in STS["chains"]], f"{tag} search behind, two deep: {got_ch}")
+        click('#tchBehind button[data-behind="3"]')
+        d3 = page.eval_on_selector_all("#tchBehindList > div > button:first-child b", "bs => bs.map(b => b.textContent)")
+        check(STS and d3 and d3[0] == " ".join(gl(c) for c in STS["deep3"]) + "  \u2192  Fmaj7", f"{tag} three deep: {d3[:1]}")
+        click('#tchBehind button[data-behind="2"]')
+        # the tritone substitution, taken: the card and the chart view play it, the chord stays underneath
+        n_before = len(page.eval_on_selector_all("#tchCards button", "bs => bs"))
+        page.evaluate("() => [...document.querySelectorAll('#tchSubList > div > button:first-child')].find(b => b.querySelector('i').textContent === 'Tritone substitution').click()")
+        card = page.eval_on_selector_all(f"#tchCards button:nth-child({at3 + 3})", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))")[0]
+        check(card.startswith("G\u266d7 Tritone substitution for C7") and len(page.eval_on_selector_all("#tchCards button", "bs => bs")) == n_before,
+              f"{tag} the card plays G\u266d7 and names the chord it stands in for; no chord is added: {card!r}")
+        check(page.text_content("#tchName") == "C7/E" and "The chart plays the stand-in, G\u266d7" in page.text_content("#tchSays"),
+              f"{tag} the neck keeps the original: {page.text_content('#tchName')!r}")
+        click('#tchSubOn button[data-subon="false"]')
+        card_o = page.eval_on_selector_all(f"#tchCards button:nth-child({at3 + 3})", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))")[0]
+        check(card_o.startswith("C7/E  V7") and "stand-in set aside: Tritone substitution" in card_o, f"{tag} the original, chosen again, plays: {card_o!r}")
+        click('#tchSubOn button[data-subon="true"]')
+        click('#tchView button[data-view="chart"]')
+        sheet = page.eval_on_selector_all("#tchSheet > button > i", "is => is.map(i => i.textContent)")
+        check(f"{at3 + 3}a \u00b7 Tritone substitution for C7" in sheet, f"{tag} the chart view draws the stand-in in the chord's place: {sheet[-5:]}")
+        click('#tchView button[data-view="neck"]')
+        # the file keeps the layer by name; a family that no longer follows is dropped, by name
+        with page.expect_download() as _dl5:
+            click("#tchSave")
+        saved5 = Path(_dl5.value.path()).read_text()
+        check('sub: {family: "Tritone substitution", on: true}' in saved5, f"{tag} Save writes the layer as its family: {re.findall(r'sub: [^}]*}', saved5)}")
+        cards5 = page.eval_on_selector_all("#tchCards button", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))")
+        tmp5 = BUILD / "_tch_sub.atchart.md"
+        tmp5.write_text(saved5); page.set_input_files("#tchFileIn", str(tmp5)); page.wait_for_timeout(300)
+        check(page.eval_on_selector_all("#tchCards button", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))") == cards5, f"{tag} Open restores the layer")
+        tmp5.write_text(saved5.replace('sub: {family: "Tritone substitution"', 'sub: {family: "Its ii, in front"', 1)); page.set_input_files("#tchFileIn", str(tmp5)); page.wait_for_timeout(300); tmp5.unlink()
+        check(f"chord {at3 + 3}'s stand-in (Its ii, in front does not follow from it)" in page.text_content("#tchSays"),
+              f"{tag} a stand-in that no longer derives is dropped and named: {page.text_content('#tchSays')[-160:]!r}")
         # back to the full state for the orphan sweep: the whole chart, its chart view and library drawn, the neck shown
         tmp.write_text(saved); page.set_input_files("#tchFileIn", str(tmp)); page.wait_for_timeout(300); tmp.unlink()
         click('#tchView button[data-view="chart"]'); click('#tchView button[data-view="neck"]')
         check(page.text_content("#tchFlag") == "" and page.get_attribute('#tchNeck [data-str="1"][data-fret="5"]', "data-tap") == "remove",
               f"{tag} the board is in its last state going into the orphan sweep")
         click("#tchPresetBtn")   # the preset panel open for the sweep (its pressed and expanded states drawn)
+        page.evaluate("() => document.querySelector('#tchSubList > div > button:first-child').click()")   # a stand-in taken, for the sweep: its card line and pressed row
+        check(page.eval_on_selector_all('#tchCards button[data-sub="true"]', "bs => bs.length") == 1, f"{tag} the first chord carries a stand-in going into the sweep")
 
     # ---------------- 4. no orphan selector ---------------------------------
     # AFTER HOURS (2026-12-17): html[data-theme="light"] is the reader's choice of theme, not content — the sweep runs in

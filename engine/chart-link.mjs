@@ -23,7 +23,11 @@
  *   dominant seventh: tritone · its ii in front · back-cycling (two fifths behind) · diminished (the rootless 7♭9) ·
  *                     backdoor (only when it resolves to a major chord a fifth below)
  *   any chord in a major key: parallel (the same degree in the parallel natural minor) · and, for a chord that is not a
- *                     dominant seventh, the diatonic chords that share three of its four tones (tonic and predominant)
+ *                     dominant seventh, the diatonic chords that share all but one of its tones (tonic and predominant);
+ *                     a triad's stand-ins are triads, a seventh's sevenths
+ *   search behind:     the chains that land on any chord, 1–4 deep: dominants behind, ii–Vs behind (searchBehind)
+ *   and each stand-in's key, by named rule (standInKey): the original's key, its parallel minor, its harmonic minor,
+ *   the key it is the V7 of
  *
  * Pure: no DOM, no audio, no state. Load-time assertions at the foot (golden rule 1).
  */
@@ -134,19 +138,77 @@ export function substitutionsFor(chord, { key = null, next = null, prev = null }
   }
   if (key && key.kind === "seven" && key.scale === "major") {   // (a dominant's three-tone neighbours are its own families above)
     const d = key.degree, nat = minorsOn(key.tonic).natural;
-    const stack = [0, 2, 4, 6].map((k) => nat[(d + k) % 7]);
+    const n = new Set(ch.pcs.map(mod12)).size, steps = n === 3 ? [0, 2, 4] : [0, 2, 4, 6];   // a triad stands in for a triad
+    const stack = steps.map((k) => nat[(d + k) % 7]);
     const name = nameStack(stack[0].name, stack.map((n) => n.pc));
     if (name && !holds(key.pcs, parseChord(name)))
       add("Parallel (modal interchange)", [name], `degree ${d + 1} of ${key.tonic} minor in place of degree ${d + 1} of ${key.tonic} major`);
     const maj = scaleNotes(key.tonic, "major");
-    for (let k = 0; k < 7 && !isDom7(ch); k++) {
+    const words = { 2: "two", 3: "three" };
+    for (let k = 0; k < 7 && !isDom7(ch) && n <= 4; k++) {
       if (k === d) continue;
-      const st = [0, 2, 4, 6].map((j) => maj[(k + j) % 7]), sym = nameStack(st[0].name, st.map((n) => n.pc));
-      if (sym && shared(sym, ch) >= 3) add("Shares three tones", [sym], `diatonic in ${key.keyName}, three of its four tones are ${ch.symbol}'s`);
+      const st = steps.map((j) => maj[(k + j) % 7]), sym = nameStack(st[0].name, st.map((x) => x.pc));
+      if (sym && shared(sym, ch) >= n - 1)
+        add(`Shares ${words[n - 1]} tones`, [sym], `diatonic in ${key.keyName}, ${words[n - 1]} of its ${n === 3 ? "three" : "four"} tones are ${ch.symbol}'s`);
     }
   }
   for (const c of out) for (const s of c.chords) parseChord(s);           // every stand-in parses
   return out;
+}
+
+/**
+ * searchBehind(target, depth) → [{ family, depth, chords, why }]
+ * Search behind (plan §5): the chains that land on a target chord, run backwards from it, `depth` chords or pairs deep.
+ *   Dominants behind   each chord is the V7 of the next, a fifth above it: depth 2 into Fmaj7 is G7 C7 Fmaj7
+ *   ii–Vs behind       each pair is the ii and V7 of the next pair's ii (or of the target): depth 2 into Fmaj7 is
+ *                      Am7 D7 Gm7 C7 Fmaj7
+ * Every root is spelled on the letter of its role (a fifth above: the 5th's letter) and parsed, never typed. The target
+ * ends every chain: the chain is the target with its approach in front of it.
+ */
+export function searchBehind(target, depth = 2) {
+  const T = parsed(target);
+  if (!Number.isInteger(depth) || depth < 1 || depth > 4) throw new Error(`chart-link: search behind runs 1 to 4 deep, not ${depth}`);
+  const doms = [T.symbol];
+  for (let k = 0; k < depth; k++) doms.unshift(on(parsed(doms[0]).root.name, 7, 5, "7"));
+  const pairs = [T.symbol];
+  for (let k = 0; k < depth; k++) {
+    const t = parsed(pairs[0]).root.name, ii = on(t, 2, 9, "m7"), V = on(t, 7, 5, "7");   // the ii a step above the chord it leads to, the V a fifth above
+    pairs.unshift(ii, V);
+  }
+  return [
+    { family: "Dominants behind", depth, chords: doms, why: `each chord is the V7 of the next: ${doms.join(" → ")}` },
+    { family: "ii–Vs behind", depth, chords: pairs, why: `each pair is the ii–V of the chord after it: ${pairs.join(" → ")}` },
+  ];
+}
+
+/**
+ * standInKey(symbol, key) → a keysHolding() entry, or null
+ * The key a stand-in is read in, by the first rule that holds it:
+ *   1. the key of the chord it stands in for
+ *   2. that key's parallel minor (a major key only; read as its relative major, since the natural minor is that scale)
+ *   3. the harmonic minor on that key's tonic (where the diminished seventh lives: E°7 in F harmonic minor)
+ *   4. for a dominant seventh, the major key it is the V7 of (G♭7 in C♭ major, D7 in G major)
+ *   5. the first key that holds it
+ */
+export function standInKey(symbol, key = null) {
+  const ch = parsed(symbol), ks = keysHolding(ch);
+  if (!ks.length) return null;
+  const pcsKey = (k) => [...k.pcs].sort((a, b) => a - b).join();
+  if (key) {
+    const same = ks.find((k) => sameKey(k, key));
+    if (same) return same;
+    if (key.kind === "seven" && key.scale === "major") {
+      const nat = minorsOn(key.tonic).natural.map((x) => x.pc).sort((a, b) => a - b).join();
+      const par = ks.find((k) => k.scale === "major" && pcsKey(k) === nat);
+      if (par) return par;
+    }
+    if (key.kind === "seven") {
+      const hm = ks.find((k) => k.scale === "harm" && pcOf(k.tonic) === pcOf(key.tonic));
+      if (hm) return hm;
+    }
+  }
+  if (isDom7(ch)) { const v = ks.find((k) => k.scale === "major" && pcOf(k.tonic) === mod12(ch.root.pc + 5)); if (v) return v; }
+  return ks[0];
 }
 
 /* ---------------- the next chord: the key's own chords, and the chords its minor lends ---------------- */
@@ -280,6 +342,18 @@ export function resolvePreset(formId, tonic, chords = "sevenths") {
   if (fam("Diminished").chords.join() !== "Edim7" || fam("Diminished").shared !== 3) fail("C7's diminished stand-in is E°7, three shared");
   if (fam("Backdoor").chords.join(" ") !== "Bbm7 Eb7") fail("the backdoor into F is B♭m7 E♭7");
   if (fam("Parallel (modal interchange)").chords.join() !== "Cm7") fail("V7 in F, from F minor, is Cm7");
+  // search behind (plan §5): G7 C7 into Fmaj7, and Am7 D7 Gm7 C7
+  const sb = searchBehind("Fmaj7", 2);
+  if (sb[0].chords.join(" ") !== "G7 C7 Fmaj7" || sb[1].chords.join(" ") !== "Am7 D7 Gm7 C7 Fmaj7") fail(`search behind Fmaj7: ${sb.map((x) => x.chords.join(" ")).join(" / ")}`);
+  if (searchBehind("Bbmaj7", 1)[0].chords.join(" ") !== "F7 Bbmaj7") fail("one dominant behind B♭ is F7");
+  // the stand-ins' keys: the chord's own, its parallel minor, the harmonic minor, the key it is V7 of
+  const kF = K("C7", "F"), sk = (s) => standInKey(s, kF).keyName;
+  if (sk("Gm7") !== "F major" || sk("Bbm7") !== "Ab major" || sk("Cm7") !== "Ab major" || sk("Edim7") !== "F harmonic minor" || sk("D7") !== "G major")
+    fail(`stand-in keys from C7 in F: ${["Gm7", "Bbm7", "Cm7", "Edim7", "D7"].map(sk).join(", ")}`);
+  if (!/^C(b|♭)? major$/.test(sk("Gb7")) && sk("Gb7") !== "B major") fail(`G♭7 reads as the V7 of C♭ (B) major: ${sk("Gb7")}`);
+  // a triad's stand-ins are triads
+  const tri = substitutionsFor("F", { key: K("F", "F") }).map((s) => s.family + ": " + s.chords.join(" "));
+  if (tri.join(" / ") !== "Parallel (modal interchange): Fm / Shares two tones: Am / Shares two tones: Dm") fail(`F's stand-ins: ${tri.join(" / ")}`);
   const tonic = substitutionsFor("Fmaj7", { key: K("Fmaj7", "F") }).filter((s) => s.family === "Shares three tones").map((s) => s.chords[0]);
   if (tonic.join(" ") !== "Am7 Dm7") fail(`Fmaj7 shares three tones with Am7 and Dm7, found ${tonic.join(" ")}`);
   // the next chord (plan §2, f5): F major's sevenths, and what F minor lends

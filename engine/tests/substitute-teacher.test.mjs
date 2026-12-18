@@ -17,7 +17,7 @@ import { COLLECTIONS } from "../collection.mjs";
 import { tetradCandidates } from "../tetrad-voicings.mjs";
 import { keysHolding, readIn, nameStack, SEVEN, SYMMETRIC } from "../key-finder.mjs";
 import { gripsThrough, voiceLead, chordShape, shapeText, buildOn, spanOf, REACH, setsFor, placeChain, campfire, SHELL_SETS, NFRETS } from "../grips.mjs";
-import { linkBetween, substitutionsFor, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset } from "../chart-link.mjs";
+import { linkBetween, substitutionsFor, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, searchBehind, standInKey } from "../chart-link.mjs";
 import { triadCandidates } from "../triad-voicings.mjs";
 import { shellCandidates } from "../tetrad-voicings.mjs";
 
@@ -246,6 +246,39 @@ test("numerals: a sixth is not a seventh, except the diminished seventh's", () =
   eq(roman("Am6", "G"), "ii", "Am6 in G is ii");
   eq(roman("C#dim7", "D", "harm"), "vii°7", "C♯°7 in D harmonic minor keeps its seventh (the 𝄫7)");
   eq(roman("G7", "C"), "V7", "G7 in C is V7");
+});
+
+test("substitutions on every root: search behind, the stand-ins' keys, triads for triads (step 5)", () => {
+  const ivOf = (a, b) => mod12(parseChord(b).root.pc - parseChord(a).root.pc);
+  const qual = (s) => { const c = parseChord(s); return c.intervals.map(mod12).sort((x, y) => x - y).join(); };
+  for (const r of ROOTS) for (const q of ["", "m", "maj7", "m7", "7"]) {
+    const T = r + q;
+    for (let depth = 1; depth <= 4; depth++) {
+      const [doms, pairs] = searchBehind(T, depth);
+      eq(doms.chords.length, depth + 1, `${T}: ${depth} dominant(s) behind, then the target`);
+      eq(pairs.chords.length, 2 * depth + 1, `${T}: ${depth} ii–V pair(s) behind, then the target`);
+      eq(doms.chords[depth], parseChord(T).symbol, `${T} ends its own chain`);
+      for (let i = 0; i < depth; i++) {
+        eq(qual(doms.chords[i]), qual("C7"), `${doms.chords[i]} is a dominant seventh`);
+        eq(ivOf(doms.chords[i], doms.chords[i + 1]), 5, `${doms.chords[i]} resolves up a fourth to ${doms.chords[i + 1]}`);
+        const ii = pairs.chords[2 * i], V = pairs.chords[2 * i + 1], to = pairs.chords[2 * i + 2];
+        eq(qual(ii), qual("Cm7"), `${ii} is a minor seventh`); eq(qual(V), qual("C7"), `${V} is a dominant seventh`);
+        eq(ivOf(ii, V), 5, `${ii} → ${V} is ii → V`); eq(ivOf(V, to), 5, `${V} resolves to ${to}`);
+      }
+    }
+    // every stand-in's key holds it; a triad's stand-ins are triads, a seventh's are sevenths
+    for (const key of keysHolding(T).filter((k) => k.kind === "seven").slice(0, 3)) {
+      const n = new Set(parseChord(T).pcs.map(mod12)).size;
+      for (const s of substitutionsFor(T, { key, next: null })) {
+        for (const c of s.chords) {
+          const k = standInKey(c, key);
+          ok(k && parseChord(c).pcs.every((p) => k.pcs.includes(mod12(p))), `${c} (${s.family} for ${T} in ${key.keyName}) is held by ${k && k.keyName}`);
+        }
+        if (s.family.startsWith("Shares") || s.family.startsWith("Parallel")) eq(new Set(parseChord(s.chords[0]).pcs.map(mod12)).size, n, `${s.family} for ${T}: ${s.chords[0]} has ${n} tones`);
+        if (key.scale === "major" && parseChord(s.chords[0]).pcs.every((p) => key.pcs.includes(mod12(p)))) eq(standInKey(s.chords[0], key).keyName, key.keyName, `${s.chords[0]} stays in ${key.keyName} when it holds it`);
+      }
+    }
+  }
 });
 
 test("the gate ran: the assertion count reached its floor", () => {
