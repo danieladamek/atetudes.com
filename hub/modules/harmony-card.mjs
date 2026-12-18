@@ -320,7 +320,7 @@ ${STAGE} #hcKey{background:var(--red);border-color:var(--red);color:#FFFFFF}
       /* the two standing marks: the ORIGIN in the legend's own words (adopted, not coined — the neck says
        * "against the reference tone" when re-rooted, this row is always against the key, and both are
        * on the face together, which is what makes the divergence legitimate); the MEANING, held or following */
-      cap.textContent = "colour = function against the key \u2014 "
+      cap.textContent = "color = function against the key \u2014 "
         + (isScale ? "held: the chosen set; click a note to change it"
           : running ? "following the changes" : "following the changes, stopped \u2014 the notes that last passed stay lit");
     };
@@ -434,9 +434,9 @@ ${STAGE} #hcKey{background:var(--red);border-color:var(--red);color:#FFFFFF}
          * the face speaks for the field in both modes (night 59) */
         byId("hcNote").style.color = "";
         byId("hcNote").textContent = (follows
-          ? "Each bar is read against its own chord's root — the colours and the bass move with the changes."
+          ? "Each bar is read against its own chord's root — the colors and the bass move with the changes."
           : (cfg.ref
-            ? `The same seven notes, re-rooted: ${f.notes[cfg.ref].name} ${MODES[cfg.scale][cfg.ref]} — degree colours and labels follow the centre, not the key.`
+            ? `The same seven notes, re-rooted: ${f.notes[cfg.ref].name} ${MODES[cfg.scale][cfg.ref]} — degree colors and labels follow the centre, not the key.`
             : "The same seven notes; choose any of them as the centre and the field is re-read against it — which is what a mode is."))
           + gamutNote();
       } else {

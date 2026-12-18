@@ -499,7 +499,7 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
        Mixer — night 58's move made again. Every moved control kept its id, its message and its state; this board
        still paints the steppers and the names and owns the tuning (the field's fact). The under-neck band went
        with them: it held nothing else. -->
-  <div class="hint info">The neck draws the key's notes faintly and this bar's notes in full colour, by their function (the line under the neck says against what); click any note to hear it. The rail beside it shapes the motif: one note per string or a line of three, one of each tone or every one in the box, strummed or arpeggiated, and an optional figure — string numbers as a pattern, or roles like R-3-7-5 as tones. The bar split, tempo and metronome checkbox in the header are the same clock the Metronome card owns. Click a string number (right of the neck) to add or drop it; click the neck, then ← → slide the window.</div>
+  <div class="hint info">The neck draws the key's notes faintly and this bar's notes in full color, by their function (the line under the neck says against what); click any note to hear it. The rail beside it shapes the motif: one note per string or a line of three, one of each tone or every one in the box, strummed or arpeggiated, and an optional figure — string numbers as a pattern, or roles like R-3-7-5 as tones. The bar split, tempo and metronome checkbox in the header are the same clock the Metronome card owns. Click a string number (right of the neck) to add or drop it; click the neck, then ← → slide the window.</div>
   <div class="hint" id="fdHint"></div>
   <!-- THE MOTIF LINE (261014 — Daniel: "expose in larger type font the note sequence over the string sequence"):
        beside the legend, what this bar's motif sounds — the names in sounding order, each string number under its
@@ -515,7 +515,7 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
   <span class="clpsum">the chart line</span>
   <div id="tlScroll" data-control="tlScroll"></div>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">The whole progression in one row: one chip per chord, as wide as the beats it lasts. The dot is the root's degree colour in the key (no dot means the root is outside the key), and the numeral under the symbol is its function. Click a chip to jump there; the row scrolls to keep the current bar in view. When a reference tone sits under a chord, a second line names the chord that stack makes.</div></div>
+  <div class="hint info">The whole progression in one row: one chip per chord, as wide as the beats it lasts. The dot is the root's degree color in the key (no dot means the root is outside the key), and the numeral under the symbol is its function. Click a chip to jump there; the row scrolls to keep the current bar in view. When a reference tone sits under a chord, a second line names the chord that stack makes.</div></div>
 </div>
   <footer id="doorFoot"></footer>
 </div>
@@ -9650,10 +9650,10 @@ const { FAM, FAM_COLOR } = __m_hub_palette_mjs;
 function legendHTML({ follows = false, centreName = null, perBar = false, keepsKey = "", ref = false } = {}) {
   const swatches = FAM.map((f) => `<span><i style="background:${FAM_COLOR[f]}"></i>${f}</span>`).join("");
   const words = follows
-    ? `colour = function against the centre${centreName ? `, ${centreName}` : ""} — following the changes`
+    ? `color = function against the centre${centreName ? `, ${centreName}` : ""} — following the changes`
       + (perBar ? ", each bar re-centres on its own chord" : "")
       + (keepsKey ? `; ${keepsKey}: against the key` : "")
-    : `colour = function against ${ref ? "the reference tone" : "the key"}`;
+    : `color = function against ${ref ? "the reference tone" : "the key"}`;
   return swatches + `<span class="legend-words">${words}</span>`;
 }
 return { legendHTML };
@@ -10347,7 +10347,7 @@ const fieldBoard = {
        Mixer — night 58's move made again. Every moved control kept its id, its message and its state; this board
        still paints the steppers and the names and owns the tuning (the field's fact). The under-neck band went
        with them: it held nothing else. -->
-  <div class="hint info">The neck draws the key's notes faintly and this bar's notes in full colour, by their function (the line under the neck says against what); click any note to hear it. The rail beside it shapes the motif: one note per string or a line of three, one of each tone or every one in the box, strummed or arpeggiated, and an optional figure — string numbers as a pattern, or roles like R-3-7-5 as tones. The bar split, tempo and metronome checkbox in the header are the same clock the Metronome card owns. Click a string number (right of the neck) to add or drop it; click the neck, then ← → slide the window.</div>
+  <div class="hint info">The neck draws the key's notes faintly and this bar's notes in full color, by their function (the line under the neck says against what); click any note to hear it. The rail beside it shapes the motif: one note per string or a line of three, one of each tone or every one in the box, strummed or arpeggiated, and an optional figure — string numbers as a pattern, or roles like R-3-7-5 as tones. The bar split, tempo and metronome checkbox in the header are the same clock the Metronome card owns. Click a string number (right of the neck) to add or drop it; click the neck, then ← → slide the window.</div>
   <div class="hint" id="fdHint"></div>
   <!-- THE MOTIF LINE (261014 — Daniel: "expose in larger type font the note sequence over the string sequence"):
        beside the legend, what this bar's motif sounds — the names in sounding order, each string number under its
@@ -11151,7 +11151,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
         const origin = cfg.ref ? "the centre's" : "the key's";
         const named = fig.describe ? fig.describe.replace(/\bthe ([♭♯]?\d+)(?![a-z0-9])/g, `${origin} $1`) : null;
         noteEl.textContent = named
-          ? named + (approaches.some((a2) => a2.chromatic) ? " A chromatic approach is a starburst in the colour of the degree it alters; a diatonic one keeps its degree colour." : "")
+          ? named + (approaches.some((a2) => a2.chromatic) ? " A chromatic approach is a starburst in the color of the degree it alters; a diatonic one keeps its degree color." : "")
           : cfg.address === "pattern"
           ? "A pattern is a sequence of string numbers: 4,3,4,3,2,1. Repeats walk that string's notes low → high; the bracket shows where each step lands."
           : "Tones name roles — R, 3, 5, 7, 9, 11, 13; a 9, 11 or 13 the chord does not hold sounds from the field under Line, greyed on the neck and ringed as it passes; under a scale they are degrees from the CENTRE. The bracket still shows the order, greyed, because it is derived rather than typed.";
@@ -12266,7 +12266,7 @@ const timelineStrip = {
   <span class="clpsum">the chart line</span>
   <div id="tlScroll" data-control="tlScroll"></div>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">The whole progression in one row: one chip per chord, as wide as the beats it lasts. The dot is the root's degree colour in the key (no dot means the root is outside the key), and the numeral under the symbol is its function. Click a chip to jump there; the row scrolls to keep the current bar in view. When a reference tone sits under a chord, a second line names the chord that stack makes.</div>`,
+  <div class="hint info">The whole progression in one row: one chip per chord, as wide as the beats it lasts. The dot is the root's degree color in the key (no dot means the root is outside the key), and the numeral under the symbol is its function. Click a chip to jump there; the row scrolls to keep the current bar in view. When a reference tone sits under a chord, a second line names the chord that stack makes.</div>`,
 
   /* the strip's rules are the family's, scoped under this strip; the sub-line rules
    * because this host derives a sub-line. This module owns no rules of its own: the

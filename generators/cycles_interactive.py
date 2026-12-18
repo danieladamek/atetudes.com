@@ -339,7 +339,7 @@ __CLOCK_FIELD_CSS__
 <body>
 <header>
   <h1>Tetrad Voice Leading — Cycling Through a Scale</h1>
-  <p>Four-note chords — tetrads — connected by the smallest possible moves. Set the <b>key center and scale</b>, choose the <b>bottom note</b> of the starting tetrad, then pick a cycle and press play: at every step the voices that must move slide one scale step, while the others hold still. A note's colour is its function in the key and its number is its role in the chord, so a held note keeps its colour and takes a new number. The same pitches light up on the neck and on the keyboard. Click a <b>string name</b> on the neck to choose which four strings carry the voicing.</p>
+  <p>Four-note chords — tetrads — connected by the smallest possible moves. Set the <b>key center and scale</b>, choose the <b>bottom note</b> of the starting tetrad, then pick a cycle and press play: at every step the voices that must move slide one scale step, while the others hold still. A note's color is its function in the key and its number is its role in the chord, so a held note keeps its color and takes a new number. The same pitches light up on the neck and on the keyboard. Click a <b>string name</b> on the neck to choose which four strings carry the voicing.</p>
 </header>
 <div id="ibWrap">
   <div id="infoBlock">
@@ -398,8 +398,8 @@ __METRONOME_ROWS__    <!-- ===== /hub/modules/metronome-card.mjs ===== -->
   <!-- ===== /hub/modules/notepad-card.mjs ===== -->
 </div>
 <footer>
-  colour = function against the key: red R · green 2 · blue 3 · silver 4 · black 5 · cyan 6 · amber 7 ·
-  the number = the note's role in the chord · <b>ringed note = about to move</b> · held notes keep their colour ·
+  color = function against the key: red R · green 2 · blue 3 · silver 4 · black 5 · cyan 6 · amber 7 ·
+  the number = the note's role in the chord · <b>ringed note = about to move</b> · held notes keep their color ·
   click any chord to jump there · click a note to hear it alone
 </footer>
 <script>

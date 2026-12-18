@@ -14,6 +14,7 @@ here and add one to `CHANGELOG.md`. The old backlog is kept, for reference only,
 10. **Diminetudes: publish.**
 11. **Notepad: the fenced block** renders as a card.
 12. **Focus journal: elements from the journal** (Daniel, 2026-12-16). The second direction: build an element inside the journal and insert it there. `hub/focus-elements.mjs` is the list a new element joins, and a section can already hold an element with settings of its own. Since 2026-12-17 a whole étude, from any app, can be added and set up inside the journal (`hub/focus-guests.mjs`); smaller elements come one at a time.
+13. **Print books follow the key-center color rule** (Daniel, 2026-12-18, Spec v1.8 §2.1). The print generators (generators/cycle3.py, drop2_study.py, shells_ch1.py and any other `deg_color(lab)`) color each chord against its own root; rebuild them to color by the key center with the role as the label, re-render and inspect every PDF.
 
 Plan for 3–5 (1 and 2 are done): `docs/sitebuilder.md`.
 

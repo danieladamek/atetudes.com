@@ -504,7 +504,7 @@ html:not([data-theme="light"]) #playBtn{color:#FFFFFF}
     <span id="tlMini" data-control="tlMini"></span>
   </div>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">The progression in one row: one chip per chord, as wide as its beats, with the root's degree colour and its function. Click a chip to jump there; the current chord is outlined, and the row scrolls to keep it in view. The transport beside it plays and steps the étude from here.</div></div>
+  <div class="hint info">The progression in one row: one chip per chord, as wide as its beats, with the root's degree color and its function. Click a chip to jump there; the current chord is outlined, and the row scrolls to keep it in view. The transport beside it plays and steps the étude from here.</div></div>
 </div>
   <div id="boards"><div class="board">
   <div class="bh"><span>On the neck</span></div>
@@ -522,7 +522,7 @@ html:not([data-theme="light"]) #playBtn{color:#FFFFFF}
   <svg id="fretSvg" data-control="fretSvg" viewBox="0 0 1160 260" aria-label="fretboard"></svg>
   <div class="hint fsBoxHint" id="fsBoxHint" hidden></div>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">The faint dots are every note of the key; the four solid ones are this chord's voicing, coloured by their function in the key and labelled with their role in the chord, gliding to the next chord — a black ring marks a voice that moves at the next change. The window shows the whole neck, follows the frets the progression uses, or draws the zone as a box you can drag (or move with ← → once the neck is focused). The checkbox beside them holds the anchor voice in the zone; a bar that can't reach it says so under the readout. Click any dot to hear it.</div></div>
+  <div class="hint info">The faint dots are every note of the key; the four solid ones are this chord's voicing, colored by their function in the key and labelled with their role in the chord, gliding to the next chord — a black ring marks a voice that moves at the next change. The window shows the whole neck, follows the frets the progression uses, or draws the zone as a box you can drag (or move with ← → once the neck is focused). The checkbox beside them holds the anchor voice in the zone; a bar that can't reach it says so under the readout. Click any dot to hear it.</div></div>
 <div class="board">
   <span id="scMini" data-control="scMini"></span>
   <div class="bh"><span>The étude — end to end (click a bar to jump there)</span></div>
@@ -534,7 +534,7 @@ html:not([data-theme="light"]) #playBtn{color:#FFFFFF}
   <div class="bh"><span>On the keys</span></div>
   <svg id="kbd" data-control="kbd" viewBox="0 0 660 96" aria-label="keyboard"></svg>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">This chord on a piano, C2 to C6: the four voicing notes as dots in their degree colours, each labelled, and the root below them when the pedal is on. Click any key to hear it.</div></div>
+  <div class="hint info">This chord on a piano, C2 to C6: the four voicing notes as dots in their degree colors, each labelled, and the root below them when the pedal is on. Click any key to hear it.</div></div>
 <div class="board">
   <div class="bh"><span>Practice log — <span id="histCount" data-control="histCount">0</span> saved</span>
     <span id="storeNote" data-control="storeNote" class="storenote"></span></div>
@@ -5146,7 +5146,7 @@ const chordTimeline = {
     <span id="tlMini" data-control="tlMini"></span>
   </div>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">The progression in one row: one chip per chord, as wide as its beats, with the root's degree colour and its function. Click a chip to jump there; the current chord is outlined, and the row scrolls to keep it in view. The transport beside it plays and steps the étude from here.</div>`,
+  <div class="hint info">The progression in one row: one chip per chord, as wide as its beats, with the root's degree color and its function. Click a chip to jump there; the current chord is outlined, and the row scrolls to keep it in view. The transport beside it plays and steps the étude from here.</div>`,
 
   /* the reference's timeline rules, verbatim values; the strip's own padding
    * replaces the card's so the row sits tight, as the study's `#timeline` does */
@@ -6596,7 +6596,7 @@ const fretboardStage = {
   <svg id="fretSvg" data-control="fretSvg" viewBox="0 0 1160 260" aria-label="fretboard"></svg>
   <div class="hint fsBoxHint" id="fsBoxHint" hidden></div>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">The faint dots are every note of the key; the four solid ones are this chord's voicing, coloured by their function in the key and labelled with their role in the chord, gliding to the next chord — a black ring marks a voice that moves at the next change. The window shows the whole neck, follows the frets the progression uses, or draws the zone as a box you can drag (or move with ← → once the neck is focused). The checkbox beside them holds the anchor voice in the zone; a bar that can't reach it says so under the readout. Click any dot to hear it.</div>`,
+  <div class="hint info">The faint dots are every note of the key; the four solid ones are this chord's voicing, colored by their function in the key and labelled with their role in the chord, gliding to the next chord — a black ring marks a voice that moves at the next change. The window shows the whole neck, follows the frets the progression uses, or draws the zone as a box you can drag (or move with ← → once the neck is focused). The checkbox beside them holds the anchor voice in the zone; a bar that can't reach it says so under the readout. Click any dot to hear it.</div>`,
 
   /* Every rule names an `fs` token. The three transitions below are the whole
    * animation; they travel with the stage and cannot outlive it. */
@@ -7261,7 +7261,7 @@ const keyboardStrip = {
   <div class="bh"><span>On the keys</span></div>
   <svg id="kbd" data-control="kbd" viewBox="0 0 660 96" aria-label="keyboard"></svg>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">This chord on a piano, C2 to C6: the four voicing notes as dots in their degree colours, each labelled, and the root below them when the pedal is on. Click any key to hear it.</div>`,
+  <div class="hint info">This chord on a piano, C2 to C6: the four voicing notes as dots in their degree colors, each labelled, and the root below them when the pedal is on. Click any key to hear it.</div>`,
   styles: `${stageSvg("#kbd", ["midText", "fiveDot"])}#kbd rect{cursor:pointer}
 /* right:70px since 261012d — 44 cleared the chevron alone; the save sentence gave this board an ⓘ (right:38) that lay over ⏭ */
 #kbMini{position:absolute;top:7px;right:70px;display:flex;gap:4px;z-index:6}
