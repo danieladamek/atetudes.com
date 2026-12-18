@@ -19,7 +19,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 SITE = REPO / "site"
 LOCKS = REPO / "tools" / "site_locks.txt"
-ETUDE = re.compile(r'<div class="etude-embed">.*?</div>', re.S)
+ETUDE = re.compile(r'<div class="etude-embed"[^>]*>.*?</div>', re.S)   # a player, or a guest from any app (tools/etude_guest.py)
 HEAD = """# THE LOCKS — sha256 of every generated file and embedded étude in site/. Written by tools/site_locks.py update, after a
 # deliberate publish; never by hand. tools/check_studies.py fails if one differs.
 """
