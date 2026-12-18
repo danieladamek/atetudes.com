@@ -331,7 +331,7 @@ html:not([data-theme="light"]) #playBtn{color:#FFFFFF}
 <header>
 <button type="button" id="themeBtn" data-control="themeBtn" aria-pressed="false" aria-label="Light mode" title="Light mode / After Hours"><svg class="tsMoon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z"/></svg><svg class="tsSun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></button>
   <h1>Triadetudes</h1>
-  <div class="tag">the triad étude designer · isolate, see it, hear it, practice it — At-Etudes · v0.9.11</div>
+  <div class="tag">the triad étude designer · isolate, see it, hear it, practice it — At-Etudes · v0.9.12</div>
 </header>
 
 <div class="cards">
@@ -660,9 +660,9 @@ html:not([data-theme="light"]) #playBtn{color:#FFFFFF}
   logs and bare étude configs (.json) still open.</div>
 </div>
 
-<footer>Triadetudes v0.9.11 — triad isolation étude designer. Colors per At-Etudes Design Spec v1.7
-(red R · green 2 · blue 3 · silver 4 · black 5 · cyan 6 · amber 7; function relative to the
-sounding root). The score shows the whole étude; the arpeggio pattern's note count against each
+<footer>Triadetudes v0.9.12 — triad isolation étude designer. Colors per At-Etudes Design Spec v1.7
+(red R · green 2 · blue 3 · silver 4 · black 5 · cyan 6 · amber 7): colour is function against the
+key, and the number on a note is its role in the chord. The score shows the whole étude; the arpeggio pattern's note count against each
 chord's beats sets the subdivision (4 notes over 2 beats = 8ths). Audio is synthesized; click any
 note or key to hear it. The practice journal saves each étude's full configuration with one
 note — history lives in this browser; Export writes one .atchart.md any At-Etudes app can
@@ -5417,6 +5417,12 @@ const { alteredDegree } = CHORD;             // v1.4: the degree a chromatic not
  * the letter of its chromatic spelling; weight is unchanged (chord tone full and solid, approach
  * 0.6 and hollow). Ported from hub/modules/field-board.mjs and score-board.mjs, never reinvented. */
 const chromaticColour=(midi)=>FAM_COLOR[FAM[alteredDegree(st.key,st.scaleType)(midi).deg]];
+/* COLOUR IS FUNCTION AGAINST THE KEY; THE NUMBER IS THE ROLE IN THE CHORD (Daniel, 2026-12-17 on the home neck, 2026-12-18
+ * for this app). Every chord tone, approach and notehead takes its colour from its degree in the KEY — the same reading
+ * the faint field always had — so a held note keeps its colour while the chords pass; ivlOf still names its role against
+ * the chord (or the bass reference). Until 2026-12-18 the colour was ivlOf's family, i.e. against the chord's root. The
+ * degree comes from the key's own speller (alteredDegree), never a table: a note the scale lacks wears the degree it alters. */
+const keyFam=(midi)=>FAM[alteredDegree(st.key,st.scaleType)(midi).deg];
 const FAM_TEXT  = {R:"#fff","2":"#fff","3":"#fff","4":"#212126","5":"#fff","6":"#212126","7":"#212126"};
 
 function accOf(name){ let a=0; for(const ch of name.slice(1)){ a += ch==="#"?1:ch==="b"?-1:0; } return a; }
@@ -7169,7 +7175,7 @@ function renderScore(){
     if(v){
       const bass=bassPcFor(ch), ref=bass!==null?bass:ch.rootPc;
       const noteInfo=m=>{const sp=spelled(m);
-        const {lab,fam}=ivlOf(((m%12)+12)%12,ref,ch.q); return {...sp,lab,fam};};
+        const {lab}=ivlOf(((m%12)+12)%12,ref,ch.q); return {...sp,lab,fam:keyFam(m)};};
       const events=onsetsFor(i,beats);
       const seqEvents=orderedEntries(v,ch)?events.filter(ev=>ev.role!=="bass"&&!ev.strum):null;
       if(!seqEvents){
@@ -7346,7 +7352,7 @@ function renderActive(){
     for(let s2=maxStr+1;s2<=6;s2++){
       for(let f=0;f<=NFRETS;f++){
         if((OPEN[s2]+f)%12===ref){
-          el("circle",{cx:fx(f),cy:fy(s2),r:11,fill:"none",stroke:FAM_COLOR.R,
+          el("circle",{cx:fx(f),cy:fy(s2),r:11,fill:"none",stroke:FAM_COLOR[keyFam(ref)],
             "stroke-width":2.6},ctxL);
         }
       }
@@ -7377,7 +7383,7 @@ function renderActive(){
     seq2.forEach(ev=>{
       if(ev.role!=="approach")return;
       const chrom=!sdPcs.includes(((ev.midi%12)+12)%12);
-      const col=chrom?chromaticColour(ev.midi):FAM_COLOR[ivlOf(((ev.midi%12)+12)%12,ref,ch.q).fam];
+      const col=chrom?chromaticColour(ev.midi):FAM_COLOR[keyFam(ev.midi)];
       if(chrom) el("polygon",{points:starburst(fx(ev.fret),fy(ev.string),14*0.6),fill:"#fff",
         stroke:col,"stroke-width":1.6,"data-approach":"chromatic"},layer);
       else el("circle",{cx:fx(ev.fret),cy:fy(ev.string),r:14*0.6,fill:"#fff",
@@ -7407,7 +7413,7 @@ function renderActive(){
         if(committed){ sketchHit(layer,fx(n.fret),fy(n.string),i); continue; }
         // shape: the grip dot IS the mark — only the tap/remove surface is added
         const chrom=!sdPcs.includes(((n.midi%12)+12)%12);
-        const col=chrom?chromaticColour(n.midi):FAM_COLOR[ivlOf(((n.midi%12)+12)%12,ref,ch.q).fam];
+        const col=chrom?chromaticColour(n.midi):FAM_COLOR[keyFam(n.midi)];
         const held=n.heldOut?{"stroke-dasharray":"2.5 2.5",opacity:0.55}:{};
         if(chrom) el("polygon",{points:starburst(fx(n.fret),fy(n.string),14*0.6),fill:"#fff",stroke:col,"stroke-width":1.6,...held},layer);
         else el("circle",{cx:fx(n.fret),cy:fy(n.string),r:14*0.6,fill:"#fff",stroke:col,"stroke-width":1.6,...held},layer);
@@ -7417,8 +7423,8 @@ function renderActive(){
   }
   for(const n of v.notes){
     const f=n.fret,s2=n.string,pc=n.midi%12;
-    const {lab,fam}=ivlOf(pc,ref,ch.q);
-    const g=el("g",{},layer);
+    const {lab}=ivlOf(pc,ref,ch.q), fam=keyFam(n.midi);   // colour: the key's; number: the chord's
+    const g=el("g",{"data-midi":n.midi},layer);
     el("circle",{cx:fx(f),cy:fy(s2),r:14,fill:FAM_COLOR[fam],stroke:"#fff","stroke-width":2},g);
     const t=el("text",{x:fx(f),y:fy(s2)+4,"text-anchor":"middle","font-size":lab.length>1?"10":"12",
       fill:FAM_TEXT[fam],class:"dot-label"},g);
@@ -7484,7 +7490,7 @@ function renderKbd(){
     const bass=bassPcFor(ch), ref=bass!==null?bass:ch.rootPc;
     const sdPcs=scaleData().pcs;
     for(const ev of onsetsFor(st.cur,beatsOf(st.cur))){
-      const {lab,fam}=ivlOf(((ev.midi%12)+12)%12,ref,ch.q);
+      const {lab}=ivlOf(((ev.midi%12)+12)%12,ref,ch.q), fam=keyFam(ev.midi);
       const appr=ev.role==="approach";
       if(appr&&act.has(ev.midi))continue;   // a chord tone outranks an approach
       act.set(ev.midi,{fam,lab,appr,
@@ -7503,7 +7509,7 @@ function renderKbd(){
         if(a.chrom) el("polygon",{points:starburst(g.x,g.y,g.r*0.6),fill:"#fff",stroke:col,"stroke-width":1.1,"pointer-events":"none"},svg);
         else el("circle",{cx:g.x,cy:g.y,r:g.r*0.6,fill:"#fff",stroke:col,"stroke-width":1.1,"pointer-events":"none"},svg);
       }else{
-      el("circle",{cx:g.x,cy:g.y,r:g.r,fill:FAM_COLOR[a.fam],"pointer-events":"none"},svg);
+      el("circle",{cx:g.x,cy:g.y,r:g.r,fill:FAM_COLOR[a.fam],"data-midi":m,"pointer-events":"none"},svg);
       const t=el("text",{x:g.x,y:g.y+3,"text-anchor":"middle","font-size":"7",
         fill:FAM_TEXT[a.fam],class:"dot-label"},svg);t.textContent=a.lab;}}
   }
@@ -7520,7 +7526,7 @@ function renderKbd(){
           else el("circle",{cx:g.x,cy:g.y,r:g.r*0.6,fill:"#212126",stroke:col,"stroke-width":1.1,"pointer-events":"none"},svg);
         }else{
         el("circle",{cx:g.x,cy:g.y,r:g.r,fill:FAM_COLOR[a.fam],stroke:"#fff",
-          "stroke-width":1.2,"pointer-events":"none"},svg);
+          "stroke-width":1.2,"data-midi":nb,"pointer-events":"none"},svg);
         const t=el("text",{x:g.x,y:g.y+2.8,"text-anchor":"middle","font-size":"6",
           fill:FAM_TEXT[a.fam],class:"dot-label"},svg);t.textContent=a.lab;}}
     }
@@ -7529,7 +7535,6 @@ function renderKbd(){
   // §2.6 mark at the clicked key; tap/remove gestures work here too
   if(ECHO.length){
     const lastT=sketchLastTarget();
-    const bass2=ch?bassPcFor(ch):null, ref2=ch?(bass2!==null?bass2:ch.rootPc):null;
     for(let i=0;i<ECHO.length;i++){
       const n=ECHO[i]; if(n.string!==null)continue;
       const committed=i<=lastT&&!n.heldOut;
@@ -7537,7 +7542,7 @@ function renderKbd(){
       const g=kbdGeom(n.midi); if(!g)continue;
       if(committed){ sketchHit(svg,g.x,g.y,i,10); continue; }
       const chrom=!scaleData().pcs.includes(((n.midi%12)+12)%12);
-      const col=chrom?chromaticColour(n.midi):(ch?FAM_COLOR[ivlOf(((n.midi%12)+12)%12,ref2,ch.q).fam]:"#73737A");
+      const col=chrom?chromaticColour(n.midi):(ch?FAM_COLOR[keyFam(n.midi)]:"#73737A");
       const held=n.heldOut?{"stroke-dasharray":"2.5 2.5",opacity:0.55}:{};
       if(chrom) el("polygon",{points:starburst(g.x,g.y,g.r*0.6),fill:g.black?"#212126":"#fff",stroke:col,"stroke-width":1.1,"pointer-events":"none",...held},svg);
       else el("circle",{cx:g.x,cy:g.y,r:g.r*0.6,fill:g.black?"#212126":"#fff",stroke:col,"stroke-width":1.1,"pointer-events":"none",...held},svg);

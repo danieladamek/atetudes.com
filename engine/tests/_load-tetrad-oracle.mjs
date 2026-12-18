@@ -12,7 +12,10 @@
  * shape fails loudly instead of silently pinning the wrong thing:
  *
  *   passes[engine][scale][set][key][bottom][step] → leaf
- *   leaf = [symbol, roman, inversionName, frets[4], degreeLabels[4]]
+ *   leaf = [symbol, roman, inversionName, frets[4], degreeLabels[4], rootDegree, keyFamilies]
+ *   (the last two are not read here; keyFamilies — one character per voice, its degree in the KEY — joined the leaf
+ *   when Daniel unfroze the study on 2026-12-18 so its colours could follow the key. The voicings did not change: the
+ *   generator still reproduces the 12 book passes and asserts all 2,160.)
  *
  *   engines 5   Scaler · Cycling 4ths · Cycling 5ths · Cycling 6ths · Cycling 3rds
  *   scales  3   Major · Harmonic Minor · Melodic Minor

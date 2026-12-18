@@ -34,8 +34,9 @@ import { stageSvg, STAGE } from "../stage.mjs";
 const SVGNS = "http://www.w3.org/2000/svg";
 const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
 
-const famOf = (lab) => lab === "R" ? "R" : lab.replace(/[#b]/g, "")
-  .replace("9", "2").replace("11", "4").replace("13", "6");
+/* a notehead's colour is its function in the KEY, its label its role in the CHORD (Daniel, 2026-12-18 — the home neck's
+ * rule, 2026-12-17). Until then the colour was read off the role label, i.e. against the chord's root. */
+const DEG_FAM = ["R", "2", "3", "4", "5", "6", "7"];
 
 /* THE SPELLER IS chord.mjs's (260920, night 26 item 2): this module carried
  * its own copy of the chromatic-spelling rule — letter + one accidental, a
@@ -83,6 +84,7 @@ ${stageSvg("#score", ["inkLine", "inkText", "grayLine", "grayText", "midLine", "
       const pass = tetradPass({ families, ...cfg });
       const spell = chromaticSpeller(cfg.key, cfg.scale);
       const altered = alteredDegree(cfg.key, cfg.scale);   // v1.4: the degree a chromatic note alters
+      const keyFam = (midi) => DEG_FAM[altered(midi).deg];   // 261218: every head's colour — its degree in the key
       const HS = 5.5, yF5 = 44;
       const stepOf = (name, oct) => oct * 7 + LETTERS.indexOf(name[0]);
       const yOf = (name, oct) => yF5 + (stepOf("F", 5) - stepOf(name, oct)) * HS;
@@ -191,7 +193,7 @@ ${stageSvg("#score", ["inkLine", "inkText", "grayLine", "grayText", "midLine", "
           let yTop = 1e9, yLow = -1e9;
           s.voicing.notes.forEach((n, k) => {
             const sp = spell(n.midi), lab = s.labels[k];
-            const y = head(xh, sp.name, sp.oct, famOf(lab), lab, open);
+            const y = head(xh, sp.name, sp.oct, keyFam(n.midi), lab, open);
             yTop = Math.min(yTop, y); yLow = Math.max(yLow, y);
           });
           if (beats < 4) el("line", { x1: xh + 6, y1: yLow, x2: xh + 6, y2: yTop - 26, stroke: "#212126", "stroke-width": 1.2 }, svg);
@@ -214,7 +216,7 @@ ${stageSvg("#score", ["inkLine", "inkText", "grayLine", "grayText", "midLine", "
               // v1.4 (260930): a chromatic approach is a STARBURST (marks.mjs) in the colour of the
               // degree it alters (chord.mjs alteredDegree — the speller's letter); diatonic stays an
               // ellipse in its own degree colour. Sizes unchanged (rx 4.5, ry 3.4); no label.
-              const col = chrom ? FAM_COLOR[["R", "2", "3", "4", "5", "6", "7"][altered(ev.midi).deg]] : FAM_COLOR[famOf(labOf(ev.midi))];
+              const col = chrom ? FAM_COLOR[DEG_FAM[altered(ev.midi).deg]] : FAM_COLOR[keyFam(ev.midi)];
               const head = { fill: open ? "#fff" : col, stroke: col, "stroke-width": open ? 1.6 : 0,
                 "data-scname": sp.name, "data-scapproach": chrom ? "chromatic" : "diatonic" };   // the one speller's answer, on the artifact (260920)
               if (chrom)
@@ -224,7 +226,7 @@ ${stageSvg("#score", ["inkLine", "inkText", "grayLine", "grayText", "midLine", "
                 el("ellipse", { ...head, cx: xk, cy: y, rx: 4.5, ry: 3.4, transform: `rotate(-14 ${xk} ${y})` }, svg);
             } else {
               const lab = labOf(ev.midi);
-              y = head(xk, sp.name, sp.oct, famOf(lab), lab, open);
+              y = head(xk, sp.name, sp.oct, keyFam(ev.midi), lab, open);
             }
             xsL.push(xk); ysL.push(y);
           });
@@ -248,7 +250,7 @@ ${stageSvg("#score", ["inkLine", "inkText", "grayLine", "grayText", "midLine", "
           const low = Math.min(...s.voicing.notes.map((n) => n.midi));
           let bm = low - ((((low - s.chord.root.pc) % 12) + 12) % 12);
           if (bm >= low) bm -= 12; if (bm < 28) bm += 12;
-          const sp = spell(bm), y = head(x + 16, sp.name, sp.oct, "R", "R", beats >= 2);
+          const sp = spell(bm), y = head(x + 16, sp.name, sp.oct, keyFam(bm), "R", beats >= 2);
           if (beats < 4) el("line", { x1: x + 16 - 6, y1: y, x2: x + 16 - 6, y2: y + 24, stroke: "#212126", "stroke-width": 1.2 }, svg);
         }
         acc += beats;

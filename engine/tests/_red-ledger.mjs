@@ -21,11 +21,11 @@ export const GRANTS = {
     role: { address: "#playBtn, [data-control=\"playBtn\"]" }, granted: "Spec v1.5 §7 rule 8, borrowing 1 — the transport's Play " +
     "(Daniel, 2026-08-19, shell parity N2: \"more obvious that it is a play button\"). NARROWED to Play by role, " +
     "2026-10-01 (Daniel: \"nobody decided Save should be red — a selector did\")." },
-  "rule8-borrowing-2": { borrowing: 2, title: "the metronome's first beat of a measure", sites: 5,
+  "rule8-borrowing-2": { borrowing: 2, title: "the metronome's first beat of a measure", sites: 6,   // 261218: +1, the unfrozen tetrad-voice-leading carries the same card (Daniel's unfreeze)
     /* the FIRST beat, not the whole lamp (night 81 design review) */
     role: { address: "#beatLamp > :first-child" }, granted: "Spec v1.5 §7 rule 8, borrowing 2 — the metronome's first beat " +
     "of a measure (Daniel, 2026-08-19, shell parity N3)." },
-  "rule8-borrowing-3": { borrowing: 3, title: "refusal, error and destructive actions", sites: 26,
+  "rule8-borrowing-3": { borrowing: 3, title: "refusal, error and destructive actions", sites: 27,   // 261218: +1, the same notepad card on the unfrozen tetrad-voice-leading
     role: { names: "err|danger|refus|assert" }, granted: "Spec v1.6 §7 rule 8, " +
     "borrowing 3 — refusal, error and destructive actions: the places the app says no, and the controls that discard " +
     "(Daniel, 2026-10-01: \"context removes any confusion about the meaning of red\"). Re-read and re-granted night 81 " +
@@ -63,6 +63,7 @@ export const LEDGER = [
   { where: P("triadetudes"), match: "#beatLamp span.acc{", granted: "rule8-borrowing-2" },
   { where: P("triadetudes"), match: "const LAMP={idle:", granted: "rule8-borrowing-2" },
   { where: P("modes-from-pentatonic-boxes"), match: "#beatLamp span.acc{", granted: "rule8-borrowing-2" },
+  { where: P("tetrad-voice-leading"), match: "#beatLamp span.acc{", granted: "rule8-borrowing-2" },   // 261218: the unfrozen study carries the same card
   // borrowing 3 — refusal, error and destructive actions (26 sites, ratified as they stand; worded v1.6)
   { where: "hub/modules/notepad-card.mjs", match: ".hist .acts button.danger{", granted: "rule8-borrowing-3" },
   { where: "hub/modules/shape-motion.mjs", match: ".smErr{", granted: "rule8-borrowing-3" },
@@ -83,6 +84,7 @@ export const LEDGER = [
   { where: "hub/modules/staff-board.mjs", match: "\"data-strefuse\": ci", granted: "rule8-borrowing-3" },
   { where: P("metronome"), match: ".hist .acts button.danger{", granted: "rule8-borrowing-3" },
   { where: P("modes-from-pentatonic-boxes"), match: ".hist .acts button.danger{", granted: "rule8-borrowing-3" },
+  { where: P("tetrad-voice-leading"), match: ".hist .acts button.danger{", granted: "rule8-borrowing-3" },   // 261218: the unfrozen study carries the same card
   { where: P("triadetudes"), match: ".hist .acts button.danger{", granted: "rule8-borrowing-3" },
   { where: P("triadetudes"), match: ".chips button.bd.err{", granted: "rule8-borrowing-3" },
   { where: P("triadetudes"), match: ".chips button.bd.err .eq{", granted: "rule8-borrowing-3" },

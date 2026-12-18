@@ -134,6 +134,20 @@ def rise(from_pc, to_pc):
     assert 1 <= d <= 3, f"bad rise {d}"
     return d
 
+# COLOUR IS FUNCTION AGAINST THE KEY; THE NUMBER IS THE ROLE IN THE CHORD (Daniel, 2026-12-17 on the home neck,
+# 2026-12-18 for this study, which he unfroze to take it). Until then a dot's colour was read off its role label, i.e.
+# against each chord's root, so a held note recoloured at every change. Now each voice carries its degree in the KEY,
+# derived from the spelled scale and asserted to be in it: a held note keeps its colour, and only its number changes.
+KEY_FAM = ["R", "2", "3", "4", "5", "6", "7"]
+
+def key_families(pitches, key, scale):
+    _, pcs = spell_scale(key, SCALES[scale]["iv"])
+    out = []
+    for p in pitches:
+        assert p % 12 in pcs, f"{key} {SCALES[scale]['name']}: pitch {p} is not in the key"
+        out.append(KEY_FAM[pcs.index(p % 12)])
+    return out
+
 def walk(mode, key, scale, bottom, opens, order=None):
     chords = [diatonic_tetrad(key, scale, d) for d in (order or ENG[mode]["order"])]
     frets = start_grip(opens, chords[0], bottom)
@@ -144,7 +158,10 @@ def walk(mode, key, scale, bottom, opens, order=None):
         assert all(a < b for a, b in zip(pitches, pitches[1:])), \
             f'not ascending: {ch["sym"]} {frets}'
         labs = [IVALS[ch["qual"]][d] for d in degs]
-        steps.append([ch["sym"], ch["roman"], INV_NAME[degs[0]], list(frets), labs, ch["deg"]])
+        fams = key_families(pitches, key, scale)
+        assert [fams[k] for k in range(4) if degs[k] == 1] == [KEY_FAM[ch["deg"]]], \
+            f'{ch["sym"]}: the root is not degree {ch["deg"]} of {key}'
+        steps.append([ch["sym"], ch["roman"], INV_NAME[degs[0]], list(frets), labs, ch["deg"], "".join(fams)])   # fams as one string: "4635"
         if idx == len(chords) - 1:
             break
         nxt = chords[idx + 1]
@@ -210,6 +227,15 @@ for mode in ENG_ORDER:
     passes.append(e)
 print(f"derived and verified {n_pass} passes")
 
+# the one palette, READ from engine/degree-palette.mjs (never retyped here) and checked against the Spec's guard
+import os as _os, re as _re
+_pal = open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "engine", "degree-palette.mjs")).read()
+_m = _re.search(r'export const FAM_COLOR = \{(.*?)\};', _pal, _re.S)
+assert _m, "engine/degree-palette.mjs: no FAM_COLOR"
+FAM_COLOR = dict(_re.findall(r'"?([R2-7])"?: "(#[0-9A-F]{6})"', _m.group(1)))
+assert list(FAM_COLOR) == KEY_FAM, f"palette families: {list(FAM_COLOR)}"
+assert (FAM_COLOR["4"], FAM_COLOR["6"], FAM_COLOR["2"]) == ("#A9ABB4", "#1CB8D1", "#3C8B2F"), "palette guard (Spec v1.1)"
+
 DATA = {"engines": [{"key": m, "name": ENG[m]["name"], "rule": ENG[m]["rule"]} for m in ENG_ORDER],
         "passes": passes, "keys": KEYS,
         "scales": [{"key": k, "name": SCALES[k]["name"],
@@ -219,10 +245,8 @@ DATA = {"engines": [{"key": m, "name": ENG[m]["name"], "rule": ENG[m]["rule"]} f
         "sets": [{"label": s["label"], "offset": s["offset"], "opens": s["opens"]} for s in SETS],
         "strings6": ["E", "A", "D", "G", "B", "E"],
         "botColor": {"R": "#B82929", "3": "#2959A6", "5": "#212126", "7": "#D99A08"},
-        "labColor": {"R": "#B82929", "3": "#2959A6", "b3": "#2959A6", "5": "#212126",
-                     "b5": "#212126", "#5": "#212126", "7": "#D99A08", "b7": "#D99A08",
-                     "o7": "#D99A08"},
-        "dark": ["7", "b7", "o7"], "ink": "#212126", "gray": "#73737A", "light": "#CCCCCE"}
+        "famColor": FAM_COLOR,
+        "famDark": ["4", "6", "7"], "ink": "#212126", "gray": "#73737A", "light": "#CCCCCE"}
 
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
@@ -295,6 +319,9 @@ __GRAMMAR_CSS__
 __NOTEPAD_CSS__
   /* ===== hub/modules/metronome-card.mjs · styles, VERBATIM (the bridge) ===== */
 __METRONOME_CSS__
+  /* ===== hub/bpm-field.mjs · the one bpm field's look, VERBATIM (the bridge — carried since the unfreeze, 2026-12-18) ===== */
+__CLOCK_FIELD_CSS__
+  .clk-bpm{box-sizing:border-box}   /* as modes-from-pentatonic-boxes: this page has no border-box grammar for the field */
   .cards{width:min(1000px, 95vw)} .board{width:min(1000px, 95vw)}
   #notepadCard #noteCol{padding-left:0}
   #notepadCard #npTitle{width:300px}
@@ -312,7 +339,7 @@ __METRONOME_CSS__
 <body>
 <header>
   <h1>Tetrad Voice Leading — Cycling Through a Scale</h1>
-  <p>Four-note chords — tetrads — connected by the smallest possible moves. Set the <b>key center and scale</b>, choose the <b>bottom note</b> of the starting tetrad, then pick a cycle and press play: at every step the voices that must move slide one scale step and recolor as their function changes, while the others hold still. The same pitches light up on the neck and on the keyboard. Click a <b>string name</b> on the neck to choose which four strings carry the voicing.</p>
+  <p>Four-note chords — tetrads — connected by the smallest possible moves. Set the <b>key center and scale</b>, choose the <b>bottom note</b> of the starting tetrad, then pick a cycle and press play: at every step the voices that must move slide one scale step, while the others hold still. A note's colour is its function in the key and its number is its role in the chord, so a held note keeps its colour and takes a new number. The same pitches light up on the neck and on the keyboard. Click a <b>string name</b> on the neck to choose which four strings carry the voicing.</p>
 </header>
 <div id="ibWrap">
   <div id="infoBlock">
@@ -371,8 +398,8 @@ __METRONOME_ROWS__    <!-- ===== /hub/modules/metronome-card.mjs ===== -->
   <!-- ===== /hub/modules/notepad-card.mjs ===== -->
 </div>
 <footer>
-  red = root · blue = 3rd · black = 5th · amber = 7th (altered tones share the family color) ·
-  <b>ringed note = about to move</b> · held notes recolor as their function changes ·
+  colour = function against the key: red R · green 2 · blue 3 · silver 4 · black 5 · cyan 6 · amber 7 ·
+  the number = the note's role in the chord · <b>ringed note = about to move</b> · held notes keep their colour ·
   click any chord to jump there · click a note to hear it alone
 </footer>
 <script>
@@ -391,8 +418,8 @@ function el(t, a, p) { const e = document.createElementNS(SVGNS, t);
 function cur() { return DATA.passes[state.eng][state.scale][state.set][state.key][state.bot]; }
 function opens() { return DATA.sets[state.set].opens; }
 function midiOf(k, f) { return opens()[k] + f; }
-function labColor(lab) { return DATA.labColor[lab]; }
-function labDark(lab) { return DATA.dark.includes(lab); }
+function famColor(fam) { return DATA.famColor[fam]; }   // a voice's colour: its degree in the KEY (st[6])
+function famDark(fam) { return DATA.famDark.includes(fam); }   // dark text on the light marks: 4, 6, 7
 
 function tone(midi, t0, dur) {
   const o = audio.createOscillator(), g = audio.createGain();
@@ -525,14 +552,14 @@ function setStep(i, instant) {
   const st = steps[state.step], next = steps[state.step + 1] || null;
   const off = DATA.sets[state.set].offset;
   for (let k = 0; k < 4; k++) {
-    const f = st[3][k], lab = st[4][k], color = labColor(lab), midi = midiOf(k, f);
+    const f = st[3][k], lab = st[4][k], fam = st[6][k], color = famColor(fam), midi = midiOf(k, f);
     const g = dotEls[k];
     if (instant) g.style.transition = "none";
     g.style.transform = "translate(" + geom.X(f) + "px," + geom.Y(off + k) + "px)";
     g.querySelector(".mk").setAttribute("fill", color);
     const t = g.querySelector(".lb");
     const swap = () => { t.textContent = lab;
-      t.setAttribute("fill", labDark(lab) ? "#212126" : "#fff");
+      t.setAttribute("fill", famDark(fam) ? "#212126" : "#fff");
       t.setAttribute("font-size", lab.length > 1 ? 8.2 : 9.4); };
     instant ? swap() : setTimeout(swap, 260);
     if (instant) { void g.getBoundingClientRect(); g.style.transition = ""; }
@@ -543,7 +570,7 @@ function setStep(i, instant) {
     kg.querySelector(".mk").setAttribute("fill", color);
     kg.querySelector(".halo").setAttribute("opacity", kd.black ? 1 : 0);
     const kt = kg.querySelector(".lb");
-    const kswap = () => { kt.textContent = lab; kt.setAttribute("fill", labDark(lab) ? "#212126" : "#fff"); };
+    const kswap = () => { kt.textContent = lab; kt.setAttribute("fill", famDark(fam) ? "#212126" : "#fff"); };
     instant ? kswap() : setTimeout(kswap, 260);
     if (instant) { void kg.getBoundingClientRect(); kg.style.transition = ""; }
   }
@@ -803,6 +830,7 @@ html = (TEMPLATE
         .replace("__SHELL_CSS__", bridge.shell_css())
         .replace("__NOTEPAD_CSS__", bridge.card_styles("notepad-card").strip("\n"))
         .replace("__METRONOME_CSS__", bridge.card_styles("metronome-card").strip("\n"))
+        .replace("__CLOCK_FIELD_CSS__", bridge.clock_field_css())
         .replace("__METRONOME_ROWS__", bridge.metronome_rows())
         .replace("__METRONOME_GUARANTEE__", bridge.metronome_guarantee())
         .replace("__NOTEPAD_PAD__", bridge.card_part("notepad-card", "pad"))

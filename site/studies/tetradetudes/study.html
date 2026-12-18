@@ -522,7 +522,7 @@ html:not([data-theme="light"]) #playBtn{color:#FFFFFF}
   <svg id="fretSvg" data-control="fretSvg" viewBox="0 0 1160 260" aria-label="fretboard"></svg>
   <div class="hint fsBoxHint" id="fsBoxHint" hidden></div>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">The faint dots are every note of the key; the four solid ones are this chord's voicing, coloured and labelled by degree against the chord's root, gliding to the next chord — a black ring marks a voice that moves at the next change. The window shows the whole neck, follows the frets the progression uses, or draws the zone as a box you can drag (or move with ← → once the neck is focused). The checkbox beside them holds the anchor voice in the zone; a bar that can't reach it says so under the readout. Click any dot to hear it.</div></div>
+  <div class="hint info">The faint dots are every note of the key; the four solid ones are this chord's voicing, coloured by their function in the key and labelled with their role in the chord, gliding to the next chord — a black ring marks a voice that moves at the next change. The window shows the whole neck, follows the frets the progression uses, or draws the zone as a box you can drag (or move with ← → once the neck is focused). The checkbox beside them holds the anchor voice in the zone; a bar that can't reach it says so under the readout. Click any dot to hear it.</div></div>
 <div class="board">
   <span id="scMini" data-control="scMini"></span>
   <div class="bh"><span>The étude — end to end (click a bar to jump there)</span></div>
@@ -6596,7 +6596,7 @@ const fretboardStage = {
   <svg id="fretSvg" data-control="fretSvg" viewBox="0 0 1160 260" aria-label="fretboard"></svg>
   <div class="hint fsBoxHint" id="fsBoxHint" hidden></div>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">The faint dots are every note of the key; the four solid ones are this chord's voicing, coloured and labelled by degree against the chord's root, gliding to the next chord — a black ring marks a voice that moves at the next change. The window shows the whole neck, follows the frets the progression uses, or draws the zone as a box you can drag (or move with ← → once the neck is focused). The checkbox beside them holds the anchor voice in the zone; a bar that can't reach it says so under the readout. Click any dot to hear it.</div>`,
+  <div class="hint info">The faint dots are every note of the key; the four solid ones are this chord's voicing, coloured by their function in the key and labelled with their role in the chord, gliding to the next chord — a black ring marks a voice that moves at the next change. The window shows the whole neck, follows the frets the progression uses, or draws the zone as a box you can drag (or move with ← → once the neck is focused). The checkbox beside them holds the anchor voice in the zone; a bar that can't reach it says so under the readout. Click any dot to hear it.</div>`,
 
   /* Every rule names an `fs` token. The three transitions below are the whole
    * animation; they travel with the stage and cannot outlive it. */
@@ -6650,12 +6650,13 @@ const fretboardStage = {
       return e;
     };
 
-    /* the current chord's tone → family, so the ghosted scale and the active
-     * dots agree on colour; a family is the degree relative to the CHORD root
-     * for the voicing, and to the KEY for the ghosted scale (the study's own
-     * two readings, both by function) */
-    const famOfIv = (iv) => ({ 0: "R", 1: "2", 2: "2", 3: "3", 4: "3", 5: "4", 6: "4",
-      7: "5", 8: "6", 9: "6", 10: "7", 11: "7" })[((iv % 12) + 12) % 12];
+    /* COLOUR IS FUNCTION AGAINST THE KEY; THE NUMBER IS THE ROLE IN THE CHORD (Daniel, 2026-12-17 on the home neck,
+     * 2026-12-18 for this app). The voicing's dots and the ghosted scale read ONE centre — the key — so a held note keeps
+     * its colour while the chords pass and only its number changes. Until 2026-12-18 the voicing was coloured against
+     * the CHORD's root, so F was silver as a faint dot and red as the root of Fmaj7 on the same fret. The degree comes
+     * from the key's own speller (chord.mjs alteredDegree), never a table: a note the scale lacks would wear the degree
+     * it alters, though a pass of scale tetrads never draws one. */
+    const keyFamOf = () => { const altered = alteredDegree(cfg.key, cfg.scale); return (midi) => FAM[altered(midi).deg]; };
 
     const build = () => {
       pass = tetradPass({ families, ...cfg });
@@ -6869,12 +6870,12 @@ const fretboardStage = {
       const n = pass.steps.length;
       step = ((i % n) + n) % n;
       const cur = pass.steps[step], next = pass.steps[step + 1] || null;
+      const keyFam = keyFamOf();
 
       dots.forEach(({ g }, k) => {
         const note = cur.voicing.notes[k];
         g.dataset.midi = note.midi;      // the dot's sounding truth, per step
-        const iv = note.midi - cur.chord.root.pc;
-        const fam = famOfIv(iv), lab = cur.labels[k];
+        const fam = keyFam(note.midi), lab = cur.labels[k];   // colour: the key's; number: the chord's
         if (instant) g.style.transition = "none";
         g.style.transform = "translate(" + fx(note.fret) + "px," + fy(note.string) + "px)";
         g.querySelector(".fs-mk").setAttribute("fill", FAM_COLOR[fam]);
@@ -6900,7 +6901,7 @@ const fretboardStage = {
         for (let s2 = maxStr + 1; s2 <= 6; s2++)
           for (let f = 0; f <= NFRETS; f++)
             if ((pass.opens[s2] + f) % 12 === cur.chord.root.pc)
-              el("circle", { cx: fx(f), cy: fy(s2), r: 11, fill: "none", stroke: FAM_COLOR.R, "stroke-width": 2.6 }, ctxLayer);   // a MUSICAL use (the root's positions): it reads the palette
+              el("circle", { cx: fx(f), cy: fy(s2), r: 11, fill: "none", stroke: FAM_COLOR[keyFam(cur.chord.root.pc)], "stroke-width": 2.6 }, ctxLayer);   // a MUSICAL use (the chord root's positions): its colour is its function in the key
       }
 
       /* the readout: the reference's line — chord, roman · family/inversion ·
@@ -7207,6 +7208,7 @@ return { harmonyPanel };
 /* ===== hub/modules/keyboard-strip.mjs ===== */
 const __m_hub_modules_keyboard_strip_mjs = (() => {
 const { tetradPass } = __m_engine_tetrad_sequence_mjs;
+const { alteredDegree } = __m_engine_chord_mjs;
 const { CONFIG_CHANGED, STEP_CHANGED, NOTE, listen, announce } = __m_hub_bus_mjs;
 const { mountMini } = __m_hub_mini_mjs;
 const { FAM_COLOR, FAM_TEXT } = __m_hub_palette_mjs;
@@ -7226,6 +7228,7 @@ const { stageSvg } = __m_hub_stage_mjs;
 
 
 
+
 // the degree palette, stated once (260918, item 2a — was a hand-copied literal here)
 
 
@@ -7233,8 +7236,9 @@ const SVGNS = "http://www.w3.org/2000/svg";
 const KBD = { LO: 36, HI: 84, WK: 22, WH: 92, BH: 56, BW: 13 };
 const isWhite = (m) => [0, 2, 4, 5, 7, 9, 11].includes(m % 12);
 
-const famOf = (lab) => lab === "R" ? "R" : lab.replace(/[#b]/g, "")
-  .replace("9", "2").replace("11", "4").replace("13", "6");
+/* a dot's colour is its function in the KEY, its label its role in the CHORD (Daniel, 2026-12-18 — the home neck's rule,
+ * 2026-12-17). Until then the colour was read off the role label, i.e. against the chord's root. */
+const DEG_FAM = ["R", "2", "3", "4", "5", "6", "7"];
 
 function geom(midi) {
   if (midi < KBD.LO || midi > KBD.HI) return null;
@@ -7281,12 +7285,13 @@ const keyboardStrip = {
       const act = new Map();
       const s = pass && pass.steps[step];
       if (s) {
-        s.voicing.notes.forEach((n, k) => act.set(n.midi, { fam: famOf(s.labels[k]), lab: s.labels[k] }));
+        const altered = alteredDegree(cfg.key, cfg.scale), keyFam = (midi) => DEG_FAM[altered(midi).deg];
+        s.voicing.notes.forEach((n, k) => act.set(n.midi, { fam: keyFam(n.midi), lab: s.labels[k] }));
         if (cfg.bass !== "none") {
           const low = Math.min(...s.voicing.notes.map((n) => n.midi));
           let bm = low - ((((low - s.chord.root.pc) % 12) + 12) % 12);
           if (bm >= low) bm -= 12; if (bm < 28) bm += 12;
-          if (!act.has(bm)) act.set(bm, { fam: "R", lab: "R" });
+          if (!act.has(bm)) act.set(bm, { fam: keyFam(bm), lab: "R" });
         }
       }
       // a key press SOUNDS (shell parity N5, the triad keyboard's behaviour):
@@ -7302,7 +7307,7 @@ const keyboardStrip = {
         }
         if (act.has(m)) {
           const a = act.get(m), g = geom(m);
-          el("circle", { cx: g.x, cy: g.y, r: g.r, fill: FAM_COLOR[a.fam], "pointer-events": "none" }, svg);
+          el("circle", { cx: g.x, cy: g.y, r: g.r, fill: FAM_COLOR[a.fam], "data-midi": m, "pointer-events": "none" }, svg);
           const t = el("text", { x: g.x, y: g.y + 3, "text-anchor": "middle", "font-size": "7", fill: FAM_TEXT[a.fam], class: "dot-label" }, svg);
           t.textContent = a.lab;
         }
@@ -7313,7 +7318,7 @@ const keyboardStrip = {
           press(nb)(el("rect", { x: xOf[m] + WK - BW / 2, y: 0, width: BW, height: BH, fill: "#212126" }, svg));
           if (act.has(nb)) {
             const a = act.get(nb), g = geom(nb);
-            el("circle", { cx: g.x, cy: g.y, r: g.r, fill: FAM_COLOR[a.fam], stroke: "#fff", "stroke-width": 1.2, "pointer-events": "none" }, svg);
+            el("circle", { cx: g.x, cy: g.y, r: g.r, fill: FAM_COLOR[a.fam], stroke: "#fff", "stroke-width": 1.2, "data-midi": nb, "pointer-events": "none" }, svg);
             const t = el("text", { x: g.x, y: g.y + 2.8, "text-anchor": "middle", "font-size": "6", fill: FAM_TEXT[a.fam], class: "dot-label" }, svg);
             t.textContent = a.lab;
           }
@@ -10686,8 +10691,9 @@ const { stageSvg, STAGE } = __m_hub_stage_mjs;
 const SVGNS = "http://www.w3.org/2000/svg";
 const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
 
-const famOf = (lab) => lab === "R" ? "R" : lab.replace(/[#b]/g, "")
-  .replace("9", "2").replace("11", "4").replace("13", "6");
+/* a notehead's colour is its function in the KEY, its label its role in the CHORD (Daniel, 2026-12-18 — the home neck's
+ * rule, 2026-12-17). Until then the colour was read off the role label, i.e. against the chord's root. */
+const DEG_FAM = ["R", "2", "3", "4", "5", "6", "7"];
 
 /* THE SPELLER IS chord.mjs's (260920, night 26 item 2): this module carried
  * its own copy of the chromatic-spelling rule — letter + one accidental, a
@@ -10735,6 +10741,7 @@ ${stageSvg("#score", ["inkLine", "inkText", "grayLine", "grayText", "midLine", "
       const pass = tetradPass({ families, ...cfg });
       const spell = chromaticSpeller(cfg.key, cfg.scale);
       const altered = alteredDegree(cfg.key, cfg.scale);   // v1.4: the degree a chromatic note alters
+      const keyFam = (midi) => DEG_FAM[altered(midi).deg];   // 261218: every head's colour — its degree in the key
       const HS = 5.5, yF5 = 44;
       const stepOf = (name, oct) => oct * 7 + LETTERS.indexOf(name[0]);
       const yOf = (name, oct) => yF5 + (stepOf("F", 5) - stepOf(name, oct)) * HS;
@@ -10843,7 +10850,7 @@ ${stageSvg("#score", ["inkLine", "inkText", "grayLine", "grayText", "midLine", "
           let yTop = 1e9, yLow = -1e9;
           s.voicing.notes.forEach((n, k) => {
             const sp = spell(n.midi), lab = s.labels[k];
-            const y = head(xh, sp.name, sp.oct, famOf(lab), lab, open);
+            const y = head(xh, sp.name, sp.oct, keyFam(n.midi), lab, open);
             yTop = Math.min(yTop, y); yLow = Math.max(yLow, y);
           });
           if (beats < 4) el("line", { x1: xh + 6, y1: yLow, x2: xh + 6, y2: yTop - 26, stroke: "#212126", "stroke-width": 1.2 }, svg);
@@ -10866,7 +10873,7 @@ ${stageSvg("#score", ["inkLine", "inkText", "grayLine", "grayText", "midLine", "
               // v1.4 (260930): a chromatic approach is a STARBURST (marks.mjs) in the colour of the
               // degree it alters (chord.mjs alteredDegree — the speller's letter); diatonic stays an
               // ellipse in its own degree colour. Sizes unchanged (rx 4.5, ry 3.4); no label.
-              const col = chrom ? FAM_COLOR[["R", "2", "3", "4", "5", "6", "7"][altered(ev.midi).deg]] : FAM_COLOR[famOf(labOf(ev.midi))];
+              const col = chrom ? FAM_COLOR[DEG_FAM[altered(ev.midi).deg]] : FAM_COLOR[keyFam(ev.midi)];
               const head = { fill: open ? "#fff" : col, stroke: col, "stroke-width": open ? 1.6 : 0,
                 "data-scname": sp.name, "data-scapproach": chrom ? "chromatic" : "diatonic" };   // the one speller's answer, on the artifact (260920)
               if (chrom)
@@ -10876,7 +10883,7 @@ ${stageSvg("#score", ["inkLine", "inkText", "grayLine", "grayText", "midLine", "
                 el("ellipse", { ...head, cx: xk, cy: y, rx: 4.5, ry: 3.4, transform: `rotate(-14 ${xk} ${y})` }, svg);
             } else {
               const lab = labOf(ev.midi);
-              y = head(xk, sp.name, sp.oct, famOf(lab), lab, open);
+              y = head(xk, sp.name, sp.oct, keyFam(ev.midi), lab, open);
             }
             xsL.push(xk); ysL.push(y);
           });
@@ -10900,7 +10907,7 @@ ${stageSvg("#score", ["inkLine", "inkText", "grayLine", "grayText", "midLine", "
           const low = Math.min(...s.voicing.notes.map((n) => n.midi));
           let bm = low - ((((low - s.chord.root.pc) % 12) + 12) % 12);
           if (bm >= low) bm -= 12; if (bm < 28) bm += 12;
-          const sp = spell(bm), y = head(x + 16, sp.name, sp.oct, "R", "R", beats >= 2);
+          const sp = spell(bm), y = head(x + 16, sp.name, sp.oct, keyFam(bm), "R", beats >= 2);
           if (beats < 4) el("line", { x1: x + 16 - 6, y1: y, x2: x + 16 - 6, y2: y + 24, stroke: "#212126", "stroke-width": 1.2 }, svg);
         }
         acc += beats;
@@ -12175,7 +12182,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_chord_timeline_mjs.chordTimeline, __m_hub_modules_focus_door_mjs.focusDoor, __m_hub_modules_fretboard_stage_mjs.fretboardStage, __m_hub_modules_harmony_panel_mjs.harmonyPanel, __m_hub_modules_keyboard_strip_mjs.keyboardStrip, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_mixer_card_mjs.mixerCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_score_board_mjs.scoreBoard, __m_hub_modules_shape_motion_mjs.shapeMotion, __m_hub_modules_theme_switch_mjs.themeSwitch, __m_hub_modules_transport_card_mjs.transportCard];
-const DOOR = {"id":"tetradetudes","lock":{"material":"tetrad","notepad":true,"audio":true,"transport":true},"present":{"title":"Tetradetudes","blurb":"four voices, moving as little as they have to — hub door #1 · v0.6.27","footer":"A hub door built from hub/doors/tetradetudes.door.mjs · At-Etudes."},"shared":{"carries":["key","scale","progression","startOn","stringSet","bpm","meter"],"stringSet":{"size":4}},"opensAs":null};
+const DOOR = {"id":"tetradetudes","lock":{"material":"tetrad","notepad":true,"audio":true,"transport":true},"present":{"title":"Tetradetudes","blurb":"four voices, moving as little as they have to — hub door #1 · v0.6.28","footer":"A hub door built from hub/doors/tetradetudes.door.mjs · At-Etudes."},"shared":{"carries":["key","scale","progression","startOn","stringSet","bpm","meter"],"stringSet":{"size":4}},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>

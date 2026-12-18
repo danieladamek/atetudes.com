@@ -53,7 +53,8 @@ test("§4.3 family: entries are well-formed and appsOf() answers the idiom quest
   const apps = appsOf();
   assert.ok(apps.includes("metronome"),
     "the appliance must stay an idiom target — being left behind twice is why appsOf() exists");
-  assert.ok(!apps.includes("tetrad-voice-leading"), "a frozen study is not an idiom target");
+  assert.ok(apps.includes("tetrad-voice-leading"), "unfrozen (Daniel, 2026-12-18), the study is an idiom target again");
+  for (const [slug, e] of FAMILY) if (e.kind === "frozen") assert.ok(!apps.includes(slug), `[${slug}] a frozen study is not an idiom target`);
   assert.ok(!apps.includes("modes-from-pentatonic-boxes"), "a chart study is not an idiom target");
 });
 
@@ -98,8 +99,9 @@ test("§4.4 family: a frozen study's cost is RECORDED in the register, in words 
   // Daniel, 2026-09-29, option (a): the freeze's visible consequences are accepted AND recorded — an exemption from
   // the family's look that lives nowhere in words is §4.4's silent divergence. Every frozen entry names what it
   // stopped receiving, and says the other two options stay open.
-  let frozen = 0;
+  let frozen = 0, seen = 0;
   for (const [slug, entry] of FAMILY) {
+    seen++;
     assert.equal(isMaintained(slug), entry.kind !== "frozen", `[${slug}] isMaintained must answer from the register's kind`);
     if (entry.kind !== "frozen") continue;
     frozen++;
@@ -108,5 +110,8 @@ test("§4.4 family: a frozen study's cost is RECORDED in the register, in words 
     for (const d of entry.diverges)
       assert.match(d, /^\d{6}: .*\(b\).*\(c\)/s, `[${slug}] a divergence names its ruling and the two options still open`);
   }
-  assert.ok(frozen >= 1, "not vacuous: the register has a frozen study");
+  /* 261218: the only frozen study was unfrozen (Daniel), so none is frozen today — the loop still proves it ran over
+   * the whole register, and a future freeze is held to the rule above. */
+  assert.equal(seen, FAMILY.size, `the register was walked whole (${seen} of ${FAMILY.size})`);
+  assert.equal(frozen, [...FAMILY.values()].filter((e) => e.kind === "frozen").length, "every frozen entry was checked");
 });
