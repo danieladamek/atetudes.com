@@ -17,7 +17,10 @@ import { COLLECTIONS } from "../collection.mjs";
 import { tetradCandidates } from "../tetrad-voicings.mjs";
 import { keysHolding, readIn, nameStack, SEVEN, SYMMETRIC } from "../key-finder.mjs";
 import { gripsThrough, voiceLead, chordShape, shapeText, buildOn, spanOf, REACH, setsFor, placeChain, campfire, SHELL_SETS, NFRETS } from "../grips.mjs";
-import { linkBetween, substitutionsFor, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, searchBehind, standInKey } from "../chart-link.mjs";
+import { linkBetween, substitutionsFor, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, searchBehind, standInKey, guessKeys, asEtude, etudeChords } from "../chart-link.mjs";
+import { readFileSync } from "node:fs";
+import { progressionOf } from "../progression.mjs";
+import { STRUCTURES } from "../structures.mjs";
 import { triadCandidates } from "../triad-voicings.mjs";
 import { shellCandidates } from "../tetrad-voicings.mjs";
 
@@ -278,6 +281,37 @@ test("substitutions on every root: search behind, the stand-ins' keys, triads fo
         if (key.scale === "major" && parseChord(s.chords[0]).pcs.every((p) => key.pcs.includes(mod12(p)))) eq(standInKey(s.chords[0], key).keyName, key.keyName, `${s.chords[0]} stays in ${key.keyName} when it holds it`);
       }
     }
+  }
+});
+
+test("in and out (step 6): guessed keys hold their chords and run as long as one key does; a chart as an étude reads back the same", () => {
+  for (const f of FORMS) for (const t of ROOTS) for (const kind of ["triads", "sevenths"]) {
+    let list; try { list = resolvePreset(f.id, t, kind).map((x) => x.symbol); } catch (e) { continue; }
+    const g = guessKeys(list);
+    g.forEach((k, i) => ok(k && parseChord(list[i]).pcs.every((p) => k.pcs.includes(mod12(p))), `${f.id} in ${t}: ${list[i]} is held by its guessed key ${k && k.keyName}`));
+    // a run ends only where its key cannot hold the next chord
+    for (let i = 1; i < list.length; i++) if (g[i].keyName !== g[i - 1].keyName && g[i - 1].kind === "seven")
+      ok(!parseChord(list[i]).pcs.every((p) => g[i - 1].pcs.includes(mod12(p))), `${f.id} in ${t}: the run in ${g[i - 1].keyName} ends at ${list[i]} because it cannot hold it`);
+    const key = g.find((k) => k.kind === "seven");
+    const snap = asEtude(list, key), back = progressionOf(snap, snap.key, snap.scale);
+    eq(back.chords.map((c) => (c.parsed ? c.parsed.symbol : c.symbol)), list, `${f.id} in ${t}: the étude reads the chart back`);
+  }
+});
+
+test("an étude's chords, read for import, are what progression.mjs reads: every form in every key, and custom charts", () => {
+  const read = (snap) => progressionOf(snap, snap.key, snap.scale || "major").chords.map((c) => c.symbol);
+  for (const form of STRUCTURES.map((x) => x.id)) for (const key of ROOTS) {
+    const snap = { key, scale: "major", source: "form", form };
+    let want; try { want = read(snap); } catch (e) { continue; }
+    if (progressionOf(snap, key).err) continue;
+    eq(etudeChords(snap), want, `${form} in ${key}`);
+  }
+  for (const custom of ["| Fmaj7 Dm7 | Gm7 C7 |", "ii7 V7 Imaj7", "Dm7, G7, Cmaj7 vi7", "| Bbmaj7 | Gm7 | Cm7 F7 |"])
+    eq(etudeChords({ key: "F", scale: "major", source: "custom", custom }), read({ key: "F", scale: "major", source: "custom", custom }), `custom ${custom}`);
+  const corpus = JSON.parse(readFileSync(new URL("../../hub/tests/fixtures/etude-corpus.json", import.meta.url)));
+  for (const e of corpus) {
+    let mine; try { mine = etudeChords(e.saved); } catch (err) { ok(/cycle|does not say/.test(err.message), `${e.name}: refused by name (${err.message})`); continue; }
+    eq(mine, read(e.saved), `${e.name}: the corpus étude's chords`);
   }
 });
 

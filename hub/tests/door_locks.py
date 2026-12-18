@@ -5931,12 +5931,66 @@ console.log(JSON.stringify(out));
         tmp5.write_text(saved5.replace('sub: {family: "Tritone substitution"', 'sub: {family: "Its ii, in front"', 1)); page.set_input_files("#tchFileIn", str(tmp5)); page.wait_for_timeout(300); tmp5.unlink()
         check(f"chord {at3 + 3}'s stand-in (Its ii, in front does not follow from it)" in page.text_content("#tchSays"),
               f"{tag} a stand-in that no longer derives is dropped and named: {page.text_content('#tchSays')[-160:]!r}")
+        # ---- step 6: in and out (§8) — a chart line, an étude link, keys guessed; the chart as an étude block ----
+        LINE6 = "| Dm7 G7 | Cmaj7 | Cm7 F7 | Bbmaj7 |"
+        _st6 = subprocess.run(["node", "--input-type=module", "-e",
+            "const G = await import('./engine/grips.mjs'); const L = await import('./engine/chart-link.mjs');"
+            " const B = await import('./engine/etude-block.mjs'); const X = await import('./engine/etude-link.mjs'); const fs = await import('fs'); const P = await import('./engine/progression.mjs');"
+            " const syms = ['Dm7', 'G7', 'Cmaj7', 'Cm7', 'F7', 'Bbmaj7'];"
+            " const nt = (ns) => ns.map((n) => n.string + '/' + n.fret).sort();"
+            " const corpus = JSON.parse(fs.readFileSync('hub/tests/fixtures/etude-corpus.json')), strip = (e) => { const x = { ...e.saved }; for (const k of ['app', 'v', 'chart']) delete x[k]; return x; };"
+            " const saved = strip(corpus.find((e) => e.saved.source === 'form')), cyc = strip(corpus.find((e) => e.saved.source === 'cycle'));"
+            " const etude = B.etudeBlockBody(L.asEtude(syms, { tonic: 'C', scale: 'major' }), { app: 'multetudes', v: B.ETUDE_V });"
+            " console.log(JSON.stringify({ keys: L.guessKeys(syms).map((k) => k.keyName), notes: G.placeChain(syms, { sets: [[4, 3, 2, 1]], kind: 'grip' }).map((p) => nt(p.notes)),"
+            "   etude, link: X.toFragment(saved, { app: 'multetudes', v: 2 }), cycLink: X.toFragment(cyc, { app: 'multetudes', v: 2 }),"
+            "   linkSyms: P.progressionOf(saved, saved.key, saved.scale).chords.map((c) => c.symbol) }))"],
+            capture_output=True, text=True, cwd=REPO)
+        ST6 = json.loads(_st6.stdout) if _st6.returncode == 0 else {}
+        check(bool(ST6), f"{tag} the engine's import expectations could not be read: {_st6.stderr[-300:]}")
+        card_txt = lambda: page.eval_on_selector_all("#tchCards button", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))")
+        fill = lambda sel, v: page.evaluate(f"() => {{ const e = document.querySelector('{sel}'); e.value = {json.dumps(v)}; e.dispatchEvent(new Event('input', {{ bubbles: true }})); }}")
+        click("#tchImportBtn")
+        check(page.get_attribute("#tchImportBtn", "aria-expanded") == "true", f"{tag} Import\u2026 opens its panel")
+        fill("#tchImpText", "Dm7 Qx7"); click("#tchImpGo")
+        n0 = len(card_txt()); fill("#tchImpText", "Qx7"); click("#tchImpGo")
+        check(len(card_txt()) == n0 and "Qx7 is not a chord" in page.text_content("#tchImpSays"), f"{tag} a token that is not a chord is named, and nothing is added: {page.text_content('#tchImpSays')!r}")
+        at6 = on_at(); fill("#tchImpText", LINE6); click("#tchImpGo")
+        new = card_txt()[at6 + 1: at6 + 7]
+        check(ST6 and [c.split("(guessed)")[0].split("  ")[-1].strip().split(" ", 1)[-1] for c in new] == [gl(k) for k in ST6["keys"]] and all("(guessed)" in c for c in new),
+              f"{tag} the chart line arrives with the run rule's keys, each marked a guess: {new}")
+        got6 = placed(at6 + 1, 6)
+        check(ST6 and got6 == ST6["notes"], f"{tag} the imported chords are voice-led on 4-3-2-1, the engine's chain: {got6}")
+        page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({at6 + 2})').click()")
+        check("is a guess from the chords around this one" in page.text_content("#tchFlag"), f"{tag} the flag says the key is a guess")
+        click("#tchKeys > div > button:first-child")
+        check("(guessed)" not in card_txt()[at6 + 1] and "is a guess" not in page.text_content("#tchFlag"), f"{tag} tapping a key confirms it: {card_txt()[at6 + 1]!r}")
+        # an étude link from Multetudes: its own chords, in its own key where that key holds them
+        at7 = on_at(); fill("#tchImpText", "https://atetudes.com/studies/multetudes/" + ST6.get("link", "")); click("#tchImpGo")
+        got7 = [c.split("  ")[0].split("/")[0].replace("\u2192 ", "").split(" ")[-1] for c in card_txt()[at7 + 1: at7 + 1 + len(ST6.get("linkSyms", []))]]
+        check(ST6 and got7 == [gl(x) for x in ST6["linkSyms"]] and f"Brought in {len(ST6['linkSyms'])} chords from the étude link" in page.text_content("#tchSays"),
+              f"{tag} an étude link brings in the étude's own chords: {got7}")
+        n7 = len(card_txt()); click("#tchImportBtn"); fill("#tchImpText", "https://atetudes.com/studies/multetudes/" + ST6.get("cycLink", "")); click("#tchImpGo")
+        check(len(card_txt()) == n7 and "walks a cycle of the key's own chords" in page.text_content("#tchImpSays"),
+              f"{tag} a cycle étude is refused by name, nothing added: {page.text_content('#tchImpSays')!r}")
+        # out: the imported line as an étude block, read back the same by the étude's own reader
+        fill("#tchImpText", "")
+        tmp6 = BUILD / "_tch_line.atchart.md"; tmp6.write_text(f"---\natchart: 1\n---\n\n```chart\n{LINE6}\n```\n")
+        page.set_input_files("#tchFileIn", str(tmp6)); page.wait_for_timeout(300); tmp6.unlink()
+        check("not written by Substitute Teacher: its chords were placed voice-led and their keys guessed" in page.text_content("#tchSays") and len(card_txt()) == 6,
+              f"{tag} a chart file from another app (RiffRaft's) comes in by the same rule: {page.text_content('#tchSays')[-140:]!r}")
+        click("#tchEtudeBtn")
+        check(ST6 and page.input_value("#tchEtudeText") == ST6["etude"], f"{tag} As an étude writes the engine's block: {page.input_value('#tchEtudeText')!r}")
+        with page.expect_download() as _dl6:
+            click("#tchEtudeSave")
+        note6 = Path(_dl6.value.path()).read_text()
+        check(ST6 and f"```etude\n{ST6['etude']}\n```" in note6, f"{tag} Save as a note writes the block in an etude fence: {note6!r}")
         # back to the full state for the orphan sweep: the whole chart, its chart view and library drawn, the neck shown
         tmp.write_text(saved); page.set_input_files("#tchFileIn", str(tmp)); page.wait_for_timeout(300); tmp.unlink()
         click('#tchView button[data-view="chart"]'); click('#tchView button[data-view="neck"]')
         check(page.text_content("#tchFlag") == "" and page.get_attribute('#tchNeck [data-str="1"][data-fret="5"]', "data-tap") == "remove",
               f"{tag} the board is in its last state going into the orphan sweep")
-        click("#tchPresetBtn")   # the preset panel open for the sweep (its pressed and expanded states drawn)
+        for _b in ("#tchPresetBtn", "#tchImportBtn", "#tchEtudeBtn"):   # the panels open for the sweep (their expanded states drawn)
+            if page.get_attribute(_b, "aria-expanded") != "true": click(_b)
         page.evaluate("() => document.querySelector('#tchSubList > div > button:first-child').click()")   # a stand-in taken, for the sweep: its card line and pressed row
         check(page.eval_on_selector_all('#tchCards button[data-sub="true"]', "bs => bs.length") == 1, f"{tag} the first chord carries a stand-in going into the sweep")
 

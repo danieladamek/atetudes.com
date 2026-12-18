@@ -37,7 +37,9 @@ import { OPEN_MIDI } from "../../engine/field.mjs";
 import { gripsThrough, voiceLead, chordShape, shapeText, buildOn, placeChain, campfire, setsFor, SHELL_SETS, NFRETS, REACH } from "../../engine/grips.mjs";
 import { STRINGS } from "../../engine/field.mjs";
 import { keysHolding, readAgainst, readIn, nameStack } from "../../engine/key-finder.mjs";
-import { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, substitutionsFor, searchBehind, standInKey } from "../../engine/chart-link.mjs";
+import { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, substitutionsFor, searchBehind, standInKey, guessKeys, asEtude, etudeChords } from "../../engine/chart-link.mjs";
+import { etudeBlockBody, readEtudeBlock, checkEtude, ETUDE_V, ETUDE_FENCE } from "../../engine/etude-block.mjs";
+import { fromFragment } from "../../engine/etude-link.mjs";
 import { parseAtchart, serializeAtchart, writeApp, readApp } from "../../engine/atchart.mjs";
 import { NOTE, MIXER, announce } from "../bus.mjs";
 import { FAM_COLOR, FAM_TEXT } from "../palette.mjs";
@@ -92,16 +94,19 @@ export const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind"],
+    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind",
+    "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
   markup: `
   <div class="bh"><span>The chart</span></div>
   <div class="tchRow">
     <div id="tchView" data-control="tchView" role="group" aria-label="View"><button type="button" data-view="neck">Neck</button><button type="button" data-view="chart">Chart</button></div>
     <button id="tchPresetBtn" data-control="tchPresetBtn" type="button" aria-expanded="false">Presets…</button>
+    <button id="tchImportBtn" data-control="tchImportBtn" type="button" aria-expanded="false">Import…</button>
     <div class="tchFile">
       <button id="tchSave" data-control="tchSave" type="button">Save</button>
       <button id="tchOpen" data-control="tchOpen" type="button">Open…</button>
+      <button id="tchEtudeBtn" data-control="tchEtudeBtn" type="button" aria-expanded="false">As an étude…</button>
       <input id="tchFileIn" type="file" hidden>
     </div>
   </div>
@@ -117,6 +122,17 @@ export const teacherBoard = {
     </div>
     <div id="tchPPrev"></div>
     <button id="tchPUse" data-control="tchPUse" class="primary" type="button">Add to the chart</button>
+  </div>
+  <div id="tchImport">
+    <label for="tchImpText">A chart line (| Fmaj7 Dm7 | Gm7 C7 |), chord names, an étude link or an étude block</label>
+    <textarea id="tchImpText" data-control="tchImpText" rows="3" spellcheck="false"></textarea>
+    <button id="tchImpGo" data-control="tchImpGo" class="primary" type="button">Bring in</button>
+    <div id="tchImpSays"></div>
+  </div>
+  <div id="tchEtude">
+    <div id="tchEtudeSays"></div>
+    <textarea id="tchEtudeText" rows="7" readonly spellcheck="false" aria-label="The étude block"></textarea>
+    <div class="tchRow"><button id="tchEtudeCopy" data-control="tchEtudeCopy" type="button">Copy the block</button><button id="tchEtudeSave" data-control="tchEtudeSave" type="button">Save as a note</button></div>
   </div>
   <div id="tchCards" data-control="tchCards" role="list" aria-label="The chords of the chart"></div>
   <div id="tchNeckView">
@@ -169,7 +185,7 @@ export const teacherBoard = {
     <div id="tchSheet" data-control="tchSheet"></div>
     <div id="tchLib"></div>
   </div>
-  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode. Tap the key's faint notes to add them, and the chord is renamed from its notes. Then choose the next chord: from the key, borrowed from its minor, the same chord in another key, or a fresh start. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement, left for you to place, or as Campfire Chords (open position, where the rule finds a shape). Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. Save writes the chart to a chart file (the family's atchart format); Open reads one back.</div>`,
+  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode. Tap the key's faint notes to add them, and the chord is renamed from its notes. Then choose the next chord: from the key, borrowed from its minor, the same chord in another key, or a fresh start. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement, left for you to place, or as Campfire Chords (open position, where the rule finds a shape). Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. Save writes the chart to a chart file (the family's atchart format); Open reads one back. Import brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
 
   styles: `
 .tchRow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;margin-bottom:8px}
@@ -180,7 +196,13 @@ export const teacherBoard = {
 #tchView,#tchLook,#tchOrient,#tchTabs,#tchPChords,#tchPPlace{display:flex;gap:4px;flex-wrap:wrap}
 #tchPresetBtn,#tchPChords button,#tchPPlace button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchPresetBtn[aria-expanded="true"],#tchPChords button[aria-pressed="true"],#tchPPlace button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
-#tchPreset{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+#tchPreset,#tchImport,#tchEtude{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+#tchImportBtn,#tchEtudeBtn,#tchEtudeCopy,#tchEtudeSave{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#tchImportBtn[aria-expanded="true"],#tchEtudeBtn[aria-expanded="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+#tchImport label{display:block;font-size:12.5px;color:var(--gray);margin-bottom:4px}
+#tchImpText,#tchEtudeText{width:100%;box-sizing:border-box;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:8px}
+#tchImpGo{font:inherit;font-size:13px;margin-top:6px;padding:6px 14px;border-radius:7px;border:1px solid var(--ink);background:var(--ink);color:var(--ground);cursor:pointer}
+#tchImpSays,#tchEtudeSays{font-size:12.5px;color:var(--gray);margin:6px 0;line-height:1.45}
 #tchPPrev{font-size:13px;color:var(--ink);margin:4px 0 8px;line-height:1.5}
 #tchPUse{font:inherit;font-size:13px;padding:6px 14px;border-radius:7px;border:1px solid var(--ink);background:var(--ink);color:var(--ground);cursor:pointer}
 #tchView button[aria-pressed="true"],#tchLook button[aria-pressed="true"],#tchOrient button[aria-pressed="true"],#tchTabs button[aria-pressed="true"],#tchColour button[aria-pressed="true"],#tchGrips button[aria-pressed="true"],#tchKeys>div[data-on="true"]>button:first-child{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
@@ -257,12 +279,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     /* THE CHOICES — the whole of the state; everything shown is derived from these.
      * A chord: { root, character, anchor, set, notes, added, key, colour }. A placed chord has EITHER a grip (anchor + set:
      * the tapped note and the strings) OR notes (a voice-led or library chord: [{string, fret}]). */
-    const fresh = (root = "Bb", colour = "chord") => ({ root, character: "maj", anchor: null, set: null, notes: null, added: [], key: null, colour, aim: null, built: false, sub: null, subOn: true });
+    const fresh = (root = "Bb", colour = "chord") => ({ root, character: "maj", anchor: null, set: null, notes: null, added: [], key: null, colour, aim: null, built: false, sub: null, subOn: true, guess: false });
     let chart = [fresh()], cur = 0, stretch = false;
     let page = "neck", look = "chart", orient = "v", tab = "key", preview = null;
     let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null };   // the preset panel's choices; set null = the top strings
     let note = "";   // a line about the last open, when something in a file was not applied
     let behind = 2;   // search behind: how many chords (or ii–V pairs) back
+    let impOpen = false, impSays = "", etOpen = false, etSays = "";   // the import and étude panels
     const C = () => chart[cur];
 
     const el = (t, a, p) => { const e = d.createElementNS(SVGNS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
@@ -513,6 +536,85 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       pre.open = false; preview = null; note = ""; update(); soundChord();
     };
 
+    /* ---------------- in (§8): a chart line, chord names, an étude link or block ---------------- */
+    /** an étude (Multetudes' settings) → the chords it walks (chart-link etudeChords), and its key */
+    const fromEtude = (snap, label, flagged = []) => {
+      let syms;
+      try { syms = etudeChords(snap).filter(Boolean); } catch (err) { return { why: `${label} was not read: ${err.message}.` }; }
+      if (!syms.length) return { why: `${label} names no chord.` };
+      const keys = snap && typeof snap.key === "string" ? { tonic: snap.key, scale: typeof snap.scale === "string" ? snap.scale : "major" } : null;
+      return { syms, keys, bad: flagged.map((f) => f.key), from: label };
+    };
+    /** a pasted text → { syms, keys, bad, from } or { why } */
+    const chordsFromText = (text) => {
+      const t = String(text || "").trim();
+      if (!t) return { why: "Paste a chart line, chord names, an étude link or an étude block first." };
+      if (t.includes("#etude=")) {
+        const r = fromFragment(t.slice(t.indexOf("#etude=")));
+        return r.reason ? { why: `That link was not read: ${r.reason}.` } : fromEtude(r.snapshot, "the étude link", r.flagged);
+      }
+      if (/^\s*source\s*:/m.test(t) && /^\s*(app|key)\s*:/m.test(t)) {
+        const r = readEtudeBlock(t.replace(/^\s*(```|~~~).*$/gm, ""));
+        return fromEtude(r.snapshot, "the étude block", r.flagged);
+      }
+      const syms = [], bad = [];
+      if (t.includes("|")) {
+        let doc;
+        try { doc = parseAtchart("---\natchart: 1\n---\n```chart\n" + t + "\n```\n"); } catch (err) { return { why: `That chart line was not read: ${err.message}.` }; }
+        for (const ch of doc.sections.flatMap((x) => x.bars).flatMap((b) => b.chords)) if (ch.parsed) syms.push(ch.parsed.symbol); else bad.push(ch.symbol);
+      } else for (const tok of t.split(/[\s,]+/).filter(Boolean)) { try { syms.push(parseChord(tok).symbol); } catch (err) { bad.push(tok); } }
+      if (!syms.length) return { why: `No chord was read${bad.length ? `: ${bad.join(", ")} ${bad.length === 1 ? "is" : "are"} not a chord this board reads` : ""}.` };
+      return { syms, keys: null, bad, from: "the chart line" };
+    };
+    /** imported chords made into the chart's own: voice-led on the top strings where one chain reaches them all, else
+     *  each in the library's shape, else left to place; each with a key — the étude's where it holds the chord, else the
+     *  run rule's guess (chart-link guessKeys), marked as a guess until you tap a key */
+    const importChords = ({ syms, keys }) => {
+      const sizes = [...new Set(syms.map((x) => new Set(parseChord(x).pcs.map(mod12)).size))];
+      let chain = null;
+      if (sizes.length === 1 && [3, 4].includes(sizes[0]))
+        try { chain = placeChain(syms, { sets: [sizes[0] === 4 ? [4, 3, 2, 1] : [3, 2, 1]], kind: "grip", stretch, opens }); } catch (err) { chain = null; }
+      const guesses = guessKeys(syms);
+      return syms.map((sym, i) => {
+        const ch = parseChord(sym), c = { ...fresh(ch.root.name), character: characterOf(sym) };
+        const notes = chain ? chain[i].notes : (chordShape(ch, { opens }) || { notes: null }).notes;
+        if (notes) c.notes = notes.map((n) => ({ string: n.string, fret: n.fret })); else c.aim = sym;
+        const own = keys && placed(c) ? keysOf(c).find((k) => k.tonic === keys.tonic && k.scale === keys.scale) : null;
+        const g = guesses[i], k = own || (g && placed(c) && keysOf(c).find((x) => x.tonic === g.tonic && x.scale === g.scale));
+        if (k) { c.key = { tonic: k.tonic, scale: k.scale }; c.guess = !own; }
+        return c;
+      });
+    };
+    const bringIn = () => {
+      const got = chordsFromText(byId("tchImpText").value);
+      if (got.why) { impSays = got.why; update(); return; }
+      const made = importChords(got);
+      const blank = chart.length === 1 && !placed(chart[0]) && !chart[0].anchor;
+      if (blank) { chart = made; cur = 0; } else { chart.splice(cur + 1, 0, ...made); cur += 1; }
+      const nG = made.filter((c) => c.guess).length, nU = made.filter((c) => !placed(c)).length, n = made.length;
+      note = `Brought in ${n} chord${n === 1 ? "" : "s"} from ${got.from}` + (got.bad.length ? `; not read: ${got.bad.join(", ")}` : "")
+        + (nG ? `; ${nG === n ? "every" : nG} key ${nG === 1 && nG !== n ? "is" : "is"} a guess from the chords around it: tap a key to confirm` : "")
+        + (nU ? `; ${nU} to place by hand` : "") + ".";
+      impSays = ""; impOpen = false; preview = null; update(); soundChord();
+    };
+
+    /* ---------------- out (§8): the chart as a Multetudes étude ---------------- */
+    /** the étude block of what the chart plays (stand-ins included), in the first chord's key — read back through the
+     *  chart channel Multetudes reads a custom chart with before it is shown, so a chart it would read differently is never written */
+    const etudeOut = () => {
+      const syms = [];
+      chart.forEach((c, i) => { for (const x of shownAt(i).list) syms.push(parseChord(plainOf(x)).symbol); });
+      const fe = entryOf(shownAt(0).list[0]);
+      const key = fe && fe.kind === "seven" ? fe : guessKeys(syms).find((k) => k && k.kind === "seven");
+      if (!key) return { why: "An étude is in a seven-note key, and no chord of this chart is in one." };
+      const snap = asEtude(syms, key), bad = checkEtude(snap);
+      if (bad.length) return { why: `The étude would refuse: ${bad.map((b) => b.reason).join("; ")}.` };
+      // read back through the chart channel, the reader Multetudes reads a custom chart with (progression.mjs)
+      const read = parseAtchart("---\natchart: 1\n---\n```chart\n" + snap.custom + "\n```\n").sections.flatMap((x) => x.bars).flatMap((b) => b.chords).map((c) => (c.parsed ? c.parsed.symbol : c.symbol));
+      if (read.join(" ") !== syms.join(" ")) return { why: `The étude would read this chart as ${read.join(" ")}, so it was not written.` };
+      return { snap, syms, key, guessed: !(fe && fe.kind === "seven") || shownAt(0).list[0].guess === true, body: etudeBlockBody(snap, { app: "multetudes", v: ETUDE_V }) };
+    };
+
     /* ---------------- grid diagrams (§4b) ---------------- */
     /** one chord as a diagram: vertical (the chord box, Spec §2.3) or horizontal (a slice of the neck, string 1 on top) */
     const diagram = (notes, famOf, labOf, vertical) => {
@@ -644,7 +746,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
           b.appendChild(h("b", null, L.chords.map((x) => glyph(plainOf(x))).join(" ")));
           b.appendChild(h("i", null, `${L.family} for ${glyph(plainOf(c))}`));
         } else b.appendChild(h("b", null, glyph(symbolOf(c)) + (e ? "  " + numeral(e) : "")));
-        b.appendChild(h("small", null, (e ? glyph(e.keyName) : placed(c) ? "no key yet" : "placing…") + (c.aim && symbolOf(c) !== c.aim ? ` · to be ${glyph(c.aim)}` : "") + (c.built ? " · built on the chord before" : "")
+        b.appendChild(h("small", null, (e ? glyph(e.keyName) + (c.guess ? " (guessed)" : "") : placed(c) ? "no key yet" : "placing…") + (c.aim && symbolOf(c) !== c.aim ? ` · to be ${glyph(c.aim)}` : "") + (c.built ? " · built on the chord before" : "")
           + (c.sub && !L ? ` · stand-in set aside: ${c.sub.family}` : "")));
         if (prev) {
           const pl = shownAt(i - 1).list, P = pl[pl.length - 1], F = L ? L.chords[0] : c, PE = entryOf(P), FE = entryOf(F);
@@ -681,8 +783,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         : !c.anchor ? `1 · Tap any lit note to build ${glyph(triad(c).symbol)} there.` : `2 · Choose a grip through string ${c.anchor.string}, fret ${c.anchor.fret}.`;
       if (c.aim && nm !== c.aim) byId("tchStep").textContent += ` The preset asks for ${glyph(c.aim)}: ${base.length ? "bring in the rest from the key" : "place the triad, then bring in the rest from the key"}.`;
       // the flag (ruling, round 2): the colour waits for a tap, and says so while it waits
-      byId("tchFlag").textContent = e && c.colour === "chord"
-        ? `Colors still read against ${glyph(c.root)} (the chord). Tap “the key” to read them in ${glyph(e.keyName)}.` : "";
+      byId("tchFlag").textContent = (e && c.guess ? `${glyph(e.keyName)} is a guess from the chords around this one: tap a key below to confirm it. ` : "") + (e && c.colour === "chord"
+        ? `Colors still read against ${glyph(c.root)} (the chord). Tap “the key” to read them in ${glyph(e.keyName)}.` : "");
       byId("tchColour").style.display = e ? "" : "none";
       byId("tchByChord").setAttribute("aria-pressed", String(c.colour === "chord"));
       byId("tchByKey").setAttribute("aria-pressed", String(c.colour === "key"));
@@ -784,7 +886,22 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       drawNeck();
     };
 
+    const renderInOut = () => {
+      byId("tchImport").style.display = impOpen ? "" : "none";
+      byId("tchImportBtn").setAttribute("aria-expanded", String(impOpen));
+      byId("tchImpSays").textContent = impSays;
+      byId("tchEtude").style.display = etOpen ? "" : "none";
+      byId("tchEtudeBtn").setAttribute("aria-expanded", String(etOpen));
+      if (!etOpen) return;
+      const o = etudeOut();
+      byId("tchEtudeText").value = o.why ? "" : o.body;
+      byId("tchEtudeCopy").disabled = byId("tchEtudeSave").disabled = !!o.why;
+      byId("tchEtudeSays").textContent = o.why ? o.why
+        : `The étude walks these ${o.syms.length} chords in ${glyph(o.key.keyName)} (${o.guessed ? "the first chord's key, a guess until you confirm it" : "the first chord's key"}); Multetudes' own settings do the rest. `
+          + `Paste the block into Multetudes' notepad, or save it as a note that RiffRaft plays. A typed chart never travels in a link (charter §6), so it goes as a block. ${etSays}`;
+    };
     const renderPreset = () => {
+      renderInOut();
       byId("tchPreset").style.display = pre.open ? "" : "none";
       byId("tchPresetBtn").setAttribute("aria-expanded", String(pre.open));
       const sf = byId("tchForm"); sf.textContent = "";
@@ -803,7 +920,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchPPrev").textContent = prev + (pre.place === "fire" ? ". Each in open position where the rule finds one, else up the neck." : pre.place === "each" ? ". Each one left for you to place." : ".");
     };
     const update = () => { settle(); render(); };
-    const chooseKey = (k) => { C().key = { tonic: k.tonic, scale: k.scale }; update(); };
+    const chooseKey = (k) => { C().key = { tonic: k.tonic, scale: k.scale }; C().guess = false; update(); };
 
     /* ---------------- sound ---------------- */
     let timers = [];
@@ -869,6 +986,20 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     for (const b of byId("tchPChords").querySelectorAll("button")) b.addEventListener("click", () => { pre.chords = b.dataset.pc; pre.set = null; update(); });
     for (const b of byId("tchPPlace").querySelectorAll("button")) b.addEventListener("click", () => { pre.place = b.dataset.pp; update(); });
     byId("tchPUse").addEventListener("click", usePreset);
+    byId("tchImportBtn").addEventListener("click", () => { impOpen = !impOpen; impSays = ""; update(); });
+    byId("tchImpGo").addEventListener("click", bringIn);
+    byId("tchEtudeBtn").addEventListener("click", () => { etOpen = !etOpen; etSays = ""; update(); });
+    byId("tchEtudeCopy").addEventListener("click", async () => {
+      try { await view.navigator.clipboard.writeText(byId("tchEtudeText").value); etSays = "Copied."; }
+      catch (err) { etSays = "This browser would not let the page copy: select the block and copy it."; }
+      update();
+    });
+    byId("tchEtudeSave").addEventListener("click", () => {
+      const o = etudeOut(); if (o.why) return;
+      const name = o.syms.slice(0, 4).join("-").replace(/[^A-Za-z0-9#-]+/g, "_");
+      download(`${name} étude.md`, `# ${o.syms.join(" ")}\n\n\`\`\`${ETUDE_FENCE}\n${o.body}\n\`\`\`\n`);
+      etSays = "Saved: look in your downloads."; update();
+    });
     for (const b of byId("tchView").querySelectorAll("button")) b.addEventListener("click", () => { page = b.dataset.view; update(); });
     for (const b of byId("tchLook").querySelectorAll("button")) b.addEventListener("click", () => { look = b.dataset.look; update(); });
     for (const b of byId("tchOrient").querySelectorAll("button")) b.addEventListener("click", () => { orient = b.dataset.orient; update(); });
@@ -889,17 +1020,18 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         ...(c.key ? { key: [c.key.tonic, c.key.scale], colour: c.colour } : {}),
         ...(c.aim ? { aim: c.aim } : {}),
         ...(c.built ? { built: true } : {}),
+        ...(c.guess && c.key ? { guess: true } : {}),
         ...(c.sub ? { sub: { family: c.sub.family, ...(c.sub.depth ? { depth: c.sub.depth } : {}), on: c.subOn } } : {}),
       })) }));
     };
-    byId("tchSave").addEventListener("click", () => {
-      const blob = new view.Blob([fileText()], { type: "text/markdown" });
+    const download = (name, text) => {
+      const blob = new view.Blob([text], { type: "text/markdown" });
       const a = d.createElement("a");
-      a.href = view.URL.createObjectURL(blob);
-      a.download = `${chart.map(symbolOf).slice(0, 4).join("-").replace(/[^A-Za-z0-9#-]+/g, "_")}.atchart.md`;
+      a.href = view.URL.createObjectURL(blob); a.download = name;
       d.body.appendChild(a); a.click(); a.remove();
       view.setTimeout(() => view.URL.revokeObjectURL(a.href), 1000);
-    });
+    };
+    byId("tchSave").addEventListener("click", () => download(`${chart.map(symbolOf).slice(0, 4).join("-").replace(/[^A-Za-z0-9#-]+/g, "_")}.atchart.md`, fileText()));
     byId("tchOpen").addEventListener("click", () => byId("tchFileIn").click());
     byId("tchFileIn").addEventListener("change", (ev) => {
       const f = ev.target.files && ev.target.files[0]; if (!f) return;
@@ -937,7 +1069,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       }
       if (placed(c) && Array.isArray(x.key) && x.key.length === 2) {
         const k = keysOf(c).find((y) => y.tonic === x.key[0] && y.scale === x.key[1]);
-        if (k) { c.key = { tonic: k.tonic, scale: k.scale }; c.colour = x.colour === "key" ? "key" : "chord"; }
+        if (k) { c.key = { tonic: k.tonic, scale: k.scale }; c.colour = x.colour === "key" ? "key" : "chord"; c.guess = x.guess === true; }
         else dropped.push(`${tag}: ${x.key.join(" ")} does not hold it`);
       }
       return c;
@@ -961,13 +1093,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         });
         chart = keepChart;
       } else {
-        // no entry of ours: the chart's chords, each as a root and a triad to place
-        for (const ch of doc.sections.flatMap((s) => s.bars).flatMap((b) => b.chords)) {
-          const p = ch.parsed, r = p && ROOTS.find((x) => pcOf(x) === p.root.pc);
-          if (!r) continue;
-          const c = fresh(p.root.name); c.character = characterOf(p.symbol); next.push(c);
+        // no entry of ours (RiffRaft's, or any family app's): the chart's chords, brought in by the import rule
+        const syms = doc.sections.flatMap((s) => s.bars).flatMap((b) => b.chords).filter((ch) => ch.parsed).map((ch) => ch.parsed.symbol);
+        if (syms.length) {
+          const meta = doc.meta && typeof doc.meta.key === "string" ? doc.meta.key.match(/^([A-G](?:b|#)?)(m?)$/) : null;
+          next = importChords({ syms, keys: meta ? { tonic: meta[1], scale: meta[2] ? "harm" : "major" } : null });
+          dropped.push("this chart was not written by Substitute Teacher: its chords were placed voice-led and their keys guessed, to confirm");
         }
-        if (next.length) dropped.push("this chart was not written by Substitute Teacher: each chord's root and triad were read, to be placed");
       }
       if (!next.length) { note = "That chart has no chord this board can start from."; update(); return; }
       chart = next; cur = 0; preview = null;

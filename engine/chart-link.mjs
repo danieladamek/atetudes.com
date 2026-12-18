@@ -34,6 +34,8 @@
 import { parseChord, scaleNotes, spellRole, pcOf, resolveRoman } from "./chord.mjs";
 import { keysHolding, readAgainst, nameStack } from "./key-finder.mjs";
 import { collection, chordOn } from "./collection.mjs";
+import { resolveStructure } from "./structures.mjs";
+import { parseAtchart } from "./atchart.mjs";
 
 const mod12 = (x) => ((x % 12) + 12) % 12;
 const parsed = (c) => (typeof c === "string" ? parseChord(c) : c);
@@ -211,6 +213,72 @@ export function standInKey(symbol, key = null) {
   return ks[0];
 }
 
+/**
+ * guessKeys(chords) → [keysHolding() entry | null], one per chord
+ * The keys an imported chart arrives with (plan §8), guessed and then confirmed by you, by one rule: walk the chords,
+ * and keep a run going while some seven-note key holds every chord of it; the run's key is the one whose tonic is the
+ * root of a chord in the run, then a major key before a minor one, then the key finder's own order. A chord no
+ * seven-note key holds (a diminished seventh alone, say) takes the finder's first key.
+ */
+export function guessKeys(chords) {
+  const chs = chords.map(parsed), out = new Array(chs.length).fill(null);
+  const ORDER = { major: 0, harm: 1, mel: 2 };
+  for (let i = 0; i < chs.length;) {
+    let pool = keysHolding(chs[i]).filter((k) => k.kind === "seven"), j = i + 1;
+    if (!pool.length) { out[i] = keysHolding(chs[i])[0] || null; i += 1; continue; }
+    for (; j < chs.length; j++) { const keep = pool.filter((k) => holds(k.pcs, chs[j])); if (!keep.length) break; pool = keep; }
+    const run = chs.slice(i, j), rank = (k) => [run.some((c) => c.root.pc === pcOf(k.tonic)) ? 0 : 1, ORDER[k.scale] ?? 3];
+    const pick = pool.map((k, n) => [rank(k), n, k]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1] || a[1] - b[1])[0][2];
+    for (let k = i; k < j; k++) out[k] = keysHolding(chs[k]).find((x) => sameKey(x, pick)) || null;
+    i = j;
+  }
+  return out;
+}
+
+/**
+ * asEtude(symbols, key) → an étude snapshot: the chart as a Multetudes étude's own progression (source custom, the
+ * chart line in its `custom`), in the key given ({ tonic, scale }, a seven-note key). Settings only: the étude's
+ * notes are etude-timeline's, derived when it plays. The bench's defaults (tetrads, arpeggiated, strings 4-3-2-1)
+ * are left to the étude, so the snapshot carries only what the chart decides.
+ */
+export function asEtude(symbols, key) {
+  if (!symbols.length) throw new Error("chart-link: an étude needs at least one chord");
+  if (!key || !["major", "harm", "mel"].includes(key.scale)) throw new Error("chart-link: an étude is in a seven-note key");
+  return { key: key.tonic, scale: key.scale, source: "custom", custom: "| " + symbols.map((x) => parsed(x).symbol).join(" | ") + " |" };
+}
+
+/**
+ * etudeChords(snapshot) → the chord symbols a Multetudes étude walks, or throws naming why not.
+ * For the étude's two named-chord sources, read by the very readers progression.mjs reads them with: a FORM through
+ * structures' resolveStructure in the étude's key, a CUSTOM chart through atchart's chart channel (a line with bars)
+ * or token by token (a roman numeral in the key, else a chord symbol). An absolute chord keeps its symbol whatever the
+ * étude's tones (progression.mjs chordAt), so the tones are not read. A CYCLE étude stacks the key's own chords from
+ * its tones, which takes the étude engine (progression, selection); this module does not carry it, so a cycle étude is
+ * refused by name. A setting the étude omits is refused, never defaulted. engine/tests/substitute-teacher.test.mjs
+ * holds this equal to progressionOf for every form, key and a set of custom charts.
+ */
+export function etudeChords(snap) {
+  if (!snap || typeof snap !== "object") throw new Error("chart-link: no étude");
+  for (const k of ["key", "source"]) if (!(k in snap)) throw new Error(`the étude does not say its ${k}`);
+  const scale = typeof snap.scale === "string" ? snap.scale : "major";
+  if (snap.source === "form") {
+    if (typeof snap.form !== "string") throw new Error("the étude does not say its form");
+    return resolveStructure(snap.form, snap.key).bars.flat().map((x) => parseChord(x).symbol);
+  }
+  if (snap.source === "custom") {
+    const text = String(snap.custom || "").trim();
+    if (!text) throw new Error("the étude's chart is empty");
+    if (text.includes("|")) {
+      const out = parseAtchart("---\natchart: 1\n---\n```chart\n" + text + "\n```\n").sections.flatMap((x) => x.bars).flatMap((b) => b.chords).map((c) => c.symbol);
+      if (!out.length) throw new Error("the étude's chart line holds no chords");
+      return out;
+    }
+    return text.split(/[\s,]+/).filter(Boolean).map((tok) => { const r = resolveRoman(tok, snap.key, scale); return r ? r.symbol : parseChord(tok).symbol; });
+  }
+  if (snap.source === "cycle") throw new Error("it walks a cycle of the key's own chords, which this app does not read yet; in Multetudes, copy its chart line instead");
+  throw new Error(`the étude's source "${snap.source}" is not one this app reads`);
+}
+
 /* ---------------- the next chord: the key's own chords, and the chords its minor lends ---------------- */
 
 /** n tones stacked in thirds on each degree of a seven-note scale (spelled notes), named by read-back; unnamed stacks skipped */
@@ -354,6 +422,11 @@ export function resolvePreset(formId, tonic, chords = "sevenths") {
   // a triad's stand-ins are triads
   const tri = substitutionsFor("F", { key: K("F", "F") }).map((s) => s.family + ": " + s.chords.join(" "));
   if (tri.join(" / ") !== "Parallel (modal interchange): Fm / Shares two tones: Am / Shares two tones: Dm") fail(`F's stand-ins: ${tri.join(" / ")}`);
+  // imported keys, guessed by the run rule (plan §8)
+  const gk = guessKeys(["Dm7", "G7", "Cmaj7", "Cm7", "F7", "Bbmaj7"]).map((k) => k && k.keyName).join(", ");
+  if (gk !== "C major, C major, C major, Bb major, Bb major, Bb major") fail(`a ii–V–I in C, then in B♭: ${gk}`);
+  if (guessKeys(["Fmaj7", "Dm7", "Gm7", "C7"]).some((k) => k.keyName !== "F major")) fail("the turnaround in F is in F");
+  if (asEtude(["Fmaj7", "Dm7", "Gm7", "C7", "Fmaj7"], { tonic: "F", scale: "major" }).custom !== "| Fmaj7 | Dm7 | Gm7 | C7 | Fmaj7 |") fail("a chart as an étude's chart line");
   const tonic = substitutionsFor("Fmaj7", { key: K("Fmaj7", "F") }).filter((s) => s.family === "Shares three tones").map((s) => s.chords[0]);
   if (tonic.join(" ") !== "Am7 Dm7") fail(`Fmaj7 shares three tones with Am7 and Dm7, found ${tonic.join(" ")}`);
   // the next chord (plan §2, f5): F major's sevenths, and what F minor lends
