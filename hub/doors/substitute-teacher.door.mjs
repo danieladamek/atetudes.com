@@ -2,7 +2,7 @@
  *
  * Build steps 2–3: the single-chord flow on the neck (plan §1), the next chord voice-led from it (§2), the chart of
  * cards with their links (§4), and the Chart view of grid diagrams with the chord library (§4b); the chart saves and
- * opens as an .atchart.md file. Presets, Fireside, substitutions and imports are later steps.
+ * opens as an .atchart.md file. Presets, Campfire Chords, substitutions and imports are later steps.
  *
  *   surface: "substitute-teacher"   reaches hub/modules/st-board.mjs — the flow, the neck, the key list
  *   audio                           the family's ears (the chord, then its mode)
@@ -17,7 +17,7 @@ export default {
   },
   present: {
     title: "Substitute Teacher",
-    blurb: "build a chord chart on the neck, one chord at a time, each in its own key · step 3 of the build: the chart · v0.2.0",
+    blurb: "build a chord chart on the neck, one chord at a time, each in its own key · step 4 of the build: presets and Campfire Chords · v0.3.0",
     footer: "A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes. Not yet a published study.",
   },
 };

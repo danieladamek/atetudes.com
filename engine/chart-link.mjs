@@ -27,7 +27,7 @@
  *
  * Pure: no DOM, no audio, no state. Load-time assertions at the foot (golden rule 1).
  */
-import { parseChord, scaleNotes, spellRole, pcOf } from "./chord.mjs";
+import { parseChord, scaleNotes, spellRole, pcOf, resolveRoman } from "./chord.mjs";
 import { keysHolding, readAgainst, nameStack } from "./key-finder.mjs";
 import { collection, chordOn } from "./collection.mjs";
 
@@ -213,6 +213,52 @@ export function borrowedChords(entry, n) {
   return out;
 }
 
+/* ---------------- presets: a form, resolved in a key (plan §3, §6) ---------------- */
+
+/**
+ * THE FORMS, each written ONCE as degrees with their seventh-chord qualities — the structures.mjs rule (a degree pattern,
+ * resolved through chord.mjs's resolveRoman, never twelve typed tables). `scale` is the scale the numerals are read in.
+ * Triads are the same chords with the seventh left off; shells keep the seventh and leave out the fifth (grips places them).
+ */
+export const FORMS = [
+  { id: "I-vi-ii-V", name: "I–vi–ii–V", scale: "major", romans: ["Imaj7", "vi7", "ii7", "V7"] },
+  { id: "ii-V-I", name: "ii–V–I", scale: "major", romans: ["ii7", "V7", "Imaj7"] },
+  { id: "I-IV-V", name: "I–IV–V", scale: "major", romans: ["Imaj7", "IVmaj7", "V7", "Imaj7"] },
+  { id: "I-vi-IV-V", name: "I–vi–IV–V", scale: "major", romans: ["Imaj7", "vi7", "IVmaj7", "V7"] },
+  { id: "minor-ii-V-i", name: "minor ii–V–i", scale: "harm", romans: ["iiø7", "V7", "i7"] },
+  { id: "cycle", name: "Cycle of fourths", scale: "major", romans: ["Imaj7", "IVmaj7", "viiø7", "iii7", "vi7", "ii7", "V7", "Imaj7"] },
+  { id: "blues", name: "Twelve-bar blues", scale: "major", romans: ["I7", "IV7", "I7", "I7", "IV7", "IV7", "I7", "I7", "V7", "IV7", "I7", "V7"] },
+];
+const TRIAD_SUFFIX = { maj: "", min: "m", dim: "dim", aug: "aug" };
+
+/**
+ * resolvePreset(formId, tonic, chords) → [{ symbol, roman, key }]
+ * chords: "sevenths" | "triads" | "shells" (shells are sevenths; their placement leaves out the fifth).
+ * Each chord's key is the form's key where that key holds it (ii–V–I in F: all three in F major); for a minor form, else a
+ * seven-note key on the same tonic, else the natural minor's notes (the relative major: the minor ii–V–i's i7 is not in
+ * harmonic minor); else the first major key that holds it (a blues I7 or IV7 reads as the V7 of the key a fourth up).
+ * Read off, never set.
+ */
+export function resolvePreset(formId, tonic, chords = "sevenths") {
+  const form = FORMS.find((f) => f.id === formId);
+  if (!form) throw new Error(`chart-link: no form "${formId}"`);
+  const home = keysHolding(parseChord(tonic + (form.scale === "major" ? "" : "m"))).find((k) => k.tonic === tonic && k.scale === form.scale);
+  if (!home) throw new Error(`chart-link: ${tonic} ${form.scale} is not a key the key finder lists`);
+  return form.romans.map((roman) => {
+    const r = resolveRoman(roman, tonic, form.scale);
+    if (!r) throw new Error(`chart-link: ${roman} did not resolve in ${tonic} ${form.scale}`);
+    const seventh = parseChord(r.symbol);
+    const symbol = chords === "triads" ? parseChord(seventh.root.name + TRIAD_SUFFIX[seventh.triad]).symbol : seventh.symbol;
+    const ks = keysHolding(symbol).filter((k) => k.kind === "seven");
+    const pcsOfRel = home.scale === "major" ? null : minorsOn(tonic).natural.map((x) => x.pc).sort((a, b) => a - b).join();
+    const key = ks.find((k) => sameKey(k, home))
+      || (form.scale !== "major" && ks.find((k) => k.tonic === tonic))
+      || (pcsOfRel && ks.find((k) => k.scale === "major" && [...k.pcs].sort((a, b) => a - b).join() === pcsOfRel))
+      || ks.find((k) => k.scale === "major") || ks[0] || null;
+    return { symbol, roman, key };
+  });
+}
+
 /* ---------------- load-time assertions (golden rule 1) ---------------- */
 {
   const fail = (m) => { throw new Error("chart-link: " + m); };
@@ -241,4 +287,10 @@ export function borrowedChords(entry, n) {
   if (inF !== "Fmaj7 Gm7 Am7 Bbmaj7 C7 Dm7 Em7b5") fail(`F major's sevenths, found ${inF}`);
   const lent = borrowedChords(K("Fmaj7", "F"), 4).map((c) => c.symbol);
   for (const want of ["Bbm7", "Eb7", "Dbmaj7", "Abmaj7", "Cm7"]) if (!lent.includes(want)) fail(`F minor lends ${want}; found ${lent.join(" ")}`);
+  // presets (plan §3, f8): the turnaround in F, the minor ii–V–i in D, the blues' first chord read as a V7
+  if (resolvePreset("I-vi-ii-V", "F").map((c) => c.symbol).join(" ") !== "Fmaj7 Dm7 Gm7 C7") fail("I–vi–ii–V in F is Fmaj7 Dm7 Gm7 C7");
+  if (resolvePreset("I-IV-V", "F", "triads").map((c) => c.symbol).join(" ") !== "F Bb C F") fail("I–IV–V in F, triads, is F B♭ C F");
+  const mn = resolvePreset("minor-ii-V-i", "D");
+  if (mn.map((c) => c.symbol).join(" ") !== "Em7b5 A7 Dm7" || mn[1].key.keyName !== "D harmonic minor" || mn[2].key.keyName !== "F major") fail("minor ii–V–i in D");
+  if (resolvePreset("blues", "F")[0].key.keyName !== "Bb major") fail("the blues' F7 reads as V7 of B♭");
 }

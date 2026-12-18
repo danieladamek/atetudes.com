@@ -16,13 +16,16 @@ import { OPEN_MIDI } from "../field.mjs";
 import { COLLECTIONS } from "../collection.mjs";
 import { tetradCandidates } from "../tetrad-voicings.mjs";
 import { keysHolding, readIn, nameStack, SEVEN, SYMMETRIC } from "../key-finder.mjs";
-import { gripsThrough, voiceLead, chordShape, shapeText, buildOn, spanOf, REACH, setsFor } from "../grips.mjs";
-import { linkBetween, substitutionsFor, rootMotion, chordsOfKey, borrowedChords } from "../chart-link.mjs";
+import { gripsThrough, voiceLead, chordShape, shapeText, buildOn, spanOf, REACH, setsFor, placeChain, campfire, SHELL_SETS, NFRETS } from "../grips.mjs";
+import { linkBetween, substitutionsFor, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset } from "../chart-link.mjs";
+import { triadCandidates } from "../triad-voicings.mjs";
+import { shellCandidates } from "../tetrad-voicings.mjs";
 
 const mod12 = (x) => ((x % 12) + 12) % 12;
 let n = 0; const ok = (c, m) => { n++; assert.ok(c, m); }; const eq = (a, b, m) => { n++; assert.deepEqual(a, b, m); };
 const ROOTS = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 const QUALS = ["", "m", "dim", "aug", "7", "maj7", "m7", "m7b5", "dim7", "sus4"];
+const pcOfName = (n) => parseChord(n).root.pc;
 const setFrom = (t, steps) => steps.slice(0, -1).reduce((a, s) => [...a, mod12(a[a.length - 1] + s)], [t]);
 
 test("keys: the list is exactly the keys whose notes hold the chord, by a second derivation", () => {
@@ -175,6 +178,74 @@ test("the next chord: a key's own chords and its minor's loans, by a second deri
       }
     }
   }
+});
+
+test("presets: the forms resolve on their degrees, and each chord's key holds it", () => {
+  const MAJ = [2, 2, 1, 2, 2, 2, 1], HARM = SCALE_STEPS.harm;
+  const DEG = { I: 0, II: 1, III: 2, IV: 3, V: 4, VI: 5, VII: 6 };
+  for (const t of ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]) for (const f of FORMS) for (const kind of ["sevenths", "triads"]) {
+    let cs;
+    try { cs = resolvePreset(f.id, t, kind); } catch (e) { ok(f.scale !== "major", `${f.name} in ${t} major resolves: ${e.message}`); continue; }
+    eq(cs.length, f.romans.length, `${f.name} in ${t}: one chord per numeral`);
+    const set = setFrom(pcOfName(t), f.scale === "major" ? MAJ : HARM);
+    cs.forEach((c, i) => {
+      const deg = DEG[f.romans[i].replace(/[^IV]/gi, "").toUpperCase()];
+      eq(parseChord(c.symbol).root.pc, set[deg], `${f.name} in ${t}: ${f.romans[i]} stands on degree ${deg + 1}`);
+      eq(parseChord(c.symbol).pcs.length, kind === "triads" ? 3 : 4, `${c.symbol}: ${kind}`);
+      ok(c.key && parseChord(c.symbol).pcs.every((p) => c.key.pcs.includes(mod12(p))), `${c.symbol}: its key ${c.key && c.key.keyName} holds it`);
+    });
+  }
+});
+
+test("presets: the placed chain is the least total travel, against a brute force over the same generators", () => {
+  const span = (ns) => spanOf(ns);
+  const cands = (sym, sets, kind) => sets.flatMap((set) => {
+    const ch = parseChord(sym), opens = set.map((x) => OPEN_MIDI[x]);   // the default tuning
+    const raw = kind === "shell" ? shellCandidates(sym, { set: opens, strings: set, nfrets: NFRETS })
+      : ch.pcs.length === 3 ? triadCandidates(ch, { set: opens, strings: set, nfrets: NFRETS, reach: 0 })
+      : tetradCandidates(sym, { set: opens, strings: set, nfrets: NFRETS });
+    return raw.filter((c) => c.notes.every((n) => n.fret <= NFRETS) && span(c.notes) <= REACH);
+  });
+  const travel = (a, b) => a.notes.reduce((t, n, i) => t + Math.abs(n.midi - b.notes[i].midi), 0);
+  const cases = [
+    [["Fmaj7", "Dm7", "Gm7", "C7"], [[4, 3, 2, 1]], "grip"], [["Gm7", "C7", "Fmaj7"], [[5, 4, 3, 2]], "grip"],
+    [["F", "Bb", "C", "F"], [[3, 2, 1]], "grip"], [["Dm7", "G7", "Cmaj7"], SHELL_SETS, "shell"], [["Em7b5", "A7", "Dm7"], SHELL_SETS, "shell"],
+    [["Cmaj7", "Am7", "Dm7", "G7"], [[6, 4, 3, 2]], "grip"],
+  ];
+  for (const [syms, sets, kind] of cases) {
+    const got = placeChain(syms, { sets, kind });
+    const total = got.reduce((t, c) => t + c.travel, 0);
+    const layers = syms.map((x) => cands(x, sets, kind));
+    let bestT = Infinity;
+    const walk = (i, prev, t) => { if (t >= bestT) return; if (i === layers.length) { bestT = t; return; } for (const c of layers[i]) walk(i + 1, c, prev ? t + travel(prev, c) : 0); };
+    walk(0, null, 0);
+    eq(total, bestT, `${syms.join(" ")} (${kind}): the chain's travel is the brute-force least`);
+    got.forEach((c, i) => {
+      ok(c.notes.every((n) => parseChord(syms[i]).pcs.map(mod12).includes(mod12(n.midi))), `${c.symbol}: every voice a chord tone`);
+      ok(span(c.notes) <= REACH, `${c.symbol}: in reach`);
+      if (kind === "shell") ok(!c.notes.some((n) => mod12(n.midi - parseChord(syms[i]).root.pc) === 7) || parseChord(syms[i]).intervals.includes(6), `${c.symbol}: the shell leaves out the fifth`);
+      if (kind === "shell") eq(mod12(c.notes[0].midi), parseChord(syms[i]).root.pc, `${c.symbol}: a shell keeps the root in the bass`);
+    });
+  }
+});
+
+test("Campfire Chords: open where the rule finds one, up the neck where it does not", () => {
+  for (const r of ROOTS) for (const q of ["", "m", "7"]) {
+    const f = campfire(r + q);
+    ok(f, `${r + q} has a Campfire Chords shape`);
+    if (f.open) ok(f.shape.notes.every((n) => n.fret <= 3), `${r + q}: open position is frets 0–3 (${shapeText(f.shape)})`);
+    else eq(chordShape(r + q, { maxLo: 0 }), null, `${r + q}: up the neck only when the nut has none`);
+  }
+  for (const [sym, txt] of Object.entries({ G: "320003", C: "x32010", D: "xx0232", Em: "022000", Am: "x02210", E: "022100", A: "x02220" }))
+    eq(shapeText(campfire(sym).shape), txt, `${sym} by the fire is ${txt}`);
+});
+
+test("numerals: a sixth is not a seventh, except the diminished seventh's", () => {
+  const roman = (sym, t, sc = "major") => keysHolding(sym).find((k) => k.tonic === t && k.scale === sc).roman;
+  eq(roman("G6", "G"), "I", "G6 in G is I (the 6 is a colour, not a seventh)");
+  eq(roman("Am6", "G"), "ii", "Am6 in G is ii");
+  eq(roman("C#dim7", "D", "harm"), "vii°7", "C♯°7 in D harmonic minor keeps its seventh (the 𝄫7)");
+  eq(roman("G7", "C"), "V7", "G7 in C is V7");
 });
 
 test("the gate ran: the assertion count reached its floor", () => {

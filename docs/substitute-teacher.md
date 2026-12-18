@@ -70,7 +70,7 @@ Pick a form (I–vi–ii–V, ii–V–I, I–IV–V, minor ii–V–i, cycle of
 
 - **Voice-led on one string set** (the DP optimiser, minimum movement).
 - **I'll place each one:** walk the single-chord flow for each chord, so the chart can jump all over the neck.
-- **Fireside:** open position (section 6).
+- **Campfire Chords:** open position (section 6).
 
 Each chord keeps every power of the single-chord flow afterwards: re-place it, re-key it, add tones, substitute.
 
@@ -97,7 +97,7 @@ diagrams, four bars to a line, the way a printed chord chart reads.
 - Each diagram: symbol, roman numeral, bar number, its key; key changes marked over the bar ("→ B♭ major").
 - Colour follows the same Key / Chord switch as the neck view.
 - It is the view that prints (and Print is the house page grammar: landscape, four bars a row) and the one a
-  Fireside chart naturally lives in.
+  Campfire Chords chart naturally lives in.
 - Tapping a diagram opens that chord in the neck view.
 
 ## 5. Substitutions (f7)
@@ -120,7 +120,7 @@ diminished rotations and the upper-structure reading; same shape, later.
 
 Substitutions are a **layer**, never an edit: the original chord stays, and you toggle between them.
 
-## 6. Fireside (f9)
+## 6. Campfire Chords (f9)
 
 Open chords are **found by a rule, not a table**: frets 0–3, root in the bass, every chord tone, no gaps between
 sounded strings, four fingers at most, the most open strings. The rule finds G 320003, C x32010, D xx0232,
@@ -180,7 +180,7 @@ catalog, the open-position finder, and grips through a tapped note.
    open-position finder. Tests in `engine/tests/`.
 2. **The door skeleton** at `/studies/substitute-teacher/`, After Hours, the single-chord flow (f1–f4b), save/open `.atchart.md`.
 3. **Next chord, the chart and the chart view** (f5, f6, f10), voice-leading and the dimmer stepping.
-4. **Presets and Fireside** (f8, f9).
+4. **Presets and Campfire Chords** (f8, f9).
 5. **Substitutions** (f7).
 6. **Imports, Open as étude, publish** after a parity check.
 

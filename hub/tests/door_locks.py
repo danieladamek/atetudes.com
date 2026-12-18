@@ -5807,11 +5807,76 @@ console.log(JSON.stringify(out));
         said = page.text_content("#tchSays")
         check("Not applied: chord 1: E major does not hold it" in said and page.text_content("#tchRoman") == "",
               f"{tag} a choice that no longer derives is dropped and named: {said!r}")
+        # ---- step 4: presets (§3), Campfire Chords (§6) and Build on; every chord, key and note from the engine ----
+        _stp = subprocess.run(["node", "--input-type=module", "-e",
+            "const G = await import('./engine/grips.mjs'); const L = await import('./engine/chart-link.mjs'); const { parseChord } = await import('./engine/chord.mjs');"
+            " const nt = (ns) => ns.map((n) => n.string + '/' + n.fret).sort();"
+            " const kn = (xs) => xs.map((x) => [x.symbol, x.key ? (x.key.roman || x.key.degreeName) : '', x.key ? x.key.keyName : '']);"
+            " const p1 = L.resolvePreset('I-vi-ii-V', 'F', 'sevenths'), p2 = L.resolvePreset('I-IV-V', 'G', 'triads'), p3 = L.resolvePreset('ii-V-I', 'C', 'shells');"
+            " const g = G.campfire('G').shape, b = G.buildOn(g, parseChord('G6'));"
+            " console.log(JSON.stringify({ p1: kn(p1), p2: kn(p2), p3: kn(p3),"
+            "   led: G.placeChain(p1.map((x) => x.symbol), { sets: [[4, 3, 2, 1]], kind: 'grip' }).map((p) => nt(p.notes)),"
+            "   fire: p2.map((x) => { const f = G.campfire(x.symbol); return [f.open, nt(f.shape.notes)]; }),"
+            "   shells: G.placeChain(p3.map((x) => x.symbol), { sets: G.SHELL_SETS, kind: 'shell' }).map((p) => nt(p.notes)),"
+            "   g6: { sub: 'string ' + b.moved.string + ': fret ' + b.moved.from + ' \u2192 ' + b.moved.to, ring: b.moved.string + '/' + b.moved.to, notes: nt(b.notes) } }))"],
+            capture_output=True, text=True, cwd=REPO)
+        STP = json.loads(_stp.stdout) if _stp.returncode == 0 else {}
+        check(bool(STP), f"{tag} the engine's preset expectations could not be read: {_stp.stderr[-300:]}")
+        neck_notes = lambda: sorted(page.eval_on_selector_all('#tchNeck [data-tap="sound"]', "gs => gs.map(g => g.dataset.str + '/' + g.dataset.fret)"))
+        on_at = lambda: page.eval_on_selector_all("#tchCards button", "bs => bs.findIndex(b => b.dataset.on === 'true')")
+        prev_of = lambda xs: " \u00b7 ".join(f"{gl(s)} {r} in {gl(k)}" for s, r, k in xs)
+        def placed(n_from, n):   # the notes of n chords from card n_from, each opened in turn
+            got = []
+            for i in range(n):
+                page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({n_from + i + 1})').click()")
+                got.append(neck_notes())
+            return got
+        def preset(form, key, chords, place):
+            choose("#tchForm", form); choose("#tchPKey", key)
+            click(f'#tchPChords button[data-pc="{chords}"]'); click(f'#tchPPlace button[data-pp="{place}"]')
+        click("#tchPresetBtn")
+        check(page.evaluate("() => document.querySelector('#tchPreset').style.display") == "" and page.get_attribute("#tchPresetBtn", "aria-expanded") == "true", f"{tag} Presets\u2026 opens the panel")
+        preset("I-vi-ii-V", "F", "sevenths", "led")
+        set_lab = page.evaluate("() => { const s = document.querySelector('#tchPSet'); return s.options[s.selectedIndex].text; }")
+        check(set_lab == "4-3-2-1", f"{tag} sevenths are placed on the top strings unless another set is chosen: {set_lab!r}")
+        check(STP and page.text_content("#tchPPrev") == prev_of(STP["p1"]) + ".", f"{tag} the preview names each chord with its degree and key, from the engine: {page.text_content('#tchPPrev')!r}")
+        n0 = len(page.eval_on_selector_all("#tchCards button", "bs => bs")); at0 = on_at()
+        click("#tchPUse")
+        n1 = len(page.eval_on_selector_all("#tchCards button", "bs => bs"))
+        check(n1 == n0 + 4 and on_at() == at0 + 1 and page.evaluate("() => document.querySelector('#tchPreset').style.display") == "none", f"{tag} Add to the chart puts the four chords after the one you were on and closes the panel: {n0} \u2192 {n1}")
+        got = placed(at0 + 1, 4)
+        check(STP and got == STP["led"], f"{tag} voice-led on 4-3-2-1: the engine's least-travel chain, note for note: {got}")
+        # Campfire Chords: G I\u2013IV\u2013V as open triads; the label is the one Daniel chose (2026-12-18)
+        click("#tchPresetBtn")
+        check(page.text_content('#tchPPlace button[data-pp="fire"]') == "Campfire Chords", f"{tag} the placement is named Campfire Chords")
+        preset("I-IV-V", "G", "triads", "fire")
+        check(STP and page.text_content("#tchPPrev").startswith(prev_of(STP["p2"]) + ". Each in open position"), f"{tag} the Campfire preview: {page.text_content('#tchPPrev')!r}")
+        check(page.is_disabled("#tchPSet"), f"{tag} the string set does not apply to Campfire Chords")
+        at1 = on_at(); click("#tchPUse")
+        got = placed(at1 + 1, 4)
+        check(STP and all(o for o, _ in STP["fire"]) and got == [n for _, n in STP["fire"]], f"{tag} Campfire Chords: G, C, D, G open, as the engine's shape rule finds them: {got}")
+        # Build on: from the open G, one finger brings in the 6
+        page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({at1 + 2})').click()")
+        click('#tchTabs button[data-tab="build"]')
+        bo = page.eval_on_selector_all("#tchOpts button", "bs => bs.map(b => [b.querySelector('b').textContent, b.querySelector('small').textContent])")
+        g6 = [s for b_, s in bo if b_ == "G6"]
+        check(STP and g6 and STP["g6"]["sub"] in g6[0], f"{tag} Build on offers G6 by the engine's one-finger move, {STP.get('g6', {}).get('sub')!r}: {bo}")
+        click(f"#tchOpts button:nth-child({[b_ for b_, _ in bo].index('G6') + 1 if g6 else 1})")
+        rings = page.eval_on_selector_all("#tchNeck [data-ring]", "rs => rs.map(r => r.parentNode.dataset.str + '/' + r.parentNode.dataset.fret)")
+        check(STP and page.text_content("#tchName") == "G6" and neck_notes() == STP["g6"]["notes"] and rings == [STP["g6"]["ring"]],
+              f"{tag} the built G6 joins the chart and the ring marks the finger that moved: {page.text_content('#tchName')!r} {rings}")
+        # shells: ii\u2013V\u2013I in C on the shell sets, voice-led
+        click("#tchPresetBtn"); preset("ii-V-I", "C", "shells", "led")
+        check(page.is_disabled("#tchPSet") and STP and page.text_content("#tchPPrev") == prev_of(STP["p3"]) + ".", f"{tag} shells: {page.text_content('#tchPPrev')!r}")
+        at2 = on_at(); click("#tchPUse")
+        got = placed(at2 + 1, 3)
+        check(STP and got == STP["shells"] and all(len(x) == 3 for x in got), f"{tag} shells: three notes each, the engine's chain on 6-4-3 / 5-4-3: {got}")
         # back to the full state for the orphan sweep: the whole chart, its chart view and library drawn, the neck shown
         tmp.write_text(saved); page.set_input_files("#tchFileIn", str(tmp)); page.wait_for_timeout(300); tmp.unlink()
         click('#tchView button[data-view="chart"]'); click('#tchView button[data-view="neck"]')
         check(page.text_content("#tchFlag") == "" and page.get_attribute('#tchNeck [data-str="1"][data-fret="5"]', "data-tap") == "remove",
               f"{tag} the board is in its last state going into the orphan sweep")
+        click("#tchPresetBtn")   # the preset panel open for the sweep (its pressed and expanded states drawn)
 
     # ---------------- 4. no orphan selector ---------------------------------
     # AFTER HOURS (2026-12-17): html[data-theme="light"] is the reader's choice of theme, not content — the sweep runs in

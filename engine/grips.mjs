@@ -1,5 +1,5 @@
 /* grips.mjs — WHERE A CHORD GOES ON THE NECK: grips through a tapped note, the voice-led move to the next chord, and the
- * whole-neck shapes of the chord library and Fireside (Substitute Teacher, 261218). Plan: docs/substitute-teacher.md §1–§3,
+ * whole-neck shapes of the chord library and Campfire Chords (Substitute Teacher, 261218). Plan: docs/substitute-teacher.md §1–§3,
  * §4b, §6 and §7 rules 5–6.
  *
  * NOTHING HERE PLACES A NOTE BY HAND. Grips come from the family's candidate generators (triad-voicings' one rotation
@@ -12,7 +12,7 @@
  *     also the runs with ONE string skipped under the top three (6-4-3-2, 5-3-2-1), the drop-3 sets.
  *   THE MOVE. The next chord is voiced on the same strings; of its candidates in reach, the one whose voices travel the
  *     fewest semitones in total (voice i to voice i, low to high), then the smallest shift of the hand (the mean fret).
- *   THE SHAPE (the library and Fireside). Six strings, each muted or fretted inside a four-fret window (or open when the
+ *   THE SHAPE (the library and Campfire Chords). Six strings, each muted or fretted inside a four-fret window (or open when the
  *     window starts at the nut); the sounded strings are a run that ends on string 1 (strummable: no gaps); the lowest
  *     sounded note is the root; every chord tone sounds, except that a seventh chord may rest its perfect fifth (C7 as
  *     x32310 — the shell's own omission, Spec §3.4); four fingers at most, where the notes at the window's lowest
@@ -20,7 +20,7 @@
  *     higher-fretted note and an open string between them (D, G and B7 pass; B♭ as x10331 does not). Among those, by rank: the most open strings;
  *     then every tone present; then five or six strings sounding; then the lowest window; then the most strings; then the smallest fret sum.
  *     The familiar forms (C x32010, F 133211, B♭ x13331) are this rule's output, asserted below — never a table.
- *   BUILD ON (Fireside's colour). One string moves to bring in the new chord's tone; the smallest finger move wins, then
+ *   BUILD ON (a Campfire chord's colour). One string moves to bring in the new chord's tone; the smallest finger move wins, then
  *     the highest string (the colour on top).
  *
  * THE TUNING IS THE CALLER'S (the family rule: OPEN_MIDI is only the default). Every function takes `opens`, defaulting
@@ -31,7 +31,7 @@
 import { parseChord } from "./chord.mjs";
 import { OPEN_MIDI, STRINGS } from "./field.mjs";
 import { triadCandidates } from "./triad-voicings.mjs";
-import { tetradCandidates } from "./tetrad-voicings.mjs";
+import { tetradCandidates, shellCandidates } from "./tetrad-voicings.mjs";
 
 const mod12 = (x) => ((x % 12) + 12) % 12;
 export const REACH = 3;
@@ -108,7 +108,7 @@ export function voiceLead(fromNotes, chord, { stretch = false, nfrets = NFRETS, 
   return { notes: best.notes, cost: travel(best), moving: movers.length, movers, span: best.span, stretch: best.stretch };
 }
 
-/* ---------------- the whole-neck shape: the library and Fireside ---------------- */
+/* ---------------- the whole-neck shape: the library and Campfire Chords ---------------- */
 
 /** a barre is the index finger lying across from the bass string: when the shape counts one, the bass is on its fret */
 function barreFromBass(sounded) {
@@ -139,7 +139,7 @@ function splitFret(notes) {
 
 /**
  * chordShape(chord, { maxLo, minLo }) → { frets: [s6 … s1] (null = muted), notes, lo, open, fingers } | null
- * The library's shape for a chord (THE SHAPE rule above). maxLo 0 is Fireside: open position only. null when no shape
+ * The library's shape for a chord (THE SHAPE rule above). maxLo 0 is Campfire Chords: open position only. null when no shape
  * meets the rule inside the windows asked.
  */
 export function chordShape(chord, { maxLo = 12, minLo = 0, opens = OPEN_MIDI } = {}) {
@@ -205,6 +205,85 @@ export function buildOn(shape, chord) {
   return out;
 }
 
+/* ---------------- a whole form, placed: the preset's chain ---------------- */
+
+/** the shell sets: the root on string 6 or 5, the guide tones on the next strings up but one (6-4-3, 5-4-3) */
+export const SHELL_SETS = [[6, 4, 3], [5, 4, 3]];
+
+/** every placement of a chord on the given sets, inside the reach: grips (3 or 4 tones) or shells (R-3-7, R-7-3) */
+function placements(ch, sets, kind, stretch, nfrets, opens) {
+  const out = [];
+  for (const set of sets) {
+    const cands = kind === "shell"
+      ? shellCandidates(ch.symbol, { set: set.map((s) => opens[s]), strings: set, nfrets })
+      : candidatesOn(ch, set, nfrets, opens);
+    for (const c of cands) {
+      if (c.notes.some((n) => n.fret > nfrets)) continue;
+      const r = reachOf(c, stretch);
+      if (r) out.push({ ...r, set });
+    }
+  }
+  return out;
+}
+
+/**
+ * placeChain(symbols, { sets, kind, stretch, nfrets, opens }) → [{ symbol, notes, set, travel }]
+ * THE PRESET'S PLACEMENT (plan §3): every chord of a form placed on the given string sets, inside the reach, so that the
+ * TOTAL travel (voice i to voice i, low to high, in semitones) over the whole chain is the least; ties go to the smaller
+ * total hand shift (mean fret), then the lower first chord. Exact, by dynamic programming over each chord's placements —
+ * the family's DP optimiser rule (minimum voice movement, position continuity) on this module's candidates.
+ * kind "grip" places triads or tetrads (every chord the same count); "shell" places sevenths as R-3-7 / R-7-3.
+ * Refuses by name when a chord has no placement in reach.
+ */
+export function placeChain(symbols, { sets, kind = "grip", stretch = false, nfrets = NFRETS, opens = OPEN_MIDI } = {}) {
+  const chs = symbols.map(parsed);
+  const layers = chs.map((ch) => {
+    const ps = placements(ch, sets, kind, stretch, nfrets, opens);
+    if (!ps.length) throw new Error(`grips: ${ch.symbol} has no ${kind} in reach on strings ${sets.map((s) => s.join("-")).join(" or ")}`);
+    return ps;
+  });
+  const mean = (ns) => ns.reduce((a, n) => a + n.fret, 0) / ns.length;
+  const travel = (a, b) => a.notes.reduce((t, n, i) => t + Math.abs(n.midi - b.notes[i].midi), 0);
+  const better = (x, y) => x[0] !== y[0] ? x[0] < y[0] : x[1] !== y[1] ? x[1] < y[1] : x[2] < y[2];
+  // best[i][j] = [total travel, total shift, first chord's mean fret] of the best chain ending in placement j of chord i
+  let best = layers[0].map((p) => ({ score: [0, 0, mean(p.notes)], from: -1 }));
+  const back = [best];
+  for (let i = 1; i < layers.length; i++) {
+    best = layers[i].map((p) => {
+      let win = null;
+      layers[i - 1].forEach((q, k) => {
+        const prev = back[i - 1][k].score;
+        const sc = [prev[0] + travel(q, p), prev[1] + Math.abs(mean(p.notes) - mean(q.notes)), prev[2]];
+        if (!win || better(sc, win.score)) win = { score: sc, from: k };
+      });
+      return win;
+    });
+    back.push(best);
+  }
+  let j = 0;
+  best.forEach((b, k) => { if (better(b.score, best[j].score)) j = k; });
+  const out = [];
+  for (let i = layers.length - 1; i >= 0; i--) {
+    const p = layers[i][j];
+    out.unshift({ symbol: chs[i].symbol, notes: p.notes.map((n) => ({ string: n.string, fret: n.fret, midi: n.midi })), set: p.set, span: p.span, stretch: p.stretch });
+    j = back[i][j].from;
+  }
+  out.forEach((c, i) => { c.travel = i ? travel(out[i - 1], c) : 0; });
+  return out;
+}
+
+/**
+ * campfire(symbol, { opens }) → { shape, open: true } | { shape, open: false } | null
+ * A Campfire chord: the open-position shape (THE SHAPE rule, window at the nut); a chord with none in open position takes
+ * the rule's lowest shape up the neck, and says so (open: false).
+ */
+export function campfire(symbol, { opens = OPEN_MIDI } = {}) {
+  const o = chordShape(symbol, { maxLo: 0, opens });
+  if (o) return { shape: o, open: true };
+  const up = chordShape(symbol, { minLo: 1, opens });
+  return up ? { shape: up, open: false } : null;
+}
+
 /* ---------------- load-time assertions (golden rule 1) ---------------- */
 {
   const fail = (m) => { throw new Error("grips: " + m); };
@@ -228,4 +307,12 @@ export function buildOn(shape, chord) {
   const to = voiceLead(from.notes, "Gm7");
   if (to.notes.map((n) => n.string).join() !== "4,3,2,1" || to.span > REACH) fail("the move stays on 4-3-2-1, in reach");
   for (const n of to.notes) if (!parseChord("Gm7").pcs.includes(mod12(n.midi))) fail("a moved voice left Gm7");
+  // the preset chain: the plan's f8 turnaround in F, sevenths on 4-3-2-1, every voice a chord tone, every grip in reach
+  const chain = placeChain(["Fmaj7", "Dm7", "Gm7", "C7"], { sets: [[4, 3, 2, 1]] });
+  for (const c of chain) {
+    if (c.notes.map((n) => n.string).join() !== "4,3,2,1" || c.span > REACH) fail(`${c.symbol}: on 4-3-2-1, in reach`);
+    for (const n of c.notes) if (!parseChord(c.symbol).pcs.map(mod12).includes(mod12(n.midi))) fail(`${c.symbol}: a voice left the chord`);
+  }
+  // Campfire Chords: G, C, D in open position (F too, as the first-fret barre); A♭ has none there and goes up the neck
+  if (["G", "C", "D"].some((x) => !campfire(x).open) || campfire("Ab").open) fail("G, C and D are open chords; A♭ is not");
 }

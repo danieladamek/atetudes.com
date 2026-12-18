@@ -118,7 +118,7 @@ engine/
 │                        melodic) with the numeral and the mode its root makes; whole tone and diminished named by
 │                        degree; readAgainst (chord root or tonic); nameStack — a stack named by read-back (pure)
 ├── grips.mjs            WHERE A CHORD GOES (261218): grips through a tapped note inside the four-fret reach (a stretch
-│                        on request), the voice-led move on the same strings, and the library/Fireside shape found by
+│                        on request), the voice-led move on the same strings, and the library/Campfire Chords shape found by
 │                        rule (C x32010, F 133211 are its output) with one-finger build-on (pure)
 ├── chart-link.mjs       HOW ONE CHORD RELATES TO THE NEXT (261218): diatonic · secondary · borrowed · pivot · new key,
 │                        the root motion, and the substitution catalog — every sentence read off the chords (pure)

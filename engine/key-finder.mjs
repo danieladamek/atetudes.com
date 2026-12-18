@@ -72,7 +72,9 @@ export function readAgainst(refPc, pc, ladder = null) {
 
 /** the chord's tones with roles, for grammarRoman: R, then the third, fifth and seventh read off the intervals */
 function rolesOf(ch) {
-  const role = (iv) => (iv === 0 ? "R" : [3, 4].includes(iv) ? "3" : [6, 7, 8].includes(iv) ? "5" : [9, 10, 11].includes(iv) ? "7" : null);
+  // a major sixth is the seventh only of a diminished seventh chord (its 𝄫7); over any other triad it is the 6, not a 7
+  const ivs = ch.intervals.map(mod12), dimSeventh = ivs.includes(3) && ivs.includes(6) && !ivs.includes(10) && !ivs.includes(11);
+  const role = (iv) => (iv === 0 ? "R" : [3, 4].includes(iv) ? "3" : [6, 7, 8].includes(iv) ? "5" : [10, 11].includes(iv) || (iv === 9 && dimSeventh) ? "7" : null);
   return ch.intervals.map((x) => ({ role: role(mod12(x)), pc: mod12(ch.root.pc + x) })).filter((t) => t.role);
 }
 
