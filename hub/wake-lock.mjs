@@ -1,5 +1,5 @@
 /* wake-lock.mjs — THE SCREEN STAYS ON WHILE AN APP PLAYS (2026-12-18, Daniel: "keep the screen from closing when using
- * the metronome"). One function, self-contained, carried the way focusSeam is: a door's metronome card calls it, the
+ * the metronome"). One function, self-contained, carried as the focus seam is: a door's metronome card calls it, the
  * bridge's pages and the hand pages hold its source verbatim (hub/tests/wake-lock.test.mjs pins every copy).
  *
  *   const awake = keepAwake(document);
