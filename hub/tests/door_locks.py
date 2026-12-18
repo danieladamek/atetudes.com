@@ -5677,6 +5677,80 @@ console.log(JSON.stringify(out));
         page.evaluate("() => document.getElementById('mxMini').closest('.board').querySelector('.clpsBtn').click()")
         mixer_shut_for_check = True
 
+    # ---------------- SUBSTITUTE TEACHER (261218, build step 2): one chord, built on the neck -------------
+    # Keyed on the DOOR. Every expectation is derived by the engine in a subprocess (the grips through the tapped note,
+    # the keys that hold each stack, the read-back name) and compared with what the BUILT page shows (rule 1: the
+    # artifact). The flow is walked to its last state — a key chosen, a tone brought in, colour switched to the key — so
+    # the orphan sweep below judges the board with everything it can show; the file is saved, opened back, and a
+    # hand-edited one is opened to see each choice that no longer derives dropped by name.
+    if door_id == "substitute-teacher":
+        _ste = subprocess.run(["node", "--input-type=module", "-e",
+            "const G = await import('./engine/grips.mjs'); const K = await import('./engine/key-finder.mjs');"
+            " const g = G.gripsThrough('Bb', { string: 4, fret: 8 });"
+            " console.log(JSON.stringify({ sets: g.map((x) => x.set.join('-')),"
+            "   keys3: K.keysHolding('Bb').map((k) => k.keyName), keys4: K.keysHolding('Bbmaj7').map((k) => k.keyName),"
+            "   name: K.nameStack('Bb', [10, 2, 5, 9], 10), inF: K.keysHolding('Bb').find((k) => k.keyName === 'F major') }))"],
+            capture_output=True, text=True, cwd=REPO)
+        STE = json.loads(_ste.stdout) if _ste.returncode == 0 else {}
+        check(bool(STE), f"{tag} the engine's expectations could not be read: {_ste.stderr[-300:]}")
+        gl = lambda x: x.replace("b", "\u266d").replace("#", "\u266f")   # the page's glyphs
+        tap = lambda s_, f_: page.evaluate(f"() => document.querySelector('#tchNeck [data-str=\"{s_}\"][data-fret=\"{f_}\"]').dispatchEvent(new MouseEvent('click', {{ bubbles: true }}))")
+        click = lambda sel: page.evaluate(f"() => document.querySelector('{sel}').click()")
+        choose = lambda sel, v: page.evaluate(f"() => {{ const e = document.querySelector('{sel}'); e.value = '{v}'; e.dispatchEvent(new Event('change', {{ bubbles: true }})); }}")
+        choose("#tchRoot", "Bb"); choose("#tchChar", "maj")   # the board may be folded by here (the .clpsd sweep): no pointer
+        lit = page.eval_on_selector_all('#tchNeck [data-tap="anchor"]', "gs => gs.map(g => g.dataset.lab)")
+        check(len(lit) > 20 and set(lit) == {"R", "3", "5"}, f"{tag} step 1: every B\u266d, D and F on the neck, read R 3 5: {len(lit)} {sorted(set(lit))}")
+        tap(4, 8)
+        sets = page.eval_on_selector_all("#tchGrips button b", "bs => bs.map(b => b.textContent.replace('Strings ', ''))")
+        check(STE and sets == STE["sets"], f"{tag} step 2: the grips through string 4 fret 8 are the engine's {STE.get('sets')}: {sets}")
+        click("#tchGrips button:last-child")
+        keys = page.eval_on_selector_all("#tchKeys > div > button:first-child", "bs => bs.map(b => b.textContent)")
+        check(STE and keys == [gl(k) for k in STE["keys3"]], f"{tag} step 3: the keys holding B\u266d are the engine's: {keys}")
+        click("#tchKeys > div:nth-child(2) > button")
+        mode, flag = page.text_content("#tchMode"), page.text_content("#tchFlag")
+        check(STE and mode == f"{gl(STE['inF']['mode'])} \u00b7 in F major", f"{tag} step 3: F major reads B\u266d as {STE.get('inF', {}).get('mode')}: {mode!r}")
+        check("still read against B\u266d" in flag, f"{tag} ruling (round 2): the colour WAITS for a tap and says so: {flag!r}")
+        r_fam = page.get_attribute('#tchNeck [data-str="4"][data-fret="8"]', "data-fam")
+        check(r_fam == "R", f"{tag} before the tap, B\u266d is coloured as the chord's R: {r_fam}")
+        faint = page.eval_on_selector_all('#tchNeck [data-tap="add"]', "gs => gs.length")
+        check(faint > 10, f"{tag} step 4: the key's notes are drawn faint in the box around the grip: {faint}")
+        tap(1, 5)
+        name = page.text_content("#tchName")
+        keys4 = page.eval_on_selector_all("#tchKeys > div > button:first-child", "bs => bs.map(b => b.textContent)")
+        check(STE and name == gl(STE["name"]), f"{tag} step 4: A on string 1 renames the chord by read-back, {STE.get('name')}: {name!r}")
+        check(STE and keys4 == [gl(k) for k in STE["keys4"]], f"{tag} step 4: the list narrows to the keys holding B\u266dmaj7: {keys4}")
+        click("#tchByKey")
+        check(page.get_attribute('#tchNeck [data-str="4"][data-fret="8"]', "data-fam") == "4" and page.text_content("#tchFlag") == "",
+              f"{tag} after the tap, colour reads in F major (B\u266d is its 4) and the flag is gone")
+        tap(2, 5)   # a second note on string 2 beside the grip's F: the arpeggio note, in grey, and Play arpeggiates
+        check("an arpeggio, not a grip" in page.text_content("#tchSays") and page.text_content("#tchPlay") == "Arpeggiate",
+              f"{tag} two notes on one string: the plain note, and Play becomes Arpeggiate: {page.text_content('#tchSays')!r}")
+        tap(2, 5)
+        check(page.text_content("#tchPlay") == "Play", f"{tag} tapping the added note again takes it out")
+        # the file: saved, opened back whole
+        with page.expect_download() as _dl:
+            click("#tchSave")
+        saved = Path(_dl.value.path()).read_text()
+        check("substitute-teacher: {v: 1" in saved and "| Bbmaj7 |" in saved and "key: [F, major]" in saved,
+              f"{tag} Save writes an .atchart.md with the chart line and the app's choices: {saved!r}")
+        click("#tchReset")
+        tmp = BUILD / "_tch_roundtrip.atchart.md"
+        tmp.write_text(saved)
+        page.set_input_files("#tchFileIn", str(tmp)); page.wait_for_timeout(250)
+        check(page.text_content("#tchName") == gl(STE.get("name", "?")) and page.text_content("#tchMode").startswith(gl(STE["inF"]["mode"])),
+              f"{tag} Open restores the chord whole: {page.text_content('#tchName')!r} {page.text_content('#tchMode')!r}")
+        # a hand-edited file: the key no longer holds the chord, a tone off the key — dropped, by name, never trusted
+        tmp.write_text(saved.replace("key: [F, major]", "key: [E, major]"))
+        page.set_input_files("#tchFileIn", str(tmp)); page.wait_for_timeout(250)
+        said = page.text_content("#tchSays")
+        check("Not applied: E major does not hold the chord" in said and page.text_content("#tchName") == "B\u266d",
+              f"{tag} a choice that no longer derives is dropped and named: {said!r}")
+        tmp.unlink()
+        # back to the full state for the orphan sweep
+        tmp.write_text(saved); page.set_input_files("#tchFileIn", str(tmp)); page.wait_for_timeout(250); tmp.unlink()
+        check(page.text_content("#tchFlag") == "" and page.get_attribute('#tchNeck [data-str="1"][data-fret="5"]', "data-tap") == "remove",
+              f"{tag} the board is in its last state going into the orphan sweep")
+
     # ---------------- 4. no orphan selector ---------------------------------
     # AFTER HOURS (2026-12-17): html[data-theme="light"] is the reader's choice of theme, not content — the sweep runs in
     # the default (stage) theme, so the light condition is dropped from the probe and the rest of the selector must still

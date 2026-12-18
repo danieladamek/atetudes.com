@@ -90,6 +90,7 @@ neck it configures.
 | `plain` | `{notepad: false}` | metronome only, 3 files | 21 kB |
 | `tetradetudes` | `{material:"tetrad", notepad:true, audio:true, transport:true}` | door #1 — the whole reference page at four voices: nine panels, 29 files | 314 kB |
 | `player` | `{field:true, audio:true, surface:"player"}` + `hide` | the embed player (261120): the neck, the chord, play/stop and tempo from an `#etude=` link; the metronome card and chart line mounted hidden, 49 files | 667 kB |
+| `substitute-teacher` | `{surface:"substitute-teacher", audio:true}` | the chord-chart tool, build step 2 (261218): one chord on the neck — root and character, a grip in reach through a tapped note, every key that holds it with its mode, tones tapped in by read-back, Save/Open as `.atchart.md`; `modules/teacher-board.mjs` | 407 kB |
 
 The plain door drops six engine modules (notepad, markdown, palette, structures, atchart, chord)
 along with the card, plus 39 markup/style tokens. Its built file contains no trace of any of it —
