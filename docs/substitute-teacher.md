@@ -2,7 +2,7 @@
 project: AtEtudes
 title: Substitute Teacher — design plan (draft for Daniel's OK)
 date: 2026-12-17
-status: draft v2 with Daniel's rulings of 2026-12-18; nothing built
+status: draft v3, every question answered (2026-12-18); nothing built
 ---
 
 # Substitute Teacher — design plan
@@ -186,11 +186,12 @@ catalog, the open-position finder, and grips through a tapped note.
 
 Each step ends rendered at 1280 and 390, with its assertions counted.
 
-## 10. Still open
+## 10. Settled 2026-12-18 (second round)
 
-1. **The key/chord switch.** When a chord's key is set, should the neck switch to the key colours by itself (my
-   reading of your answer), or wait for a tap?
-2. **Diminished and whole tone as "keys".** They have no single tonic. The plan lists each rotation (for example
-   "C diminished, whole–half") and names the chord's place by its degree in that collection rather than a roman numeral.
-3. **Fireside in the chart view:** your poster reference suggests a chord library page too (every root down the side,
-   characters across). Worth a later page in the same view, derived by the open-chord rule?
+1. **The colour switch waits for a tap.** When a chord's key is set, the neck keeps the chord-root colours until you
+   switch. A chord whose key is set but still shows chord colours carries a quiet flag in neutral ink ("colours read
+   against B♭, not F major"), never a degree colour.
+2. **Diminished and whole tone** name a chord by its degree in the collection, not a roman numeral.
+3. **The chord library** is a page of the chart view, one toggle away (**Chart | Library**): roots down the side,
+   characters across, every diagram derived by the open-chord rule (and by the reach rule where no open form exists),
+   vertical or horizontal like the chart.
