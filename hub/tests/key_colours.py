@@ -42,15 +42,20 @@ def expect(key, scale, midi):
 def judge(slug, where, key, scale, marks):
     """marks: [(midi, fill)]; every in-key mark must wear its key degree's colour"""
     c = counts.setdefault(slug, {"in key": 0, "outside the key": 0})
-    for midi, fill in marks:
+    for mark in marks:
+        midi, fill = mark[0], (mark[1] or "").upper()
+        shape = mark[2] if len(mark) > 2 else None   # where the page says: circle, or polygon (the §2.6 starburst)
         fam = expect(key, scale, midi)
-        fill = (fill or "").upper()
         if fam is None:
             c["outside the key"] += 1
             if fill not in PAL.values():
                 failures.append(f"{slug} {where}: midi {midi} is outside {key} {scale} and wears {fill}, not a palette colour")
+            if shape is not None and shape != "polygon":
+                failures.append(f"{slug} {where}: midi {midi} is outside {key} {scale} but drawn as a {shape}, not the starburst (Spec §2.6)")
             continue
         c["in key"] += 1
+        if shape is not None and shape != "circle":
+            failures.append(f"{slug} {where}: midi {midi} is in {key} {scale} but drawn as a {shape}")
         if fill != PAL[fam]:
             failures.append(f"{slug} {where}: midi {midi} is degree {fam} of {key} {scale} ({PAL[fam]}) but wears {fill}")
 
@@ -66,7 +71,7 @@ def walk_door(page, slug, neck_marks, kbd_marks, progs, n_steps):
                 for i in range(n_steps(page)):
                     where = f"{key} {scale} {prog} chord {i + 1}"
                     judge(slug, where + " neck", key, scale, page.eval_on_selector_all(neck_marks[0], neck_marks[1]))
-                    judge(slug, where + " keys", key, scale, page.eval_on_selector_all(kbd_marks, "a=>a.map(c=>[+c.dataset.midi,c.getAttribute('fill')])"))
+                    judge(slug, where + " keys", key, scale, page.eval_on_selector_all(kbd_marks, "a=>a.map(c=>[+c.dataset.midi,c.getAttribute('fill'),c.tagName])"))
                     page.click("#nextBtn")
                     page.wait_for_timeout(15)
 
@@ -83,7 +88,7 @@ def main():
         page.goto((STUDIES / "tetradetudes" / "study.html").as_uri()); page.wait_for_timeout(600)
         walk_door(page, "tetradetudes",
                   ("#fretSvg .fs-dot", "a=>a.map(g=>[+g.dataset.midi,g.querySelector('.fs-mk').getAttribute('fill')])"),
-                  "#kbd circle[data-midi]", ["fourths", "sixths", "thirds", "fifths", "scale"], lambda p: 8)
+                  "#kbd [data-midi]", ["fourths", "sixths", "thirds", "fifths", "scale"], lambda p: 8)
         failures.extend(f"tetradetudes: page error {e}" for e in errs)
 
         # TRIADETUDES — the same, its own ids; the chromatic walks put notes outside the key
@@ -91,8 +96,8 @@ def main():
         page.on("pageerror", lambda e: errs.append(str(e)))
         page.goto((STUDIES / "triadetudes" / "study.html").as_uri()); page.wait_for_timeout(600)
         walk_door(page, "triadetudes",
-                  ("#fret g[data-midi] > circle[r='14']", "a=>a.map(c=>[+c.parentNode.dataset.midi,c.getAttribute('fill')])"),
-                  "#kbd circle[data-midi]", ["cycle4", "cycle6", "cycle3", "scaleUp", "chromUp"],
+                  ("#fret g[data-midi] > :first-child", "a=>a.map(c=>[+c.parentNode.dataset.midi,c.getAttribute('fill'),c.tagName])"),
+                  "#kbd [data-midi]", ["cycle4", "cycle6", "cycle3", "scaleUp", "chromUp"],
                   lambda p: p.evaluate("SEQ.length"))
         failures.extend(f"triadetudes: page error {e}" for e in errs)
 
