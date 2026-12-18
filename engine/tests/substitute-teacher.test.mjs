@@ -21,6 +21,7 @@ import { linkBetween, substitutionsFor, rootMotion, chordsOfKey, borrowedChords,
 import { readFileSync } from "node:fs";
 import { progressionOf } from "../progression.mjs";
 import { STRUCTURES } from "../structures.mjs";
+import { etudeTimeline } from "../etude-timeline.mjs";
 import { triadCandidates } from "../triad-voicings.mjs";
 import { shellCandidates } from "../tetrad-voicings.mjs";
 
@@ -298,21 +299,21 @@ test("in and out (step 6): guessed keys hold their chords and run as long as one
   }
 });
 
-test("an étude's chords, read for import, are what progression.mjs reads: every form in every key, and custom charts", () => {
-  const read = (snap) => progressionOf(snap, snap.key, snap.scale || "major").chords.map((c) => c.symbol);
-  for (const form of STRUCTURES.map((x) => x.id)) for (const key of ROOTS) {
-    const snap = { key, scale: "major", source: "form", form };
-    let want; try { want = read(snap); } catch (e) { continue; }
-    if (progressionOf(snap, key).err) continue;
-    eq(etudeChords(snap), want, `${form} in ${key}`);
-  }
-  for (const custom of ["| Fmaj7 Dm7 | Gm7 C7 |", "ii7 V7 Imaj7", "Dm7, G7, Cmaj7 vi7", "| Bbmaj7 | Gm7 | Cm7 F7 |"])
-    eq(etudeChords({ key: "F", scale: "major", source: "custom", custom }), read({ key: "F", scale: "major", source: "custom", custom }), `custom ${custom}`);
+test("an étude's chords, read for import, are the timeline's own: the whole corpus, every form, custom charts", () => {
   const corpus = JSON.parse(readFileSync(new URL("../../hub/tests/fixtures/etude-corpus.json", import.meta.url)));
+  const tl = (snap) => etudeTimeline(snap).bars.map((b) => b.symbol);
+  let read = 0;
   for (const e of corpus) {
-    let mine; try { mine = etudeChords(e.saved); } catch (err) { ok(/cycle|does not say/.test(err.message), `${e.name}: refused by name (${err.message})`); continue; }
-    eq(mine, read(e.saved), `${e.name}: the corpus étude's chords`);
+    let mine; try { mine = etudeChords(e.saved); } catch (err) { ok(/scale étude|does not say/.test(err.message), `${e.name}: refused by name (${err.message})`); continue; }
+    eq(mine, tl(e.saved), `${e.name}: the chords the étude walks`); read++;
   }
+  ok(read >= 15, `only ${read} of the corpus's ${corpus.length} études were compared`);
+  const base = corpus.find((e) => e.saved.source === "cycle").saved;
+  for (const key of ROOTS) for (const tones of [[1, 3, 5], [1, 3, 5, 7], [1, 3, 7]]) {
+    for (const cycle of ["fourths", "thirds", "seconds"]) { const sn = { ...base, key, tones, source: "cycle", cycle }; let m; try { m = etudeChords(sn); } catch (e) { continue; } eq(m, tl(sn), `cycle of ${cycle} in ${key}, tones ${tones}`); }
+    for (const form of STRUCTURES.map((x) => x.id)) { const sn = { ...base, key, tones, source: "form", form }; eq(etudeChords(sn), tl(sn), `${form} in ${key}, tones ${tones}`); }
+  }
+  for (const custom of ["| Fmaj7 Dm7 | Gm7 C7 |", "ii7 V7 Imaj7", "Dm7, G7, Cmaj7 vi7"]) { const sn = { ...base, key: "F", source: "custom", custom }; eq(etudeChords(sn), tl(sn), `custom ${custom}`); }
 });
 
 test("the gate ran: the assertion count reached its floor", () => {

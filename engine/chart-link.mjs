@@ -34,8 +34,9 @@
 import { parseChord, scaleNotes, spellRole, pcOf, resolveRoman } from "./chord.mjs";
 import { keysHolding, readAgainst, nameStack } from "./key-finder.mjs";
 import { collection, chordOn } from "./collection.mjs";
-import { resolveStructure } from "./structures.mjs";
-import { parseAtchart } from "./atchart.mjs";
+import { progressionOf, chordAt } from "./progression.mjs";
+import { field } from "./field.mjs";
+import { tonePick, objectOf } from "./selection.mjs";
 
 const mod12 = (x) => ((x % 12) + 12) % 12;
 const parsed = (c) => (typeof c === "string" ? parseChord(c) : c);
@@ -249,34 +250,23 @@ export function asEtude(symbols, key) {
 
 /**
  * etudeChords(snapshot) → the chord symbols a Multetudes étude walks, or throws naming why not.
- * For the étude's two named-chord sources, read by the very readers progression.mjs reads them with: a FORM through
- * structures' resolveStructure in the étude's key, a CUSTOM chart through atchart's chart channel (a line with bars)
- * or token by token (a roman numeral in the key, else a chord symbol). An absolute chord keeps its symbol whatever the
- * étude's tones (progression.mjs chordAt), so the tones are not read. A CYCLE étude stacks the key's own chords from
- * its tones, which takes the étude engine (progression, selection); this module does not carry it, so a cycle étude is
- * refused by name. A setting the étude omits is refused, never defaulted. engine/tests/substitute-teacher.test.mjs
- * holds this equal to progressionOf for every form, key and a set of custom charts.
+ * The calls etude-timeline's barAt makes to name a bar's chord, and only those: progressionOf, then chordAt in the
+ * étude's field with the object its tones make (selection's tonePick and objectOf, as etudeOf derives it). The voicing
+ * and the walk are not needed to name the chords, so an import does not carry the timeline. A setting the étude omits
+ * is refused by name, never defaulted (the block's writer writes every setting, so a real link or block carries them);
+ * a scale étude walks no chords. engine/tests/substitute-teacher.test.mjs holds this equal to etudeTimeline's bars over
+ * the whole étude corpus.
  */
 export function etudeChords(snap) {
   if (!snap || typeof snap !== "object") throw new Error("chart-link: no étude");
-  for (const k of ["key", "source"]) if (!(k in snap)) throw new Error(`the étude does not say its ${k}`);
-  const scale = typeof snap.scale === "string" ? snap.scale : "major";
-  if (snap.source === "form") {
-    if (typeof snap.form !== "string") throw new Error("the étude does not say its form");
-    return resolveStructure(snap.form, snap.key).bars.flat().map((x) => parseChord(x).symbol);
-  }
-  if (snap.source === "custom") {
-    const text = String(snap.custom || "").trim();
-    if (!text) throw new Error("the étude's chart is empty");
-    if (text.includes("|")) {
-      const out = parseAtchart("---\natchart: 1\n---\n```chart\n" + text + "\n```\n").sections.flatMap((x) => x.bars).flatMap((b) => b.chords).map((c) => c.symbol);
-      if (!out.length) throw new Error("the étude's chart line holds no chords");
-      return out;
-    }
-    return text.split(/[\s,]+/).filter(Boolean).map((tok) => { const r = resolveRoman(tok, snap.key, scale); return r ? r.symbol : parseChord(tok).symbol; });
-  }
-  if (snap.source === "cycle") throw new Error("it walks a cycle of the key's own chords, which this app does not read yet; in Multetudes, copy its chart line instead");
-  throw new Error(`the étude's source "${snap.source}" is not one this app reads`);
+  for (const k of ["key", "scale", "source"]) if (!(k in snap)) throw new Error(`the étude does not say its ${k}`);
+  if (!("tones" in snap) && !("dyad" in snap)) throw new Error("the étude does not say its tones");
+  const pick = tonePick(snap), object = objectOf(pick);
+  if (object === "scale") throw new Error("it is a scale étude, which walks no chords");
+  const prog = progressionOf(snap, snap.key, snap.scale);
+  if (prog.err) throw new Error(String(prog.err));
+  const fld = field({ key: snap.key, scale: snap.scale, tuning: snap.tuning ?? null });
+  return prog.chords.map((_, i) => chordAt(prog, i, fld, object, pick).symbol);
 }
 
 /* ---------------- the next chord: the key's own chords, and the chords its minor lends ---------------- */

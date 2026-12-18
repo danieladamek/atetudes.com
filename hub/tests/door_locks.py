@@ -200,6 +200,32 @@ def press(el):
     if el.is_visible(): el.click()
     else: el.evaluate("e => e.click()")
 
+def in_comment(text, pos):
+    """is text[pos] inside a JS block comment, a JS line comment or an HTML comment? A `//` counts only where it
+    cannot be a URL's (after ':') or sit in a string that opens on that line before it"""
+    if text.rfind("/*", 0, pos) > text.rfind("*/", 0, pos):
+        return True
+    if text.rfind("<!--", 0, pos) > text.rfind("-->", 0, pos):
+        return True
+    line = text[text.rfind("\n", 0, pos) + 1:pos]
+    m = re.search(r"(?<![:\\])//", line)
+    return bool(m) and line[:m.start()].count('"') % 2 == 0 and line[:m.start()].count("'") % 2 == 0 and line[:m.start()].count("`") % 2 == 0
+
+def code_namings(text, needle):
+    """every place `needle` appears outside a comment, as (offset, the line around it)"""
+    out, at = [], text.find(needle)
+    while at >= 0:
+        if not in_comment(text, at):
+            out.append((at, text[text.rfind("\n", 0, at) + 1:text.find("\n", at)][:160]))
+        at = text.find(needle, at + 1)
+    return out
+
+# the check bites both ways, before any door is read (doctrine 2): a name in code is found, in a comment it is not
+_P = "engine/string-run.mjs"
+assert code_namings(f'/* the header names {_P} */\nconst a = 1; // also {_P}\n<!-- {_P} -->', _P) == [], "code_namings: a comment is not code"
+for _code in [f'const p = "{_P}";', f"import x from './{_P}';", f"x = `{_P}`;", f'const u = "http://x/"; f("{_P}")', f'const s = "// {_P}";']:
+    assert code_namings(_code, _P), f"code_namings must find the name in code: {_code}"
+
 def run_door(pw, door_id):
     r = node(door_id, "--json")
     html_path = BUILD / f"{door_id}.html"
@@ -231,7 +257,12 @@ def run_door(pw, door_id):
             hit = (re.search(r"\b" + re.escape(m) + r"\b", html) if m.isidentifier()
                    else (m in html))
             check(not hit, f"{tag} built file contains {m!r} from PRUNED {rel_path}")
-        check(rel_path not in html, f"{tag} built file names the pruned path {rel_path}")
+        # 2026-12-18 (Daniel, Substitute Teacher thread): the pruned path is checked in CODE, not in comments. A carried
+        # engine file may name a sibling in its header (selection.mjs names string-run.mjs) and cannot be reworded, as
+        # published studies carry it byte for byte; a name in a comment is not leaked code. The markers above remain the
+        # guard on code; this check fails any naming outside a comment, and code_namings is bitten both ways below.
+        named = code_namings(html, rel_path)
+        check(not named, f"{tag} built file names the pruned path {rel_path} in code: {named[:2]}")
     for rel_path in r["filesIn"]:
         ms = markers(rel_path, [f for f in r["filesIn"] if f != rel_path])
         miss = [m for m in ms if not (
@@ -5935,7 +5966,7 @@ console.log(JSON.stringify(out));
         LINE6 = "| Dm7 G7 | Cmaj7 | Cm7 F7 | Bbmaj7 |"
         _st6 = subprocess.run(["node", "--input-type=module", "-e",
             "const G = await import('./engine/grips.mjs'); const L = await import('./engine/chart-link.mjs');"
-            " const B = await import('./engine/etude-block.mjs'); const X = await import('./engine/etude-link.mjs'); const fs = await import('fs'); const P = await import('./engine/progression.mjs');"
+            " const B = await import('./engine/etude-block.mjs'); const X = await import('./engine/etude-link.mjs'); const fs = await import('fs'); const T = await import('./engine/etude-timeline.mjs');"
             " const syms = ['Dm7', 'G7', 'Cmaj7', 'Cm7', 'F7', 'Bbmaj7'];"
             " const nt = (ns) => ns.map((n) => n.string + '/' + n.fret).sort();"
             " const corpus = JSON.parse(fs.readFileSync('hub/tests/fixtures/etude-corpus.json')), strip = (e) => { const x = { ...e.saved }; for (const k of ['app', 'v', 'chart']) delete x[k]; return x; };"
@@ -5943,7 +5974,7 @@ console.log(JSON.stringify(out));
             " const etude = B.etudeBlockBody(L.asEtude(syms, { tonic: 'C', scale: 'major' }), { app: 'multetudes', v: B.ETUDE_V });"
             " console.log(JSON.stringify({ keys: L.guessKeys(syms).map((k) => k.keyName), notes: G.placeChain(syms, { sets: [[4, 3, 2, 1]], kind: 'grip' }).map((p) => nt(p.notes)),"
             "   etude, link: X.toFragment(saved, { app: 'multetudes', v: 2 }), cycLink: X.toFragment(cyc, { app: 'multetudes', v: 2 }),"
-            "   linkSyms: P.progressionOf(saved, saved.key, saved.scale).chords.map((c) => c.symbol) }))"],
+            "   linkSyms: T.etudeTimeline(saved).bars.map((b) => b.symbol), cycSyms: T.etudeTimeline(cyc).bars.map((b) => b.symbol) }))"],
             capture_output=True, text=True, cwd=REPO)
         ST6 = json.loads(_st6.stdout) if _st6.returncode == 0 else {}
         check(bool(ST6), f"{tag} the engine's import expectations could not be read: {_st6.stderr[-300:]}")
@@ -5969,9 +6000,11 @@ console.log(JSON.stringify(out));
         got7 = [c.split("  ")[0].split("/")[0].replace("\u2192 ", "").split(" ")[-1] for c in card_txt()[at7 + 1: at7 + 1 + len(ST6.get("linkSyms", []))]]
         check(ST6 and got7 == [gl(x) for x in ST6["linkSyms"]] and f"Brought in {len(ST6['linkSyms'])} chords from the étude link" in page.text_content("#tchSays"),
               f"{tag} an étude link brings in the étude's own chords: {got7}")
-        n7 = len(card_txt()); click("#tchImportBtn"); fill("#tchImpText", "https://atetudes.com/studies/multetudes/" + ST6.get("cycLink", "")); click("#tchImpGo")
-        check(len(card_txt()) == n7 and "walks a cycle of the key's own chords" in page.text_content("#tchImpSays"),
-              f"{tag} a cycle étude is refused by name, nothing added: {page.text_content('#tchImpSays')!r}")
+        # a cycle étude (Daniel 2026-12-18: the gate checks code, not comments, so the étude reader can be carried)
+        at8 = on_at(); click("#tchImportBtn"); fill("#tchImpText", "https://atetudes.com/studies/multetudes/" + ST6.get("cycLink", "")); click("#tchImpGo")
+        got8 = [c.split("  ")[0].split("/")[0].replace("\u2192 ", "").split(" ")[-1] for c in card_txt()[at8 + 1: at8 + 1 + len(ST6.get("cycSyms", []))]]
+        check(ST6 and got8 == [gl(x) for x in ST6["cycSyms"]] and f"Brought in {len(ST6['cycSyms'])} chords from the étude link" in page.text_content("#tchSays"),
+              f"{tag} a cycle étude brings in the chords its timeline walks: {got8}")
         # out: the imported line as an étude block, read back the same by the étude's own reader
         fill("#tchImpText", "")
         tmp6 = BUILD / "_tch_line.atchart.md"; tmp6.write_text(f"---\natchart: 1\n---\n\n```chart\n{LINE6}\n```\n")

@@ -600,7 +600,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
 
     /* ---------------- out (§8): the chart as a Multetudes étude ---------------- */
     /** the étude block of what the chart plays (stand-ins included), in the first chord's key — read back through the
-     *  chart channel Multetudes reads a custom chart with before it is shown, so a chart it would read differently is never written */
+     *  étude's own reader before it is shown, so a chart it would read differently is never written */
     const etudeOut = () => {
       const syms = [];
       chart.forEach((c, i) => { for (const x of shownAt(i).list) syms.push(parseChord(plainOf(x)).symbol); });
@@ -609,8 +609,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (!key) return { why: "An étude is in a seven-note key, and no chord of this chart is in one." };
       const snap = asEtude(syms, key), bad = checkEtude(snap);
       if (bad.length) return { why: `The étude would refuse: ${bad.map((b) => b.reason).join("; ")}.` };
-      // read back through the chart channel, the reader Multetudes reads a custom chart with (progression.mjs)
-      const read = parseAtchart("---\natchart: 1\n---\n```chart\n" + snap.custom + "\n```\n").sections.flatMap((x) => x.bars).flatMap((b) => b.chords).map((c) => (c.parsed ? c.parsed.symbol : c.symbol));
+      // read back by Multetudes' own reader (chart-link etudeChords: progression.mjs and chordAt, as the étude plays it)
+      let read; try { read = etudeChords({ ...snap, tones: syms.some((x) => parseChord(x).pcs.length > 3) ? [1, 3, 5, 7] : [1, 3, 5] }); } catch (err) { read = [err.message]; }
       if (read.join(" ") !== syms.join(" ")) return { why: `The étude would read this chart as ${read.join(" ")}, so it was not written.` };
       return { snap, syms, key, guessed: !(fe && fe.kind === "seven") || shownAt(0).list[0].guess === true, body: etudeBlockBody(snap, { app: "multetudes", v: ETUDE_V }) };
     };
