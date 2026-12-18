@@ -17,7 +17,7 @@ import { COLLECTIONS } from "../collection.mjs";
 import { tetradCandidates } from "../tetrad-voicings.mjs";
 import { keysHolding, readIn, nameStack, SEVEN, SYMMETRIC } from "../key-finder.mjs";
 import { gripsThrough, voiceLead, chordShape, shapeText, buildOn, spanOf, REACH, setsFor } from "../grips.mjs";
-import { linkBetween, substitutionsFor, rootMotion } from "../chart-link.mjs";
+import { linkBetween, substitutionsFor, rootMotion, chordsOfKey, borrowedChords } from "../chart-link.mjs";
 
 const mod12 = (x) => ((x % 12) + 12) % 12;
 let n = 0; const ok = (c, m) => { n++; assert.ok(c, m); }; const eq = (a, b, m) => { n++; assert.deepEqual(a, b, m); };
@@ -147,6 +147,34 @@ test("links and substitutions: the plan's chart, sentence by sentence", () => {
   eq(subs.map((s) => s.family), ["Tritone substitution", "Its ii, in front", "Back-cycling (fourths behind)", "Diminished", "Backdoor", "Parallel (modal interchange)"], "C7's families, in order");
   eq(subs.map((s) => s.chords.join(" ")), ["Gb7", "Gm7 C7", "D7 G7 C7", "Edim7", "Bbm7 Eb7", "Cm7"], "and their chords");
   for (const s of subs) for (const c of s.chords) ok(parseChord(c), `${c} parses`);
+});
+
+test("the next chord: a key's own chords and its minor's loans, by a second derivation", () => {
+  for (let t = 0; t < 12; t++) for (const scale of SEVEN) {
+    const set = setFrom(t, SCALE_STEPS[scale]);
+    const entry = keysHolding(parseChord(["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"][t]), { scales: [scale] }).find((k) => k.pcs[0] === t);
+    if (!entry) continue;
+    for (const k of [3, 4]) {
+      const cs = chordsOfKey(entry, k);
+      // the stacks summed here: degree d holds set[d], set[d+2], set[d+4] (and set[d+6])
+      for (const c of cs) {
+        const want = [0, 2, 4, 6].slice(0, k).map((j) => set[(c.degree + j) % 7]).sort((a, b) => a - b);
+        eq([...new Set(parseChord(c.symbol).pcs.map(mod12))].sort((a, b) => a - b), want, `${entry.keyName}: degree ${c.degree + 1}, ${k} tones, is ${c.symbol}`);
+        ok(c.key && c.key.tonic === entry.tonic && c.key.scale === entry.scale && c.key.degree === c.degree, `${c.symbol}'s key is ${entry.keyName}, on its degree`);
+      }
+      ok(cs.length >= 6, `${entry.keyName}: at least six of seven stacks of ${k} are named (found ${cs.length})`);
+    }
+    if (scale === "major") {
+      const nat = setFrom(t, [2, 1, 2, 2, 1, 2, 2]), harm = setFrom(t, SCALE_STEPS.harm), mel = setFrom(t, SCALE_STEPS.mel);
+      for (const b of borrowedChords(entry, 4)) {
+        const pcs = parseChord(b.symbol).pcs.map(mod12);
+        ok(!pcs.every((p) => set.includes(p)), `${b.symbol} is not already in ${entry.keyName}`);
+        const src = b.from.includes("harmonic") ? harm : b.from.includes("melodic") ? mel : nat;
+        ok(pcs.every((p) => src.includes(p)), `${b.symbol} is in ${b.from}`);
+        ok(pcs.every((p) => b.key.pcs.includes(p)), `${b.symbol}'s key ${b.key.keyName} holds it`);
+      }
+    }
+  }
 });
 
 test("the gate ran: the assertion count reached its floor", () => {

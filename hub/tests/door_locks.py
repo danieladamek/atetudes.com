@@ -5677,7 +5677,7 @@ console.log(JSON.stringify(out));
         page.evaluate("() => document.getElementById('mxMini').closest('.board').querySelector('.clpsBtn').click()")
         mixer_shut_for_check = True
 
-    # ---------------- SUBSTITUTE TEACHER (261218, build step 2): one chord, built on the neck -------------
+    # ---------------- SUBSTITUTE TEACHER (261218, build steps 2–3): a chord chart, built on the neck ------------
     # Keyed on the DOOR. Every expectation is derived by the engine in a subprocess (the grips through the tapped note,
     # the keys that hold each stack, the read-back name) and compared with what the BUILT page shows (rule 1: the
     # artifact). The flow is walked to its last state — a key chosen, a tone brought in, colour switched to the key — so
@@ -5727,27 +5727,89 @@ console.log(JSON.stringify(out));
               f"{tag} two notes on one string: the plain note, and Play becomes Arpeggiate: {page.text_content('#tchSays')!r}")
         tap(2, 5)
         check(page.text_content("#tchPlay") == "Play", f"{tag} tapping the added note again takes it out")
-        # the file: saved, opened back whole
+        # ---- step 3: the next chord, voice-led from B♭maj7 (strings 4-3-2-1); every option and count from the engine ----
+        _stn = subprocess.run(["node", "--input-type=module", "-e",
+            "const G = await import('./engine/grips.mjs'); const K = await import('./engine/key-finder.mjs'); const L = await import('./engine/chart-link.mjs');"
+            " const O = (await import('./engine/field.mjs')).OPEN_MIDI;"   # the default tuning, as the door uses
+            " const from = [[4, 8], [3, 7], [2, 6], [1, 5]].map(([s, f]) => ({ string: s, fret: f, midi: O[s] + f }));"
+            " const F = K.keysHolding('Bbmaj7').find((k) => k.tonic === 'F' && k.scale === 'major');"
+            " const lead = (xs) => xs.flatMap((x) => { try { const v = G.voiceLead(from, x.symbol); return [{ symbol: x.symbol, moving: v.moving, cost: v.cost }]; } catch (e) { return []; } });"
+            " const gm = K.keysHolding('Gm7').find((k) => k.tonic === 'F' && k.scale === 'major');"
+            " console.log(JSON.stringify({ inKey: lead(L.chordsOfKey(F, 4)), borrowed: lead(L.borrowedChords(F, 4)),"
+            "   link: L.linkBetween({ chord: 'Bbmaj7', key: F }, { chord: 'Gm7', key: gm }).text }))"],
+            capture_output=True, text=True, cwd=REPO)
+        STN = json.loads(_stn.stdout) if _stn.returncode == 0 else {}
+        check(bool(STN), f"{tag} the engine's next-chord expectations could not be read: {_stn.stderr[-300:]}")
+        opts = lambda: page.eval_on_selector_all("#tchOpts button", "bs => bs.map(b => [b.querySelector('b').textContent, b.querySelector('small').textContent])")
+        want_key = [(gl(x["symbol"]), f"{x['moving']} voice{'' if x['moving'] == 1 else 's'} move, {x['cost']} half step{'' if x['cost'] == 1 else 's'}") for x in STN.get("inKey", [])]
+        got_key = [(o[0], o[1].split(" · ")[-1]) for o in opts()]
+        check(STN and got_key == want_key, f"{tag} step 3 §2: In the key offers the engine's voice-led sevenths of F, with its counts: {got_key}")
+        check(("G\u266dm7" not in [o[0] for o in opts()]) and any(o[0] == "Gm7" and o[1].endswith("2 voices move, 4 half steps") for o in opts()),
+              f"{tag} the plan's f5: from B\u266dmaj7, Gm7 moves two voices four half steps")
+        page.evaluate("() => document.querySelector('#tchOpts button:nth-child(2)').dispatchEvent(new MouseEvent('mouseenter'))")
+        rung = page.eval_on_selector_all("#tchNeck [data-ring]", "rs => rs.length")
+        check(rung == 2, f"{tag} hovering Gm7 rings the two voices that would move (the neutral ring): {rung}")
+        click("#tchOpts button:nth-child(2)")
+        cards = page.eval_on_selector_all("#tchCards button", "bs => bs.map(b => b.innerText.replace(/\\s+/g, ' '))")
+        check(len(cards) == 2 and STN and gl(STN["link"]) in cards[1], f"{tag} the second card reads its link off the two chords: {STN.get('link')!r} in {cards}")
+        click('#tchTabs button[data-tab="borrowed"]')
+        page.evaluate("() => document.querySelector('#tchCards button:nth-child(1)').click()")   # back to B\u266dmaj7: borrowing from it
+        click('#tchTabs button[data-tab="borrowed"]')
+        got_b = [o[0] for o in opts()]
+        check(STN and got_b == [gl(x["symbol"]) for x in STN["borrowed"]] and "B\u266dm7" in got_b,
+              f"{tag} Borrowed offers what F minor lends, voice-led and in reach: {got_b}")
+        page.evaluate("() => document.querySelector('#tchCards button:nth-child(2)').click()")
+        click('#tchTabs button[data-tab="pivot"]')
+        click("#tchOpts button:nth-child(1)")
+        changed = page.eval_on_selector_all('#tchCards button[data-change="true"]', "bs => bs.map(b => b.innerText.replace(/\\s+/g, ' '))")
+        check(len(changed) == 1 and "pivot:" in changed[0], f"{tag} Change key: the card is marked with its new key and reads as a pivot: {changed}")
+        # ---- the Chart view (§4b): one diagram per chord, either way up; the library, and a tap that adds to the chart ----
+        click('#tchView button[data-view="chart"]')
+        n_chart = len(page.eval_on_selector_all("#tchCards button", "bs => bs"))
+        diag = page.eval_on_selector_all("#tchSheet > button svg", "ss => ss.map(s => s.getAttribute('viewBox'))")
+        check(len(diag) == n_chart == 3, f"{tag} the chart view draws every chord: {len(diag)} diagrams for {n_chart} chords")
+        click('#tchOrient button[data-orient="h"]')
+        diag_h = page.eval_on_selector_all("#tchSheet > button svg", "ss => ss.map(s => s.getAttribute('viewBox'))")
+        check(len(diag_h) == 3 and diag_h != diag, f"{tag} Horizontal redraws the same chords on their side: {diag_h[:1]} vs {diag[:1]}")
+        dots_v = page.eval_on_selector_all("#tchSheet > button:nth-child(1) svg circle[data-fam]", "cs => cs.map(c => c.dataset.fam).sort().join()")
+        click('#tchOrient button[data-orient="v"]')
+        dots_h = page.eval_on_selector_all("#tchSheet > button:nth-child(1) svg circle[data-fam]", "cs => cs.map(c => c.dataset.fam).sort().join()")
+        check(dots_v == dots_h and len(dots_v) > 0, f"{tag} the same notes, the same colours, either way up: {dots_v}")
+        click('#tchLook button[data-look="library"]')
+        _stl = subprocess.run(["node", "--input-type=module", "-e",
+            "const G = await import('./engine/grips.mjs');"
+            " console.log(JSON.stringify(['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'].flatMap((r) => ['', 'm', '7', 'maj7', 'm7'].map((q) => { const s = G.chordShape(r + q); return s ? G.shapeText(s) : null; }))))"],
+            capture_output=True, text=True, cwd=REPO)
+        STL = json.loads(_stl.stdout) if _stl.returncode == 0 else []
+        lib = page.eval_on_selector_all("#tchLib > button small", "ss => ss.map(s => s.textContent)")
+        check(len(STL) == 60 and lib == STL, f"{tag} the library is the engine's shape for every root \u00d7 quality: {lib[:6]} \u2026 ({len(lib)})")
+        page.evaluate("() => document.querySelector('#tchLib > button:nth-of-type(1)').click()")   # C, x32010
+        check(page.text_content("#tchName") == "C" and len(page.eval_on_selector_all("#tchCards button", "bs => bs")) == 4,
+              f"{tag} a library shape joins the chart after the chord you were on, and opens on the neck: {page.text_content('#tchName')!r}")
+        click('#tchView button[data-view="chart"]'); click('#tchLook button[data-look="chart"]')   # both looks drawn for the sweep
+        # ---- the file: the whole chart saved, opened back whole ----
         with page.expect_download() as _dl:
             click("#tchSave")
         saved = Path(_dl.value.path()).read_text()
-        check("substitute-teacher: {v: 1" in saved and "| Bbmaj7 |" in saved and "key: [F, major]" in saved,
-              f"{tag} Save writes an .atchart.md with the chart line and the app's choices: {saved!r}")
-        click("#tchReset")
+        check("substitute-teacher: {v: 1" in saved and "| Bbmaj7 | Gm7 | " in saved and "key: [F, major]" in saved and "notes: [[" in saved,
+              f"{tag} Save writes an .atchart.md with the chart line and every chord's choices: {saved!r}")
+        cards_before = page.eval_on_selector_all("#tchCards button", "bs => bs.map(b => b.innerText.replace(/\\s+/g, ' '))")
         tmp = BUILD / "_tch_roundtrip.atchart.md"
         tmp.write_text(saved)
-        page.set_input_files("#tchFileIn", str(tmp)); page.wait_for_timeout(250)
-        check(page.text_content("#tchName") == gl(STE.get("name", "?")) and page.text_content("#tchMode").startswith(gl(STE["inF"]["mode"])),
-              f"{tag} Open restores the chord whole: {page.text_content('#tchName')!r} {page.text_content('#tchMode')!r}")
-        # a hand-edited file: the key no longer holds the chord, a tone off the key — dropped, by name, never trusted
-        tmp.write_text(saved.replace("key: [F, major]", "key: [E, major]"))
-        page.set_input_files("#tchFileIn", str(tmp)); page.wait_for_timeout(250)
+        page.set_input_files("#tchFileIn", str(tmp)); page.wait_for_timeout(300)
+        cards_after = page.eval_on_selector_all("#tchCards button", "bs => bs.map(b => b.innerText.replace(/\\s+/g, ' '))")
+        check(cards_after == cards_before, f"{tag} Open restores the chart whole, every card and link: {cards_after}")
+        # a hand-edited file: the first chord's key no longer holds it — dropped, by name, never trusted
+        tmp.write_text(saved.replace("key: [F, major]", "key: [E, major]", 1))
+        page.set_input_files("#tchFileIn", str(tmp)); page.wait_for_timeout(300)
+        said = page.text_content("#tchSays") if page.is_visible("#tchSays") else ""
+        click('#tchView button[data-view="neck"]')
         said = page.text_content("#tchSays")
-        check("Not applied: E major does not hold the chord" in said and page.text_content("#tchName") == "B\u266d",
+        check("Not applied: chord 1: E major does not hold it" in said and page.text_content("#tchRoman") == "",
               f"{tag} a choice that no longer derives is dropped and named: {said!r}")
-        tmp.unlink()
-        # back to the full state for the orphan sweep
-        tmp.write_text(saved); page.set_input_files("#tchFileIn", str(tmp)); page.wait_for_timeout(250); tmp.unlink()
+        # back to the full state for the orphan sweep: the whole chart, its chart view and library drawn, the neck shown
+        tmp.write_text(saved); page.set_input_files("#tchFileIn", str(tmp)); page.wait_for_timeout(300); tmp.unlink()
+        click('#tchView button[data-view="chart"]'); click('#tchView button[data-view="neck"]')
         check(page.text_content("#tchFlag") == "" and page.get_attribute('#tchNeck [data-str="1"][data-fret="5"]', "data-tap") == "remove",
               f"{tag} the board is in its last state going into the orphan sweep")
 

@@ -1,31 +1,42 @@
-/* teacher-board.mjs — SUBSTITUTE TEACHER'S BOARD: one chord, built on the neck (build step 2; plan docs/substitute-teacher.md §1).
+/* teacher-board.mjs — SUBSTITUTE TEACHER'S BOARD: a chord chart, built on the neck one chord at a time
+ * (build steps 2–3; plan docs/substitute-teacher.md §1, §2, §4, §4b).
  *
- * The flow, each step answered on the neck:
+ * ONE CHORD (§1), each step answered on the neck:
  *   1 CHORD   a root and a character; the neck lights every tone of the triad, read against the root (R, 3, 5).
  *   2 PLACE   tap a lit note; the grips through it that a hand can reach (engine/grips.mjs: four frets, a fifth only when
  *             "Allow a stretch" is on — Daniel's "exceptions on request") are offered, each read back: strings, inversion.
  *   3 KEY     every key that holds the chord (engine/key-finder.mjs: major, harmonic and melodic minor, whole tone and
- *             the diminished scales), with its numeral and the mode the chord's root makes there. Choosing one draws
- *             that scale, faint, in a box around the grip.
- *   4 COLOUR  tap a faint note to bring it in, tap it again to take it out. The chord is renamed by reading its notes
- *             back (nameStack), and the list of keys narrows. Two notes on one string are allowed: the board says once,
- *             in plain grey, that this is an arpeggio, and Play arpeggiates.
+ *             the diminished scales), with its numeral and the mode the chord's root makes there.
+ *   4 COLOUR  tap a faint note of the key to bring it in, again to take it out; the chord is renamed by read-back and the
+ *             keys narrow. Two notes on one string are allowed: the board says so once, in grey, and Play arpeggiates.
+ *
+ * THE CHART (§2, §4). Each chord is a card, and the card says how it got there — the link is READ OFF the two chords
+ * and their keys every time (engine/chart-link.mjs linkBetween): "ii7 → V7 in F major", "borrowed from F minor", "pivot:
+ * …". The next chord comes from the one you are on, voice-led on its strings (grips.mjs voiceLead, inside the reach):
+ * the key's own chords, the chords its minor lends, the same chord in another key it lives in (a pivot), or a fresh
+ * start. Hovering an option rings the voices that would move (the Spec's neutral ring).
+ *
+ * THE CHART VIEW (§4b) is a view of its own (Neck | Chart): every chord as a grid diagram, four to a row, the neck
+ * vertical (the chord box, Spec §2.3) or horizontal (a slice of this neck). Chart | Library swaps the chart for the
+ * chord library — roots × characters, each the open-chord rule's shape (grips.mjs chordShape) — and a tap on a library
+ * shape adds it to the chart.
  *
  * COLOUR (Daniel 261218, rulings 3 and round-2 1). The number on a dot is always its role in the chord. Its colour reads
  * against the chord's root while the chord is being built; once a key is chosen, the colour WAITS — it changes to the
- * key's reading only when you tap Key — and while it waits a neutral flag says so. Never a degree colour as a signal:
- * the flag is grey type.
+ * key's reading only when you tap "the key" — and while it waits a neutral flag says so. A chord made from the one
+ * before keeps that chord's choice. Never a degree colour as a signal: the flag is grey type.
  *
- * WHAT IS STORED (relative-state doctrine, charter §7). The file keeps the CHOICES: root, character, the tapped note,
- * the grip's strings, the tones brought in, the key. The grip's notes, the name, the keys and the mode are derived again
- * on open, and a choice that no longer derives (a hand-edited file) is dropped and named, never trusted.
+ * WHAT IS STORED (relative-state doctrine, charter §7). The file keeps the CHOICES: root, character, the tapped note and
+ * the grip's strings (or, for a voice-led or library chord, its notes), the tones brought in, the key. Names, keys,
+ * modes and links are derived again on open, and a choice that no longer derives is dropped and named, never trusted.
  *
- * Nothing here places a note: every note on the neck comes from the engine's grips, the key's pitch classes, or a tap.
+ * Nothing here places a note: every note comes from the engine's grips and shapes, the key's pitch classes, or a tap.
  */
 import { parseChord, pcOf } from "../../engine/chord.mjs";
 import { OPEN_MIDI } from "../../engine/field.mjs";
-import { gripsThrough, NFRETS, REACH } from "../../engine/grips.mjs";
+import { gripsThrough, voiceLead, chordShape, shapeText, NFRETS, REACH } from "../../engine/grips.mjs";
 import { keysHolding, readAgainst, readIn, nameStack } from "../../engine/key-finder.mjs";
+import { linkBetween, rootMotion, chordsOfKey, borrowedChords } from "../../engine/chart-link.mjs";
 import { parseAtchart, serializeAtchart, writeApp, readApp } from "../../engine/atchart.mjs";
 import { NOTE, MIXER, announce } from "../bus.mjs";
 import { FAM_COLOR, FAM_TEXT } from "../palette.mjs";
@@ -47,6 +58,8 @@ export const CHARACTERS = [
   { id: "sus2", label: "sus2", suffix: "sus2" },
   { id: "sus4", label: "sus4", suffix: "sus4" },
 ];
+/** the chord library's columns: the qualities a player reaches for first (each has a shape under the rule for every root) */
+export const LIBRARY = ["", "m", "7", "maj7", "m7"];
 const INV = ["root position", "1st inversion", "2nd inversion", "3rd inversion"];
 
 /** a spelled name in the family's glyphs: Bb → B♭, F# → F♯ */
@@ -68,54 +81,87 @@ export function roleLabel(rootPc, pc, pcs, entry = null) {
   return r.label;
 }
 
+const characterOf = (symbol) => { const t = parseChord(symbol).triad; return CHARACTERS.some((c) => c.id === t) ? t : "maj"; };
+
 export const teacherBoard = {
   id: "teacher-board",
   layer: "surface",
   requires: { surface: "substitute-teacher" },
   mount_point: "boards",
   order: 10,
-  controls: ["tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen", "tchReset"],
+  controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
+    "tchReset", "tchCards", "tchRemove", "tchNext", "tchLook", "tchOrient", "tchSheet"],
 
   markup: `
-  <div class="bh"><span>One chord</span></div>
+  <div class="bh"><span>The chart</span></div>
   <div class="tchRow">
-    <div><label for="tchRoot">Root</label><select id="tchRoot" data-control="tchRoot"></select></div>
-    <div><label for="tchChar">Character</label><select id="tchChar" data-control="tchChar"></select></div>
-    <label class="chk tchStretch"><input type="checkbox" id="tchStretch" data-control="tchStretch"> Allow a stretch (five frets)</label>
+    <div id="tchView" data-control="tchView" role="group" aria-label="View"><button type="button" data-view="neck">Neck</button><button type="button" data-view="chart">Chart</button></div>
     <div class="tchFile">
       <button id="tchSave" data-control="tchSave" type="button">Save</button>
       <button id="tchOpen" data-control="tchOpen" type="button">Open…</button>
       <input id="tchFileIn" type="file" hidden>
     </div>
   </div>
-  <div class="tchHead">
-    <span id="tchName"></span>
-    <span id="tchRoman"></span>
-    <span id="tchMode"></span>
-    <span class="transport tchTr">
-      <button id="tchPlay" data-control="tchPlay" class="primary" type="button">Play</button>
-      <button id="tchReset" data-control="tchReset" type="button">Re-place</button>
-    </span>
+  <div id="tchCards" data-control="tchCards" role="list" aria-label="The chords of the chart"></div>
+  <div id="tchNeckView">
+    <div class="tchRow">
+      <div><label for="tchRoot">Root</label><select id="tchRoot" data-control="tchRoot"></select></div>
+      <div><label for="tchChar">Character</label><select id="tchChar" data-control="tchChar"></select></div>
+      <label class="chk tchStretch"><input type="checkbox" id="tchStretch" data-control="tchStretch"> Allow a stretch (five frets)</label>
+    </div>
+    <div class="tchHead">
+      <span id="tchName"></span>
+      <span id="tchRoman"></span>
+      <span id="tchMode"></span>
+      <span class="transport tchTr">
+        <button id="tchPlay" data-control="tchPlay" class="primary" type="button">Play</button>
+        <button id="tchReset" data-control="tchReset" type="button">Re-place</button>
+        <button id="tchRemove" data-control="tchRemove" type="button">Remove</button>
+      </span>
+    </div>
+    <div id="tchStep"></div>
+    <div id="tchNeckWrap"><svg id="tchNeck" data-control="tchNeck" role="group" aria-label="the neck"></svg></div>
+    <div id="tchFlag"></div>
+    <div id="tchColour" data-control="tchColour" role="group" aria-label="Colour reads against">
+      <span>Colour reads against</span>
+      <button type="button" data-colour="chord" id="tchByChord">the chord</button>
+      <button type="button" data-colour="key" id="tchByKey">the key</button>
+    </div>
+    <div id="tchGrips" data-control="tchGrips"></div>
+    <div id="tchKeys" data-control="tchKeys"></div>
+    <div id="tchNext" data-control="tchNext">
+      <div class="tchSub">The next chord, voice-led from this one</div>
+      <div id="tchTabs" role="group" aria-label="Where the next chord comes from"></div>
+      <div id="tchOpts"></div>
+      <div id="tchWhy"></div>
+    </div>
+    <div id="tchSays"></div>
   </div>
-  <div id="tchStep"></div>
-  <div id="tchNeckWrap"><svg id="tchNeck" data-control="tchNeck" role="group" aria-label="the neck"></svg></div>
-  <div id="tchFlag"></div>
-  <div id="tchColour" data-control="tchColour" role="group" aria-label="Colour reads against">
-    <span>Colour reads against</span>
-    <button type="button" data-colour="chord" id="tchByChord">the chord</button>
-    <button type="button" data-colour="key" id="tchByKey">the key</button>
+  <div id="tchChartView">
+    <div class="tchRow">
+      <div id="tchLook" data-control="tchLook" role="group" aria-label="Show"><button type="button" data-look="chart">Chart</button><button type="button" data-look="library">Library</button></div>
+      <div id="tchOrient" data-control="tchOrient" role="group" aria-label="The neck"><button type="button" data-orient="v">Vertical</button><button type="button" data-orient="h">Horizontal</button></div>
+    </div>
+    <div id="tchSheet" data-control="tchSheet"></div>
+    <div id="tchLib"></div>
   </div>
-  <div id="tchGrips" data-control="tchGrips"></div>
-  <div id="tchKeys" data-control="tchKeys"></div>
-  <div id="tchSays"></div>
-  <div class="hint info">Pick a root and a character, then tap any lit note: the grips through it that a hand can reach are offered. Choose one, then a key. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode. Tap the key's faint notes to add them: the chord is renamed from its notes, and only the keys that still hold it stay. Colours read against the chord's root until you switch them to the key. Save writes the chord to a chart file (the family's atchart format); Open reads one back.</div>`,
+  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode. Tap the key's faint notes to add them, and the chord is renamed from its notes. Then choose the next chord: from the key, borrowed from its minor, the same chord in another key, or a fresh start. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Save writes the chart to a chart file (the family's atchart format); Open reads one back.</div>`,
 
   styles: `
 .tchRow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;margin-bottom:8px}
 .tchRow>div{flex:0 1 auto}
 .tchStretch{margin:0 0 6px}
 .tchFile{margin-left:auto;display:flex;gap:6px}
-.tchFile button,#tchColour button,#tchGrips button,#tchKeys button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tchFile button,#tchColour button,#tchGrips button,#tchKeys button,#tchView button,#tchLook button,#tchOrient button,#tchTabs button,#tchOpts button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#tchView,#tchLook,#tchOrient,#tchTabs{display:flex;gap:4px;flex-wrap:wrap}
+#tchView button[aria-pressed="true"],#tchLook button[aria-pressed="true"],#tchOrient button[aria-pressed="true"],#tchTabs button[aria-pressed="true"],#tchColour button[aria-pressed="true"],#tchGrips button[aria-pressed="true"],#tchKeys>div[data-on="true"]>button:first-child{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+#tchCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+#tchCards button{font:inherit;text-align:left;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:64px;display:flex;flex-direction:column;gap:2px}
+#tchCards button[data-on="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+#tchCards button[data-change="true"]{border-left:3px solid var(--ink)}
+#tchCards b{font-size:17px}
+#tchCards small{color:var(--gray);font-size:11.5px;line-height:1.3}
+#tchCards em{font-style:normal;font-size:11.5px;color:var(--ink)}
 .tchHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:10px 0 2px}
 #tchName{font-size:24px;font-weight:bold;color:var(--ink)}
 #tchRoman{font-size:16px;color:var(--ink)}
@@ -127,7 +173,6 @@ export const teacherBoard = {
 #tchNeck [data-tap]{cursor:pointer}
 #tchFlag{font-size:12.5px;color:var(--gray);min-height:1em;margin:4px 0}
 #tchColour{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--gray);margin:2px 0 8px}
-#tchColour button[aria-pressed="true"],#tchGrips button[aria-pressed="true"],#tchKeys>div[data-on="true"]>button:first-child{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 #tchGrips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 #tchGrips button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
 #tchGrips small{color:var(--gray);font-size:11.5px}
@@ -136,12 +181,30 @@ export const teacherBoard = {
 #tchKeys>div>button:first-child{text-align:left;font-weight:bold;border-color:transparent;background:transparent}
 #tchKeys>div>span:nth-child(3){color:var(--gray);font-size:13px}
 #tchKeys svg{display:block;max-width:100%;height:auto}
+#tchNext{margin:12px 0 4px;padding-top:8px;border-top:1px solid var(--edge)}
+.tchSub{font-size:12px;font-weight:bold;letter-spacing:.04em;text-transform:uppercase;color:var(--gray);margin-bottom:6px}
+#tchOpts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#tchOpts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:112px}
+#tchOpts small{color:var(--gray);font-size:11.5px}
+#tchWhy{font-size:12.5px;color:var(--gray);margin-top:6px}
 #tchSays{font-size:12.5px;color:var(--gray);margin-top:6px;line-height:1.45}
-@media (max-width:600px){#tchKeys>div{grid-template-columns:1fr auto 44px}#tchKeys>div>span:nth-child(3),#tchKeys svg{grid-column:1/-1}#tchKeys>div>button:last-child{grid-column:3;grid-row:1}.tchFile{margin-left:0}}
+#tchSheet,#tchLib{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px;margin-top:6px}
+#tchLib{grid-template-columns:repeat(5,minmax(0,1fr))}
+#tchSheet>button,#tchLib>button{font:inherit;background:none;border:1px solid transparent;border-radius:9px;padding:6px 4px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+#tchSheet>button:hover,#tchSheet>button:focus-visible,#tchLib>button:hover,#tchLib>button:focus-visible{border-color:var(--line)}
+#tchSheet>button>i{font-style:normal;font-size:11px;color:var(--gray);align-self:flex-start}
+#tchSheet>button>b,#tchLib>button>b{font-size:16px}
+#tchSheet>button>small,#tchLib>button>small{font-size:11px;color:var(--gray);text-align:center}
+#tchSheet>button>em{font-style:normal;font-size:11.5px;color:var(--ink);align-self:flex-start}
+#tchSheet svg,#tchLib svg{width:100%;max-width:170px;height:auto;display:block}
+#tchLib>h3{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--gray);font-weight:bold}
+@media (max-width:600px){#tchKeys>div{grid-template-columns:1fr auto 44px}#tchKeys>div>span:nth-child(3),#tchKeys svg{grid-column:1/-1}#tchKeys>div>button:last-child{grid-column:3;grid-row:1}.tchFile{margin-left:0}#tchCards,#tchSheet{grid-template-columns:repeat(2,minmax(0,1fr))}#tchLib{grid-template-columns:repeat(3,minmax(0,1fr))}}
 ${STAGE} #tchKeys rect[data-fam="5"]{stroke:#FFFFFF;stroke-width:1.5px}
 ${STAGE} #tchNeck rect[stroke-dasharray]{stroke:#C6C6CD}
 ${STAGE} #tchNeck circle[data-back]{fill:#0B0B0E}
-${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "fiveDot"])}`,
+${STAGE} #tchChartView circle[data-hollow]{fill:#17171C}
+${STAGE} #tchChartView circle[data-hollow][data-fam="5"]{stroke:#FFFFFF}
+${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "fiveDot"])}${stageSvg("#tchChartView", ["inkLine", "grayLine", "grayText", "midLine", "fiveDot"])}`,
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId, view = d.defaultView;
@@ -149,76 +212,75 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     byId("tchFileIn").setAttribute("accept", ".md,.atchart.md,text/markdown,text/plain");
     const opens = OPEN_MIDI;   // the default tuning: this door offers no tuning control yet
 
-    /* THE CHOICES — the whole of the state; everything shown is derived from these */
-    let st = { root: "Bb", character: "maj", anchor: null, set: null, added: [], key: null, colour: "chord", stretch: false };
+    /* THE CHOICES — the whole of the state; everything shown is derived from these.
+     * A chord: { root, character, anchor, set, notes, added, key, colour }. A placed chord has EITHER a grip (anchor + set:
+     * the tapped note and the strings) OR notes (a voice-led or library chord: [{string, fret}]). */
+    const fresh = (root = "Bb", colour = "chord") => ({ root, character: "maj", anchor: null, set: null, notes: null, added: [], key: null, colour });
+    let chart = [fresh()], cur = 0, stretch = false;
+    let page = "neck", look = "chart", orient = "v", tab = "key", preview = null;
     let note = "";   // a line about the last open, when something in a file was not applied
+    const C = () => chart[cur];
 
     const el = (t, a, p) => { const e = d.createElementNS(SVGNS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
     const opt = (sel, value, text, on) => { const o = d.createElement("option"); o.value = value; o.textContent = text; if (on) o.selected = true; sel.appendChild(o); };
     const h = (tag, cls, text) => { const e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const button = (text, on) => { const b = h("button", null, text); b.type = "button"; if (on) b.addEventListener("click", on); return b; };
 
-    /* ---------------- derivations ---------------- */
-    const triad = () => parseChord(st.root + CHARACTERS.find((c) => c.id === st.character).suffix);
-    const rootPc = () => pcOf(st.root);
-    const grips = () => (st.anchor ? gripsThrough(triad(), st.anchor, { stretch: st.stretch, opens }) : []);
-    const grip = () => (st.set ? grips().find((g) => g.set.join() === st.set.join()) || null : null);
-    const notesNow = () => {
-      const g = grip(); if (!g) return [];
-      return [...g.notes.map((n) => ({ ...n, from: "grip" })), ...st.added.map((a) => ({ string: a.string, fret: a.fret, midi: opens[a.string] + a.fret, from: "added" }))]
-        .sort((a, b) => a.midi - b.midi);
-    };
-    const pcsNow = () => { const ns = notesNow(); return ns.length ? [...new Set(ns.map((n) => mod12(n.midi)))] : [...new Set(triad().pcs.map(mod12))]; };
+    /* ---------------- derivations, per chord ---------------- */
+    const triad = (c) => parseChord(c.root + CHARACTERS.find((x) => x.id === c.character).suffix);
+    const grips = (c) => (c.anchor ? gripsThrough(triad(c), c.anchor, { stretch, opens }) : []);
+    const grip = (c) => (c.set ? grips(c).find((g) => g.set.join() === c.set.join()) || null : null);
+    const at = (s, f, from) => ({ string: s, fret: f, midi: opens[s] + f, from });
+    const baseOf = (c) => (c.notes ? c.notes.map((n) => at(n.string, n.fret, "base")) : (grip(c) || { notes: [] }).notes.map((n) => at(n.string, n.fret, "grip")));
+    const placed = (c) => baseOf(c).length > 0;
+    const notesOf = (c) => (placed(c) ? [...baseOf(c), ...c.added.map((a) => at(a.string, a.fret, "added"))].sort((a, b) => a.midi - b.midi) : []);
+    const pcsOf = (c) => { const ns = notesOf(c); return ns.length ? [...new Set(ns.map((n) => mod12(n.midi)))] : [...new Set(triad(c).pcs.map(mod12))]; };
+    const nameOf = (c) => { const ns = notesOf(c); return ns.length ? nameStack(c.root, pcsOf(c), mod12(ns[0].midi)) : triad(c).symbol; };
+    const symbolOf = (c) => nameOf(c) || triad(c).symbol;
     /** the stack as the key finder reads a chord: its root, its pitch classes, its intervals */
-    const stack = () => {
-      const pcs = pcsNow(), r = triad().root;
-      return { root: r, pcs, intervals: pcs.map((p) => mod12(p - r.pc)), symbol: name() };
-    };
-    const name = () => {
-      const ns = notesNow();
-      if (!ns.length) return triad().symbol;
-      return nameStack(st.root, pcsNow(), mod12(ns[0].midi));
-    };
-    const keys = () => keysHolding(stack());
-    const entry = () => (st.key ? keys().find((k) => k.tonic === st.key.tonic && k.scale === st.key.scale) || null : null);
-    const twoOnAString = () => { const ns = notesNow(); return ns.some((n, i) => ns.findIndex((m) => m.string === n.string) !== i); };
+    const stackOf = (c) => { const pcs = pcsOf(c), r = triad(c).root; return { root: r, pcs, intervals: pcs.map((p) => mod12(p - r.pc)), symbol: symbolOf(c) }; };
+    const keysOf = (c) => keysHolding(stackOf(c));
+    const entryOf = (c) => (c.key ? keysOf(c).find((k) => k.tonic === c.key.tonic && k.scale === c.key.scale) || null : null);
+    const twoOnAString = (c) => { const ns = notesOf(c); return ns.some((n, i) => ns.findIndex((m) => m.string === n.string) !== i); };
     /** the dot's colour family: against the chord root, or (once switched) the key's tonic */
-    const famOf = (pc) => {
-      const e = entry();
-      if (e && st.colour === "key") return readIn(e, pc, "key").fam;
-      return (e ? readIn(e, pc, "chord") : readAgainst(rootPc(), pc)).fam;
+    const famIn = (c, pc) => {
+      const e = entryOf(c);
+      if (e && c.colour === "key") return readIn(e, pc, "key").fam;
+      return (e ? readIn(e, pc, "chord") : readAgainst(pcOf(c.root), pc)).fam;
     };
-    const labelOf = (pc) => roleLabel(rootPc(), pc, pcsNow(), entry());
+    const labelIn = (c, pc) => roleLabel(pcOf(c.root), pc, pcsOf(c), entryOf(c));
+    const numeral = (e) => (e ? e.roman || e.degreeName || "" : "");
 
     /* ---------------- the neck ---------------- */
     const G = { X0: 40, FW: 46, Y0: 22, SG: 26, R: 11.5, r: 9 };
     const fx = (f) => (f === 0 ? G.X0 - 16 : G.X0 + (f - 0.5) * G.FW);
     const sy = (s) => G.Y0 + (s - 1) * G.SG;
 
-    const dot = (svg, n, { faint = false, tap = null, ring = false } = {}) => {
-      const pc = mod12(opens[n.string] + n.fret), fam = famOf(pc), lab = labelOf(pc);
+    const dot = (svg, c, n, { faint = false, tap = null, ring = false } = {}) => {
+      const pc = mod12(opens[n.string] + n.fret), fam = famIn(c, pc), lab = labelIn(c, pc);
       const g = el("g", { "data-str": String(n.string), "data-fret": String(n.fret), "data-fam": fam, "data-lab": lab }, svg);
       if (tap) { g.setAttribute("data-tap", tap); g.setAttribute("role", "button"); g.setAttribute("tabindex", "0");
         g.setAttribute("aria-label", `${lab} on string ${n.string}, fret ${n.fret}`); }
       const r = faint ? G.r : G.R;
       if (faint) el("circle", { cx: fx(n.fret), cy: sy(n.string), r, fill: "#FFFFFF", "data-back": "" }, g);   // opaque under the faint dot
-      const c = el("circle", { cx: fx(n.fret), cy: sy(n.string), r, fill: FAM_COLOR[fam] }, g);
-      if (faint) c.setAttribute("fill-opacity", "0.4");
+      const dc = el("circle", { cx: fx(n.fret), cy: sy(n.string), r, fill: FAM_COLOR[fam] }, g);
+      if (faint) dc.setAttribute("fill-opacity", "0.4");
       const t = el("text", { x: fx(n.fret), y: sy(n.string) + (faint ? 3.2 : 3.8), "text-anchor": "middle", "font-size": faint ? "8.5" : lab.length > 2 ? "9" : "10.5",
         "font-weight": "bold", fill: FAM_TEXT[fam], class: "dot-lab" }, g);
       if (faint) t.setAttribute("fill-opacity", "0.75");
       t.textContent = lab;
-      if (ring) el("circle", { cx: fx(n.fret), cy: sy(n.string), r: G.R + 4, fill: "none", "stroke-width": "2", style: "stroke:var(--ink)" }, g);   // the neutral ring (Spec §2.3), in the page's ink
+      if (ring) el("circle", { cx: fx(n.fret), cy: sy(n.string), r: G.R + 4, fill: "none", "stroke-width": "2", style: "stroke:var(--ink)", "data-ring": "" }, g);   // the neutral ring (Spec §2.3)
       return g;
     };
 
     const drawNeck = () => {
-      const svg = byId("tchNeck"); svg.textContent = "";
+      const c = C(), svg = byId("tchNeck"); svg.textContent = "";
       const W = G.X0 + G.FW * NFRETS + 12, H = sy(6) + 34;
-      // at a phone's width, once a grip is chosen, the neck is a window of six frets around it (as Chromatetudes' is);
+      // at a phone's width, once the chord is placed, the neck is a window of six frets around it (as Chromatetudes' is);
       // before that the whole neck scrolls sideways, so any note can be tapped
-      const g0 = grip(), narrow = !!(view.matchMedia && view.matchMedia("(max-width: 600px)").matches);
-      if (narrow && g0) {
-        const fr = g0.notes.map((n) => n.fret), lo = Math.max(0, Math.min(NFRETS - 5, Math.min(...fr) - 1));
+      const base = baseOf(c), narrow = !!(view.matchMedia && view.matchMedia("(max-width: 600px)").matches);
+      if (narrow && base.length) {
+        const fr = base.map((n) => n.fret), lo = Math.max(0, Math.min(NFRETS - 5, Math.min(...fr) - 1));
         const x0 = lo === 0 ? 0 : G.X0 + (lo - 1) * G.FW - 6, x1 = G.X0 + (lo + 5) * G.FW + 6;
         svg.setAttribute("viewBox", `${x0} 0 ${x1 - x0} ${H}`);
         svg.style.minWidth = "0";
@@ -233,39 +295,165 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         const t = el("text", { x: fx(f), y: sy(6) + 28, "text-anchor": "middle", "font-size": "10.5", fill: "#73737A" }, svg);
         t.textContent = String(f);
       }
-      const g = grip(), tones = new Set(triad().pcs.map(mod12));
-      if (!g) {
+      if (!base.length) {
         // steps 1–2: every tone of the triad, everywhere; the tapped one (if any) ringed while its grips are chosen
+        const tones = new Set(triad(c).pcs.map(mod12));
         for (let s = 1; s <= 6; s++) for (let f = 0; f <= NFRETS; f++)
           if (tones.has(mod12(opens[s] + f)))
-            dot(svg, { string: s, fret: f }, { tap: "anchor", ring: !!(st.anchor && st.anchor.string === s && st.anchor.fret === f) });
+            dot(svg, c, { string: s, fret: f }, { tap: "anchor", ring: !!(c.anchor && c.anchor.string === s && c.anchor.fret === f) });
         return;
       }
-      // steps 3–4: the grip and the tones brought in; with a key, its scale faint in a box around the grip
-      const ns = notesNow(), at = new Set(ns.map((n) => `${n.string}/${n.fret}`));
-      const e = entry();
+      // steps 3–4: the chord; with a key, its scale faint in a box around the chord's own notes
+      const ns = notesOf(c), here = new Set(ns.map((n) => `${n.string}/${n.fret}`));
+      const e = entryOf(c);
       if (e) {
-        const fr = g.notes.map((n) => n.fret), lo = Math.max(0, Math.min(...fr) - 1), hi = Math.min(NFRETS, Math.max(...fr) + 1);
+        const fr = base.map((n) => n.fret), lo = Math.max(0, Math.min(...fr) - 1), hi = Math.min(NFRETS, Math.max(...fr) + 1);
         const x0 = lo === 0 ? fx(0) - 14 : G.X0 + (lo - 1) * G.FW + 2, x1 = G.X0 + hi * G.FW - 2;
         el("rect", { x: x0, y: sy(1) - 16, width: x1 - x0, height: sy(6) - sy(1) + 32, rx: 9, fill: "none", stroke: "#73737A", "stroke-width": "1.6", "stroke-dasharray": "7 5" }, svg);
         const inKey = new Set(e.pcs);
         const faint = el("g", { "data-nct": "", style: "opacity:var(--nct,1);transition:opacity .15s" }, svg);
         for (let s = 1; s <= 6; s++) for (let f = lo; f <= hi; f++)
-          if (inKey.has(mod12(opens[s] + f)) && !at.has(`${s}/${f}`)) dot(faint, { string: s, fret: f }, { faint: true, tap: "add" });
+          if (inKey.has(mod12(opens[s] + f)) && !here.has(`${s}/${f}`)) dot(faint, c, { string: s, fret: f }, { faint: true, tap: "add" });
       }
-      for (const n of ns) dot(svg, n, { tap: n.from === "added" ? "remove" : "sound" });
+      const moving = new Set((preview || []).map((m) => `${m.string}/${m.fret}`));
+      for (const n of ns) dot(svg, c, n, { tap: n.from === "added" ? "remove" : "sound", ring: moving.has(`${n.string}/${n.fret}`) });
+    };
+
+    /* ---------------- the next chord (§2) ---------------- */
+    /** the options under one tab: { label, sub, make() → the new chord, movers } */
+    const nextOptions = () => {
+      const c = C(), e = entryOf(c), from = notesOf(c), out = [];
+      if (tab === "fresh") return [{ label: "Start fresh", sub: "a new chord, placed by hand", make: () => fresh(c.root, c.colour) }];
+      if (!e) return { why: "Choose a key for this chord first: the next chord is found in it." };
+      if (tab === "pivot") {
+        for (const k of keysOf(c)) {
+          if (k.tonic === e.tonic && k.scale === e.scale) continue;
+          out.push({ label: glyph(k.keyName), sub: `the same chord, ${numeral(k)} there · ${glyph(k.mode)}`,
+            make: () => ({ ...c, added: c.added.map((a) => ({ ...a })), key: { tonic: k.tonic, scale: k.scale } }) });
+        }
+        return out;
+      }
+      const n = from.length;
+      if (twoOnAString(c) || ![3, 4].includes(n) || new Set(from.map((x) => mod12(x.midi))).size !== n)
+        return { why: "Voice leading moves each voice on its own string: it needs three or four different notes, one to a string. Start fresh, or take a tone out." };
+      const list = tab === "key" ? chordsOfKey(e, n).map((x) => ({ symbol: x.symbol, key: x.key, sub: numeral(x.key) }))
+        : borrowedChords(e, n).map((x) => ({ symbol: x.symbol, key: x.key, sub: `from ${glyph(x.from)}` }));
+      if (tab === "borrowed" && !(e.kind === "seven" && e.scale === "major")) return { why: "Borrowing reads a major key's parallel minor; this chord's key is not a major key." };
+      for (const x of list) {
+        let vl;
+        try { vl = voiceLead(from, x.symbol, { stretch, opens }); } catch (err) { continue; }   // no grip in reach on these strings: not offered
+        const ch = parseChord(x.symbol);
+        out.push({ label: glyph(x.symbol), sub: `${x.sub} · ${vl.moving} voice${vl.moving === 1 ? "" : "s"} move, ${vl.cost} half step${vl.cost === 1 ? "" : "s"}`,
+          movers: vl.movers,
+          make: () => ({ root: ch.root.name, character: characterOf(x.symbol), anchor: null, set: null,
+            notes: vl.notes.map((m) => ({ string: m.string, fret: m.fret })), added: [], key: { tonic: x.key.tonic, scale: x.key.scale }, colour: c.colour }) });
+      }
+      return out;
+    };
+    const insert = (chord) => { chart.splice(cur + 1, 0, chord); cur += 1; preview = null; note = ""; update(); soundChord(); };
+
+    /* ---------------- grid diagrams (§4b) ---------------- */
+    /** one chord as a diagram: vertical (the chord box, Spec §2.3) or horizontal (a slice of the neck, string 1 on top) */
+    const diagram = (notes, famOf, labOf, vertical) => {
+      const fr = notes.map((n) => n.fret).filter((f) => f > 0), hiF = Math.max(1, ...fr);
+      const lo = hiF <= 4 ? 1 : Math.min(...fr), N = Math.max(4, hiF - lo + 1);
+      const S = 20, r = 7.6, played = new Set(notes.map((n) => n.string));
+      const svg = el("svg", { role: "img", "font-family": "Helvetica,Arial,sans-serif" });
+      // along: the string axis; across: the fret axis. Vertical: strings left → right (6 … 1), frets down.
+      const A0 = 30, F0 = 26;
+      const pos = vertical ? (s, f) => [A0 + (6 - s) * S, F0 + (f - lo + 0.5) * S] : (s, f) => [F0 + 10 + (f - lo + 0.5) * S, A0 - 8 + (s - 1) * S];
+      const W = vertical ? A0 + 5 * S + 22 : F0 + 10 + N * S + 12, H = vertical ? F0 + N * S + 12 : A0 - 8 + 5 * S + 18;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const line = (x1, y1, x2, y2, stroke, w) => el("line", { x1, y1, x2, y2, stroke, "stroke-width": w }, svg);
+      for (let k = 0; k <= N; k++) {
+        const nut = k === 0 && lo === 1;
+        if (vertical) line(A0, F0 + k * S, A0 + 5 * S, F0 + k * S, nut ? "#212126" : "#B9B9BF", nut ? 4 : 1);
+        else line(F0 + 10 + k * S, A0 - 8, F0 + 10 + k * S, A0 - 8 + 5 * S, nut ? "#212126" : "#B9B9BF", nut ? 4 : 1);
+      }
+      for (let s = 1; s <= 6; s++) {
+        if (vertical) line(A0 + (6 - s) * S, F0, A0 + (6 - s) * S, F0 + N * S, "#73737A", (0.8 + (s - 1) * 0.15).toFixed(2));
+        else line(F0 + 10, A0 - 8 + (s - 1) * S, F0 + 10 + N * S, A0 - 8 + (s - 1) * S, "#73737A", (0.8 + (s - 1) * 0.15).toFixed(2));
+      }
+      if (lo > 1) {
+        const t = vertical ? el("text", { x: A0 - 6, y: F0 + S * 0.68, "text-anchor": "end", "font-size": "10", fill: "#73737A" }, svg)
+          : el("text", { x: F0 + 10 + S / 2, y: H - 2, "text-anchor": "middle", "font-size": "10", fill: "#73737A" }, svg);
+        t.textContent = `${lo}fr`;
+      }
+      for (let s = 1; s <= 6; s++) if (!played.has(s)) {
+        const [x, y] = vertical ? [A0 + (6 - s) * S, F0 - 9] : [F0 - 4, A0 - 8 + (s - 1) * S + 4];
+        const t = el("text", { x, y, "text-anchor": "middle", "font-size": "11", fill: "#73737A" }, svg); t.textContent = "×";
+      }
+      for (const n of notes) {
+        const pc = mod12(n.midi), fam = famOf(pc), lab = labOf(pc);
+        if (n.fret === 0) {   // an open string: a hollow circle in its degree colour, beyond the nut
+          const [x, y] = vertical ? [A0 + (6 - n.string) * S, F0 - 10] : [F0 - 4, A0 - 8 + (n.string - 1) * S];
+          el("circle", { cx: x, cy: y, r: 5.4, fill: "#FFFFFF", stroke: FAM_COLOR[fam], "stroke-width": "2.2", "data-hollow": "", "data-fam": fam }, svg);
+          continue;
+        }
+        const [x, y] = pos(n.string, n.fret);
+        el("circle", { cx: x, cy: y, r, fill: FAM_COLOR[fam], "data-fam": fam }, svg);
+        const t = el("text", { x, y: y + 3.1, "text-anchor": "middle", "font-size": lab.length > 2 ? "6.6" : "8", "font-weight": "bold", fill: FAM_TEXT[fam], class: "dot-lab" }, svg);
+        t.textContent = lab;
+      }
+      return svg;
+    };
+
+    let libraryCache = null;
+    const drawSheet = () => {
+      const sheet = byId("tchSheet"), lib = byId("tchLib"), vertical = orient === "v";
+      sheet.style.display = look === "chart" ? "" : "none";
+      lib.style.display = look === "library" ? "" : "none";
+      if (look === "chart") {
+        sheet.textContent = "";
+        chart.forEach((c, i) => {
+          const b = button("", () => { cur = i; page = "neck"; update(); });
+          const prev = i > 0 ? chart[i - 1] : null, e = entryOf(c), pe = prev && entryOf(prev);
+          if (pe && e && !(pe.tonic === e.tonic && pe.scale === e.scale)) b.appendChild(h("em", null, `→ ${glyph(e.keyName)}`));
+          b.appendChild(h("i", null, String(i + 1)));
+          b.appendChild(h("b", null, glyph(symbolOf(c))));
+          const ns = notesOf(c);
+          if (ns.length) {
+            const svg = diagram(ns, (pc) => famIn(c, pc), (pc) => labelIn(c, pc), vertical);
+            svg.setAttribute("aria-label", `${symbolOf(c)}: ` + ns.map((n) => `string ${n.string} ${n.fret === 0 ? "open" : "fret " + n.fret}`).join(", "));
+            b.appendChild(svg);
+          } else b.appendChild(h("small", null, "not placed yet"));
+          b.appendChild(h("small", null, e ? `${numeral(e)} · ${glyph(e.keyName)}` : "no key yet"));
+          b.setAttribute("aria-label", `Chord ${i + 1}, ${symbolOf(c)}: open it on the neck`);
+          sheet.appendChild(b);
+        });
+        return;
+      }
+      // the library: every root × the first qualities, each the open-chord rule's shape; a tap adds it to the chart.
+      // Drawn when shown, and kept (its shapes are the slow part); redrawn only when the orientation changes
+      if (lib.dataset.orient === orient) return;
+      lib.textContent = ""; lib.dataset.orient = orient;
+      if (!libraryCache) libraryCache = ROOTS.map((r) => LIBRARY.map((q) => { const ch = parseChord(r + q); return { ch, shape: chordShape(ch, { opens }) }; }));
+      ROOTS.forEach((r, ri) => {
+        lib.appendChild(h("h3", null, glyph(r)));
+        for (const { ch, shape } of libraryCache[ri]) {
+          const b = button("", () => {
+            insert({ root: ch.root.name, character: characterOf(ch.symbol), anchor: null, set: null,
+              notes: shape.notes.map((n) => ({ string: n.string, fret: n.fret })), added: [], key: null, colour: "chord" });
+            page = "neck"; update();
+          });
+          b.appendChild(h("b", null, glyph(ch.symbol)));
+          if (shape) {
+            const notes = shape.notes.map((n) => at(n.string, n.fret));
+            const pcs = [...new Set(notes.map((n) => mod12(n.midi)))];
+            const svg = diagram(notes, (pc) => readAgainst(ch.root.pc, pc).fam, (pc) => roleLabel(ch.root.pc, pc, pcs), vertical);
+            svg.setAttribute("aria-label", `${ch.symbol}, ${shapeText(shape)}`);
+            b.appendChild(svg);
+            b.appendChild(h("small", null, shapeText(shape)));
+          } else { b.disabled = true; b.appendChild(h("small", null, "no shape in four frets")); }
+          b.setAttribute("aria-label", `${ch.symbol}${shape ? ", " + shapeText(shape) : ""}: add it to the chart`);
+          lib.appendChild(b);
+        }
+      });
     };
 
     /* ---------------- the panels ---------------- */
-    const fill = () => {
-      const sr = byId("tchRoot"); sr.textContent = "";
-      for (const r of ROOTS) opt(sr, r, glyph(r), r === st.root);
-      const sc = byId("tchChar"); sc.textContent = "";
-      for (const c of CHARACTERS) opt(sc, c.id, c.label, c.id === st.character);
-      byId("tchStretch").checked = st.stretch;
-    };
+    const pressed = (box, attr, value) => { for (const b of byId(box).querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset[attr] === value)); };
 
-    /** the mode as a row of degree chips: a picture (an svg with the degrees as its name), like every degree mark */
     const chipRow = (e) => {
       const labs = e.modeIvs.map((iv) => readAgainst(0, iv, e.kind === "seven" ? e.modeIvs : null));
       const CW = 26, GAP = 3, svg = el("svg", { viewBox: `0 0 ${labs.length * (CW + GAP)} 20`, width: String(labs.length * (CW + GAP)), height: "20",
@@ -278,110 +466,157 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       return svg;
     };
 
-    const render = () => {
-      fill();
-      const g = grip(), e = entry(), ns = notesNow();
-      const nm = name();
-      byId("tchName").textContent = glyph(nm || triad().symbol);
-      byId("tchRoman").textContent = e ? (e.roman || e.degreeName || "") : "";
-      byId("tchMode").textContent = e ? `${glyph(e.mode)} · in ${glyph(e.keyName)}` : "";
-      byId("tchPlay").textContent = twoOnAString() ? "Arpeggiate" : "Play";
-      byId("tchPlay").disabled = !g;
-      byId("tchReset").disabled = !st.anchor;
-      byId("tchStep").textContent = !st.anchor ? `1 · Tap any lit note to build ${glyph(triad().symbol)} there.`
-        : !g ? `2 · Choose a grip through string ${st.anchor.string}, fret ${st.anchor.fret}.`
-        : !e ? "3 · Choose a key: every key that holds the chord is listed."
-        : "4 · Tap the key's faint notes to bring them in or out.";
-      // the flag (ruling, round 2): the colour waits for a tap, and says so while it waits
-      byId("tchFlag").textContent = e && st.colour === "chord"
-        ? `Colours still read against ${glyph(st.root)} (the chord). Tap “the key” to read them in ${glyph(e.keyName)}.` : "";
-      byId("tchColour").style.display = e ? "" : "none";
-      byId("tchByChord").setAttribute("aria-pressed", String(st.colour === "chord"));
-      byId("tchByKey").setAttribute("aria-pressed", String(st.colour === "key"));
+    const drawCards = () => {
+      const box = byId("tchCards"); box.textContent = "";
+      chart.forEach((c, i) => {
+        const b = button("", () => { cur = i; preview = null; update(); });
+        b.setAttribute("role", "listitem");
+        b.dataset.on = String(i === cur);
+        const e = entryOf(c), prev = i > 0 ? chart[i - 1] : null, pe = prev && entryOf(prev);
+        const change = !!(pe && e && !(pe.tonic === e.tonic && pe.scale === e.scale));
+        b.dataset.change = String(change);
+        if (change) b.appendChild(h("em", null, `→ ${glyph(e.keyName)}`));
+        b.appendChild(h("b", null, glyph(symbolOf(c)) + (e ? "  " + numeral(e) : "")));
+        b.appendChild(h("small", null, e ? glyph(e.keyName) : placed(c) ? "no key yet" : "placing…"));
+        if (prev) {
+          const link = pe && e && placed(c) && placed(prev) ? linkBetween({ chord: symbolOf(prev), key: pe }, { chord: symbolOf(c), key: e }) : null;
+          b.appendChild(h("small", null, link ? glyph(link.text) + " · " + link.motion.text : rootMotion(symbolOf(prev), symbolOf(c)).text));
+        }
+        b.setAttribute("aria-current", String(i === cur));
+        box.appendChild(b);
+      });
+    };
 
-      // grips (step 2, and kept in view after so the choice can change)
+    const render = () => {
+      const c = C(), base = baseOf(c), e = entryOf(c), ns = notesOf(c);
+      byId("tchNeckView").style.display = page === "neck" ? "" : "none";
+      byId("tchChartView").style.display = page === "chart" ? "" : "none";
+      pressed("tchView", "view", page); pressed("tchLook", "look", look); pressed("tchOrient", "orient", orient);
+      drawCards();
+      if (page === "chart") { drawSheet(); return; }
+      const sr = byId("tchRoot"); sr.textContent = "";
+      for (const r of ROOTS) opt(sr, r, glyph(r), pcOf(r) === pcOf(c.root));
+      const sc = byId("tchChar"); sc.textContent = "";
+      for (const x of CHARACTERS) opt(sc, x.id, x.label, x.id === c.character);
+      byId("tchStretch").checked = stretch;
+      const nm = nameOf(c);
+      byId("tchName").textContent = glyph(nm || triad(c).symbol);
+      byId("tchRoman").textContent = numeral(e);
+      byId("tchMode").textContent = e ? `${glyph(e.mode)} · in ${glyph(e.keyName)}` : "";
+      byId("tchPlay").textContent = twoOnAString(c) ? "Arpeggiate" : "Play";
+      byId("tchPlay").disabled = !base.length;
+      byId("tchReset").disabled = !(c.anchor || c.notes);
+      byId("tchRemove").disabled = chart.length < 2;
+      byId("tchStep").textContent = base.length ? (!e ? "3 · Choose a key: every key that holds the chord is listed." : "4 · Tap the key's faint notes to bring them in or out, then choose the next chord.")
+        : !c.anchor ? `1 · Tap any lit note to build ${glyph(triad(c).symbol)} there.` : `2 · Choose a grip through string ${c.anchor.string}, fret ${c.anchor.fret}.`;
+      // the flag (ruling, round 2): the colour waits for a tap, and says so while it waits
+      byId("tchFlag").textContent = e && c.colour === "chord"
+        ? `Colours still read against ${glyph(c.root)} (the chord). Tap “the key” to read them in ${glyph(e.keyName)}.` : "";
+      byId("tchColour").style.display = e ? "" : "none";
+      byId("tchByChord").setAttribute("aria-pressed", String(c.colour === "chord"));
+      byId("tchByKey").setAttribute("aria-pressed", String(c.colour === "key"));
+
+      // grips (step 2, kept in view after so the choice can change) — a voice-led or library chord has no grip to choose
       const gb = byId("tchGrips"); gb.textContent = "";
-      if (st.anchor) {
-        const list = grips();
-        if (!list.length) gb.appendChild(h("span", null, `No grip of ${glyph(triad().symbol)} through string ${st.anchor.string}, fret ${st.anchor.fret} fits in four frets.` + (st.stretch ? "" : " Allow a stretch, or tap another note.")));
+      if (c.anchor && !c.notes) {
+        const list = grips(c);
+        if (!list.length) gb.appendChild(h("span", null, `No grip of ${glyph(triad(c).symbol)} through string ${c.anchor.string}, fret ${c.anchor.fret} fits in four frets.` + (stretch ? "" : " Allow a stretch, or tap another note.")));
         for (const gr of list) {
-          const b = h("button", null); b.type = "button";
-          b.setAttribute("aria-pressed", String(!!(st.set && st.set.join() === gr.set.join())));
+          const b = button("", () => { c.set = [...gr.set]; c.added = []; c.key = null; c.colour = "chord"; note = ""; update(); soundChord(); });
+          b.setAttribute("aria-pressed", String(!!(c.set && c.set.join() === gr.set.join())));
           b.appendChild(h("b", null, `Strings ${gr.set.join("-")}`));
           const fr = gr.notes.map((n) => n.fret);
           b.appendChild(h("small", null, `${INV[gr.inv] || ""} · frets ${Math.min(...fr)}–${Math.max(...fr)}${gr.stretch ? " · a stretch" : ""}`));
-          b.addEventListener("click", () => { st.set = [...gr.set]; st.added = []; st.key = null; st.colour = "chord"; note = ""; update(); soundChord(); });
           gb.appendChild(b);
         }
       }
 
       // keys (steps 3–4)
       const kb = byId("tchKeys"); kb.textContent = "";
-      if (g) {
-        const list = keys();
-        for (const k of list) {
-          const row = h("div", null);
-          row.dataset.on = String(!!(e && e.tonic === k.tonic && e.scale === k.scale));
-          const pick = h("button", null, glyph(k.keyName)); pick.type = "button";
-          pick.setAttribute("aria-pressed", row.dataset.on);
-          pick.addEventListener("click", () => chooseKey(k));
-          row.appendChild(pick);
-          row.appendChild(h("span", null, k.roman || k.degreeName || ""));
-          row.appendChild(h("span", null, glyph(k.mode)));
-          row.appendChild(chipRow(k));
-          const play = h("button", null, "▶"); play.type = "button";
-          play.setAttribute("aria-label", `Play the chord, then ${glyph(k.mode)}`);
-          play.addEventListener("click", () => { chooseKey(k); playAll(); });
-          row.appendChild(play);
-          kb.appendChild(row);
+      if (base.length) for (const k of keysOf(c)) {
+        const row = h("div", null);
+        row.dataset.on = String(!!(e && e.tonic === k.tonic && e.scale === k.scale));
+        const pick = button(glyph(k.keyName), () => chooseKey(k));
+        pick.setAttribute("aria-pressed", row.dataset.on);
+        row.appendChild(pick);
+        row.appendChild(h("span", null, numeral(k)));
+        row.appendChild(h("span", null, glyph(k.mode)));
+        row.appendChild(chipRow(k));
+        const play = button("▶", () => { chooseKey(k); playAll(); });
+        play.setAttribute("aria-label", `Play the chord, then ${glyph(k.mode)}`);
+        row.appendChild(play);
+        kb.appendChild(row);
+      }
+
+      // the next chord (§2)
+      byId("tchNext").style.display = base.length ? "" : "none";
+      const tabs = byId("tchTabs"); tabs.textContent = "";
+      for (const [id, label] of [["key", "In the key"], ["borrowed", "Borrowed"], ["pivot", "Change key"], ["fresh", "Start fresh"]]) {
+        const b = button(label, () => { tab = id; preview = null; update(); });
+        b.dataset.tab = id; b.setAttribute("aria-pressed", String(tab === id));
+        tabs.appendChild(b);
+      }
+      const ob = byId("tchOpts"), why = byId("tchWhy"); ob.textContent = ""; why.textContent = "";
+      if (base.length) {
+        const opts = nextOptions();
+        if (!Array.isArray(opts)) why.textContent = opts.why;
+        else if (!opts.length) why.textContent = tab === "pivot" ? "This chord lives in no other key." : "Nothing here is in reach on these strings.";
+        else for (const o of opts) {
+          const b = button("", () => insert(o.make()));
+          b.appendChild(h("b", null, o.label)); b.appendChild(h("small", null, o.sub));
+          if (o.movers) {
+            const show = () => { preview = o.movers; drawNeck(); }, hide = () => { preview = null; drawNeck(); };
+            b.addEventListener("mouseenter", show); b.addEventListener("focus", show);
+            b.addEventListener("mouseleave", hide); b.addEventListener("blur", hide);
+          }
+          ob.appendChild(b);
         }
       }
 
       const says = [];
-      if (g && twoOnAString()) says.push("Two notes on one string: this is an arpeggio, not a grip.");
-      if (g && !nm) says.push("These notes have no chord symbol the family's vocabulary can read back; they are drawn as they are.");
-      if (g) says.push(`${keys().length} key${keys().length === 1 ? "" : "s"} hold${keys().length === 1 ? "s" : ""} ${glyph(nm || triad().symbol)}: ` +
-        ns.map((n) => `${labelOf(mod12(n.midi))} on string ${n.string}`).join(" · ") + ".");
+      if (base.length && twoOnAString(c)) says.push("Two notes on one string: this is an arpeggio, not a grip.");
+      if (base.length && !nm) says.push("These notes have no chord symbol the family's vocabulary can read back; they are drawn as they are.");
+      if (base.length) { const n = keysOf(c).length; says.push(`${n} key${n === 1 ? "" : "s"} hold${n === 1 ? "s" : ""} ${glyph(nm || triad(c).symbol)}: ` +
+        ns.map((x) => `${labelIn(c, mod12(x.midi))} on string ${x.string}`).join(" · ") + "."); }
       if (note) says.push(note);
       byId("tchSays").textContent = says.join(" ");
       drawNeck();
     };
 
     const update = () => render();
-    const chooseKey = (k) => { st.key = { tonic: k.tonic, scale: k.scale }; update(); };
+    const chooseKey = (k) => { C().key = { tonic: k.tonic, scale: k.scale }; update(); };
 
     /* ---------------- sound ---------------- */
     let timers = [];
     const hush = () => { timers.forEach((t) => view.clearTimeout(t)); timers = []; };
-    const at = (ms, fn) => timers.push(view.setTimeout(fn, ms));
+    const later = (ms, fn) => timers.push(view.setTimeout(fn, ms));
     const soundChord = (t0 = 0) => {
-      const ns = notesNow(); if (!ns.length) return 0;
+      const c = C(), ns = notesOf(c); if (!ns.length) return 0;
       announce(d, MIXER, { on: true });
-      const arp = twoOnAString(), gap = arp ? 260 : 28;
-      ns.forEach((n, i) => at(t0 + i * gap, () => announce(d, NOTE, { midi: n.midi, dur: arp ? 0.9 : 1.6 })));
+      const arp = twoOnAString(c), gap = arp ? 260 : 28;
+      ns.forEach((n, i) => later(t0 + i * gap, () => announce(d, NOTE, { midi: n.midi, dur: arp ? 0.9 : 1.6 })));
       return t0 + (ns.length - 1) * gap + (arp ? 700 : 1100);
     };
     /** the chord, then its mode from the chord's root, up an octave */
     const playAll = () => {
       hush();
-      const t = soundChord(0), e = entry(), ns = notesNow();
+      const c = C(), t = soundChord(0), e = entryOf(c), ns = notesOf(c);
       if (!e || !ns.length) return;
-      const low = ns[0].midi, r0 = low - mod12(low - rootPc());
-      const steps = [...e.modeIvs, 12];
-      steps.forEach((iv, i) => at(t + i * 230, () => announce(d, NOTE, { midi: r0 + iv, dur: 0.5 })));
+      const low = ns[0].midi, r0 = low - mod12(low - pcOf(c.root));
+      [...e.modeIvs, 12].forEach((iv, i) => later(t + i * 230, () => announce(d, NOTE, { midi: r0 + iv, dur: 0.5 })));
     };
 
     /* ---------------- taps ---------------- */
     byId("tchNeck").addEventListener("click", (ev) => {
       const gEl = ev.target.closest && ev.target.closest("[data-tap]");
       if (!gEl) return;
-      const s = Number(gEl.dataset.str), f = Number(gEl.dataset.fret), kind = gEl.dataset.tap;
+      const c = C(), s = Number(gEl.dataset.str), f = Number(gEl.dataset.fret), kind = gEl.dataset.tap;
       if (kind === "anchor") {
-        st.anchor = { string: s, fret: f }; st.set = null; st.added = []; st.key = null; st.colour = "chord"; note = "";
-        const list = grips();
-        if (list.length === 1) st.set = [...list[0].set];   // one grip: it is the grip
-      } else if (kind === "add") st.added.push({ string: s, fret: f });
-      else if (kind === "remove") st.added = st.added.filter((a) => !(a.string === s && a.fret === f));
+        Object.assign(c, { anchor: { string: s, fret: f }, set: null, notes: null, added: [], key: null, colour: "chord" }); note = "";
+        const list = grips(c);
+        if (list.length === 1) c.set = [...list[0].set];   // one grip: it is the grip
+      } else if (kind === "add") c.added.push({ string: s, fret: f });
+      else if (kind === "remove") c.added = c.added.filter((a) => !(a.string === s && a.fret === f));
       announce(d, MIXER, { on: true });
       announce(d, NOTE, { midi: opens[s] + f });
       update();
@@ -389,37 +624,44 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     byId("tchNeck").addEventListener("keydown", (ev) => {
       if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest && ev.target.closest("[data-tap]")) { ev.preventDefault(); ev.target.closest("[data-tap]").dispatchEvent(new view.MouseEvent("click", { bubbles: true })); }
     });
-    const restart = () => { st.anchor = null; st.set = null; st.added = []; st.key = null; st.colour = "chord"; note = ""; update(); };
-    byId("tchRoot").addEventListener("change", (e) => { st.root = e.target.value; restart(); });
-    byId("tchChar").addEventListener("change", (e) => { st.character = e.target.value; restart(); });
-    byId("tchStretch").addEventListener("change", (e) => {
-      st.stretch = e.target.checked;
-      if (st.set && !grip()) { st.set = null; st.added = []; st.key = null; }   // a stretch grip, with the stretch turned off
+    const restart = () => { Object.assign(C(), { anchor: null, set: null, notes: null, added: [], key: null, colour: "chord" }); note = ""; preview = null; update(); };
+    byId("tchRoot").addEventListener("change", (ev) => { C().root = ev.target.value; restart(); });
+    byId("tchChar").addEventListener("change", (ev) => { C().character = ev.target.value; restart(); });
+    byId("tchStretch").addEventListener("change", (ev) => {
+      stretch = ev.target.checked;
+      for (const c of chart) if (c.set && !grip(c)) Object.assign(c, { set: null, added: [], key: null });   // a stretch grip, with the stretch turned off
       update();
     });
     byId("tchReset").addEventListener("click", restart);
+    byId("tchRemove").addEventListener("click", () => { if (chart.length < 2) return; chart.splice(cur, 1); cur = Math.min(cur, chart.length - 1); preview = null; update(); });
     byId("tchPlay").addEventListener("click", playAll);
-    byId("tchByChord").addEventListener("click", () => { st.colour = "chord"; update(); });
-    byId("tchByKey").addEventListener("click", () => { st.colour = "key"; update(); });
+    byId("tchByChord").addEventListener("click", () => { C().colour = "chord"; update(); });
+    byId("tchByKey").addEventListener("click", () => { C().colour = "key"; update(); });
+    for (const b of byId("tchView").querySelectorAll("button")) b.addEventListener("click", () => { page = b.dataset.view; update(); });
+    for (const b of byId("tchLook").querySelectorAll("button")) b.addEventListener("click", () => { look = b.dataset.look; update(); });
+    for (const b of byId("tchOrient").querySelectorAll("button")) b.addEventListener("click", () => { orient = b.dataset.orient; update(); });
 
     /* ---------------- the file: .atchart.md (charter §8) ---------------- */
     const fileText = () => {
-      const e = entry(), sym = name() || triad().symbol;
-      const keyLine = e && e.kind === "seven" ? `key: ${e.tonic}${e.scale === "major" ? "" : "m"}\n` : "";
-      const doc = parseAtchart(`---\natchart: 1\ntitle: ${sym}\n${keyLine}---\n\n\`\`\`chart\n| ${sym} |\n\`\`\`\n`);
-      return serializeAtchart(writeApp(doc, APP_ID, { v: 1, chords: [{
-        root: st.root, character: st.character, stretch: st.stretch,
-        ...(st.anchor ? { anchor: [st.anchor.string, st.anchor.fret] } : {}),
-        ...(st.set ? { strings: st.set } : {}),
-        ...(st.added.length ? { added: st.added.map((a) => [a.string, a.fret]) } : {}),
-        ...(st.key ? { key: [st.key.tonic, st.key.scale], colour: st.colour } : {}),
-      }] }));
+      const first = entryOf(chart[0]);
+      const keyLine = first && first.kind === "seven" ? `key: ${first.tonic}${first.scale === "major" ? "" : "m"}\n` : "";
+      const syms = chart.map(symbolOf), rows = [];
+      for (let i = 0; i < syms.length; i += 4) rows.push("| " + syms.slice(i, i + 4).join(" | ") + " |");
+      const doc = parseAtchart(`---\natchart: 1\ntitle: Substitute Teacher chart\n${keyLine}---\n\n\`\`\`chart\n${rows.join("\n")}\n\`\`\`\n`);
+      return serializeAtchart(writeApp(doc, APP_ID, { v: 1, stretch, chords: chart.map((c) => ({
+        root: c.root, character: c.character,
+        ...(c.anchor && !c.notes ? { anchor: [c.anchor.string, c.anchor.fret] } : {}),
+        ...(c.set && !c.notes ? { strings: c.set } : {}),
+        ...(c.notes ? { notes: c.notes.map((n) => [n.string, n.fret]) } : {}),
+        ...(c.added.length ? { added: c.added.map((a) => [a.string, a.fret]) } : {}),
+        ...(c.key ? { key: [c.key.tonic, c.key.scale], colour: c.colour } : {}),
+      })) }));
     };
     byId("tchSave").addEventListener("click", () => {
       const blob = new view.Blob([fileText()], { type: "text/markdown" });
       const a = d.createElement("a");
       a.href = view.URL.createObjectURL(blob);
-      a.download = `${(name() || triad().symbol).replace(/[^A-Za-z0-9#-]+/g, "_")}.atchart.md`;
+      a.download = `${chart.map(symbolOf).slice(0, 4).join("-").replace(/[^A-Za-z0-9#-]+/g, "_")}.atchart.md`;
       d.body.appendChild(a); a.click(); a.remove();
       view.setTimeout(() => view.URL.revokeObjectURL(a.href), 1000);
     });
@@ -429,51 +671,59 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       f.text().then((t) => { openText(t); ev.target.value = ""; });
     });
 
-    /** read a file back: every choice is checked against what the engine derives, and dropped by name if it does not hold */
+    const ok2 = (a) => Array.isArray(a) && a.length === 2 && a.every(Number.isInteger) && a[0] >= 1 && a[0] <= 6 && a[1] >= 0 && a[1] <= NFRETS;
+    /** one chord of a file, every choice checked against what the engine derives; what does not hold is named in `dropped` */
+    const readChord = (x, i, dropped) => {
+      const tag = `chord ${i + 1}`;
+      if (!x || typeof x.root !== "string" || !/^[A-G](b|#)?$/.test(x.root) || !CHARACTERS.some((k) => k.id === x.character)) { dropped.push(`${tag} (no root and character this board knows)`); return null; }
+      const c = fresh(x.root); c.character = x.character;
+      if (Array.isArray(x.notes)) {
+        const ns = x.notes.filter(ok2), strings = ns.map((n) => n[0]);
+        const pcs = ns.map((n) => mod12(opens[n[0]] + n[1]));
+        if (ns.length >= 3 && ns.length === x.notes.length && new Set(strings).size === strings.length && pcs.includes(pcOf(c.root))) c.notes = ns.map(([s, f]) => ({ string: s, fret: f }));
+        else dropped.push(`${tag}'s notes (they must be three or more, one to a string, with the root among them)`);
+      } else if (ok2(x.anchor)) {
+        const [s, f] = x.anchor;
+        if (triad(c).pcs.map(mod12).includes(mod12(opens[s] + f))) c.anchor = { string: s, fret: f };
+        else dropped.push(`${tag}'s tapped note (not a tone of the chord)`);
+        if (c.anchor && Array.isArray(x.strings)) {
+          if (grips(c).some((g) => g.set.join() === x.strings.join())) c.set = x.strings.map(Number);
+          else dropped.push(`${tag}'s grip (none in reach on strings ${x.strings.join("-")})`);
+        }
+      }
+      if (placed(c) && Array.isArray(x.added)) {
+        const base = baseOf(c), fr = base.map((n) => n.fret), lo = Math.max(0, Math.min(...fr) - 1), hi = Math.max(...fr) + 1;
+        for (const a of x.added) {
+          if (ok2(a) && a[1] >= lo && a[1] <= hi && !c.added.some((y) => y.string === a[0] && y.fret === a[1])) c.added.push({ string: a[0], fret: a[1] });
+          else dropped.push(`${tag}: a tone beside the chord`);
+        }
+      }
+      if (placed(c) && Array.isArray(x.key) && x.key.length === 2) {
+        const k = keysOf(c).find((y) => y.tonic === x.key[0] && y.scale === x.key[1]);
+        if (k) { c.key = { tonic: k.tonic, scale: k.scale }; c.colour = x.colour === "key" ? "key" : "chord"; }
+        else dropped.push(`${tag}: ${x.key.join(" ")} does not hold it`);
+      }
+      return c;
+    };
     const openText = (text) => {
       let doc;
       try { doc = parseAtchart(text); } catch (err) { note = `That file could not be read as an .atchart.md chart: ${err.message}.`; update(); return; }
-      const app = readApp(doc, APP_ID), c = app && Array.isArray(app.chords) ? app.chords[0] : null;
-      const dropped = [];
-      const next = { root: "C", character: "maj", anchor: null, set: null, added: [], key: null, colour: "chord", stretch: false };
-      if (c && ROOTS.includes(c.root) && CHARACTERS.some((x) => x.id === c.character)) {
-        next.root = c.root; next.character = c.character; next.stretch = c.stretch === true;
+      const app = readApp(doc, APP_ID), dropped = [];
+      let next = [];
+      if (app && Array.isArray(app.chords) && app.chords.length) {
+        stretch = app.stretch === true;
+        next = app.chords.map((x, i) => readChord(x, i, dropped)).filter(Boolean);
       } else {
-        // no entry of ours: take the chart's first chord, as a root and a triad
-        const first = doc.sections.flatMap((s) => s.bars).flatMap((b) => b.chords)[0];
-        const p = first && first.parsed;
-        const ch = p && CHARACTERS.find((x) => x.id === ({ maj: "maj", min: "min", dim: "dim", aug: "aug", sus2: "sus2", sus4: "sus4" })[p.triad]);
-        const r = p && ROOTS.find((x) => pcOf(x) === p.root.pc);
-        if (!ch || !r) { note = "That chart has no chord this board can start from."; update(); return; }
-        next.root = r; next.character = ch.id;
-        dropped.push(`only its first chord's root and triad were read (${first.symbol})`);
-      }
-      st = next;
-      const ok = (a) => Array.isArray(a) && a.length === 2 && a.every(Number.isInteger);
-      if (c && ok(c.anchor)) {
-        const [s, f] = c.anchor;
-        if (s >= 1 && s <= 6 && f >= 0 && f <= NFRETS && triad().pcs.map(mod12).includes(mod12(opens[s] + f))) st.anchor = { string: s, fret: f };
-        else dropped.push("the tapped note is not a tone of the chord");
-      }
-      if (st.anchor && c && Array.isArray(c.strings)) {
-        if (grips().some((g) => g.set.join() === c.strings.join())) st.set = c.strings.map(Number);
-        else dropped.push(`no grip in reach on strings ${c.strings.join("-")}`);
-      }
-      if (st.set && c && Array.isArray(c.key) && c.key.length === 2) {
-        const k = keys().find((x) => x.tonic === c.key[0] && x.scale === c.key[1]);
-        if (k) { st.key = { tonic: k.tonic, scale: k.scale }; st.colour = c.colour === "key" ? "key" : "chord"; }
-        else dropped.push(`${c.key.join(" ")} does not hold the chord`);
-      }
-      if (st.key && c && Array.isArray(c.added)) {
-        for (const a of c.added) {
-          if (!ok(a)) { dropped.push("a tone that is not a string and fret"); continue; }
-          const [s, f] = a, e = entry(), fr = grip().notes.map((n) => n.fret);
-          const inBox = f >= Math.max(0, Math.min(...fr) - 1) && f <= Math.max(...fr) + 1;
-          if (s >= 1 && s <= 6 && inBox && e && e.pcs.includes(mod12(opens[s] + f)) && !st.added.some((x) => x.string === s && x.fret === f)) st.added.push({ string: s, fret: f });
-          else dropped.push(`string ${s}, fret ${f} is not a note of the key beside the grip`);
+        // no entry of ours: the chart's chords, each as a root and a triad to place
+        for (const ch of doc.sections.flatMap((s) => s.bars).flatMap((b) => b.chords)) {
+          const p = ch.parsed, r = p && ROOTS.find((x) => pcOf(x) === p.root.pc);
+          if (!r) continue;
+          const c = fresh(p.root.name); c.character = characterOf(p.symbol); next.push(c);
         }
-        if (!entry()) { st.added = []; dropped.push("the tones brought in"); }
+        if (next.length) dropped.push("this chart was not written by Substitute Teacher: each chord's root and triad were read, to be placed");
       }
+      if (!next.length) { note = "That chart has no chord this board can start from."; update(); return; }
+      chart = next; cur = 0; preview = null;
       note = dropped.length ? `Opened. Not applied: ${dropped.join("; ")}.` : "Opened.";
       update();
     };

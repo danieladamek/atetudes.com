@@ -29,10 +29,14 @@
  */
 import { parseChord, scaleNotes, spellRole, pcOf } from "./chord.mjs";
 import { keysHolding, readAgainst, nameStack } from "./key-finder.mjs";
+import { collection, chordOn } from "./collection.mjs";
 
 const mod12 = (x) => ((x % 12) + 12) % 12;
 const parsed = (c) => (typeof c === "string" ? parseChord(c) : c);
-const sameKey = (a, b) => a.tonic === b.tonic && a.scale === b.scale;
+/** one key: the same tonic and scale — and a symmetric collection is one key whatever note key-finder anchored it on */
+const sameKey = (a, b) => (a.kind === "symmetric" && b.kind === "symmetric"
+  ? [...a.pcs].sort((x, y) => x - y).join() === [...b.pcs].sort((x, y) => x - y).join()
+  : a.tonic === b.tonic && a.scale === b.scale);
 const isDom7 = (ch) => { const iv = ch.intervals.map(mod12); return iv.includes(4) && iv.includes(7) && iv.includes(10) && !iv.includes(11) && !iv.includes(3); };
 const holds = (pcs, ch) => ch.pcs.every((p) => pcs.includes(mod12(p)));
 
@@ -62,6 +66,8 @@ const numeral = (entry) => entry.roman || entry.degreeName;
 export function linkBetween(prev, cur, { sub = null } = {}) {
   const A = parsed(prev.chord), B = parsed(cur.chord), motion = rootMotion(A, B);
   if (sub) return { kind: "substitute", text: `${sub} for the chord it replaces`, motion };
+  if (sameKey(prev.key, cur.key) && prev.key.kind === "symmetric")   // its degree names are anchored per chord: say the collection
+    return { kind: "diatonic", text: `both in ${prev.key.keyName}`, motion };
   if (sameKey(prev.key, cur.key))
     return { kind: "diatonic", text: `${numeral(prev.key)} → ${numeral(cur.key)} in ${cur.key.keyName}`, motion };
   const old = prev.key;
@@ -143,6 +149,70 @@ export function substitutionsFor(chord, { key = null, next = null, prev = null }
   return out;
 }
 
+/* ---------------- the next chord: the key's own chords, and the chords its minor lends ---------------- */
+
+/** n tones stacked in thirds on each degree of a seven-note scale (spelled notes), named by read-back; unnamed stacks skipped */
+function stacksOf(notes, n) {
+  const out = [];
+  for (let d = 0; d < 7; d++) {
+    const st = [0, 2, 4, 6].slice(0, n).map((k) => notes[(d + k) % 7]);
+    const symbol = nameStack(st[0].name, st.map((x) => x.pc));
+    if (symbol) out.push({ degree: d, symbol });
+  }
+  return out;
+}
+
+/**
+ * chordsOfKey(entry, n) → [{ degree, symbol, key }]
+ * The key's own chords of n tones (3 or 4): stacked thirds on each degree of a seven-note key; for a symmetric key, the
+ * collection's chords stacked on every other note (collection.mjs's chordOn), where that gives n tones. `key` is the
+ * keysHolding() entry of each chord in THIS key, so its numeral and mode read off it.
+ */
+export function chordsOfKey(entry, n) {
+  if (![3, 4].includes(n)) throw new Error(`chart-link: a chord of the key has 3 or 4 tones, not ${n}`);
+  const pcsKey = (k) => [...k.pcs].sort((x, y) => x - y).join();
+  // a symmetric key is one pitch-class set however key-finder anchors it (it prefers the chord's own root)
+  const here = (symbol) => keysHolding(symbol).find((k) => (entry.kind === "seven" ? sameKey(k, entry) : k.kind === "symmetric" && pcsKey(k) === pcsKey(entry)));
+  if (entry.kind === "seven")
+    return stacksOf(scaleNotes(entry.tonic, entry.scale), n).map((c) => ({ ...c, key: here(c.symbol) })).filter((c) => c.key);
+  const coll = collection({ key: entry.tonic, id: entry.scale }), out = [], seen = new Set();
+  for (let d = 0; d < coll.N; d++) {
+    const ch = chordOn(coll, d, 2), pcs = ch.members.map((m) => coll.notes[m].pc);
+    if (pcs.length !== n) continue;
+    const symbol = nameStack(coll.notes[d].name, pcs);
+    const set = [...pcs].sort((x, y) => x - y).join();   // a symmetric chord is one chord under every name (C°7 = E♭°7)
+    if (!symbol || seen.has(set)) continue;
+    seen.add(set);
+    const key = here(symbol);
+    if (key) out.push({ degree: d, symbol, key });
+  }
+  return out;
+}
+
+/**
+ * borrowedChords(entry, n) → [{ symbol, from, key }]
+ * For a major key: the chords of n tones in the minor scales on its tonic (natural, harmonic, melodic) that the key
+ * itself does not hold, each once, named with the minor it comes from. Its `key` is that minor where key-finder lists
+ * it (harmonic, melodic), and for the natural minor its relative major — the same notes.
+ */
+export function borrowedChords(entry, n) {
+  if (entry.kind !== "seven" || entry.scale !== "major") return [];
+  const m = minorsOn(entry.tonic), out = [], seen = new Set();
+  for (const [which, notes] of Object.entries(m)) {
+    const keyScale = which === "natural" ? { tonic: null, pcs: notes.map((x) => x.pc) } : { tonic: entry.tonic, scale: which };
+    for (const c of stacksOf(notes, n)) {
+      const ch = parseChord(c.symbol);
+      if (seen.has(c.symbol) || holds(entry.pcs, ch)) continue;
+      const key = keysHolding(ch).find((k) => k.kind === "seven" && (keyScale.tonic
+        ? sameKey(k, keyScale) : k.scale === "major" && [...k.pcs].sort().join() === [...keyScale.pcs].sort().join()));
+      if (!key) continue;
+      seen.add(c.symbol);
+      out.push({ symbol: c.symbol, from: which === "natural" ? `${entry.tonic} minor` : `${entry.tonic} ${which === "harm" ? "harmonic" : "melodic"} minor`, key });
+    }
+  }
+  return out;
+}
+
 /* ---------------- load-time assertions (golden rule 1) ---------------- */
 {
   const fail = (m) => { throw new Error("chart-link: " + m); };
@@ -166,4 +236,9 @@ export function substitutionsFor(chord, { key = null, next = null, prev = null }
   if (fam("Parallel (modal interchange)").chords.join() !== "Cm7") fail("V7 in F, from F minor, is Cm7");
   const tonic = substitutionsFor("Fmaj7", { key: K("Fmaj7", "F") }).filter((s) => s.family === "Shares three tones").map((s) => s.chords[0]);
   if (tonic.join(" ") !== "Am7 Dm7") fail(`Fmaj7 shares three tones with Am7 and Dm7, found ${tonic.join(" ")}`);
+  // the next chord (plan §2, f5): F major's sevenths, and what F minor lends
+  const inF = chordsOfKey(K("Fmaj7", "F"), 4).map((c) => c.symbol).join(" ");
+  if (inF !== "Fmaj7 Gm7 Am7 Bbmaj7 C7 Dm7 Em7b5") fail(`F major's sevenths, found ${inF}`);
+  const lent = borrowedChords(K("Fmaj7", "F"), 4).map((c) => c.symbol);
+  for (const want of ["Bbm7", "Eb7", "Dbmaj7", "Abmaj7", "Cm7"]) if (!lent.includes(want)) fail(`F minor lends ${want}; found ${lent.join(" ")}`);
 }
