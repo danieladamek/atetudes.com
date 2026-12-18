@@ -424,6 +424,7 @@
   // ---------- changes, undo, discard
   function describe(entry) {
     if (entry.kind === 'link') return entry.page + ': link “' + entry.note + '” ' + entry.old + ' → ' + entry['new'];
+    if (entry.kind === 'slog') return 'Slog: ' + entry.page + (entry.old ? ' ' + entry.old : '') + ' → ' + entry['new'] + (entry.note ? ' (' + entry.note + ')' : '');
     if (entry.kind === 'image') return entry.page + ': photo ' + entry.old + ' → ' + entry['new'] + (entry.note ? ' (' + entry.note + ')' : '');
     return entry.page + ': “' + entry.old + '” → “' + entry['new'] + '”' + (entry.note ? ' (' + entry.note + ')' : '');
   }
@@ -526,6 +527,175 @@
       ]);
     });
   }
+
+  // ---------- the Slog desk (2026-12-18): every post, hide/show, delete or take down, and the post writer.
+  // A post's words live in its Markdown source (slog/<slug>.md); the page is written from it, so a desk post is edited
+  // in the writer, never by clicking its text.
+  var SOURCE = (document.querySelector('meta[name="atetudes:source"]') || {}).content || '';
+  function chipState(s) {
+    var k = { 'Live': 'live', 'On staging': 'staged', 'Not published': 'draft', 'Hidden': 'hidden', 'Taken down': 'gone' }[s] || 'draft';
+    return el('span', { 'class': 'lofed-state lofed-state-' + k, text: s });
+  }
+  function showSlog() {
+    get('slog').then(function (r) {
+      var rows = r.posts.map(function (p) {
+        var acts = [];
+        if (!p.redirect) acts.push(btn('Open', function () { location.href = '/blog/' + p.slug + '/'; }));
+        if (p.source && !p.redirect) acts.push(btn('Edit', function () { closeModal(); openWriter(p.slug); }));
+        if (!p.redirect) acts.push(btn(p.listed ? 'Hide' : 'Show', function () {
+          post('slog_visibility', { slug: p.slug, listed: !p.listed }).then(function (res) { toast(res.message, !res.ok); if (res.ok) { refresh(); showSlog(); } });
+        }));
+        if (!p.redirect) acts.push(p.live ? btn('Take down…', function () { takeDown(p); }, 'danger') : btn('Delete…', function () { deletePost(p); }, 'danger'));
+        var where = '/blog/' + p.slug + '/' + (p.date ? ' · ' + p.date : '') + (p.redirect ? ' · leads to the Slog' : !p.listed ? ' · reachable by its address only' : '');
+        return el('div', { 'class': 'lofed-post' }, [chipState(p.state), el('b', { text: p.title }), el('span', { 'class': 'lofed-hint', text: where }),
+          el('div', { 'class': 'lofed-acts' }, acts)]);
+      });
+      var body = el('div', {}, [
+        el('p', { 'class': 'lofed-hint', text: 'Every post, newest first. A hidden post keeps its address but leaves the Slog page, the feeds, search and the sitemap. Live addresses are permanent: a live post is taken down, and its address then leads to the Slog.' })
+      ].concat(rows));
+      var box = modal('Slog posts', body, [btn('+ New post', function () { closeModal(); openWriter(''); }, 'primary'), btn('Close', closeModal)]);
+      box.classList.add('lofed-wide');
+    });
+  }
+  function typed(title, lines, word, label) {
+    return new Promise(function (resolve) {
+      var input = el('input', { type: 'text', 'class': 'lofed-input', placeholder: word });
+      var body = el('div', {}, lines.map(function (l) { return el('p', { text: l }); }).concat([el('label', { 'class': 'lofed-field' }, ['Type ' + word + ' to confirm ', input])]));
+      modal(title, body, [btn('Cancel', function () { closeModal(); resolve(null); }),
+        btn(label, function () { var v = input.value.trim(); closeModal(); resolve(v); }, 'danger')]);
+    });
+  }
+  function deletePost(p) {
+    typed('Delete “' + p.title + '”?', ['This post never went live, so its address was never published. The page, its pictures and its Markdown leave the site; a copy is kept in notes/archive/slog/ on this Mac. Undo brings it back until you publish.'], 'DELETE', 'Delete').then(function (v) {
+      if (v === null) return;
+      post('slog_delete', { slug: p.slug, confirm: v }).then(function (res) { toast(res.message, !res.ok); if (res.ok) { refresh(); if (location.pathname === '/blog/' + p.slug + '/') location.href = '/blog/'; else showSlog(); } });
+    });
+  }
+  function takeDown(p) {
+    typed('Take down “' + p.title + '”?', ['This post is live, and its address atetudes.com/blog/' + p.slug + '/ is permanent: people and search engines may have it.',
+      'So the address stays, and leads to the Slog page instead. The post leaves the Slog, the feeds and search, and a line goes in the changelog. A copy is kept in notes/archive/slog/ on this Mac, so nothing is lost.',
+      'If you only want it off the Slog page, Hide it instead.'], 'TAKE DOWN', 'Take down').then(function (v) {
+      if (v === null) return;
+      post('slog_takedown', { slug: p.slug, confirm: v }).then(function (res) { toast(res.message, !res.ok); if (res.ok) { refresh(); if (location.pathname === '/blog/' + p.slug + '/') location.href = '/blog/'; else showSlog(); } });
+    });
+  }
+
+  // the writer: the same Markdown as an Obsidian note, through the same converter (tools/slog_post.py)
+  function openWriter(slug) {
+    (slug ? get('slog/source?slug=' + encodeURIComponent(slug)) : Promise.resolve({ ok: true, meta: {}, markdown: '' })).then(function (r) {
+      if (!r.ok) { toast(r.message, true); return; }
+      var m = r.meta || {}, files = {};
+      var title = el('input', { type: 'text', 'class': 'lofed-input', value: m.title || '', placeholder: 'The post’s title' });
+      var addr = el('input', { type: 'text', 'class': 'lofed-input', value: m.slug || '', placeholder: 'made from the title' });
+      if (slug) addr.disabled = true;
+      var date = el('input', { type: 'date', 'class': 'lofed-input', value: m.date || new Date().toISOString().slice(0, 10) });
+      var desc = el('textarea', { 'class': 'lofed-input', rows: '2', placeholder: 'One or two sentences for the Slog page and the feed (left empty, the opening words are used)' });
+      desc.value = m.description || '';
+      var tags = el('input', { type: 'text', 'class': 'lofed-input', value: (m.tags || []).join(', '), placeholder: 'practice-journal, multetudes' });
+      var text = el('textarea', { 'class': 'lofed-input lofed-md', rows: '18', spellcheck: 'true' });
+      text.value = r.markdown || '';
+      var report = el('div', { 'class': 'lofed-report' });
+      function wrap(before, after, ph) {
+        var a = text.selectionStart, b = text.selectionEnd, sel = text.value.slice(a, b) || ph;
+        text.setRangeText(before + sel + after, a, b, 'end'); text.focus();
+      }
+      function lineStart(prefix) {
+        var a = text.selectionStart, s = text.value.lastIndexOf('\n', a - 1) + 1;
+        text.setRangeText(prefix, s, s, 'end'); text.focus();
+      }
+      function insertBlock(block) {
+        var a = text.selectionStart, v = text.value;
+        var pre = a && v[a - 1] !== '\n' ? '\n\n' : (a && v[a - 2] !== '\n' ? '\n' : '');
+        text.setRangeText(pre + block + '\n\n', a, text.selectionEnd, 'end'); text.focus();
+      }
+      function addPicture() {
+        var file = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif' });
+        var alt = el('input', { type: 'text', 'class': 'lofed-input', placeholder: 'What the picture shows' });
+        var row = el('div', { 'class': 'lofed-inline' }, [el('b', { text: 'Insert picture' }), file, alt,
+          btn('Insert', function () {
+            var f = file.files[0];
+            if (!f) { toast('Choose a picture first.', true); return; }
+            if (!alt.value.trim()) { toast('Describe the picture in a few words: screen readers read it aloud.', true); return; }
+            var reader = new FileReader();
+            reader.onload = function () {
+              var name = f.name.replace(/[\[\]()|]/g, '-');
+              files[name] = reader.result;
+              insertBlock('![' + alt.value.trim().replace(/[\[\]]/g, '') + '](' + name + ')');
+              row.remove();
+            };
+            reader.readAsDataURL(f);
+          }, 'primary'), btn('Cancel', function () { row.remove(); })]);
+        tools.after(row);
+      }
+      function addEtude() {
+        var link = el('input', { type: 'text', 'class': 'lofed-input', placeholder: 'Paste Copy link, Copy embed code or Copy note block from Multetudes, Tetradetudes…' });
+        var row = el('div', { 'class': 'lofed-inline' }, [el('b', { text: 'Insert étude' }), link,
+          btn('Insert', function () {
+            var v = link.value.trim(), block = null, m = v.match(/#etude=([^"'\s<>)]+)/);
+            try { if (m) block = decodeURIComponent(m[1]); } catch (e) { block = null; }
+            if (!block) { var f = v.match(/```etude\s*\n?([\s\S]*?)```/); block = f ? f[1] : (/^app:/m.test(v) ? v : null); }
+            if (!block || !/^app:\s*[a-z0-9-]+\s*$/m.test(block)) { toast('That is not an étude from an app. In the app, use Copy link, Copy embed code or Copy note block, and paste it here.', true); return; }
+            insertBlock('```etude\n' + block.trim() + '\n```');
+            row.remove();
+            toast('Étude inserted. Check runs the player’s own test on it.');
+          }, 'primary'), btn('Cancel', function () { row.remove(); })]);
+        tools.after(row);
+        link.focus();
+      }
+      var tools = el('div', { 'class': 'lofed-tools' }, [
+        btn('H2', function () { lineStart('## '); }), btn('B', function () { wrap('**', '**', 'bold'); }), btn('I', function () { wrap('*', '*', 'italic'); }),
+        btn('Link', function () { wrap('[', '](https://atetudes.com/studies/)', 'words'); }), btn('• List', function () { lineStart('- '); }),
+        btn('Quote', function () { lineStart('> '); }), btn('Insert picture', addPicture), btn('Insert étude', addEtude)
+      ]);
+      function payload() {
+        return { title: title.value, slug: slug || addr.value.trim(), date: date.value, description: desc.value, from: 'sitebuilder',
+          tags: tags.value.split(',').map(function (t) { return t.trim(); }).filter(Boolean), markdown: text.value, files: files };
+      }
+      function showReport(res) {
+        report.textContent = '';
+        if (!res.ok) { report.appendChild(el('p', { 'class': 'lofed-error', text: res.message })); return; }
+        var rp = res.report, ul = el('ul', { 'class': 'lofed-list' });
+        ul.appendChild(el('li', { text: 'Address: atetudes.com' + res.url + (res.exists ? '' : ' (fixed once it is published)') }));
+        ul.appendChild(el('li', { text: rp.pictures.length + ' picture' + (rp.pictures.length === 1 ? '' : 's') + ', ' + rp.etudes.length + ' étude' + (rp.etudes.length === 1 ? '' : 's') + (rp.etudes.length ? ' (' + rp.etudes.join(', ') + ')' : '') + ', ' + rp.links + ' link' + (rp.links === 1 ? '' : 's') + ' within the site' }));
+        if (res.description_made) ul.appendChild(el('li', { text: 'Description from the opening words: “' + res.description + '”' }));
+        rp.problems.forEach(function (x) { ul.appendChild(el('li', { 'class': 'lofed-error', text: x })); });
+        rp.notes.forEach(function (x) { ul.appendChild(el('li', { 'class': 'lofed-warnline', text: x })); });
+        if (!rp.problems.length) ul.appendChild(el('li', { 'class': 'lofed-okline', text: rp.etudes.length ? 'Every étude passes the player’s own check.' : 'Ready to save.' }));
+        report.appendChild(ul);
+      }
+      var body = el('div', { 'class': 'lofed-writer' }, [
+        el('div', { 'class': 'lofed-grid' }, [
+          el('label', { 'class': 'lofed-field' }, ['Title ', title]),
+          el('label', { 'class': 'lofed-field' }, ['Address /blog/…/ ', addr]),
+          el('label', { 'class': 'lofed-field' }, ['Date ', date]),
+          el('label', { 'class': 'lofed-field' }, ['Tags ', tags])
+        ]),
+        el('label', { 'class': 'lofed-field' }, ['Description ', desc]),
+        el('p', { 'class': 'lofed-field', text: 'The post (Markdown, as in an Obsidian note)' }),
+        tools, text, report
+      ]);
+      var box = modal(slug ? 'Edit post' : 'New post', body, [
+        btn('Cancel', closeModal),
+        btn('Check', function () { post('slog_preview', payload()).then(showReport); }),
+        btn('Save', function () {
+          post('slog_save', payload()).then(function (res) {
+            if (!res.ok) { showReport(res); return; }
+            closeModal(); toast(res.message);
+            setTimeout(function () { location.href = res.url; }, 400);
+          });
+        }, 'primary')
+      ]);
+      box.classList.add('lofed-wide');
+      title.focus();
+    });
+  }
+  if (SOURCE) {
+    document.documentElement.classList.add('lofed-sourced');
+    var slugHere = SOURCE.replace(/^slog\/|\.md$/g, '');
+    bar.insertBefore(btn('Edit post', function () { openWriter(slugHere); }, 'primary'), modeBtn);
+    modeBtn.hidden = true;   // nothing on a desk post is clicked to edit: its words are in the writer
+  }
+  bar.insertBefore(btn('Slog', showSlog), undoBtn);
 
   // ---------- start
   document.body.appendChild(bar);

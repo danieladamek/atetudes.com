@@ -36,7 +36,8 @@ SETS = {
              "site/blog/", "site/tools/", "site/tags/", "site/categories/", "site/assets/", "site/index.xml", "site/sitemap.xml",
              "site/robots.txt", "site/site.webmanifest", "site/CNAME", "site/.nojekyll", "site/favicon.ico", "site/favicon.svg",
              "site/favicon-16x16.png", "site/favicon-32x32.png", "site/apple-touch-icon.png", "site/android-chrome-192x192.png",
-             "site/android-chrome-512x512.png", "_editor/", "edit.command", "SITELOG.md"],
+             "site/android-chrome-512x512.png", "_editor/", "edit.command", "SITELOG.md",
+             "slog/", "obsidian/"],                                        # 261218: the Slog's Markdown sources, the Obsidian plugin
     "all":  [".github/", "tools/", ".gitignore"],
     "meta": ["CLAUDE.md", "CHANGELOG.md", "ROADMAP.md"],   # CHANGELOG.md: the one log from 261216 (SITELOG.md frozen)
 }
@@ -108,6 +109,8 @@ def selftest():
     pin(sets_of("site/studies/metronome/index.html") == ["site"], "the page that wraps a study is site")
     pin(sets_of("site/studies/a/b/study.html") == [], "a * is one folder name, never a path")
     pin(sets_of("_editor/editor.py") == ["site"], "the Sitebuilder is site")
+    pin(sets_of("slog/my-post.md") == ["site"], "a Slog post's Markdown source is site")
+    pin(sets_of("obsidian/atetudes-slog/main.js") == ["site"], "the Obsidian Slog plugin is site")
     pin(sets_of(".github/workflows/pages.yaml") == ["all"], "the pipeline is all")
     pin(sets_of("CLAUDE.md") == ["meta"], "the contract is meta")
     pin(sets_of("CHANGELOG.md") == ["meta"], "the changelog is meta")

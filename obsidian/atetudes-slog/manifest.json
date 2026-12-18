@@ -1,0 +1,9 @@
+{
+  "id": "atetudes-slog",
+  "name": "At-Etudes Slog",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Send a note to the At-Etudes Sitebuilder as a Slog post: preview it there, or publish it to staging. Going live stays in the Sitebuilder.",
+  "author": "At-Etudes",
+  "isDesktopOnly": true
+}

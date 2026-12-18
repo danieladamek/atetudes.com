@@ -89,3 +89,27 @@ select.lofed-input { appearance: auto; }
 .lofed-sharednote { color: #7E22CE; font-weight: 600; }
 .lofed-stale { background: #B45309; color: #fff; font-weight: 700; padding: 6px 10px; border-radius: 6px; }
 .lofed-stale[hidden] { display: none; }
+
+/* The Slog desk (2026-12-18) */
+.lofed-box.lofed-wide { width: min(920px, 100%); }
+.lofed-post { border: 1px solid #E5E7EB; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+.lofed-post b { display: block; font-size: 16px; margin: 2px 0; }
+.lofed-acts { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+.lofed-box .lofed-acts .lofed-btn, .lofed-box .lofed-tools .lofed-btn { font-size: 13px; padding: 5px 10px; }
+.lofed-state { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+.lofed-state-live { background: #DCFCE7; color: #166534; }
+.lofed-state-staged { background: #DBEAFE; color: #1E40AF; }
+.lofed-state-draft { background: #FEF3C7; color: #92400E; }
+.lofed-state-hidden { background: #F3F4F6; color: #374151; }
+.lofed-state-gone { background: #FEE2E2; color: #991B1B; }
+.lofed-grid { display: grid; grid-template-columns: 2fr 1.4fr 1fr 1.4fr; gap: 0 12px; }
+@media (max-width: 760px) { .lofed-grid { grid-template-columns: 1fr; } }
+.lofed-tools { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.lofed-md { font-family: ui-monospace, Menlo, monospace !important; font-size: 13.5px !important; line-height: 1.5; resize: vertical; }
+.lofed-inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #F3F4F6; border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+.lofed-inline .lofed-input { flex: 1; min-width: 220px; margin: 0; }
+.lofed-report { margin-top: 10px; }
+.lofed-okline { color: #166534; }
+.lofed-warnline { color: #92400E; }
+.lofed-error { color: #991B1B; }
+html.lofed-sourced main [data-lof-t]:hover { outline: none; cursor: default; }

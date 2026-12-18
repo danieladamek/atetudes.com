@@ -5,7 +5,7 @@ here and add one to `CHANGELOG.md`. The old backlog is kept, for reference only,
 `notes/archive/2026-vault/Backlog/`.
 
 3. **Sitebuilder 3: the editor.** Edit in place on this Mac; Publish to staging; Go live.
-4. **Slog desk.** New post, études pasted from app links, images, audio, tags; lists and feeds rebuilt.
+4. **Slog desk.** Built 2026-12-18 (posts, pictures, études from app links, tags, hide, delete, take down, Obsidian plugin). Still to do: audio files in a post.
 5. **Studies desk.** Take in a built study byte for byte, refresh its card, write the changelog line.
 6. **Open Mic: the Share page.** How to share an étude by file or by link.
 7. **Platetudes.** The print library: each PDF with an HTML twin. Daniel names the URL before it publishes.
