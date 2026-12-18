@@ -241,7 +241,7 @@ export const fieldBoard = {
        Mixer — night 58's move made again. Every moved control kept its id, its message and its state; this board
        still paints the steppers and the names and owns the tuning (the field's fact). The under-neck band went
        with them: it held nothing else. -->
-  <div class="hint info">The neck draws the key's notes faintly and this bar's notes in full colour, by their function (the line under the neck says against what); click any note to hear it. The rail beside it shapes the motif: one note per string or a line of three, one of each tone or every one in the box, strummed or arpeggiated, and an optional figure — string numbers as a pattern, or roles like R-3-7-5 as tones. The bar split, tempo and metronome checkbox in the header are the same clock the Metronome card owns. Click a string number (right of the neck) to add or drop it; click the neck, then ← → slide the window.</div>
+  <div class="hint info">The neck draws the key's notes faintly and this bar's notes in full color, by their function (the line under the neck says against what); click any note to hear it. The rail beside it shapes the motif: one note per string or a line of three, one of each tone or every one in the box, strummed or arpeggiated, and an optional figure — string numbers as a pattern, or roles like R-3-7-5 as tones. The bar split, tempo and metronome checkbox in the header are the same clock the Metronome card owns. Click a string number (right of the neck) to add or drop it; click the neck, then ← → slide the window.</div>
   <div class="hint" id="fdHint"></div>
   <!-- THE MOTIF LINE (261014 — Daniel: "expose in larger type font the note sequence over the string sequence"):
        beside the legend, what this bar's motif sounds — the names in sounding order, each string number under its
@@ -1045,7 +1045,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
         const origin = cfg.ref ? "the centre's" : "the key's";
         const named = fig.describe ? fig.describe.replace(/\bthe ([♭♯]?\d+)(?![a-z0-9])/g, `${origin} $1`) : null;
         noteEl.textContent = named
-          ? named + (approaches.some((a2) => a2.chromatic) ? " A chromatic approach is a starburst in the colour of the degree it alters; a diatonic one keeps its degree colour." : "")
+          ? named + (approaches.some((a2) => a2.chromatic) ? " A chromatic approach is a starburst in the color of the degree it alters; a diatonic one keeps its degree color." : "")
           : cfg.address === "pattern"
           ? "A pattern is a sequence of string numbers: 4,3,4,3,2,1. Repeats walk that string's notes low → high; the bracket shows where each step lands."
           : "Tones name roles — R, 3, 5, 7, 9, 11, 13; a 9, 11 or 13 the chord does not hold sounds from the field under Line, greyed on the neck and ringed as it passes; under a scale they are degrees from the CENTRE. The bracket still shows the order, greyed, because it is derived rather than typed.";

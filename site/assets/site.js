@@ -6,9 +6,9 @@
   /* ---- After Hours or light (assets/theme.js set it before paint): the toggle, and the art's paper twins */
   var root = document.documentElement, KEY = "atetudes-theme";
   function light() { return root.getAttribute("data-theme") === "light"; }
-  function art(src) {   // /assets/art/x.svg on the stage, /assets/art/paper/x.svg on paper; the logo likewise
+  function art(src) {   // /assets/art/x.svg on the stage, /assets/art/paper/x.svg on paper; the logo and the /studies/ cards likewise
     if (/\/assets\/logo(-stage)?\.svg$/.test(src)) return src.replace(/logo(-stage)?\.svg$/, light() ? "logo.svg" : "logo-stage.svg");
-    var m = src.match(/^(.*\/assets\/art\/)(?:paper\/)?([^\/]+\.svg)$/);
+    var m = src.match(/^(.*\/assets\/(?:art|cards)\/)(?:paper\/)?([^\/]+\.(?:svg|png))$/);
     return m ? m[1] + (light() ? "paper/" : "") + m[2] : src;
   }
   function paint() {

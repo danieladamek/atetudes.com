@@ -6926,7 +6926,7 @@ console.log(JSON.stringify(out));
         page.select_option("#hcKey", "Bb"); page.select_option("#hcScale", "major"); page.select_option("#hcObj", "tetrad")
         page.click('#pgSrcSeg button[data-src="cycle"]')
         legend_before = page.inner_text("#fdLegend")
-        check("colour = function against the key" in legend_before, f"{tag} the legend's sentence before: {legend_before!r}")
+        check("color = function against the key" in legend_before, f"{tag} the legend's sentence before: {legend_before!r}")
         # the two controls, with the one vocabulary
         lab = page.evaluate("() => [...document.querySelectorAll('.fd-lab2, .mx-lab')].map(e => e.textContent.trim())")   # night 58: the labels moved to the mixer strip
         check("reference tone" in lab and "sounded bass" in lab and not any("/" in x and "reference" in x for x in lab), f"{tag} two labelled controls, no slash: {lab}")
@@ -7189,7 +7189,7 @@ console.log(JSON.stringify(out));
         check([x["lit"] for x in c] == ["false", "true", "true", "false", "true", "true", "true"], f"{tag} under a scale the chips are held to the gamut's set: {[x['lit'] for x in c]}")
         check(all((x["lit"] == "true" and x["op"] == "1") or (x["lit"] == "false" and abs(float(x["op"]) - 0.28) < 0.01) for x in c), f"{tag} lit-ness is the FILL's OPACITY — 1 lit, the neck's field opacity 0.28 unlit, the rgb the same: {[(x['lit'], x['op']) for x in c]}")
         check(all(x["pick"] == "true" and x["pressed"] == x["lit"] for x in c), f"{tag} under a scale the row is a picker and says which are pressed: {[(x['pick'], x['pressed']) for x in c]}")
-        check("colour = function against the key" in cap() and "held" in cap(), f"{tag} the two standing marks under a scale — the origin in the legend's words, the meaning 'held': {cap()!r}")
+        check("color = function against the key" in cap() and "held" in cap(), f"{tag} the two standing marks under a scale — the origin in the legend's words, the meaning 'held': {cap()!r}")
         # a click toggles the degree; the dropdown follows by EQUALITY — a set no option names gets its own letters
         page.click('#hcChips .hc-chip[data-deg="7"]')
         g = gsel(); check(gamut_of() == "2,3,5,6" and g["selected"] == ["2,3,5,6"] and g["chosen"] == ["D E G A — 2 3 5 6 of C"], f"{tag} a chip click narrows the gamut and the dropdown shows the set by its own letters: {gamut_of()!r} {g['chosen']}")
@@ -7210,7 +7210,7 @@ console.log(JSON.stringify(out));
         check(page.evaluate("() => document.getElementById('hcTones').value") == "R,3,5,7", f"{tag} the tones survive the drop untouched")
         # under a chord the chips are a READOUT: not a picker, the same hues; they light as the notes pass, from the walk's NOTE
         c = chips(); check(all(x["pick"] == "false" and x["pressed"] is None for x in c) and [x["bg"] for x in c] == hues0, f"{tag} under a chord the row is a readout in the same hues: {[(x['pick'], x['pressed'], x['bg']) for x in c]}")
-        check("following the changes" in cap() and "colour = function against the key" in cap() and "held" not in cap(), f"{tag} the meaning mark under a chord: {cap()!r}")
+        check("following the changes" in cap() and "color = function against the key" in cap() and "held" not in cap(), f"{tag} the meaning mark under a chord: {cap()!r}")
         page.click('#hcChips .hc-chip[data-deg="2"]')
         check(gamut_of() == "" and page.evaluate("() => document.getElementById('hcObj').value") == "tetrad", f"{tag} a click under a chord changes nothing")
         page.evaluate("() => { window.__n60 = []; document.addEventListener('atetudes:note', e => { if (e.detail.role !== 'bass' && e.detail.role !== 'pad') window.__n60.push(e.detail.midi); }); }")
@@ -8016,7 +8016,7 @@ console.log(JSON.stringify(out));
         t85.goto(page_uri); t85.wait_for_selector("#cards", state="attached"); t85.wait_for_timeout(350)
         legs85 = lambda: {k: t85.inner_text(f"#{k}") for k in ("fdLegend", "kyLegend", "stLegend") if f'id="{k}"' in src85}
         boot85 = legs85()
-        check(len(boot85) == 3 and all(v.endswith("colour = function against the key") for v in boot85.values()),
+        check(len(boot85) == 3 and all(v.endswith("color = function against the key") for v in boot85.values()),
               f"{tag} night 85: at boot every face's legend reads against the key: {boot85}")
         t85.select_option("#hcObj", "scale"); t85.click('#hcCentreSrc button:nth-of-type(2)'); t85.wait_for_timeout(200)
         t85.evaluate("() => document.dispatchEvent(new CustomEvent('atetudes:step', { detail: { index: 1, request: true } }))"); t85.wait_for_timeout(300)

@@ -112,7 +112,9 @@ for (const mod of ENGINE_MODULES) {
 test("driftScope — the one drift scope (night 77, ruling 261037 §2): it binds every maintained study and exempts exactly the frozen ones, by the register", () => {
   const { bound, exempt } = driftScope(STUDY_SLUGS, "driftScope self-test");
   const frozen = STUDY_SLUGS.filter((s) => !isMaintained(s));
-  assert.ok(frozen.length >= 1, "not vacuous: the register has a frozen study");
+  /* 261218: the register's only frozen study (tetrad-voice-leading) was unfrozen by Daniel, so no study is frozen today.
+   * Not vacuous still: the study that WAS frozen must now be bound, so the scope visibly moved with the register. */
+  assert.ok(bound.includes("tetrad-voice-leading"), "the unfrozen study (Daniel, 2026-12-18) is bound by the drift scope");
   assert.deepEqual(exempt, frozen, "driftScope exempts exactly the register's frozen studies");
   assert.deepEqual([...bound, ...exempt].sort(), [...STUDY_SLUGS].sort(), "driftScope loses no study and invents none");
 });

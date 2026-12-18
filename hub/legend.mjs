@@ -20,9 +20,9 @@ import { FAM, FAM_COLOR } from "./palette.mjs";
 export function legendHTML({ follows = false, centreName = null, perBar = false, keepsKey = "", ref = false } = {}) {
   const swatches = FAM.map((f) => `<span><i style="background:${FAM_COLOR[f]}"></i>${f}</span>`).join("");
   const words = follows
-    ? `colour = function against the centre${centreName ? `, ${centreName}` : ""} — following the changes`
+    ? `color = function against the centre${centreName ? `, ${centreName}` : ""} — following the changes`
       + (perBar ? ", each bar re-centres on its own chord" : "")
       + (keepsKey ? `; ${keepsKey}: against the key` : "")
-    : `colour = function against ${ref ? "the reference tone" : "the key"}`;
+    : `color = function against ${ref ? "the reference tone" : "the key"}`;
   return swatches + `<span class="legend-words">${words}</span>`;
 }

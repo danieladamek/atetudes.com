@@ -49,7 +49,7 @@ Load `docs/design-language-and-engine-spec.md` before writing any chart code. It
 2. **Degree color code everywhere** (dots, noteheads, key text): R `#B82929` · 2/9 `#3C8B2F` ·
    3 `#2959A6` · 4/11 `#A9ABB4` · 5 `#212126` · 6/13 `#1CB8D1` · 7 `#D99A08`. Flats/sharps
    share the family color. Dark text on the light marks (4/11 silver, 6/13 cyan, 7 amber),
-   white elsewhere. **Color = function vs. the current root, never absolute pitch.** The
+   white elsewhere. **Color = function vs. the key center, never absolute pitch; the number on a note is its role in the chord.** The
    perfect intervals are the achromatic family: 5 = black pillar, 4 = its silver inversion.
 3. **Scale charts:** core notes = rounded squares; added notes = circles in dashed gray loops;
    neighboring added notes (incl. diagonal) share one rotated capsule; loops under dots.

@@ -7,7 +7,7 @@ date: 2026-08-05
 type: spec
 status: active
 reviewed: true
-doc_version: v1.7
+doc_version: v1.8
 tags: [Etudes, knowledge-base, specification, design-language, canonical]
 ---
 
@@ -52,9 +52,16 @@ Log 261022.1.)*
 
 ### 2.1 Degree color code (applies to EVERYTHING: fret dots, keyboard dots, noteheads, caption text)
 
-Color encodes **function relative to the current root** — never absolute pitch. The same
-physical note changes color when the root changes; that reinterpretation is a teaching
-feature, deliberately exploited (e.g., relative-major/minor rows, guide-tone handoffs).
+Color encodes **function relative to the key center**, never absolute pitch. In material that
+moves through chords, a note keeps its color while the chords pass, and the number on it names
+its role in the current chord (Daniel, 2026-12-18). The same physical note changes color only
+when the center changes, for example a relative-major/minor row or a reference tone that
+re-roots the field. That reinterpretation is a teaching feature, deliberately exploited.
+
+*(v1.8, 2026-12-18: "relative to the current root" became "relative to the key center", Daniel's
+word-for-word approval, after the interactive studies were found coloring each chord's notes
+against that chord's root. It binds every surface: the print books still color against the
+chord root and are rebuilt under the ROADMAP item "Print books follow the key-center color rule".)*
 
 | Degree | Color | RGB (0-1) | Hex |
 |---|---|---|---|
@@ -341,7 +348,7 @@ clipping, off-page elements) don't throw assertions.
 > 2. Degree color code everywhere (dots, noteheads, key text): R #B82929 red, 2/9 #3C8B2F
 >    green, 3 #2959A6 blue, 4/11 #A9ABB4 silver, 5 #212126 black, 6/13 #1CB8D1 cyan,
 >    7 #D99A08 amber. Flats/sharps share the family color. Dark text on the light marks
->    (4/11, 6/13, 7), white elsewhere. Color = function vs. current root, never absolute pitch.
+>    (4/11, 6/13, 7), white elsewhere. Color = function vs. the key center, never absolute pitch; the number on a note is its role in the chord.
 > 3. Scale charts: core notes are rounded squares, added notes are circles enclosed in
 >    dashed gray loops; neighboring added notes (incl. diagonal) share one rotated capsule,
 >    loops drawn under dots.

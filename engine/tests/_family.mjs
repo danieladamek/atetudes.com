@@ -101,17 +101,16 @@ export const FAMILY = new Map([
     },
   }],
   ["tetrad-voice-leading", {
-    kind: "frozen",      // R3, ratified 2026-08-20 — §5.2.1's oracle; the floor skips it, named
-    /* WHAT THE FREEZE COSTS, RECORDED (ruling 261036 §6, Daniel 2026-09-29, option (a)) — named, never silent (§4.4) */
-    diverges: [
-      "261036: the metronome card here keeps a read-only tempo readout while the other five studies type into theirs — " +
-      "a frozen study is a preserved 2026 artifact and stops receiving the family's improvements; \"operated on never\" " +
-      "already meant this, and this is the first time it is visible. Still open, and nothing built for 261036 is thrown " +
-      "away if either is taken: (b) supersede it with a door-built successor at a new URL, the old bytes frozen in git; " +
-      "(c) reverse §5.2.1 and edit the oracle.",
-    ],
+    /* UNFROZEN 2026-12-18 (Daniel, option "Unfreeze and republish it" — the register's own option (c), "reverse §5.2.1
+     * and edit the oracle"): its colours had to follow the key (colour = function in the key, the number = the role in
+     * the chord), and a frozen page cannot take a fix. It was frozen from 2026-08-20 (R3) as the engine's read-only
+     * oracle; it is republished from generators/cycles_interactive.py, which still asserts the same 12 book passes and
+     * 2,160 derived passes, and engine/tests/_load-tetrad-oracle.mjs still reads its payload (the voicings unchanged —
+     * each leaf gained its key degrees at the end). As an app the floor binds all four surfaces: it has no staff, and
+     * the floor says so by name rather than this entry hiding it. */
+    kind: "app",
     surfaces: {
-      /* no metronome card — the study predates the shared component */
+      metronome: { start: "#metroBtn" },
       /* no arm handle: #soundBtn defaults ON — the suite's first run
        * clicked it as an arm and turned the sound OFF, its second suite
        * defect. The register records the lesson so it is not re-made. */

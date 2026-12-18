@@ -165,6 +165,77 @@ def check_etude_embeds(root=None):
     return problems, len(found), len(pages_with)
 
 
+class GuestCollector(HTMLParser):
+    """every guest seat (div.etude-embed[data-etude-guest]) and the first link inside it"""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.guests, self.depth = [], 0
+
+    def handle_starttag(self, tag, attrs):
+        d = dict(attrs)
+        if tag == "div" and "data-etude-guest" in d:
+            self.guests.append({"app": d["data-etude-guest"], "cards": d.get("data-cards") or "", "data": d.get("data-etude"), "link": None})
+            self.depth = 1
+        elif tag == "div" and self.depth:
+            self.depth += 1
+        elif tag == "a" and self.depth and self.guests[-1]["link"] is None:
+            self.guests[-1]["link"] = d.get("href") or ""
+
+    def handle_endtag(self, tag):
+        if tag == "div" and self.depth:
+            self.depth -= 1
+
+
+def check_etude_guests(root=None):
+    """A GUEST ÉTUDE IS THE ÉTUDE ITS LINK CARRIES (2026-12-18). Each guest seat (tools/etude_guest.py's markup) hands its
+    app a snapshot; here the link under it is read by engine/etude-link.mjs fromFragment, the one reader, and the snapshot
+    must be exactly what it reads, of the same app, which must be a published study. Every page with a guest loads
+    site/assets/etude-guest.js once."""
+    import json, re
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from etude_guest import read_links, SCRIPT
+    root = root or ROOT
+    problems, found = [], []
+    for path in sorted(root.rglob("*.html")):
+        rel = path.relative_to(root)
+        if str(rel).startswith(("embed/", "studies/", "tools/")):
+            continue
+        text = path.read_text(encoding="utf-8")
+        c = GuestCollector()
+        c.feed(text)
+        if not c.guests:
+            continue
+        if text.count(SCRIPT) != 1:
+            problems.append(f"guest: {rel} carries {text.count(SCRIPT)} copies of the guest script — one per page")
+        for i, g in enumerate(c.guests, 1):
+            found.append({"page": str(rel), "n": i, **g})
+    if found:
+        frags = []
+        for g in found:
+            m = re.fullmatch(r"/studies/([a-z0-9-]+)/study\.html(#etude=.*)", g["link"] or "")
+            frags.append(m.group(2) if m else "")
+        reads = read_links(frags)
+        for g, frag, r in zip(found, frags, reads):
+            name = f"{g['page']}, guest {g['n']}"
+            if not frag:
+                problems.append(f"guest: {name}: no étude link under it"); continue
+            if "reason" in r:
+                problems.append(f"guest: {name}: {r['reason']}"); continue
+            if r["app"] != g["app"] or g["link"].split("/")[2] != g["app"]:
+                problems.append(f"guest: {name}: the frame shows {g['app']}, the link holds {r['app']}")
+            if not (root / "studies" / g["app"] / "study.html").is_file():
+                problems.append(f"guest: {name}: no published study {g['app']}")
+            if not [x for x in g["cards"].split(",") if x]:
+                problems.append(f"guest: {name}: shows no card")
+            try:
+                same = json.loads(g["data"] or "null") == r["snapshot"]
+            except ValueError:
+                same = False
+            if not same:
+                problems.append(f"guest: {name}: the étude it is handed is not the one its link carries")
+    return problems, len(found)
+
+
 def main():
     problems = []
     if not ROOT.is_dir():
@@ -207,6 +278,9 @@ def main():
     em_problems, em_found, em_pages = check_etude_embeds()
     problems += em_problems
     print(f"etudes: {em_found} player(s) on {em_pages} page(s), each read by the player's own playable()")
+    gu_problems, gu_found = check_etude_guests()
+    problems += gu_problems
+    print(f"guests: {gu_found} live étude(s) from the apps, each read back from its link by the engine")
     # THE DEPLOY RECORDS ARE VERIFIED AGAINST GITHUB (260921, night 27 item 3): every
     # SITELOG deploy record above the mechanism marker must carry the `record:` line
     # tools/deploy_record.py wrote from the fetched run, and its run id, conclusion

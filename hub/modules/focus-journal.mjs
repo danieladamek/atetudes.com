@@ -87,7 +87,7 @@ export const focusJournal = {
       <span class="fj-wrap"><button id="fjLook" data-control="fjLook" aria-expanded="false" aria-controls="fjLookPop">Appearance ▾</button><span class="fj-pop" id="fjLookPop" hidden>
         <label for="fjFace">Typeface</label><select id="fjFace" data-control="fjFace"><option value="serif">Serif</option><option value="sans">Sans</option></select>
         <label for="fjSize">Text size</label><select id="fjSize" data-control="fjSize"><option value="17">Small</option><option value="19" selected>Medium</option><option value="22">Large</option></select>
-        <label for="fjTheme">Colours</label><select id="fjTheme" data-control="fjTheme"><option value="stage">After Hours</option><option value="light">Light</option></select></span></span>
+        <label for="fjTheme">Colors</label><select id="fjTheme" data-control="fjTheme"><option value="stage">After Hours</option><option value="light">Light</option></select></span></span>
       <button id="fjFull" data-control="fjFull">Full screen</button>
       <span class="fj-wrap"><button class="fj-main" id="fjSave" data-control="fjSave" aria-expanded="false" aria-controls="fjSavePop">Save ▾</button><span class="fj-pop fj-right" id="fjSavePop" hidden>
         <button id="fjHtml" data-control="fjHtml"><b>Web page</b><span class="fj-small">Opens in any browser, offline, with your words and every étude playing. <span id="fjHow">About 1 MB</span></span></button>

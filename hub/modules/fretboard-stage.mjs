@@ -77,7 +77,7 @@ export const fretboardStage = {
   <svg id="fretSvg" data-control="fretSvg" viewBox="0 0 1160 260" aria-label="fretboard"></svg>
   <div class="hint fsBoxHint" id="fsBoxHint" hidden></div>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">The faint dots are every note of the key; the four solid ones are this chord's voicing, coloured and labelled by degree against the chord's root, gliding to the next chord — a black ring marks a voice that moves at the next change. The window shows the whole neck, follows the frets the progression uses, or draws the zone as a box you can drag (or move with ← → once the neck is focused). The checkbox beside them holds the anchor voice in the zone; a bar that can't reach it says so under the readout. Click any dot to hear it.</div>`,
+  <div class="hint info">The faint dots are every note of the key; the four solid ones are this chord's voicing, colored by their function in the key and labelled with their role in the chord, gliding to the next chord — a black ring marks a voice that moves at the next change. The window shows the whole neck, follows the frets the progression uses, or draws the zone as a box you can drag (or move with ← → once the neck is focused). The checkbox beside them holds the anchor voice in the zone; a bar that can't reach it says so under the readout. Click any dot to hear it.</div>`,
 
   /* Every rule names an `fs` token. The three transitions below are the whole
    * animation; they travel with the stage and cannot outlive it. */
@@ -131,12 +131,13 @@ export const fretboardStage = {
       return e;
     };
 
-    /* the current chord's tone → family, so the ghosted scale and the active
-     * dots agree on colour; a family is the degree relative to the CHORD root
-     * for the voicing, and to the KEY for the ghosted scale (the study's own
-     * two readings, both by function) */
-    const famOfIv = (iv) => ({ 0: "R", 1: "2", 2: "2", 3: "3", 4: "3", 5: "4", 6: "4",
-      7: "5", 8: "6", 9: "6", 10: "7", 11: "7" })[((iv % 12) + 12) % 12];
+    /* COLOUR IS FUNCTION AGAINST THE KEY; THE NUMBER IS THE ROLE IN THE CHORD (Daniel, 2026-12-17 on the home neck,
+     * 2026-12-18 for this app). The voicing's dots and the ghosted scale read ONE centre — the key — so a held note keeps
+     * its colour while the chords pass and only its number changes. Until 2026-12-18 the voicing was coloured against
+     * the CHORD's root, so F was silver as a faint dot and red as the root of Fmaj7 on the same fret. The degree comes
+     * from the key's own speller (chord.mjs alteredDegree), never a table: a note the scale lacks would wear the degree
+     * it alters, though a pass of scale tetrads never draws one. */
+    const keyFamOf = () => { const altered = alteredDegree(cfg.key, cfg.scale); return (midi) => FAM[altered(midi).deg]; };
 
     const build = () => {
       pass = tetradPass({ families, ...cfg });
@@ -350,12 +351,12 @@ export const fretboardStage = {
       const n = pass.steps.length;
       step = ((i % n) + n) % n;
       const cur = pass.steps[step], next = pass.steps[step + 1] || null;
+      const keyFam = keyFamOf();
 
       dots.forEach(({ g }, k) => {
         const note = cur.voicing.notes[k];
         g.dataset.midi = note.midi;      // the dot's sounding truth, per step
-        const iv = note.midi - cur.chord.root.pc;
-        const fam = famOfIv(iv), lab = cur.labels[k];
+        const fam = keyFam(note.midi), lab = cur.labels[k];   // colour: the key's; number: the chord's
         if (instant) g.style.transition = "none";
         g.style.transform = "translate(" + fx(note.fret) + "px," + fy(note.string) + "px)";
         g.querySelector(".fs-mk").setAttribute("fill", FAM_COLOR[fam]);
@@ -381,7 +382,7 @@ export const fretboardStage = {
         for (let s2 = maxStr + 1; s2 <= 6; s2++)
           for (let f = 0; f <= NFRETS; f++)
             if ((pass.opens[s2] + f) % 12 === cur.chord.root.pc)
-              el("circle", { cx: fx(f), cy: fy(s2), r: 11, fill: "none", stroke: FAM_COLOR.R, "stroke-width": 2.6 }, ctxLayer);   // a MUSICAL use (the root's positions): it reads the palette
+              el("circle", { cx: fx(f), cy: fy(s2), r: 11, fill: "none", stroke: FAM_COLOR[keyFam(cur.chord.root.pc)], "stroke-width": 2.6 }, ctxLayer);   // a MUSICAL use (the chord root's positions): its colour is its function in the key
       }
 
       /* the readout: the reference's line — chord, roman · family/inversion ·

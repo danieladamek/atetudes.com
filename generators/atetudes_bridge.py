@@ -125,6 +125,13 @@ def stage_bits():
     return json.loads(r.stdout)
 
 
+def wake_lock():
+    """THE SCREEN STAYS ON WHILE A PAGE SOUNDS (Daniel, 2026-12-18): hub/wake-lock.mjs's keepAwake, its source verbatim,
+    as tools/wake_lock.py puts it into the hand pages. One copy, read live."""
+    src = (REPO / "hub" / "wake-lock.mjs").read_text()
+    return src[src.index("export function keepAwake"):].removeprefix("export ").rstrip("\n")
+
+
 def stage_rules(scope, kinds):
     """hub/stage.mjs's STAGE_RULES for one board, scoped — the page's own drawing asks for the kinds it draws"""
     rules = stage_bits()["rules"]

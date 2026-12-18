@@ -376,7 +376,7 @@ export default {
      * *"put the focus button in the same place on every application"*: it left Settings for the end of the Notepad's row. */
     blurb: "one tool that holds many études · v1.1.26",
     footer: "A hub door built from hub/doors/multetudes.door.mjs · At-Etudes. " +
-      "Colour is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes. " +
+      "Color is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes. " +
       "The bracket right of the string numbers is the figure's order (child 3b).",
   },
 };

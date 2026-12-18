@@ -11,6 +11,7 @@
  * the Harmony panel asks for one.
  */
 import { tetradPass } from "../../engine/tetrad-sequence.mjs";
+import { alteredDegree } from "../../engine/chord.mjs";
 import { CONFIG_CHANGED, STEP_CHANGED, NOTE, listen, announce } from "../bus.mjs";
 import { mountMini } from "../mini.mjs";
 // the degree palette, stated once (260918, item 2a — was a hand-copied literal here)
@@ -21,8 +22,9 @@ const SVGNS = "http://www.w3.org/2000/svg";
 const KBD = { LO: 36, HI: 84, WK: 22, WH: 92, BH: 56, BW: 13 };
 const isWhite = (m) => [0, 2, 4, 5, 7, 9, 11].includes(m % 12);
 
-const famOf = (lab) => lab === "R" ? "R" : lab.replace(/[#b]/g, "")
-  .replace("9", "2").replace("11", "4").replace("13", "6");
+/* a dot's colour is its function in the KEY, its label its role in the CHORD (Daniel, 2026-12-18 — the home neck's rule,
+ * 2026-12-17). Until then the colour was read off the role label, i.e. against the chord's root. */
+const DEG_FAM = ["R", "2", "3", "4", "5", "6", "7"];
 
 function geom(midi) {
   if (midi < KBD.LO || midi > KBD.HI) return null;
@@ -45,7 +47,7 @@ export const keyboardStrip = {
   <div class="bh"><span>On the keys</span></div>
   <svg id="kbd" data-control="kbd" viewBox="0 0 660 96" aria-label="keyboard"></svg>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">This chord on a piano, C2 to C6: the four voicing notes as dots in their degree colours, each labelled, and the root below them when the pedal is on. Click any key to hear it.</div>`,
+  <div class="hint info">This chord on a piano, C2 to C6: the four voicing notes as dots in their degree colors, each labelled, and the root below them when the pedal is on. Click any key to hear it.</div>`,
   styles: `${stageSvg("#kbd", ["midText", "fiveDot"])}#kbd rect{cursor:pointer}
 /* right:70px since 261012d — 44 cleared the chevron alone; the save sentence gave this board an ⓘ (right:38) that lay over ⏭ */
 #kbMini{position:absolute;top:7px;right:70px;display:flex;gap:4px;z-index:6}
@@ -69,12 +71,13 @@ export const keyboardStrip = {
       const act = new Map();
       const s = pass && pass.steps[step];
       if (s) {
-        s.voicing.notes.forEach((n, k) => act.set(n.midi, { fam: famOf(s.labels[k]), lab: s.labels[k] }));
+        const altered = alteredDegree(cfg.key, cfg.scale), keyFam = (midi) => DEG_FAM[altered(midi).deg];
+        s.voicing.notes.forEach((n, k) => act.set(n.midi, { fam: keyFam(n.midi), lab: s.labels[k] }));
         if (cfg.bass !== "none") {
           const low = Math.min(...s.voicing.notes.map((n) => n.midi));
           let bm = low - ((((low - s.chord.root.pc) % 12) + 12) % 12);
           if (bm >= low) bm -= 12; if (bm < 28) bm += 12;
-          if (!act.has(bm)) act.set(bm, { fam: "R", lab: "R" });
+          if (!act.has(bm)) act.set(bm, { fam: keyFam(bm), lab: "R" });
         }
       }
       // a key press SOUNDS (shell parity N5, the triad keyboard's behaviour):
@@ -90,7 +93,7 @@ export const keyboardStrip = {
         }
         if (act.has(m)) {
           const a = act.get(m), g = geom(m);
-          el("circle", { cx: g.x, cy: g.y, r: g.r, fill: FAM_COLOR[a.fam], "pointer-events": "none" }, svg);
+          el("circle", { cx: g.x, cy: g.y, r: g.r, fill: FAM_COLOR[a.fam], "data-midi": m, "pointer-events": "none" }, svg);
           const t = el("text", { x: g.x, y: g.y + 3, "text-anchor": "middle", "font-size": "7", fill: FAM_TEXT[a.fam], class: "dot-label" }, svg);
           t.textContent = a.lab;
         }
@@ -101,7 +104,7 @@ export const keyboardStrip = {
           press(nb)(el("rect", { x: xOf[m] + WK - BW / 2, y: 0, width: BW, height: BH, fill: "#212126" }, svg));
           if (act.has(nb)) {
             const a = act.get(nb), g = geom(nb);
-            el("circle", { cx: g.x, cy: g.y, r: g.r, fill: FAM_COLOR[a.fam], stroke: "#fff", "stroke-width": 1.2, "pointer-events": "none" }, svg);
+            el("circle", { cx: g.x, cy: g.y, r: g.r, fill: FAM_COLOR[a.fam], stroke: "#fff", "stroke-width": 1.2, "data-midi": nb, "pointer-events": "none" }, svg);
             const t = el("text", { x: g.x, y: g.y + 2.8, "text-anchor": "middle", "font-size": "6", fill: FAM_TEXT[a.fam], class: "dot-label" }, svg);
             t.textContent = a.lab;
           }

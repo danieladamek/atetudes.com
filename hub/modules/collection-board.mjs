@@ -85,7 +85,7 @@ export const collectionBoard = {
   <div class="cxLine" id="cxTones"></div>
   <div class="cxLine" id="cxSays"></div>
   <div class="clpsum" id="cxSum"></div>
-  <div class="hint info">The collection's scale of chords: stack every chosen note of the collection from each degree and you get one chord per degree, voiced on four (or three) adjacent strings. Step a chord at a time with the arrows, or let the middle button walk it up the neck and back on the metronome's beat — one chord a bar. Between neighbouring chords every voice moves exactly one note of the collection, on its own string. Each dot is coloured by its degree against the key and labelled with it; click a dot to hear it.</div>
+  <div class="hint info">The collection's scale of chords: stack every chosen note of the collection from each degree and you get one chord per degree, voiced on four (or three) adjacent strings. Step a chord at a time with the arrows, or let the middle button walk it up the neck and back on the metronome's beat — one chord a bar. Between neighbouring chords every voice moves exactly one note of the collection, on its own string. Each dot is colored by its degree against the key and labelled with it; click a dot to hear it.</div>
   <div class="hint info" id="cxReadings"></div>`,
 
   styles: `

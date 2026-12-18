@@ -32,6 +32,9 @@ fails, n = [], 0
 def site_etudes():
     """the site's own études, beside the test post's — counted from the lock list, never a typed number. → (études, pages)"""
     keys = [k for k in site_locks.read_locks() if "#etude-" in k]
+    # a lock holds a player or, since 2026-12-18, a guest from another app (tools/etude_guest.py): only players count here
+    blocks = lambda page: site_locks.ETUDE.findall((site_locks.SITE / page).read_text(encoding="utf-8"))
+    keys = [k for k in keys if "data-etude-guest" not in blocks(k.split("#")[0])[int(k.rsplit("-", 1)[1]) - 1]]
     return len(keys), len({k.split("#")[0] for k in keys})
 
 def check(ok, msg):

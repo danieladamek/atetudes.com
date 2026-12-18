@@ -86,12 +86,11 @@ test("ONE COPY: every door, both hand pages and both generator pages carry the b
     assert.ok(html.includes(pg), `${p}: tokensCss("page") byte for byte`);
     assert.equal((html.match(/:root\s*\{/g) || []).length, 1, `${p}: one :root, the bundle's`); n++;
   }
-  // the bridge's maintained page; tetrad-voice-leading is frozen (R3) and named in the manifest as outside 1.0.0
-  for (const p of ["site/studies/modes-from-pentatonic-boxes/study.html"]) {
+  // the bridge's maintained pages; tetrad-voice-leading joined them when Daniel unfroze it (2026-12-18) — re-sited here
+  for (const p of ["site/studies/modes-from-pentatonic-boxes/study.html", "site/studies/tetrad-voice-leading/study.html"]) {
     assert.ok(page(p).includes(door), `${p}: the bridge emits tokensCss("door") byte for byte`); n++;
   }
-  assert.ok(!page("site/studies/tetrad-voice-leading/study.html").includes(door), "the frozen page is untouched — if it ever carries the shell, re-site this pin");
-  assert.equal(n, 9, "nine carriers checked");
+  assert.equal(n, 10, "ten carriers checked");
 });
 
 test("the source is the bundle: card-shell.mjs's exports and the bundle's agree, string for string", () => {

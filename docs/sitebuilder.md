@@ -61,6 +61,16 @@ sentence on the landing page, publishes to staging, sees CI green, and goes live
 
 **Done when** Daniel writes and publishes a post with one étude and one image from the desk.
 
+**Built 2026-12-18** (Daniel asked for it with a way to hide and delete posts, and an Obsidian plugin). A post's source is
+Markdown in `slog/<slug>.md` (never uploaded); `tools/slog_post.py` is the one writer of its page, the Slog list and its
+ledger line, and its étude locks are re-recorded when it is written. The **Slog** button lists every post (Live, On
+staging, Not published, Hidden, Taken down) with Open, Edit, Hide/Show and Delete or Take down; **+ New post** and **Edit
+post** open the writer (Markdown with a toolbar, Insert picture, Insert étude from an app's link). A post that never went
+live is deleted (copied to `notes/archive/slog/` first); a live one is **taken down**: its address becomes a redirect to
+the Slog (Daniel, 2026-12-18), its ledger line becomes `redirect`, and a changelog line is written. Publish commits `site/`,
+`slog/`, the ledger, the locks and the changelog. The Obsidian plugin (`obsidian/atetudes-slog/`) sends a note to the same
+writer and can publish to staging; Go live stays here.
+
 ### 5. The Studies desk
 
 - Lists each study with its published version and the built version in `hub/build/` or `publications/`.

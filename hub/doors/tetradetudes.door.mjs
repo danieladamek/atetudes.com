@@ -166,7 +166,9 @@ export default {
      * softer drawbars, the bass a sine and its octave. This door has no pad; nothing on its face moves. */
     /* v0.6.26 (261217, Daniel): a Focus button — this étude in a focus journal (hub/modules/focus-door.mjs). */
     /* v0.6.27 (261217, Daniel): Focus journal sits at the end of the Notepad's row, as in every app. */
-    blurb: "four voices, moving as little as they have to — hub door #1 · v0.6.27",
+    /* v0.6.28 (261218, Daniel): colour is function against the KEY, the number the role in the chord — the neck's
+     * voicing, the staff's heads, the keys' dots and the root rings no longer recolour against each chord's root. */
+    blurb: "four voices, moving as little as they have to — hub door #1 · v0.6.28",
     footer: "A hub door built from hub/doors/tetradetudes.door.mjs · At-Etudes.",
   },
 };
