@@ -1,0 +1,169 @@
+/* chart-link.mjs — HOW ONE CHORD RELATES TO THE NEXT, and WHAT COULD STAND IN FOR A CHORD (Substitute Teacher, 261218).
+ * Plan: docs/substitute-teacher.md §2, §4, §5 and §7 rule 7.
+ *
+ * A chart chord is { chord, key } — a chord symbol (or parseChord result) and the key entry the user chose for it from
+ * key-finder's keysHolding(). Nothing about a link is stored except, for a substitution, which family the user took;
+ * everything a card says ("ii7 → V7 in F major", "borrowed from F minor", "pivot: IVmaj7 in F major = Imaj7 in B♭
+ * major") is READ OFF the two chords and their keys every time it is drawn.
+ *
+ * THE LINK, by the first rule that speaks:
+ *   same key         both chords carry the same key → diatonic, the two numerals in that key
+ *   secondary        a dominant seventh outside the old key whose root is a fifth above a chord of the old key that is
+ *                    diatonic there → "V7/x", the old key stays the reference
+ *   borrowed         the chord is not in the old key but is in a minor scale on the old key's TONIC (natural, harmonic
+ *                    or melodic) → borrowed from that minor
+ *   pivot            the key changes and the chord BEFORE is also in the new key → it is the pivot, read in both
+ *   new key          the key changes with no pivot → a direct change
+ * and, whatever the rule, the ROOT MOTION — the interval the root moves, read on key-finder's ladder (up a 4, down a ♭2).
+ *
+ * THE SUBSTITUTION CATALOG. Each family is a named rule from the chord (and, where the family needs it, the chord it
+ * resolves to); the stand-in chords are spelled on the letters of their roles above the original root (spellRole) and
+ * parsed, never typed. Each candidate carries its family, its chords, a reason whose facts are derived, and how many
+ * tones the last stand-in shares with the original.
+ *   dominant seventh: tritone · its ii in front · back-cycling (two fifths behind) · diminished (the rootless 7♭9) ·
+ *                     backdoor (only when it resolves to a major chord a fifth below)
+ *   any chord in a major key: parallel (the same degree in the parallel natural minor) · and, for a chord that is not a
+ *                     dominant seventh, the diatonic chords that share three of its four tones (tonic and predominant)
+ *
+ * Pure: no DOM, no audio, no state. Load-time assertions at the foot (golden rule 1).
+ */
+import { parseChord, scaleNotes, spellRole, pcOf } from "./chord.mjs";
+import { keysHolding, readAgainst, nameStack } from "./key-finder.mjs";
+
+const mod12 = (x) => ((x % 12) + 12) % 12;
+const parsed = (c) => (typeof c === "string" ? parseChord(c) : c);
+const sameKey = (a, b) => a.tonic === b.tonic && a.scale === b.scale;
+const isDom7 = (ch) => { const iv = ch.intervals.map(mod12); return iv.includes(4) && iv.includes(7) && iv.includes(10) && !iv.includes(11) && !iv.includes(3); };
+const holds = (pcs, ch) => ch.pcs.every((p) => pcs.includes(mod12(p)));
+
+/** the minor scales on a tonic: natural (the major scale a minor third up, re-read), harmonic, melodic — spelled */
+function minorsOn(tonic) {
+  const b3 = scaleNotes(tonic, "harm")[2].name;                 // the minor third, spelled on its letter
+  const rel = scaleNotes(b3, "major");
+  const natural = [...rel.slice(5), ...rel.slice(0, 5)];        // the relative major from its sixth degree
+  if (natural[0].pc !== pcOf(tonic)) throw new Error(`chart-link: the natural minor on ${tonic} must start on ${tonic}`);
+  return { natural, harm: scaleNotes(tonic, "harm"), mel: scaleNotes(tonic, "mel") };
+}
+
+/** the root motion from one chord to the next, read on the ladder: { up: "4", down: "5" } */
+export function rootMotion(a, b) {
+  const A = parsed(a), B = parsed(b);
+  if (A.root.pc === B.root.pc) return { up: "R", down: "R", text: "same root" };
+  const up = readAgainst(A.root.pc, B.root.pc).label, down = readAgainst(B.root.pc, A.root.pc).label;
+  return { up, down, text: `root up a ${up}, down a ${down}` };
+}
+
+const numeral = (entry) => entry.roman || entry.degreeName;
+
+/**
+ * linkBetween(prev, cur, { sub }) → { kind, text, motion }
+ * prev, cur: { chord, key } with key a keysHolding() entry. sub: the substitution family the user took, if any.
+ */
+export function linkBetween(prev, cur, { sub = null } = {}) {
+  const A = parsed(prev.chord), B = parsed(cur.chord), motion = rootMotion(A, B);
+  if (sub) return { kind: "substitute", text: `${sub} for the chord it replaces`, motion };
+  if (sameKey(prev.key, cur.key))
+    return { kind: "diatonic", text: `${numeral(prev.key)} → ${numeral(cur.key)} in ${cur.key.keyName}`, motion };
+  const old = prev.key;
+  if (!holds(old.pcs, B)) {
+    if (isDom7(B) && old.kind === "seven") {
+      const target = mod12(B.root.pc + 5), deg = old.pcs.indexOf(target);
+      if (deg >= 0) {
+        const tChord = [0, 2, 4].map((k) => old.pcs[(deg + k) % 7]), third = mod12(tChord[1] - tChord[0]), fifth = mod12(tChord[2] - tChord[0]);
+        if (fifth === 7) {                                       // a dominant resolves to a major or minor chord, never a diminished one
+          const roman = ["I", "II", "III", "IV", "V", "VI", "VII"][deg];
+          return { kind: "secondary", text: `V7/${third === 3 ? roman.toLowerCase() : roman} in ${old.keyName}`, motion };
+        }
+      }
+    }
+    if (old.kind === "seven") {
+      const m = minorsOn(old.tonic);
+      for (const [which, notes] of Object.entries(m))
+        if (holds(notes.map((n) => n.pc), B)) {
+          const name = which === "natural" ? `${old.tonic} minor` : `${old.tonic} ${which === "harm" ? "harmonic" : "melodic"} minor`;
+          return { kind: "borrowed", text: `borrowed from ${name}`, motion };
+        }
+    }
+  }
+  if (holds(cur.key.pcs, A)) {
+    const there = keysHolding(A).find((k) => sameKey(k, cur.key));
+    return { kind: "pivot", text: `pivot: ${numeral(prev.key)} in ${prev.key.keyName} = ${numeral(there)} in ${cur.key.keyName}`, motion };
+  }
+  return { kind: "new key", text: `new key: ${cur.key.keyName}`, motion };
+}
+
+/* ---------------- the substitution catalog ---------------- */
+
+/** a chord on a root a given interval above `rootName`, its root spelled on the letter of `role`, its quality a suffix */
+function on(rootName, iv, role, suffix) {
+  const name = spellRole(rootName, role, mod12(pcOf(rootName) + iv));
+  return parseChord(name + suffix).symbol;
+}
+const shared = (a, b) => [...new Set(parsed(a).pcs.map(mod12))].filter((p) => parsed(b).pcs.map(mod12).includes(p)).length;
+
+/**
+ * substitutionsFor(chord, { key, next, prev }) → [{ family, chords, why, shared }]
+ * key: the chord's key entry (needed for the parallel and the shared-tone families); next / prev: the neighbouring
+ * chord symbols, when there are any (a family that is already in place — the ii already in front — is not offered).
+ */
+export function substitutionsFor(chord, { key = null, next = null, prev = null } = {}) {
+  const ch = parsed(chord), R = ch.root.name, out = [];
+  const add = (family, chords, why) => out.push({ family, chords, why, shared: shared(chords[chords.length - 1], ch) });
+  if (isDom7(ch)) {
+    const tri = on(R, 6, 5, "7");                                         // a root on the 5th's letter, a tritone up: C → G♭
+    add("Tritone substitution", [tri], `the same 3 and ♭7, swapped; the root moves a tritone, to ${parseChord(tri).root.name}`);
+    const ii = on(R, 7, 5, "m7");
+    if (!(prev && parsed(prev).symbol === ii)) add("Its ii, in front", [ii, ch.symbol], `${ii} is the ii of ${ch.symbol}'s key: ii–V`);
+    const v2 = on(R, 7, 5, "7"), v3 = on(v2, 7, 5, "7");
+    add("Back-cycling (fourths behind)", [v3, v2, ch.symbol], `each chord is the V7 of the next: ${v3} → ${v2} → ${ch.symbol}`);
+    const dim = on(R, 4, 3, "dim7");
+    add("Diminished", [dim], `${ch.symbol}♭9 without its root: ${parseChord(dim).pcs.length} tones, every one a minor third apart`);
+    if (next) {
+      const N = parsed(next);
+      if (mod12(N.root.pc - ch.root.pc) === 5 && N.intervals.map(mod12).includes(4)) {
+        const iv = on(N.root.name, 5, 11, "m7"), bVII = on(N.root.name, 10, 7, "7");
+        add("Backdoor", [iv, bVII], `iv7 and ♭VII7 of ${N.symbol}, borrowed from its minor; ${parseChord(bVII).root.name} rises a whole step to ${N.root.name}`);
+      }
+    }
+  }
+  if (key && key.kind === "seven" && key.scale === "major") {   // (a dominant's three-tone neighbours are its own families above)
+    const d = key.degree, nat = minorsOn(key.tonic).natural;
+    const stack = [0, 2, 4, 6].map((k) => nat[(d + k) % 7]);
+    const name = nameStack(stack[0].name, stack.map((n) => n.pc));
+    if (name && !holds(key.pcs, parseChord(name)))
+      add("Parallel (modal interchange)", [name], `degree ${d + 1} of ${key.tonic} minor in place of degree ${d + 1} of ${key.tonic} major`);
+    const maj = scaleNotes(key.tonic, "major");
+    for (let k = 0; k < 7 && !isDom7(ch); k++) {
+      if (k === d) continue;
+      const st = [0, 2, 4, 6].map((j) => maj[(k + j) % 7]), sym = nameStack(st[0].name, st.map((n) => n.pc));
+      if (sym && shared(sym, ch) >= 3) add("Shares three tones", [sym], `diatonic in ${key.keyName}, three of its four tones are ${ch.symbol}'s`);
+    }
+  }
+  for (const c of out) for (const s of c.chords) parseChord(s);           // every stand-in parses
+  return out;
+}
+
+/* ---------------- load-time assertions (golden rule 1) ---------------- */
+{
+  const fail = (m) => { throw new Error("chart-link: " + m); };
+  const K = (sym, tonic, scale = "major") => keysHolding(sym).find((k) => k.tonic === tonic && k.scale === scale);
+  const at = (sym, tonic, scale) => ({ chord: sym, key: K(sym, tonic, scale) });
+  // the plan's chart: a turnaround, a borrowed backdoor and a pivot into B♭
+  if (linkBetween(at("Gm7", "F"), at("C7", "F")).text !== "ii7 → V7 in F major") fail("Gm7 → C7 in F is ii7 → V7");
+  if (linkBetween(at("Fmaj7", "F"), { chord: "Bbm7", key: K("Bbm7", "Ab") }).kind !== "borrowed") fail("B♭m7 after F is borrowed from F minor");
+  const piv = linkBetween(at("Bbmaj7", "F"), at("Ebmaj7", "Bb"));
+  if (piv.kind !== "pivot" || piv.text !== "pivot: IVmaj7 in F major = Imaj7 in Bb major") fail(`B♭maj7 is the pivot from F to B♭: ${piv.text}`);
+  if (linkBetween(at("Fmaj7", "F"), { chord: "D7", key: K("D7", "G") }).text !== "V7/ii in F major") fail("D7 after F is V7/ii");
+  if (rootMotion("G7", "C").text !== "root up a 4, down a 5") fail("G → C is up a fourth");
+  // the catalog on C7 → Fmaj7
+  const subs = substitutionsFor("C7", { next: "Fmaj7", prev: "Gm7", key: K("C7", "F") });
+  const fam = (f) => subs.find((s) => s.family === f);
+  if (fam("Tritone substitution").chords.join() !== "Gb7" || fam("Tritone substitution").shared !== 2) fail("C7's tritone sub is G♭7, sharing two tones");
+  if (fam("Its ii, in front")) fail("the ii is already in front of this C7; it must not be offered again");
+  if (fam("Back-cycling (fourths behind)").chords.join(" ") !== "D7 G7 C7") fail("back-cycling into C7 is D7 G7 C7");
+  if (fam("Diminished").chords.join() !== "Edim7" || fam("Diminished").shared !== 3) fail("C7's diminished stand-in is E°7, three shared");
+  if (fam("Backdoor").chords.join(" ") !== "Bbm7 Eb7") fail("the backdoor into F is B♭m7 E♭7");
+  if (fam("Parallel (modal interchange)").chords.join() !== "Cm7") fail("V7 in F, from F minor, is Cm7");
+  const tonic = substitutionsFor("Fmaj7", { key: K("Fmaj7", "F") }).filter((s) => s.family === "Shares three tones").map((s) => s.chords[0]);
+  if (tonic.join(" ") !== "Am7 Dm7") fail(`Fmaj7 shares three tones with Am7 and Dm7, found ${tonic.join(" ")}`);
+}

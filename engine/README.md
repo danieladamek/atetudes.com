@@ -114,6 +114,14 @@ engine/
 │                        drill.parsePattern/orderFor, motion.mjs for enclosures
 │                        (tones mode, any arity), noteEvents for the one event
 │                        list. Nothing forked; slot-mode parens refused loudly
+├── key-finder.mjs       EVERY KEY THAT HOLDS A CHORD (Substitute Teacher, 261218): seven-note keys (major, harmonic,
+│                        melodic) with the numeral and the mode its root makes; whole tone and diminished named by
+│                        degree; readAgainst (chord root or tonic); nameStack — a stack named by read-back (pure)
+├── grips.mjs            WHERE A CHORD GOES (261218): grips through a tapped note inside the four-fret reach (a stretch
+│                        on request), the voice-led move on the same strings, and the library/Fireside shape found by
+│                        rule (C x32010, F 133211 are its output) with one-finger build-on (pure)
+├── chart-link.mjs       HOW ONE CHORD RELATES TO THE NEXT (261218): diatonic · secondary · borrowed · pivot · new key,
+│                        the root motion, and the substitution catalog — every sentence read off the chords (pure)
 ├── transport.mjs        THE ÉTUDE'S WALK along a beat grid: bar splits (drill's
 │                        own table, consumed), the beat→step attack, count-in
 │                        and the loop counter. Owns NO clock — beats are
