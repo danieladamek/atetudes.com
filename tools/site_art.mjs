@@ -20,6 +20,8 @@ import { parseChord } from "../engine/chord.mjs";
 import { positionOf, regionOf, materialIn } from "../engine/position.mjs";
 import { progressionOf, chordAt } from "../engine/progression.mjs";
 import { oneOfEach, UNCAPPED } from "../engine/selection.mjs";
+import { placeChain } from "../engine/grips.mjs";
+import { resolvePreset } from "../engine/chart-link.mjs";
 
 const mod=(n,m=12)=>((n%m)+m)%m, MAJ=[0,2,4,5,7,9,11];
 const DARKTEXT=new Set(["4","6","7"]);
@@ -103,6 +105,20 @@ function box(th,{key="A",f0=2,f1=7,rh=76,cw=112}={}){const fld=field({key}),x0=3
     const L=Math.hypot(x2-x,y2-y),an=Math.atan2(y2-y,x2-x)*180/Math.PI;b+=`<rect x="${-R}" y="${-R}" width="${r1(L+2*R)}" height="${2*R}" rx="${R}" transform="translate(${x} ${y}) rotate(${r1(an)})" fill="none" stroke="${th.loop}" stroke-width="3" stroke-dasharray="9 6.6"/>`});
   core.forEach(n=>b+=dot(...P(n),rh*.33,n.f,n.l,th,{sq:true}));add.forEach(n=>b+=dot(...P(n),rh*.33,n.f,n.l,th));
   return svg(x0*2+(f1-f0)*cw,rh*5+112,b)}
+/* CHART: Substitute Teacher's default preset — I-vi-ii-V in F, sevenths, voice-led on strings 4-3-2-1 — placed by the same
+ * placeChain the app's preset panel calls. Colour is the degree in the key (F major, every chord's key here); the number is
+ * the note's role in its chord (Spec v1.8 §2.1). */
+function chart(th,{tonic="F",form="I-vi-ii-V",cols=4}={}){const list=resolvePreset(form,tonic,"sevenths"),key=parseChord(tonic).root.pc;
+  const chain=placeChain(list.map(x=>x.symbol),{sets:[[4,3,2,1]]});ok(chain.length===list.length,"every chord placed");
+  const cw=44,rh=34,W=270,H=262;let b="";
+  chain.forEach((c,i)=>{const ch=parseChord(c.symbol),ns=c.notes,m=Math.min(...ns.map(n=>n.fret)),M=Math.max(...ns.map(n=>n.fret)),f0=Math.max(0,Math.min(m-1,M-5)),ox=(i%cols)*W+24,oy=Math.floor(i/cols)*H+58;
+    ok(list[i].key&&list[i].key.tonic===tonic,"the chord is in the home key");ok(M-f0<=5,"grip fits five frets");ok(new Set(ns.map(n=>n.string)).size===ns.length,"a note a string");
+    b+=`<text x="${ox}" y="${oy-24}" font-size="25" font-weight="700" fill="${th.ink}">${c.symbol}</text>`;
+    b+=grid({...th,inlay:"none"},{f0,f1:f0+5,cw,rh,x0:ox,y0:oy});
+    ns.forEach(n=>{ok(OPEN_MIDI[n.string]+n.fret===n.midi,"fret→pitch");ok(ch.pcs.includes(mod(n.midi)),"chord tone");
+      const role=({0:"R",3:"b3",4:"3",6:"b5",7:"5",10:"b7",11:"7"})[mod(n.midi-ch.root.pc)],f=({0:"R",2:"2",4:"3",5:"4",7:"5",9:"6",11:"7"})[mod(n.midi-key)];
+      ok(role&&f,"a role in the chord and a degree in the key");b+=dot(n.fret===0?ox-13:ox+(n.fret-f0-.5)*cw,oy+(n.string-1)*rh,17.5,f,role,th)})});
+  return svg(cols*W,Math.ceil(chain.length/cols)*H,b)}
 /* ROLL: the pass arpeggiated low to high — RiffRaft's piano roll */
 function roll(th,{key="F",cycle="fourths",w=1000,h=460}={}){const p=tetradPass({key,cycle,setIndex:1});const ev=p.steps.slice(0,4).flatMap((s,i)=>s.voicing.notes.map((n,j)=>({t:i*4+j,m:n.midi,f:fam(s.labels[j])})));
   const lo=Math.min(...ev.map(e=>e.m)),hi=Math.max(...ev.map(e=>e.m)),pad=2,rh=h/(hi-lo+1+2*pad),cw=w/16;let b="";
@@ -136,6 +152,7 @@ for (const [dir, th] of [["", STAGE], ["paper/", PAPER]]) {
     triadetudes: triads(th, "D", { f1: 12, rh: 120, cw: 84, r: 33 }),
     tetradetudes: grips(th), metronome: meter(th), "tetrad-voice-leading": ribbons(th, { r: 24 }),
     "modes-from-pentatonic-boxes": box(th), riffraft: roll(th, { h: 300 }), slog: guides(th),
+    "substitute-teacher": chart(th),
   }).map(([k, v]) => [dir + k, v])));
 }
 const tidy = (s) => s.replace(/-?\d+\.\d{3,}/g, (n) => String(Math.round(n * 100) / 100)) + "\n";

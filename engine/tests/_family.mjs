@@ -94,6 +94,20 @@ export const FAMILY = new Map([
       staff:     { root: "#stSvg" },
     },
   }],
+  ["substitute-teacher", {
+    /* Substitute Teacher, the chord chart builder (published 2026-12-18). A cold page holds no chord yet, so Play
+     * is disabled until something is placed: the arm handle presses the preset panel's "Use" (I-vi-ii-V in F,
+     * led from the top strings), which fills the chart with real chords before Play is pressed. The neck's note
+     * handle is a tap target, which sounds its note on the press. It has no staff: the surfaces it animates are
+     * the neck and the chord cards, and the floor says so by name rather than this entry hiding it. */
+    kind: "app",
+    surfaces: {
+      metronome: { start: "#metroBtn" },
+      transport: { arm: "#tchPUse", play: "#tchPlay" },
+      neck:      { root: "#tchNeck", note: "#tchNeck [data-tap]" },
+      /* no staff */
+    },
+  }],
   ["metronome", {
     kind: "appliance",   // R2, ratified 2026-08-20 — exempt from F2/F3/F4 by kind
     surfaces: {

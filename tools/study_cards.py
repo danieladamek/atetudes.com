@@ -28,6 +28,9 @@ PARTS = {
     "tetradetudes": "[document.querySelector('.tl-strip'), document.querySelector('.board')]",
     "tetrad-voice-leading": "[document.querySelector('#stageCard')]",
     "modes-from-pentatonic-boxes": "[document.querySelector('.boxrow')]",
+    # a cold page holds no chord, so the card first presses the preset panel's own "Use" (I-vi-ii-V in F, led from the
+    # top strings): the app's pixels with its default preset in place, nothing drawn
+    "substitute-teacher": "(document.querySelector('#tchPUse').click(), [document.querySelector('#tchCards'), document.querySelector('#tchNeckWrap')])",
 }
 CLIP = """(src) => { const els = eval(src); if (!els.length || els.some(e => !e)) throw new Error('a panel is missing');
   const rs = els.map(e => e.getBoundingClientRect()), m = 14,

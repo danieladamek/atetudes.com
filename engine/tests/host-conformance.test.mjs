@@ -507,7 +507,13 @@ test("§4.3 hosts: the chart-line host list IS the census's carrier list for cha
     "a study carrying chart-line.mjs has no host entry (or an entry names a non-carrier) — wire it here");
   for (const none of ["modes-from-pentatonic-boxes", "metronome"])
     assert.ok(!carriersOf("chart-line").includes(none), `${none} has no ordered chord sequence — a chart line there would chart nothing`);
-  assert.deepEqual(carriersOf("degree-palette"), carriersOf("chart-line"), "every chart-line carrier carries the one palette the dot reads");
+  /* every chart-line carrier carries the palette; the reverse need not hold. Substitute Teacher (2026-12-18) carries
+   * the palette for its neck and chord cards (hub/stage.mjs, hub/palette.mjs) and has no chart line: it is a chart
+   * builder whose chart is its cards and its grid diagrams. */
+  for (const s of carriersOf("chart-line"))
+    assert.ok(carriersOf("degree-palette").includes(s), `[${s}] every chart-line carrier carries the one palette the dot reads`);
+  assert.deepEqual(carriersOf("degree-palette").filter((s) => !carriersOf("chart-line").includes(s)), ["substitute-teacher"],
+    "a palette carrier without a chart line is named here, with its reason");
 });
 
 test("§4.3 chart line: every host mounts its strip, carries the scoped styles verbatim, and keeps its own position grammar", () => {
@@ -563,6 +569,8 @@ const METRONOME_HOSTS = [
       "meterSel", "subSel", "voiceSel", "clickMute", "accChk", "clickVolR",
       "clickVolVal", "beatLamp"] },
   { name: "tetrad-voice-leading", controls: ["metroBtn", "tapBtn", "bpmRange", "bpmVal",   // 261004: through the bridge
+      "meterSel", "subSel", "voiceSel", "clickMute", "accChk", "clickVolR",
+      "clickVolVal", "beatLamp"] },  { name: "substitute-teacher", controls: ["metroBtn", "tapBtn", "bpmRange", "bpmVal",   // 2026-12-18: a door
       "meterSel", "subSel", "voiceSel", "clickMute", "accChk", "clickVolR",
       "clickVolVal", "beatLamp"] },
 ];
