@@ -356,6 +356,9 @@ const NOTE_PC = { "C":0,"C#":1,"Db":1,"D":2,"D#":3,"Eb":3,"E":4,"F":5,"F#":6,"Gb
 function noteMs() { return 30000 / state.bpm; }   // eighth notes at the set tempo
 const SVGNS = "http://www.w3.org/2000/svg";
 let audio = null, boxState = {}, boxEls = {}, playTimers = {};
+/* The screen stays on while this page sounds — hub/wake-lock.mjs's keepAwake, verbatim (the bridge) */
+__WAKE_LOCK__
+const awake = keepAwake(document);
 
 function el(tag, attrs, parent) {
   const e = document.createElementNS(SVGNS, tag);
@@ -459,12 +462,14 @@ function setDroneSrc(src) {
   droneSrc = droneSrc === src ? null : src;
   if (droneSrc !== null && !state.sound) droneSrc = null;
   syncDrone(); syncDroneButtons();
+  awake("drone", droneSrc !== null);
 }
 
 /* ---- the tour: all five boxes, in order, down the neck ---- */
 let tourTimers = [];
 function stopTour() {
   tourTimers.forEach(clearTimeout); tourTimers = [];
+  awake("tour", false);
   document.getElementById("tourBtn").textContent = "play all";
   for (const num in boxEls) boxEls[num].title.classList.remove("touring");
 }
@@ -485,6 +490,7 @@ function tour() {
   }
   tourTimers.push(setTimeout(stopTour, t));
   document.getElementById("tourBtn").textContent = "stop";
+  awake("tour", true);
 }
 
 function buildBoxes() {
@@ -803,6 +809,7 @@ function metroToggle() {
   if (METRO.running) { METRO.stop(); clearInterval(pumpTimer); pumpTimer = null; light(-1); }
   else { METRO.setBpm(state.bpm); METRO.start(a.currentTime + 0.08); pumpTimer = setInterval(pumpBeats, 25); }
   document.getElementById("metroBtn").textContent = METRO.running ? "Stop" : "Start";
+  awake("metro", METRO.running);
   syncMetro();
 }
 function syncMetro() {
@@ -976,6 +983,7 @@ html = (TEMPLATE
         .replace("__THEME_TOGGLE__", ST["markup"])
         .replace("__THEME_WIRE__", ST["wire"])
         .replace("__FOCUS_SEAM__", ST["seam"])
+        .replace("__WAKE_LOCK__", bridge.wake_lock())
         .replace("__GRAMMAR_CSS__", bridge.FAMILY_GRAMMAR_CSS.strip("\n"))
         .replace("__SHELL_CSS__", bridge.shell_css())
         .replace("__NOTEPAD_CSS__", bridge.card_styles("notepad-card").strip("\n"))

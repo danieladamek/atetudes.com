@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Multetudes · At-Etudes</title>
 <!-- BUILT FILE. Door "multetudes", lock {"field":true,"notepad":true,"audio":true,"surface":"multetudes"}.
-     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/position.mjs, engine/string-run.mjs, engine/role.mjs, engine/selection.mjs, engine/atchart.mjs, engine/structures.mjs, engine/reference.mjs, engine/progression.mjs, engine/etude-timeline.mjs, hub/modules/etude-walk.mjs, engine/tunings.mjs, engine/shared-config.mjs, engine/gamut.mjs, hub/field-dimmer.mjs, hub/mini.mjs, hub/bpm-field.mjs, hub/clock.mjs, engine/degree-palette.mjs, hub/palette.mjs, hub/legend.mjs, hub/motif.mjs, hub/readout.mjs, hub/brand.mjs, hub/marks.mjs, hub/object-of-tones.mjs, hub/stage.mjs, hub/modules/field-board.mjs, hub/etude-record.mjs, hub/embed-fit.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/notes-record.mjs, hub/focus-seam.mjs, hub/focus-guests.mjs, hub/focus-elements.mjs, engine/markdown.mjs, hub/prose-editor.mjs, engine/etude-prose.mjs, engine/focus-journal.mjs, hub/modules/focus-journal.mjs, engine/numeral.mjs, hub/lexicon.mjs, hub/modules/harmony-card.mjs, hub/modules/keys-board.mjs, engine/metronome.mjs, hub/modules/metronome-card.mjs, hub/modules/mixer-strip.mjs, hub/modules/neck-readout.mjs, engine/notepad.mjs, engine/palette.mjs, engine/notepad-surface.mjs, hub/modules/notepad-card.mjs, engine/etude-describe.mjs, hub/modules/presets-card.mjs, hub/modules/progression-card.mjs, hub/modules/staff-board.mjs, hub/modules/theme-switch.mjs, engine/chart-line.mjs, hub/modules/timeline-strip.mjs, hub/modules/tuning-strip.mjs, hub/card-shell.mjs, hub/shell.mjs
+     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/position.mjs, engine/string-run.mjs, engine/role.mjs, engine/selection.mjs, engine/atchart.mjs, engine/structures.mjs, engine/reference.mjs, engine/progression.mjs, engine/etude-timeline.mjs, hub/modules/etude-walk.mjs, engine/tunings.mjs, engine/shared-config.mjs, engine/gamut.mjs, hub/field-dimmer.mjs, hub/mini.mjs, hub/bpm-field.mjs, hub/clock.mjs, engine/degree-palette.mjs, hub/palette.mjs, hub/legend.mjs, hub/motif.mjs, hub/readout.mjs, hub/brand.mjs, hub/marks.mjs, hub/object-of-tones.mjs, hub/stage.mjs, hub/modules/field-board.mjs, hub/etude-record.mjs, hub/embed-fit.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/notes-record.mjs, hub/focus-seam.mjs, hub/focus-guests.mjs, hub/focus-elements.mjs, engine/markdown.mjs, hub/prose-editor.mjs, engine/etude-prose.mjs, engine/focus-journal.mjs, hub/modules/focus-journal.mjs, engine/numeral.mjs, hub/lexicon.mjs, hub/modules/harmony-card.mjs, hub/modules/keys-board.mjs, engine/metronome.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, hub/modules/mixer-strip.mjs, hub/modules/neck-readout.mjs, engine/notepad.mjs, engine/palette.mjs, engine/notepad-surface.mjs, hub/modules/notepad-card.mjs, engine/etude-describe.mjs, hub/modules/presets-card.mjs, hub/modules/progression-card.mjs, hub/modules/staff-board.mjs, hub/modules/theme-switch.mjs, engine/chart-line.mjs, hub/modules/timeline-strip.mjs, hub/modules/tuning-strip.mjs, hub/card-shell.mjs, hub/shell.mjs
      Regenerate: node hub/tools/build.mjs multetudes
      (What the lock does NOT reach is deliberately unnamed here — a file that
       names its pruned modules still contains their names.) -->
@@ -15171,6 +15171,44 @@ const SUB_OFFSETS={1:[],2:[0.5],3:[1/3,2/3],4:[0.25,0.5,0.75]};
 return { createMetroCore, createTapTempo, SUB_OFFSETS };
 })();
 
+/* ===== hub/wake-lock.mjs ===== */
+const __m_hub_wake_lock_mjs = (() => {
+/* wake-lock.mjs — THE SCREEN STAYS ON WHILE AN APP PLAYS (2026-12-18, Daniel: "keep the screen from closing when using
+ * the metronome"). One function, self-contained, carried the way focusSeam is: a door's metronome card calls it, the
+ * bridge's pages and the hand pages hold its source verbatim (hub/tests/wake-lock.test.mjs pins every copy).
+ *
+ *   const awake = keepAwake(document);
+ *   awake("metro", true)    something started to sound: ask the browser to keep the screen on
+ *   awake("metro", false)   it stopped: when nothing else holds the screen, let it go
+ *
+ * Each reason is held on its own, so a drone that keeps sounding after the metronome stops keeps the screen on. The
+ * browser lets go by itself when the page is hidden (another tab, the phone locked by hand); when the page is shown
+ * again and something still plays, it is asked again. A browser without the Screen Wake Lock API, or one that refuses
+ * (a cross-origin frame without permission, low battery), changes nothing: the app plays exactly as before. */
+function keepAwake(doc) {
+  const nav = doc.defaultView && doc.defaultView.navigator, held = new Set();
+  let lock = null, asking = false;
+  const sync = () => {
+    if (!nav || !nav.wakeLock) return;
+    if (held.size && !lock && !asking && doc.visibilityState === "visible") {
+      asking = true;
+      nav.wakeLock.request("screen").then((l) => {
+        asking = false;
+        l.addEventListener("release", () => { if (lock === l) lock = null; });
+        lock = l;
+        sync();   // it may have stopped while the browser was answering
+      }, () => { asking = false; });
+    } else if (!held.size && lock) {
+      const l = lock; lock = null;
+      l.release().catch(() => {});
+    }
+  };
+  doc.addEventListener("visibilitychange", sync);
+  return (why, on) => { if (on) held.add(why); else held.delete(why); sync(); };
+}
+return { keepAwake };
+})();
+
 /* ===== hub/modules/metronome-card.mjs ===== */
 const __m_hub_modules_metronome_card_mjs = (() => {
 const { createMetroCore, createTapTempo } = __m_engine_metronome_mjs;
@@ -15178,6 +15216,7 @@ const { BEAT, CLOCK, CLOCK_STATE, announce, listen } = __m_hub_bus_mjs;
 const { DEFAULT_BPM } = __m_hub_tempo_mjs;
 const { bpmField } = __m_hub_bpm_field_mjs;
 const { STAGE } = __m_hub_stage_mjs;
+const { keepAwake } = __m_hub_wake_lock_mjs;
 /* metronome-card.mjs — the family constant as a door contribution.
  *
  * The metronome is the one card every At-Etudes app carries, first block, this
@@ -15196,6 +15235,7 @@ const { STAGE } = __m_hub_stage_mjs;
  * why a door could not prune it. Ownership moved with the module, and the
  * resolver now enforces that it stays moved.
  */
+
 
 
 
@@ -15383,7 +15423,10 @@ ${STAGE} .card.metro .transport button.primary{color:#0B0B0E}`,
      * read straight off this card's controls at every beat and said NOWHERE, so nothing could record them). They ride
      * the state-shaped message the click already rides, as THREE keys: the mute is the level at zero (260820.3), so
      * `clickLevel` carries it and there is no fourth. The controls stay this card's own state; this is what it says. */
-    const publish = () => { syncSound(); announce(d, CLOCK_STATE,
+    /* THE SCREEN STAYS ON WHILE THE CLOCK RUNS (2026-12-18, Daniel): every door plays on this card's grid, so the one
+     * owner of `running` is the one place that holds the screen — the transport, the player and the metronome alike. */
+    const awake = keepAwake(d);
+    const publish = () => { syncSound(); awake("clock", core.running); announce(d, CLOCK_STATE,
       { running: core.running, bpm: core.bpm, meter: core.meter, sub: core.sub, owner, click: sound,
         accents: byId("accChk").checked, clickLevel: clickVol(), clickVoice: byId("voiceSel").value }); };
     const offers = (id, v) => [...byId(id).options].some((o) => o.value === String(v));

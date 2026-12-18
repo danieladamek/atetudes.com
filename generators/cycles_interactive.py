@@ -412,6 +412,9 @@ const FW = 46, SS = 26, PADT = 8, PADB = 20;
 const KB_WIDTH = 860;    // FIXED keyboard width in px — never scales with the window
 const state = { eng: 0, scale: 0, set: 2, key: 0, bot: 0, step: 0, playing: false, sound: true, timer: null };
 let audio = null, dotEls = [], geom = null, kb = null;
+/* The screen stays on while this page sounds — hub/wake-lock.mjs's keepAwake, verbatim (the bridge) */
+__WAKE_LOCK__
+const awake = keepAwake(document);
 
 function el(t, a, p) { const e = document.createElementNS(SVGNS, t);
   for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
@@ -602,6 +605,7 @@ function play(on) {
   document.getElementById("playBtn").textContent = on ? "pause" : "play";
   clearInterval(state.timer);
   if (on) state.timer = setInterval(() => setStep(state.step + 1, false), 1700);
+  awake("walk", on);
 }
 function refresh() { play(false); closePops(); syncBlock(); buildStage(); }
 
@@ -722,6 +726,7 @@ function metroToggle() {
   if (METRO.running) { METRO.stop(); clearInterval(pumpTimer); pumpTimer = null; light(-1); }
   else { METRO.setBpm(met.bpm); METRO.start(a.currentTime + 0.08); pumpTimer = setInterval(pumpBeats, 25); }
   document.getElementById("metroBtn").textContent = METRO.running ? "Stop" : "Start";
+  awake("metro", METRO.running);
   syncMetro();
 }
 function syncMetro() {
@@ -826,6 +831,7 @@ const NOTE = M_NOTEPAD_SURFACE.createNotepadSurface({
 """
 
 html = (TEMPLATE
+        .replace("__WAKE_LOCK__", bridge.wake_lock())
         .replace("__GRAMMAR_CSS__", bridge.FAMILY_GRAMMAR_CSS.strip("\n"))
         .replace("__SHELL_CSS__", bridge.shell_css())
         .replace("__NOTEPAD_CSS__", bridge.card_styles("notepad-card").strip("\n"))

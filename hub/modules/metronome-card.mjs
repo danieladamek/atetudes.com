@@ -21,6 +21,7 @@ import { BEAT, CLOCK, CLOCK_STATE, announce, listen } from "../bus.mjs";
 import { DEFAULT_BPM } from "../tempo.mjs";
 import { bpmField } from "../bpm-field.mjs";
 import { STAGE } from "../stage.mjs";
+import { keepAwake } from "../wake-lock.mjs";
 
 export const metronomeCard = {
   id: "metronome-card",
@@ -204,7 +205,10 @@ ${STAGE} .card.metro .transport button.primary{color:#0B0B0E}`,
      * read straight off this card's controls at every beat and said NOWHERE, so nothing could record them). They ride
      * the state-shaped message the click already rides, as THREE keys: the mute is the level at zero (260820.3), so
      * `clickLevel` carries it and there is no fourth. The controls stay this card's own state; this is what it says. */
-    const publish = () => { syncSound(); announce(d, CLOCK_STATE,
+    /* THE SCREEN STAYS ON WHILE THE CLOCK RUNS (2026-12-18, Daniel): every door plays on this card's grid, so the one
+     * owner of `running` is the one place that holds the screen — the transport, the player and the metronome alike. */
+    const awake = keepAwake(d);
+    const publish = () => { syncSound(); awake("clock", core.running); announce(d, CLOCK_STATE,
       { running: core.running, bpm: core.bpm, meter: core.meter, sub: core.sub, owner, click: sound,
         accents: byId("accChk").checked, clickLevel: clickVol(), clickVoice: byId("voiceSel").value }); };
     const offers = (id, v) => [...byId(id).options].some((o) => o.value === String(v));

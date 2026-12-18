@@ -6781,6 +6781,30 @@ function renderLamp(){
 }
 function resetLamp(){ document.querySelectorAll("#beatLamp span").forEach(d=>{
   d.style.background=LAMP.idle; d.style.transform="scale(1)";}); }
+/* WAKE LOCK — hub/wake-lock.mjs's keepAwake, verbatim: tools/wake_lock.py writes it, never by hand */
+function keepAwake(doc) {
+  const nav = doc.defaultView && doc.defaultView.navigator, held = new Set();
+  let lock = null, asking = false;
+  const sync = () => {
+    if (!nav || !nav.wakeLock) return;
+    if (held.size && !lock && !asking && doc.visibilityState === "visible") {
+      asking = true;
+      nav.wakeLock.request("screen").then((l) => {
+        asking = false;
+        l.addEventListener("release", () => { if (lock === l) lock = null; });
+        lock = l;
+        sync();   // it may have stopped while the browser was answering
+      }, () => { asking = false; });
+    } else if (!held.size && lock) {
+      const l = lock; lock = null;
+      l.release().catch(() => {});
+    }
+  };
+  doc.addEventListener("visibilitychange", sync);
+  return (why, on) => { if (on) held.add(why); else held.delete(why); sync(); };
+}
+/* /WAKE LOCK */
+const awake = keepAwake(document);   // the screen stays on while this page sounds (2026-12-18, Daniel)
 function metroToggle(){
   const ac=ctx(); if(!ac)return;
   if(METRO.running){ stopAll(); return; }   // the metronome owns the clock: its Stop stops everything
@@ -6808,6 +6832,7 @@ function stopAll(){ etude.on=false; clearPulses(); METRO.stop(); metroOwner=null
 function syncPlayUI(){
   const p=document.getElementById("playBtn"); if(p)p.textContent=etude.on?"Stop":"Play";
   const m=document.getElementById("metroBtn"); if(m)m.textContent=METRO.running?"Stop":"Start";
+  awake("play",etude.on||METRO.running);
   document.querySelectorAll(".mini button[data-role=play]").forEach(b=>{
     b.style.color=etude.on?"var(--gray)":""; });
 }
