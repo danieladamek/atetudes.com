@@ -109,6 +109,7 @@
     st.pos = q.has("pos") ? Math.max(0, parseInt(q.get("pos"), 10) || 0) : Math.floor(Math.random() * d.keys[st.key][st.lens].length);
     if (!d.keys[st.key]) st.key = pick(ks); if (!LENS[st.lens]) st.lens = pick(ls);
     if (q.has("dim")) st.dim = Math.max(0, Math.min(.6, +q.get("dim") || 0)); if (q.has("step")) st.step = Math.max(0, Math.min(7, +q.get("step") || 0));
+    if (!q.has("step") && !matchMedia("(prefers-reduced-motion: reduce)").matches) go();
     set({});
   });
   new MutationObserver(function () { if (data) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

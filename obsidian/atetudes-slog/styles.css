@@ -1,0 +1,11 @@
+.atetudes-slog .ae-sub { color: var(--text-muted); margin-top: 0; }
+.atetudes-slog .ae-report { margin: 14px 0 12px; padding-top: 10px; border-top: 1px solid var(--background-modifier-border); }
+.atetudes-slog .ae-line { margin: 4px 0; font-size: var(--font-ui-small); }
+.atetudes-slog .ae-ok { color: var(--color-green); }
+.atetudes-slog .ae-warn { color: var(--color-orange); }
+.atetudes-slog .ae-bad { color: var(--color-red); }
+.atetudes-slog .ae-info, .atetudes-slog .ae-wait, .atetudes-slog .ae-foot { color: var(--text-muted); }
+.atetudes-slog .ae-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+.atetudes-slog .ae-foot { font-size: var(--font-ui-smaller); border-top: 1px solid var(--background-modifier-border); padding-top: 8px; margin-bottom: 0; }
+.atetudes-slog .setting-item { padding: 6px 0; }
+.atetudes-slog textarea { width: 100%; min-height: 3.2em; }

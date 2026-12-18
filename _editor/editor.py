@@ -24,7 +24,8 @@ Uses only the Python standard library. Nothing in this folder is ever uploaded (
 """
 import base64, html, json, mimetypes, os, re, signal, subprocess, sys, threading, time, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import unquote, urlparse
+from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -296,10 +297,15 @@ def save_log(log):
         pass
 
 
+def repo_path(key):
+    """a file the editor may change: a path in site/, or, written ":path", one in the repository (the Slog desk's records)"""
+    return os.path.join(REPO, key[1:]) if key.startswith(":") else os.path.join(ROOT, key)
+
+
 def snapshot(rels):
     files = {}
     for rel in rels:
-        p = os.path.join(ROOT, rel)
+        p = repo_path(rel)
         files[rel] = open(p, "rb").read() if os.path.exists(p) else None
     return files
 
@@ -325,7 +331,7 @@ def git(*args):
 
 def git_status():
     code, branch = git("rev-parse", "--abbrev-ref", "HEAD")
-    _, por = git("status", "--porcelain", "--", "site")   # the site only: engine work in progress is not this editor's
+    _, por = git("status", "--porcelain", "-uall", "--", *desk_paths())   # the site and the Slog's records only: engine work is not this editor's
     changed = [l[3:] for l in por.splitlines() if l.strip()]
     code2, ahead = git("rev-list", "--count", "origin/%s..HEAD" % WORK_BRANCH)
     if code2 != 0:   # staging is not on GitHub yet: everything that is not live is waiting
@@ -448,8 +454,9 @@ def render_for_edit(rel):
         return src  # generated files and redirect stubs: serve untouched
     sc = scan(src)
     edits = []
+    sourced = 'name="atetudes:source"' in src   # a Slog desk post: its words are edited in the post writer, from its Markdown
     for t in sc["texts"]:
-        if t["lock"]:
+        if t["lock"] or (sourced and t["region"] == "main"):
             continue
         extra = ""
         if t["link"]:
@@ -460,11 +467,11 @@ def render_for_edit(rel):
             extra += ' data-lof-shared="1"'
         edits.append((t["s"], t["e"], '<span data-lof-t="%s"%s>%s</span>' % (t["key"], extra, src[t["s"]:t["e"]])))
     for im in sc["imgs"]:
-        if im["region"] == "main" and not im["lock"]:
+        if im["region"] == "main" and not im["lock"] and not sourced:
             tag = src[im["s"]:im["e"]]
             edits.append((im["s"], im["e"], set_attr(tag, "data-lof-i", im["key"])))
     for ln in sc["links"]:
-        if ln["lock"]:
+        if ln["lock"] or (sourced and ln["region"] == "main"):
             continue
         tag = set_attr(src[ln["s"]:ln["e"]], "data-lof-a", ln["key"])
         if ln["region"] in SHARED:
@@ -859,11 +866,12 @@ def api_undo(d):
         raise Problem("Nothing to undo. Undo only covers changes made since the editor was started.")
     op = UNDO.pop()
     for rel, content in op["files"].items():
-        p = os.path.join(ROOT, rel)
+        p = repo_path(rel)
         if content is None:
             if os.path.exists(p):
                 os.remove(p)
         else:
+            os.makedirs(os.path.dirname(p), exist_ok=True)
             with open(p, "wb") as f:
                 f.write(content)
     save_log(load_log()[: op["log_len"]])
@@ -872,11 +880,12 @@ def api_undo(d):
 
 def api_discard(d):
     # site/ alone: this repository also holds the engine and the apps, whose unfinished work is not this editor's to undo
-    git("reset", "-q", "--", "site")
-    code, out = git("checkout", "--", "site")
+    tracked = [p for p in desk_paths() if git("ls-files", "--error-unmatch", "--", p)[0] == 0]
+    git("reset", "-q", "--", *tracked)
+    code, out = git("checkout", "--", *tracked)
     if code != 0:
         raise Problem("Could not discard: " + out)
-    git("clean", "-fd", "--", "site/assets")
+    git("clean", "-fd", "--", *[p for p in ("site/assets", "site/blog", "slog") if os.path.exists(os.path.join(REPO, p))])
     del UNDO[:]
     save_log([])
     return {"ok": True, "message": "All unpublished changes to the site were discarded. Reloading."}
@@ -913,8 +922,8 @@ def api_publish(d):
         steps.append("Feeds rewritten: %s." % ", ".join(rewritten))
         st = git_status()
     if st["changed"]:
-        git("add", "-A", "--", "site")
-        code, out = git("commit", "-m", note, "--", "site")   # only site/, whatever else is staged
+        git("add", "-A", "--", *desk_paths())
+        code, out = git("commit", "-m", note, "--", *desk_paths())   # only the site and the Slog's records, whatever else is staged
         steps.append(out)
         if code != 0:
             raise Problem("Could not save a version (git commit failed):\n" + out)
@@ -981,8 +990,369 @@ def api_golive(d):
     return {"ok": True, "message": "Going live: GitHub is checking and publishing it now.", "detail": out}
 
 
+# ----------------------------------------------------------------- the Slog desk (Daniel, 2026-12-18)
+# A post's source is Markdown in slog/<slug>.md (never uploaded); its page is written from it by tools/slog_post.py, the one
+# writer, whether the Markdown came from Obsidian (the At-Etudes Slog plugin) or from the post writer here. The desk also
+# hides and shows posts, deletes a post that never went live, and takes a live post down: a published address is permanent,
+# so a taken-down post's address redirects to the Slog (Daniel, 2026-12-18) and its ledger line becomes a redirect.
+import slog_post, etude_embed  # noqa: E402
+
+DESK_PATHS = ("site", "slog", "tools/url_ledger.txt", "tools/site_locks.txt", "CHANGELOG.md")   # what Publish commits
+
+
+def desk_paths():
+    """DESK_PATHS that exist (git refuses a pathspec that matches nothing, and slog/ starts empty)"""
+    return [p for p in DESK_PATHS if os.path.exists(os.path.join(REPO, p))]
+SOURCES = os.path.join(REPO, "slog")
+LEDGER = os.path.join(REPO, "tools", "url_ledger.txt")
+LOCKS_KEY, LEDGER_KEY, CHANGELOG_KEY = ":tools/site_locks.txt", ":tools/url_ledger.txt", ":CHANGELOG.md"
+SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+def source_key(slug):
+    return ":slog/%s.md" % slug
+
+
+def read_any(key):
+    with open(repo_path(key), encoding="utf-8") as f:
+        return f.read()
+
+
+def write_any(key, text):
+    p = repo_path(key)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+
+
+def on_branch(branch, rel):
+    """is site/<rel> in what GitHub has on this branch?"""
+    code, _ = git("cat-file", "-e", "origin/%s:site/%s" % (branch, rel))
+    return code == 0
+
+
+def post_page(slug):
+    return "blog/%s/index.html" % slug
+
+
+def check_slug(slug):
+    if not slug or not SLUG.match(slug) or len(slug) > 80:
+        raise Problem('"%s" can\'t be an address. Use lowercase letters, digits and dashes, like my-new-post.' % slug)
+    return slug
+
+
+def ledger_set(url, kind):
+    """add `kind url` to the URL ledger, or change the kind of its line; a line is never removed here"""
+    lines = read_any(LEDGER_KEY).splitlines(True)
+    for n, ln in enumerate(lines):
+        k, _, u = ln.strip().partition(" ")
+        if u == url and not ln.startswith("#"):
+            if k != kind:
+                lines[n] = "%s %s\n" % (kind, url)
+            break
+    else:
+        at = max((n for n, ln in enumerate(lines) if ln.startswith(kind + " ")), default=len(lines) - 1) + 1
+        lines.insert(at, "%s %s\n" % (kind, url))
+    write_any(LEDGER_KEY, "".join(lines))
+
+
+def ledger_drop_unpublished(url):
+    """a never-published address may leave the ledger; one the live site's ledger lists never does"""
+    code, live = git("show", "origin/%s:tools/url_ledger.txt" % LIVE_BRANCH)
+    if code == 0 and any(ln.split(" ", 1)[-1].strip() == url for ln in live.splitlines() if not ln.startswith("#")):
+        return False
+    lines = read_any(LEDGER_KEY).splitlines(True)
+    keep = [ln for ln in lines if ln.startswith("#") or ln.strip().partition(" ")[2] != url]
+    write_any(LEDGER_KEY, "".join(keep))
+    return len(keep) != len(lines)
+
+
+def relock(page):
+    """re-record the étude locks of one page: the desk writes the page from the app's own links, a deliberate publish"""
+    keys = set(k for k in site_locks.current() if k.startswith(page + "#")) | \
+        set(k for k in site_locks.read_locks() if k.startswith(page + "#"))
+    if keys:
+        import io, contextlib
+        with contextlib.redirect_stdout(io.StringIO()):
+            site_locks.update(sorted(keys))
+
+
+def rewrite_slog_list():
+    text, changed = slog_post.slog_list()
+    if changed:
+        write("blog/index.html", text)
+
+
+def site_link_ok(href):
+    path = unquote(href.split("#")[0].split("?")[0])
+    target = os.path.normpath(os.path.join(ROOT, path.lstrip("/")))
+    if os.path.isdir(target):
+        target = os.path.join(target, "index.html")
+    return os.path.exists(target)
+
+
+def etude_problems(page_text):
+    """the player's own playable() on this page's études, before anything is written (tools/check_site.py's check)"""
+    import tempfile, check_site
+    with tempfile.TemporaryDirectory() as tmp:
+        p = os.path.join(tmp, "blog", "x", "index.html")
+        os.makedirs(os.path.dirname(p))
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(page_text)
+        probs, _, _ = check_site.check_etude_embeds(Path(tmp))
+    return [re.sub(r"^etude: blog/x/index\.html, ", "", x) for x in probs]
+
+
+def body_hash(md):
+    import hashlib
+    return hashlib.sha256(md.strip().encode("utf-8")).hexdigest()[:16]
+
+
+def build_post(d, write_it):
+    """the one path from Markdown to a post: plan it (write_it False) or write it. → result dict"""
+    title = norm(d.get("title"))
+    if not title:
+        raise Problem("A post needs a title.")
+    origin = d.get("from") or "sitebuilder"
+    note_id = d.get("note_id") or ""
+    slug = check_slug(d.get("slug") or slog_post.slugify(title))
+    page, skey = post_page(slug), source_key(slug)
+    page_there, src_there = os.path.exists(os.path.join(ROOT, page)), os.path.exists(repo_path(skey))
+    old = {}
+    if page_there or src_there:
+        if not src_there:
+            raise Problem("/blog/%s/ is already a post that was made before the Slog desk. Give this post its own address "
+                          "(a slug: property in the note)." % slug)
+        old, old_md = slog_post.read_source(read_any(skey))
+        if note_id and old.get("note_id") and old["note_id"] != note_id:
+            raise Problem("/blog/%s/ already belongs to another post (%s). Give this one its own address." % (slug, old.get("title")))
+        if 'http-equiv="refresh"' in read(page) if page_there else False:
+            raise Problem("/blog/%s/ was taken down. A new post needs a new address." % slug)
+    try:
+        when = (d.get("date") or old.get("date") or time.strftime("%Y-%m-%d"))[:10]
+        slog_post.Date.fromisoformat(when)
+    except ValueError:
+        raise Problem('The date "%s" isn\'t a date. Write it as 2026-12-18.' % d.get("date"))
+    files = {}
+    for name, data in (d.get("files") or {}).items():
+        files[os.path.basename(name)] = base64.b64decode(data.split(",")[-1])
+    planned, at_line = {}, {}
+
+    def picture(name, alt, line):
+        if name.startswith("/assets/blog/"):
+            rel = name.lstrip("/")
+            if not os.path.exists(os.path.join(ROOT, rel)):
+                raise Problem("Line %d: the picture %s is not on the site." % (line, name))
+            raw = open(os.path.join(ROOT, rel), "rb").read()
+        else:
+            raw = files.get(os.path.basename(name))
+            if raw is None:
+                raise Problem("Line %d: the picture %s was not sent with the note. Is it in the vault?" % (line, name))
+            ext = picture_type(raw)
+            if not ext or len(raw) > 6 * 1024 * 1024:
+                raise Problem("Line %d: %s can't be used. Use a PNG, JPG or WebP under 6 MB." % (line, name))
+            stem = slog_post.slugify(alt)[:60].rstrip("-") or slog_post.slugify(os.path.splitext(os.path.basename(name))[0]) or "picture"
+            n, rel = 1, "assets/blog/%s/%s.%s" % (slug, stem, ext)
+            while (rel in planned and planned[rel] != raw) or (
+                    rel not in planned and os.path.exists(os.path.join(ROOT, rel)) and open(os.path.join(ROOT, rel), "rb").read() != raw):
+                n += 1
+                rel = "assets/blog/%s/%s-%d.%s" % (slug, stem, n, ext)
+            planned[rel] = raw
+        size = slog_post.picture_size(raw)
+        if not size:
+            raise Problem("Line %d: the size of %s could not be read." % (line, name))
+        at_line[line] = ("/" + rel, alt)
+        return "/" + rel, size[0], size[1]
+
+    md = (d.get("markdown") or "").replace("\r\n", "\n")
+    try:
+        body, rep = slog_post.convert(md, title=title, picture=picture)
+    except slog_post.Refused as ex:
+        raise Problem(str(ex)[0].upper() + str(ex)[1:])
+    except ValueError as ex:
+        raise Problem(str(ex))
+    if not body.strip():
+        raise Problem("The post has nothing in it yet.")
+    lines = md.split("\n")
+    for line, (src, alt) in at_line.items():
+        lines[line - 1] = "![%s](%s)" % (alt, src)
+    for a, b, block in sorted(rep["etude_lines"], reverse=True):   # a pasted player or link is kept as the block it carries
+        lines[a:b] = ["```etude"] + block.split("\n") + ["```"]
+    stored_md = "\n".join(lines)
+    desc = norm(d.get("description")) or slog_post.summary_of(body)
+    tags = [t.strip().lstrip("#") for t in (d.get("tags") or []) if t and t.strip()]
+    listed = d.get("listed") if isinstance(d.get("listed"), bool) else old.get("listed", True)
+    meta = {"title": title, "slug": slug, "date": when, "description": desc, "tags": tags, "listed": listed,
+            "from": old.get("from", origin) if origin == "sitebuilder" else origin, "note_id": note_id or old.get("note_id", "")}
+    if old.get("hash"):
+        meta["hash"] = old["hash"]   # what Obsidian last sent: a writer edit since then shows as a difference
+    text = slog_post.page(meta, body, etude_embed.FIT_SCRIPT)
+    problems = ["The link to %s leads nowhere on the site." % h for h in rep["links"] if not site_link_ok(h)]
+    problems += ["Étude %s" % x for x in (etude_problems(text) if rep["etudes"] else [])]
+    edited_here = bool(old) and old.get("from") == "obsidian" and old.get("hash") and old.get("hash") != body_hash(old_md)
+    live = on_branch(LIVE_BRANCH, page)
+    result = {"ok": True, "slug": slug, "url": "/blog/%s/" % slug, "exists": bool(old), "live": live,
+              "edited_here": bool(edited_here), "description_made": not norm(d.get("description")),
+              "description": desc, "date": when, "listed": listed,
+              "report": {"pictures": [{"name": p["name"], "alt": p["alt"]} for p in rep["pictures"]], "etudes": rep["etudes"],
+                         "links": len(rep["links"]), "outside": rep["outside"], "notes": rep["notes"], "problems": problems}}
+    if not write_it:
+        return result
+    if problems:
+        raise Problem("Not saved:\n" + "\n".join(problems))
+    if edited_here and not d.get("replace_edits"):
+        raise Problem("This post was changed in the Sitebuilder since it came from Obsidian. Publishing the note again "
+                      "replaces those changes; confirm to go ahead.")
+    if origin == "obsidian":
+        meta["hash"] = body_hash(stored_md)
+    keys = [page, skey, "blog/index.html", LEDGER_KEY, LOCKS_KEY] + list(planned)
+    before = snapshot(keys)
+    for rel, raw in planned.items():
+        os.makedirs(os.path.dirname(os.path.join(ROOT, rel)), exist_ok=True)
+        with open(os.path.join(ROOT, rel), "wb") as f:
+            f.write(raw)
+    os.makedirs(os.path.dirname(os.path.join(ROOT, page)), exist_ok=True)
+    write(page, text)
+    write_any(skey, slog_post.write_source(meta, stored_md))
+    rewrite_slog_list()
+    ledger_set("/blog/%s/" % slug, "page")
+    relock(page)
+    record("Slog post", before, {"kind": "slog", "page": title, "old": "" if old else "(new post)", "new": "/blog/%s/" % slug,
+                                 "note": "from Obsidian" if origin == "obsidian" else "written here"})
+    result["message"] = ("Updated" if old else "Saved") + " /blog/%s/. Publish to staging when it looks right." % slug
+    return result
+
+
+def api_slog_preview(d):
+    return build_post(d, False)
+
+
+def api_slog_save(d):
+    return build_post(d, True)
+
+
+def slog_rows():
+    rows = slog_post.posts()
+    for r in rows:
+        page = post_page(r["slug"])
+        r["live"] = on_branch(LIVE_BRANCH, page)
+        r["staged"] = on_branch(WORK_BRANCH, page)
+        r["state"] = ("Taken down" if r["redirect"] else "Hidden" if not r["listed"] else "Live" if r["live"]
+                      else "On staging" if r["staged"] else "Not published")
+    return rows
+
+
+def api_slog_visibility(d):
+    slug = check_slug(d.get("slug"))
+    page, skey, listed = post_page(slug), source_key(slug), bool(d.get("listed"))
+    if not os.path.exists(os.path.join(ROOT, page)) or 'http-equiv="refresh"' in read(page):
+        raise Problem("That post was not found.")
+    before = snapshot([page, skey, "blog/index.html"])
+    if os.path.exists(repo_path(skey)):
+        meta, md = slog_post.read_source(read_any(skey))
+        meta["listed"] = listed
+        write_any(skey, slog_post.write_source(meta, md))
+        src = read(page)
+        src = src.replace('  <meta name="atetudes:listed" content="no">\n  <meta name="robots" content="noindex">\n', "")
+        if not listed:
+            src = src.replace('  <link rel="icon"', '  <meta name="atetudes:listed" content="no">\n  <meta name="robots" content="noindex">\n  <link rel="icon"', 1)
+        write(page, src)
+    else:
+        src = read(page)
+        src = re.sub(r'\n  <meta name="atetudes:listed" content="no">', "", src)
+        if not listed:
+            src = re.sub(r'(<meta property="article:published_time" content="[^"]*">)', r'\1\n  <meta name="atetudes:listed" content="no">', src, 1)
+        write(page, src)
+    rewrite_slog_list()
+    title = slog_post.text_of(re.search(r"<h1[^>]*>(.*?)</h1>", read(page), re.S).group(1))
+    record("Slog: " + ("show" if listed else "hide"), before, {"kind": "slog", "page": title, "old": "", "new": "shown" if listed else "hidden",
+                                                              "note": "on the Slog page, the feeds and search" if listed else "address still works"})
+    return {"ok": True, "message": ("“%s” is back on the Slog." if listed else "“%s” is hidden. Its address still works.") % title}
+
+
+def archive(slug, keys):
+    """copy a post's files to notes/archive/slog/<slug>-<time>/ before they leave the site (moved, never just deleted)"""
+    dest = os.path.join(REPO, "notes", "archive", "slog", "%s-%s" % (slug, time.strftime("%Y%m%d-%H%M%S")))
+    for k in keys:
+        p = repo_path(k)
+        if os.path.isfile(p):
+            out = os.path.join(dest, k.lstrip(":"))
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            with open(p, "rb") as a, open(out, "wb") as b:
+                b.write(a.read())
+    return os.path.relpath(dest, REPO)
+
+
+def post_files(slug):
+    keys = [post_page(slug)]
+    folder = os.path.join(ROOT, "assets", "blog", slug)
+    if os.path.isdir(folder):
+        keys += ["assets/blog/%s/%s" % (slug, f) for f in sorted(os.listdir(folder)) if os.path.isfile(os.path.join(folder, f))]
+    if os.path.exists(repo_path(source_key(slug))):
+        keys.append(source_key(slug))
+    return keys
+
+
+def api_slog_delete(d):
+    slug = check_slug(d.get("slug"))
+    page = post_page(slug)
+    if not os.path.exists(os.path.join(ROOT, page)):
+        raise Problem("That post was not found.")
+    if on_branch(LIVE_BRANCH, page):
+        raise Problem("That post is live, so its address is permanent. Take it down instead: its address will lead to the Slog.")
+    if d.get("confirm") != "DELETE":
+        raise Problem("Type DELETE to confirm.")
+    title = slog_post.text_of(re.search(r"<h1[^>]*>(.*?)</h1>", read(page), re.S).group(1))
+    keys = post_files(slug)
+    before = snapshot(keys + ["blog/index.html", LEDGER_KEY, LOCKS_KEY])
+    kept = archive(slug, keys)
+    for k in keys:
+        os.remove(repo_path(k))
+    for folder in (os.path.join(ROOT, "blog", slug), os.path.join(ROOT, "assets", "blog", slug)):
+        if os.path.isdir(folder) and not os.listdir(folder):
+            os.rmdir(folder)
+    ledger_drop_unpublished("/blog/%s/" % slug)
+    relock(page)
+    rewrite_slog_list()
+    record("Slog: delete", before, {"kind": "slog", "page": title, "old": "/blog/%s/" % slug, "new": "(deleted)", "note": "copy kept in " + kept})
+    return {"ok": True, "message": "“%s” was deleted. A copy is kept in %s." % (title, kept)}
+
+
+def api_slog_takedown(d):
+    slug = check_slug(d.get("slug"))
+    page = post_page(slug)
+    if not os.path.exists(os.path.join(ROOT, page)) or 'http-equiv="refresh"' in read(page):
+        raise Problem("That post was not found.")
+    if not on_branch(LIVE_BRANCH, page):
+        raise Problem("That post never went live, so it can simply be deleted.")
+    if d.get("confirm") != "TAKE DOWN":
+        raise Problem("Type TAKE DOWN to confirm.")
+    title = slog_post.text_of(re.search(r"<h1[^>]*>(.*?)</h1>", read(page), re.S).group(1))
+    skey = source_key(slug)
+    keys = [page] + ([skey] if os.path.exists(repo_path(skey)) else [])
+    before = snapshot(keys + ["blog/index.html", LEDGER_KEY, LOCKS_KEY, CHANGELOG_KEY])
+    kept = archive(slug, post_files(slug))
+    write(page, '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>Taken down – At-Etudes</title>\n'
+                '  <meta name="robots" content="noindex">\n  <link rel="canonical" href="https://atetudes.com/blog/">\n'
+                '  <meta http-equiv="refresh" content="0; url=/blog/">\n</head>\n'
+                '<body><p>This post was taken down. The Slog is at <a href="/blog/">/blog/</a>.</p></body>\n</html>\n')
+    if os.path.exists(repo_path(skey)):
+        os.remove(repo_path(skey))
+    ledger_set("/blog/%s/" % slug, "redirect")
+    relock(page)
+    rewrite_slog_list()
+    log = read_any(CHANGELOG_KEY)
+    line = "- %s — Slog: “%s” taken down; /blog/%s/ now leads to the Slog (Daniel, in the Sitebuilder).\n" % (time.strftime("%Y-%m-%d"), title, slug)
+    at = log.find("\n- ")
+    write_any(CHANGELOG_KEY, log[:at + 1] + line + log[at + 1:] if at >= 0 else log + "\n" + line)
+    record("Slog: take down", before, {"kind": "slog", "page": title, "old": "/blog/%s/" % slug, "new": "redirects to the Slog",
+                                       "note": "copy kept in " + kept})
+    return {"ok": True, "message": "“%s” was taken down. Its address now leads to the Slog; a copy is kept in %s." % (title, kept)}
+
+
 ACTIONS = {"text": api_text, "image": api_image, "link": api_link, "addlink": api_addlink, "unlink": api_unlink, "undo": api_undo, "discard": api_discard,
-           "publish": api_publish, "golive": api_golive}
+           "publish": api_publish, "golive": api_golive, "slog_preview": api_slog_preview, "slog_save": api_slog_save,
+           "slog_visibility": api_slog_visibility, "slog_delete": api_slog_delete, "slog_takedown": api_slog_takedown}
 
 # ----------------------------------------------------------------- HTTP server
 class Handler(BaseHTTPRequestHandler):
@@ -1026,6 +1396,16 @@ class Handler(BaseHTTPRequestHandler):
             if name == "api/pages":
                 with LOCK:
                     return self.send_json({"pages": site_pages()})
+            if name == "api/slog":
+                with LOCK:
+                    return self.send_json({"posts": slog_rows()})
+            if name == "api/slog/source":
+                slug = (parse_qs(urlparse(self.path).query).get("slug") or [""])[0]
+                with LOCK:
+                    if not SLUG.match(slug) or not os.path.exists(repo_path(source_key(slug))):
+                        return self.send_json({"ok": False, "message": "That post has no Markdown source here."})
+                    meta, md = slog_post.read_source(read_any(source_key(slug)))
+                    return self.send_json({"ok": True, "meta": meta, "markdown": md})
             if name == "api/check":
                 with LOCK:
                     return self.send_json({"results": run_checks()})

@@ -159,7 +159,7 @@ main.wrap { padding-bottom: 72px; }
 .post .etude-embed { margin: 34px 0; }
 .post .etude-embed p { font-size: 14px; margin: 10px 0 0; }
 
-/* ---- /studies/: one study to a row, with the app itself in the picture */
+/* ---- /studies/: one study to a row, with the app itself in the picture (captured by tools/study_cards.py, in both themes) */
 .row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; padding: 34px; margin-top: 16px;
   background: var(--panel); border-radius: 6px; align-items: start; }
 .shelf > p + .row { margin-top: 30px; }
