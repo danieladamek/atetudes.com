@@ -5740,9 +5740,13 @@ console.log(JSON.stringify(out));
         click("#tchKeys > div:nth-child(2) > button")
         mode, flag = page.text_content("#tchMode"), page.text_content("#tchFlag")
         check(STE and mode == f"{gl(STE['inF']['mode'])} \u00b7 in F major", f"{tag} step 3: F major reads B\u266d as {STE.get('inF', {}).get('mode')}: {mode!r}")
-        check("still read against B\u266d" in flag, f"{tag} ruling (round 2): the colour WAITS for a tap and says so: {flag!r}")
-        r_fam = page.get_attribute('#tchNeck [data-str="4"][data-fret="8"]', "data-fam")
-        check(r_fam == "R", f"{tag} before the tap, B\u266d is coloured as the chord's R: {r_fam}")
+        # Spec v1.8 §2.1; Daniel 2026-12-19 ("Key colors once a key is known", replacing round 2's wait-for-a-tap):
+        # the key is chosen, so the colour is the degree in F major at once, and no flag
+        k_fam = page.get_attribute('#tchNeck [data-str="4"][data-fret="8"]', "data-fam")
+        check(k_fam == "4" and flag == "", f"{tag} a chosen key colours at once: B\u266d is F major's 4, no flag: {k_fam} {flag!r}")
+        click("#tchByChord")
+        r_fam, flag = page.get_attribute('#tchNeck [data-str="4"][data-fret="8"]', "data-fam"), page.text_content("#tchFlag")
+        check(r_fam == "R" and "read against B\u266d (the chord)" in flag, f"{tag} \u201cthe chord\u201d reads B\u266d as the chord's R, and the flag says so: {r_fam} {flag!r}")
         faint = page.eval_on_selector_all('#tchNeck [data-tap="add"]', "gs => gs.length")
         check(faint > 10, f"{tag} step 4: the key's notes are drawn faint in the box around the grip: {faint}")
         tap(1, 5)
@@ -5781,7 +5785,7 @@ console.log(JSON.stringify(out));
         rung = page.eval_on_selector_all("#tchNeck [data-ring]", "rs => rs.length")
         check(rung == 2, f"{tag} hovering Gm7 rings the two voices that would move (the neutral ring): {rung}")
         click("#tchOpts button:nth-child(2)")
-        cards = page.eval_on_selector_all("#tchCards button", "bs => bs.map(b => b.innerText.replace(/\\s+/g, ' '))")
+        cards = page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs.map(b => b.innerText.replace(/\\s+/g, ' '))")
         check(len(cards) == 2 and STN and gl(STN["link"]) in cards[1], f"{tag} the second card reads its link off the two chords: {STN.get('link')!r} in {cards}")
         click('#tchTabs button[data-tab="borrowed"]')
         page.evaluate("() => document.querySelector('#tchCards button:nth-child(1)').click()")   # back to B\u266dmaj7: borrowing from it
@@ -5796,7 +5800,7 @@ console.log(JSON.stringify(out));
         check(len(changed) == 1 and "pivot:" in changed[0], f"{tag} Change key: the card is marked with its new key and reads as a pivot: {changed}")
         # ---- the Chart view (§4b): one diagram per chord, either way up; the library, and a tap that adds to the chart ----
         click('#tchView button[data-view="chart"]')
-        n_chart = len(page.eval_on_selector_all("#tchCards button", "bs => bs"))
+        n_chart = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
         diag = page.eval_on_selector_all("#tchSheet > button svg", "ss => ss.map(s => s.getAttribute('viewBox'))")
         check(len(diag) == n_chart == 3, f"{tag} the chart view draws every chord: {len(diag)} diagrams for {n_chart} chords")
         click('#tchOrient button[data-orient="h"]')
@@ -5815,7 +5819,7 @@ console.log(JSON.stringify(out));
         lib = page.eval_on_selector_all("#tchLib > button small", "ss => ss.map(s => s.textContent)")
         check(len(STL) == 60 and lib == STL, f"{tag} the library is the engine's shape for every root \u00d7 quality: {lib[:6]} \u2026 ({len(lib)})")
         page.evaluate("() => document.querySelector('#tchLib > button:nth-of-type(1)').click()")   # C, x32010
-        check(page.text_content("#tchName") == "C" and len(page.eval_on_selector_all("#tchCards button", "bs => bs")) == 4,
+        check(page.text_content("#tchName") == "C" and len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == 4,
               f"{tag} a library shape joins the chart after the chord you were on, and opens on the neck: {page.text_content('#tchName')!r}")
         click('#tchView button[data-view="chart"]'); click('#tchLook button[data-look="chart"]')   # both looks drawn for the sweep
         # ---- the file: the whole chart saved, opened back whole ----
@@ -5824,11 +5828,11 @@ console.log(JSON.stringify(out));
         saved = Path(_dl.value.path()).read_text()
         check("substitute-teacher: {v: 1" in saved and "| Bbmaj7 | Gm7 | " in saved and "key: [F, major]" in saved and "notes: [[" in saved,
               f"{tag} Save writes an .atchart.md with the chart line and every chord's choices: {saved!r}")
-        cards_before = page.eval_on_selector_all("#tchCards button", "bs => bs.map(b => b.innerText.replace(/\\s+/g, ' '))")
+        cards_before = page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs.map(b => b.innerText.replace(/\\s+/g, ' '))")
         tmp = BUILD / "_tch_roundtrip.atchart.md"
         tmp.write_text(saved)
         page.set_input_files("#tchFileIn", str(tmp)); page.wait_for_timeout(300)
-        cards_after = page.eval_on_selector_all("#tchCards button", "bs => bs.map(b => b.innerText.replace(/\\s+/g, ' '))")
+        cards_after = page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs.map(b => b.innerText.replace(/\\s+/g, ' '))")
         check(cards_after == cards_before, f"{tag} Open restores the chart whole, every card and link: {cards_after}")
         # a hand-edited file: the first chord's key no longer holds it — dropped, by name, never trusted
         tmp.write_text(saved.replace("key: [F, major]", "key: [E, major]", 1))
@@ -5854,7 +5858,7 @@ console.log(JSON.stringify(out));
         STP = json.loads(_stp.stdout) if _stp.returncode == 0 else {}
         check(bool(STP), f"{tag} the engine's preset expectations could not be read: {_stp.stderr[-300:]}")
         neck_notes = lambda: sorted(page.eval_on_selector_all('#tchNeck [data-tap="sound"]', "gs => gs.map(g => g.dataset.str + '/' + g.dataset.fret)"))
-        on_at = lambda: page.eval_on_selector_all("#tchCards button", "bs => bs.findIndex(b => b.dataset.on === 'true')")
+        on_at = lambda: page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs.findIndex(b => b.dataset.on === 'true')")
         prev_of = lambda xs: " \u00b7 ".join(f"{gl(s)} {r} in {gl(k)}" for s, r, k in xs)
         def placed(n_from, n):   # the notes of n chords from card n_from, each opened in turn
             got = []
@@ -5871,9 +5875,9 @@ console.log(JSON.stringify(out));
         set_lab = page.evaluate("() => { const s = document.querySelector('#tchPSet'); return s.options[s.selectedIndex].text; }")
         check(set_lab == "4-3-2-1", f"{tag} sevenths are placed on the top strings unless another set is chosen: {set_lab!r}")
         check(STP and page.text_content("#tchPPrev") == prev_of(STP["p1"]) + ".", f"{tag} the preview names each chord with its degree and key, from the engine: {page.text_content('#tchPPrev')!r}")
-        n0 = len(page.eval_on_selector_all("#tchCards button", "bs => bs")); at0 = on_at()
+        n0 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")); at0 = on_at()
         click("#tchPUse")
-        n1 = len(page.eval_on_selector_all("#tchCards button", "bs => bs"))
+        n1 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
         check(n1 == n0 + 4 and on_at() == at0 + 1 and page.evaluate("() => document.querySelector('#tchPreset').style.display") == "none", f"{tag} Add to the chart puts the four chords after the one you were on and closes the panel: {n0} \u2192 {n1}")
         got = placed(at0 + 1, 4)
         check(STP and got == STP["led"], f"{tag} voice-led on 4-3-2-1: the engine's least-travel chain, note for note: {got}")
@@ -5886,6 +5890,48 @@ console.log(JSON.stringify(out));
         at1 = on_at(); click("#tchPUse")
         got = placed(at1 + 1, 4)
         check(STP and all(o for o, _ in STP["fire"]) and got == [n for _, n in STP["fire"]], f"{tag} Campfire Chords: G, C, D, G open, as the engine's shape rule finds them: {got}")
+        # ---- the next chord after a FULL shape (Daniel, 2026-12-19: "not clear how to save a chord and then start the next").
+        # Voice leading moves three or four voices, one to a string; a five- or six-string chord is followed by the
+        # library's shape nearest it (chordShape, its window around this chord's lowest fretted note), from the engine.
+        _stn = subprocess.run(["node", "--input-type=module", "-e",
+            "const G = await import('./engine/grips.mjs'); const L = await import('./engine/chart-link.mjs'); const K = await import('./engine/key-finder.mjs');"
+            " const g = G.campfire('G').shape, here = Math.min(...g.notes.filter((n) => n.fret > 0).map((n) => n.fret)), at = here;"
+            " const e = K.keysHolding('G').find((k) => k.tonic === 'G' && k.scale === 'major');"
+            " const nt = (ns) => ns.map((n) => n.string + '/' + n.fret).sort();"
+            " console.log(JSON.stringify(L.chordsOfKey(e, 3).flatMap((x) => { const s = G.chordShape(x.symbol, { minLo: Math.max(0, at - 2), maxLo: at + 1 }) || G.chordShape(x.symbol);"
+            "   return s ? [[x.symbol, nt(s.notes)]] : []; })))"],
+            capture_output=True, text=True, cwd=REPO)
+        STN = json.loads(_stn.stdout) if _stn.returncode == 0 else []
+        check(len(STN) >= 5, f"{tag} the engine's full-shape expectations could not be read: {_stn.stderr[-300:]} {STN}")
+        page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({at1 + 2})').click()")
+        click('#tchTabs button[data-tab="key"]')
+        fo = page.eval_on_selector_all("#tchOpts button", "bs => bs.map(b => [b.querySelector('b').textContent, b.querySelector('small').textContent])")
+        check(len(fo) == len(STN) and [b_ for b_, _ in fo] == [gl(s) for s, _ in STN] and all("a full shape" in s for _, s in fo) and page.text_content("#tchWhy") == "",
+              f"{tag} after the open G (six strings), In the key offers each chord of G major as a full shape, not a refusal: {fo} why={page.text_content('#tchWhy')!r}")
+        n_c = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")); at_g = on_at()
+        click(f"#tchOpts button:nth-child({[b_ for b_, _ in fo].index('C') + 1 if 'C' in [b_ for b_, _ in fo] else 1})")
+        want_c = dict(STN).get("C")
+        check(want_c and neck_notes() == want_c and on_at() == at_g + 1 and page.text_content("#tchName") == "C",
+              f"{tag} choosing C puts the engine's shape after the G and opens it: {neck_notes()} vs {want_c}")
+        click("#tchRemove")
+        page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({at1 + 2})').click()")
+        # + Next chord: the chord stays on its card; a blank one follows it, to be placed by hand
+        check(page.text_content("#tchAdd") == "+ Next chord" and not page.is_disabled("#tchAdd"), f"{tag} + Next chord stands beside Play")
+        page.evaluate("() => document.querySelector('#tchAdd').click()")
+        n_a = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        blank = page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({at1 + 3})').innerText")
+        check(n_a == n_c + 1 and on_at() == at1 + 2 and "placing" in blank and page.text_content("#tchStep").startswith("1 \u00b7 Tap any lit note")
+              and page.is_disabled("#tchAdd") and page.text_content("#tchMore small") == "Add a chord",
+              f"{tag} + Next chord keeps the G and opens a blank chord after it, waiting for a tap: {n_c}\u2192{n_a} {blank!r} {page.text_content('#tchStep')!r}")
+        click("#tchRemove")
+        # the + card at the end of the chart: it adds after the last chord, and a blank last chord is gone to, not doubled
+        n_m = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        page.evaluate("() => document.querySelector('#tchMore').click()")
+        check(len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n_m + 1 and on_at() == n_m
+              and page.text_content("#tchMore small") == "Place the blank chord first", f"{tag} the + card adds a blank chord at the end")
+        page.evaluate("() => document.querySelector('#tchMore').click()")
+        check(len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n_m + 1, f"{tag} pressed again, the + card goes to the blank chord rather than adding another")
+        click("#tchRemove")
         # Build on: from the open G, one finger brings in the 6
         page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({at1 + 2})').click()")
         click('#tchTabs button[data-tab="build"]')
@@ -5935,10 +5981,10 @@ console.log(JSON.stringify(out));
         check(STS and d3 and d3[0] == " ".join(gl(c) for c in STS["deep3"]) + "  \u2192  Fmaj7", f"{tag} three deep: {d3[:1]}")
         click('#tchBehind button[data-behind="2"]')
         # the tritone substitution, taken: the card and the chart view play it, the chord stays underneath
-        n_before = len(page.eval_on_selector_all("#tchCards button", "bs => bs"))
+        n_before = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
         page.evaluate("() => [...document.querySelectorAll('#tchSubList > div > button:first-child')].find(b => b.querySelector('i').textContent === 'Tritone substitution').click()")
         card = page.eval_on_selector_all(f"#tchCards button:nth-child({at3 + 3})", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))")[0]
-        check(card.startswith("G\u266d7 Tritone substitution for C7") and len(page.eval_on_selector_all("#tchCards button", "bs => bs")) == n_before,
+        check(card.startswith("G\u266d7 Tritone substitution for C7") and len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n_before,
               f"{tag} the card plays G\u266d7 and names the chord it stands in for; no chord is added: {card!r}")
         check(page.text_content("#tchName") == "C7/E" and "The chart plays the stand-in, G\u266d7" in page.text_content("#tchSays"),
               f"{tag} the neck keeps the original: {page.text_content('#tchName')!r}")
@@ -5955,10 +6001,10 @@ console.log(JSON.stringify(out));
             click("#tchSave")
         saved5 = Path(_dl5.value.path()).read_text()
         check('sub: {family: "Tritone substitution", on: true}' in saved5, f"{tag} Save writes the layer as its family: {re.findall(r'sub: [^}]*}', saved5)}")
-        cards5 = page.eval_on_selector_all("#tchCards button", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))")
+        cards5 = page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))")
         tmp5 = BUILD / "_tch_sub.atchart.md"
         tmp5.write_text(saved5); page.set_input_files("#tchFileIn", str(tmp5)); page.wait_for_timeout(300)
-        check(page.eval_on_selector_all("#tchCards button", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))") == cards5, f"{tag} Open restores the layer")
+        check(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))") == cards5, f"{tag} Open restores the layer")
         tmp5.write_text(saved5.replace('sub: {family: "Tritone substitution"', 'sub: {family: "Its ii, in front"', 1)); page.set_input_files("#tchFileIn", str(tmp5)); page.wait_for_timeout(300); tmp5.unlink()
         check(f"chord {at3 + 3}'s stand-in (Its ii, in front does not follow from it)" in page.text_content("#tchSays"),
               f"{tag} a stand-in that no longer derives is dropped and named: {page.text_content('#tchSays')[-160:]!r}")
@@ -5978,7 +6024,7 @@ console.log(JSON.stringify(out));
             capture_output=True, text=True, cwd=REPO)
         ST6 = json.loads(_st6.stdout) if _st6.returncode == 0 else {}
         check(bool(ST6), f"{tag} the engine's import expectations could not be read: {_st6.stderr[-300:]}")
-        card_txt = lambda: page.eval_on_selector_all("#tchCards button", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))")
+        card_txt = lambda: page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))")
         fill = lambda sel, v: page.evaluate(f"() => {{ const e = document.querySelector('{sel}'); e.value = {json.dumps(v)}; e.dispatchEvent(new Event('input', {{ bubbles: true }})); }}")
         click("#tchImportBtn")
         check(page.get_attribute("#tchImportBtn", "aria-expanded") == "true", f"{tag} Import\u2026 opens its panel")
