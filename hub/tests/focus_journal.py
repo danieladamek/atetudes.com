@@ -144,7 +144,7 @@ def run():
         check(pg.get_attribute("#fjList [aria-current=true]", "data-sec") == "s3", "3. …until it has gone")
         pg.locator("#fj .fj-ed").nth(1).click(); pg.evaluate("() => { document.querySelector('#fjPage').scrollTop = 0; }"); pg.wait_for_timeout(150)
         pg.click("#fjAdd"); items = pg.locator("#fjAddPop button b").all_inner_texts()
-        check(items[:4] == ["Writing", "On the keys", "The chart line", "Metronome"] and len(items) == 10, f"3. Add offers what is not here: {items}")
+        check(items[:4] == ["Writing", "On the keys", "The chart line", "Metronome"] and len(items) == 11 and items[-1] == "Substitute Teacher", f"3. Add offers what is not here (every app's études; Substitute Teacher joined last, 2026-12-19): {items}")
         axe(pg, "#fj", "3. the page, written, with Add open"); shot(pg, "4-add"); pg.locator("#fjAddPop button", has_text="On the keys").click(); pg.wait_for_timeout(200)
         check(pg.locator("#fj #kySvg").is_visible() and [s["title"] for s in state(pg)] == [state(pg)[0]["title"], "On the neck", "On the keys", "End to end"], f"3. added after the section being written: {state(pg)}")
         pg.locator("#fj .fj-sec").nth(2).get_by_label("Move this section down").click()

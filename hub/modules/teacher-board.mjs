@@ -42,7 +42,10 @@ import { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePre
 import { etudeBlockBody, readEtudeBlock, checkEtude, ETUDE_V, ETUDE_FENCE } from "../../engine/etude-block.mjs";
 import { fromFragment } from "../../engine/etude-link.mjs";
 import { parseAtchart, serializeAtchart, writeApp, readApp } from "../../engine/atchart.mjs";
-import { NOTE, MIXER, CONFIG_CHANGED, announce, listen } from "../bus.mjs";
+import { NOTE, MIXER, CONFIG_CHANGED, CLOCK, announce, listen } from "../bus.mjs";
+import { focusSeam } from "../focus-seam.mjs";
+import { etudeRecord } from "../etude-record.mjs";
+import { notesOf as notesRecord } from "../notes-record.mjs";
 import { FAM_COLOR, FAM_TEXT } from "../palette.mjs";
 import { fieldDimmer } from "../field-dimmer.mjs";
 import { stageSvg, STAGE } from "../stage.mjs";
@@ -1169,6 +1172,32 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       note = dropped.length ? `Restored. Not applied: ${dropped.join("; ")}.` : "Restored from the practice log.";
       update();
     });
+    /* THE FOCUS JOURNAL (2026-12-19, Daniel: "Don't see a Focus journal in there yet"): the family's seam (hub/focus-seam.mjs),
+     * as Tetradetudes carries it — a Focus journal button at the end of the Notepad's row; the journal is Multetudes', and
+     * this board says what its chart is, in its own words, from a saved chart's choices (never the live one by accident). */
+    const chartSaid = (tb) => {
+      const keep = stretch, cs = fromApp(tb, []); stretch = keep;
+      return cs.filter(placed).map((c) => ({ sym: glyph(symbolOf(c)), key: entryOf(c) ? glyph(entryOf(c).keyName) : null }));
+    };
+    const listOf = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+    const record = etudeRecord(d);
+    if (typeof view.queueMicrotask === "function" && d.head) view.queueMicrotask(() => focusSeam({
+      doc: d, app: "substitute-teacher", v: 1, title: "Substitute Teacher",
+      snapshot: () => record.snapshot(), apply: (data) => record.restore(data), stop: () => announce(d, CLOCK, { run: false }),
+      name: (c) => { const cs = c && c.teacher ? chartSaid(c.teacher) : []; return cs.length ? cs.slice(0, 4).map((x) => x.sym).join(" – ") + (cs.length > 4 ? " …" : "") : "An empty chart"; },
+      say: (c) => {
+        const cs = c && c.teacher ? chartSaid(c.teacher) : [];
+        if (!cs.length) return "A chord chart with no chord placed yet: the first one is waiting on the neck.";
+        const keys = [...new Set(cs.map((x) => x.key).filter(Boolean))];
+        return `This chart runs ${listOf(cs.map((x) => x.sym))}, ${cs.length === 1 ? "one chord" : `${["", "", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][cs.length] || cs.length} chords`} on the neck, ` +
+          (keys.length === 0 ? "none of them in a key yet. " : keys.length === 1 ? `${cs.length === 1 ? "in" : "all in"} ${keys[0]}. ` : `moving through ${listOf(keys)}, each chord in its own key. `) +
+          (typeof c.bpm === "number" ? `It is set at ${c.bpm} beats a minute${typeof c.meter === "number" ? ` in ${c.meter}/4` : ""}.` : "");
+      },
+      cards: [{ id: "neck", title: "On the neck", hint: "the chord on the fretboard", chosen: true, find: () => byId("tchNeckWrap") },
+        { id: "chords", title: "The chords", hint: "the chart, card by card", chosen: true, find: () => byId("tchCards") },
+        { id: "metronome", title: "Metronome", hint: "the click", find: () => { const n = byId("metroBtn"); return n ? n.closest(".card") : null; } }],
+      link: () => false, bury: ["header", "footer"], notes: () => { const n = notesRecord(d); return n ? n.read() : { title: "", pad: "", entries: [] }; },
+    }));
     if (view.matchMedia) {
       const mq = view.matchMedia("(max-width: 600px)");
       if (mq.addEventListener) mq.addEventListener("change", () => update());

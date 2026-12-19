@@ -25,7 +25,7 @@ from playwright.sync_api import sync_playwright
 REPO = Path(__file__).resolve().parents[2]
 SHOTS = Path(sys.argv[sys.argv.index("--shots") + 1]) if "--shots" in sys.argv else None
 APPS = ["multetudes", "modes-from-pentatonic-boxes", "triadetudes", "tetradetudes", "tetrad-voice-leading", "metronome"]
-BUTTON = ["modes-from-pentatonic-boxes", "triadetudes", "tetradetudes", "metronome"]
+BUTTON = ["modes-from-pentatonic-boxes", "triadetudes", "tetradetudes", "metronome", "substitute-teacher"]
 done, failed = 0, []
 
 

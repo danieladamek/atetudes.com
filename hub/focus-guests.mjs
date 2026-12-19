@@ -13,6 +13,7 @@ export const GUESTS = [
   { app: "tetradetudes", title: "Tetradetudes", hint: "four-note chords" },
   { app: "tetrad-voice-leading", title: "Tetrad Voice Leading", hint: "seventh chords by the smallest moves" },
   { app: "metronome", title: "Metronome", hint: "a click with its own settings" },
+  { app: "substitute-teacher", title: "Substitute Teacher", hint: "a chord chart, one chord at a time" },
 ];
 /* A FROZEN STUDY IS NEVER EDITED (engine/tests/_family.mjs): tetrad-voice-leading keeps its published bytes and has no Focus
  * button. The journal brings the seam to it instead: this text joins the copy in the frame, after the page's own script. */
