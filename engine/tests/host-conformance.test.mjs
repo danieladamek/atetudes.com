@@ -113,6 +113,18 @@ const NOTEPAD_HOSTS = [
       importFile: "importFile", msg: "saveMsg", importMsg: "importMsg",
       list: "histList", count: "histCount", storeNote: "storeNote",
       controls: "journalControls", handoff: "handoffNote" } },
+  /* 2026-12-19 (Daniel: "in line with the rest"): the family's notepad-card, seated beside the metronome as Multetudes
+   * seats it; a saved note keeps the whole chart (CONFIG_CHANGED.teacher) */
+  { name: "substitute-teacher",
+    nouns: { item: "note", apply: "Restore étude" },
+    mounts: { pad: "journalIn", title: "npTitle", saveBtn: "saveEntry", clearBtn: "clearPad",
+      confirmRoot: "clearConfirm", confirmSave: "clearSave",
+      confirmDiscard: "clearDiscard", confirmCancel: "clearCancel",
+      exportBtn: "exportLog", copyBtn: "copyBtn", paletteBtn: "paletteBtn",
+      paletteRoot: "paletteRoot", importBtn: "importBtn", importFile: "importFile",
+      msg: "saveMsg", importMsg: "importMsg", exportMsg: "exportMsg", copyMsg: "copyMsg",
+      list: "histList", count: "histCount", storeNote: "storeNote",
+      controls: "journalControls", handoff: "handoffNote" } },
 ];
 
 /* The MEMBERSHIP of these host lists is the census's fact: every study the

@@ -42,7 +42,7 @@ import { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePre
 import { etudeBlockBody, readEtudeBlock, checkEtude, ETUDE_V, ETUDE_FENCE } from "../../engine/etude-block.mjs";
 import { fromFragment } from "../../engine/etude-link.mjs";
 import { parseAtchart, serializeAtchart, writeApp, readApp } from "../../engine/atchart.mjs";
-import { NOTE, MIXER, announce } from "../bus.mjs";
+import { NOTE, MIXER, CONFIG_CHANGED, announce, listen } from "../bus.mjs";
 import { FAM_COLOR, FAM_TEXT } from "../palette.mjs";
 import { fieldDimmer } from "../field-dimmer.mjs";
 import { stageSvg, STAGE } from "../stage.mjs";
@@ -947,7 +947,17 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       catch (err) { prev = err.message; }
       byId("tchPPrev").textContent = prev + (pre.place === "fire" ? ". Each in open position where the rule finds one, else up the neck." : pre.place === "each" ? ". Each one left for you to place." : ".");
     };
-    const update = () => { settle(); render(); };
+    /* THE NOTEPAD (2026-12-19, Daniel: "in line with the rest"): the chart is announced as this board's configuration, so a
+     * saved note keeps it (hub/etude-record.mjs absorbs CONFIG_CHANGED whole), and Restore étude announces it back. Said
+     * only when it changes; a message equal to the last said is this board's own echo. */
+    let said = "";
+    /* the preset panel's choices ride the note too (the whole bench comes back, hub/etude-record.mjs): not the file's */
+    const presetOf = () => ({ form: pre.form, tonic: pre.tonic, chords: pre.chords, place: pre.place, set: pre.set });
+    const sayChart = () => {
+      const s = JSON.stringify({ ...appBlock(), preset: presetOf() });
+      if (s !== said) { said = s; announce(d, CONFIG_CHANGED, { teacher: JSON.parse(s) }); }
+    };
+    const update = () => { settle(); render(); sayChart(); };
     const chooseKey = (k) => { C().key = { tonic: k.tonic, scale: k.scale }; C().guess = false; update(); };
 
     /* ---------------- sound ---------------- */
@@ -1040,7 +1050,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const syms = chart.map(symbolOf), rows = [];
       for (let i = 0; i < syms.length; i += 4) rows.push("| " + syms.slice(i, i + 4).join(" | ") + " |");
       const doc = parseAtchart(`---\natchart: 1\ntitle: Substitute Teacher chart\n${keyLine}---\n\n\`\`\`chart\n${rows.join("\n")}\n\`\`\`\n`);
-      return serializeAtchart(writeApp(doc, APP_ID, { v: 1, stretch, chords: chart.map((c) => ({
+      return serializeAtchart(writeApp(doc, APP_ID, appBlock()));
+    };
+    /** the chart as its choices: what the file's app block holds, and what a notepad entry saves (CONFIG_CHANGED.teacher) */
+    const appBlock = () => ({ v: 1, stretch, chords: chart.map((c) => ({
         root: c.root, character: c.character,
         ...(c.anchor && !c.notes ? { anchor: [c.anchor.string, c.anchor.fret] } : {}),
         ...(c.set && !c.notes ? { strings: c.set } : {}),
@@ -1051,8 +1064,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         ...(c.built ? { built: true } : {}),
         ...(c.guess && c.key ? { guess: true } : {}),
         ...(c.sub ? { sub: { family: c.sub.family, ...(c.sub.depth ? { depth: c.sub.depth } : {}), on: c.subOn } } : {}),
-      })) }));
-    };
+      })) });
     const download = (name, text) => {
       const blob = new view.Blob([text], { type: "text/markdown" });
       const a = d.createElement("a");
@@ -1103,25 +1115,30 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       }
       return c;
     };
+    /** an app block (a file's, or a notepad entry's) → the chords it holds, each choice checked; what does not hold is named in dropped */
+    const fromApp = (app, dropped) => {
+      if (!app || !Array.isArray(app.chords) || !app.chords.length) return [];
+      stretch = app.stretch === true;
+      const read = app.chords.map((x, i) => [x, readChord(x, i, dropped)]).filter(([, c]) => c);
+      const next = read.map(([, c]) => c);
+      // a stand-in is checked once its neighbours are in: its family must still derive from the chord and them
+      const keepChart = chart; chart = next;
+      read.forEach(([x, c], i) => {
+        const sb = x.sub;
+        if (!sb || typeof sb.family !== "string") return;
+        c.sub = { family: sb.family, ...(Number.isInteger(sb.depth) && sb.depth >= 1 && sb.depth <= 4 ? { depth: sb.depth } : {}) }; c.subOn = sb.on !== false;
+        if (!layerOf(i)) { dropped.push(`chord ${i + 1}'s stand-in (${sb.family} does not follow from it)`); c.sub = null; c.subOn = true; }
+      });
+      chart = keepChart;
+      return next;
+    };
     const openText = (text) => {
       let doc;
       try { doc = parseAtchart(text); } catch (err) { note = `That file could not be read as an .atchart.md chart: ${err.message}.`; update(); return; }
       const app = readApp(doc, APP_ID), dropped = [];
       let next = [];
-      if (app && Array.isArray(app.chords) && app.chords.length) {
-        stretch = app.stretch === true;
-        const read = app.chords.map((x, i) => [x, readChord(x, i, dropped)]).filter(([, c]) => c);
-        next = read.map(([, c]) => c);
-        // a stand-in is checked once its neighbours are in: its family must still derive from the chord and them
-        const keepChart = chart; chart = next;
-        read.forEach(([x, c], i) => {
-          const sb = x.sub;
-          if (!sb || typeof sb.family !== "string") return;
-          c.sub = { family: sb.family, ...(Number.isInteger(sb.depth) && sb.depth >= 1 && sb.depth <= 4 ? { depth: sb.depth } : {}) }; c.subOn = sb.on !== false;
-          if (!layerOf(i)) { dropped.push(`chord ${i + 1}'s stand-in (${sb.family} does not follow from it)`); c.sub = null; c.subOn = true; }
-        });
-        chart = keepChart;
-      } else {
+      if (app && Array.isArray(app.chords) && app.chords.length) next = fromApp(app, dropped);
+      else {
         // no entry of ours (RiffRaft's, or any family app's): the chart's chords, brought in by the import rule
         const syms = doc.sections.flatMap((s) => s.bars).flatMap((b) => b.chords).filter((ch) => ch.parsed).map((ch) => ch.parsed.symbol);
         if (syms.length) {
@@ -1136,6 +1153,22 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       update();
     };
 
+    listen(d, CONFIG_CHANGED, (m) => {
+      if (!m || !m.teacher || typeof m.teacher !== "object" || JSON.stringify(m.teacher) === said) return;
+      const ps = m.teacher.preset;
+      if (ps && typeof ps === "object") {   // each choice checked against what the panel offers
+        if (FORMS.some((f) => f.id === ps.form)) pre.form = ps.form;
+        if (typeof ps.tonic === "string" && ROOTS.includes(ps.tonic)) pre.tonic = ps.tonic;
+        if (["triads", "sevenths", "shells"].includes(ps.chords)) pre.chords = ps.chords;
+        if (["led", "each", "fire"].includes(ps.place)) pre.place = ps.place;
+        pre.set = Number.isInteger(ps.set) && ps.set >= 0 && ps.set < presetSets().length ? ps.set : null;
+      }
+      const dropped = [], next = fromApp(m.teacher, dropped);
+      if (!next.length) { note = "That saved note holds no chord this board can start from."; update(); return; }
+      chart = next; cur = 0; preview = null;
+      note = dropped.length ? `Restored. Not applied: ${dropped.join("; ")}.` : "Restored from the practice log.";
+      update();
+    });
     if (view.matchMedia) {
       const mq = view.matchMedia("(max-width: 600px)");
       if (mq.addEventListener) mq.addEventListener("change", () => update());

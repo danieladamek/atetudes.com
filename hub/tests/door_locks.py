@@ -6063,6 +6063,24 @@ console.log(JSON.stringify(out));
             click("#tchEtudeSave")
         note6 = Path(_dl6.value.path()).read_text()
         check(ST6 and f"```etude\n{ST6['etude']}\n```" in note6, f"{tag} Save as a note writes the block in an etude fence: {note6!r}")
+        # ---- the notepad beside the metronome (Daniel, 2026-12-19: "in line with the rest"): a saved note keeps the whole
+        # chart, and Restore étude brings it back. Driven at the artifact: the cards before, after a change, after Restore.
+        card_names = lambda: page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs.map(b => b.querySelector('b').textContent)")
+        beside = page.evaluate("""() => { const m = document.querySelector('#metroBtn').closest('.cardrow'), n = document.querySelector('#journalIn');
+                                           return !!(m && n && m.contains(n)); }""")
+        check(beside, f"{tag} the notepad sits in the metronome's row")
+        np_before, n_saved = card_names(), int(page.text_content("#histCount"))
+        page.evaluate("""() => { const n = document.querySelector('#journalIn'); n.value = 'Substitute Teacher gate: the chart rides the note.';
+                                 n.dispatchEvent(new Event('input', { bubbles: true })); }""")
+        page.evaluate("() => document.querySelector('#saveEntry').click()")
+        check(int(page.text_content("#histCount")) == n_saved + 1, f"{tag} Save note files one entry: {n_saved} \u2192 {page.text_content('#histCount')}")
+        click("#tchRemove")
+        check(card_names() == np_before[:on_at()] + np_before[on_at() + 1:] and len(card_names()) == len(np_before) - 1, f"{tag} a chord taken out before the restore")
+        page.evaluate("""() => { const row = [...document.querySelectorAll('#histList > *')].find(r => r.textContent.includes('the chart rides the note'));
+                                 [...row.querySelectorAll('button')].find(b => /Restore/.test(b.textContent)).click(); }""")
+        page.wait_for_timeout(200)
+        check(card_names() == np_before and "Restored from the practice log" in page.text_content("#tchSays"),
+              f"{tag} Restore étude brings the whole chart back from the note: {card_names()} vs {np_before} {page.text_content('#tchSays')!r}")
         # back to the full state for the orphan sweep: the whole chart, its chart view and library drawn, the neck shown
         tmp.write_text(saved); page.set_input_files("#tchFileIn", str(tmp)); page.wait_for_timeout(300); tmp.unlink()
         click('#tchView button[data-view="chart"]'); click('#tchView button[data-view="neck"]')

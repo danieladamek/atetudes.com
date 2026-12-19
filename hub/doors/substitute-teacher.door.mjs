@@ -7,17 +7,27 @@
  *   surface: "substitute-teacher"   reaches hub/modules/st-board.mjs — the flow, the neck, the key list
  *   audio                           the family's ears (the chord, then its mode)
  *
- * NOT PUBLISHED: /studies/substitute-teacher/ is permanent from the first publish, which waits for Daniel's OK.
+ * PUBLISHED 2026-12-18 at /studies/substitute-teacher/ (permanent).
  */
 export default {
   id: "substitute-teacher",
+  /* what a note written here carries beside its own chart, and what this door may take from a foreign note: the clock's
+   * two concepts, as the metronome and Scribe (2026-12-19). A chart is not a shared concept; it rides the note whole. */
+  shared: { carries: ["bpm", "meter"] },
   lock: {
     surface: "substitute-teacher",
+    notepad: true,
     audio: true,
   },
+  /* THE NOTEPAD BESIDE THE METRONOME (Daniel, 2026-12-19: "in line with the rest"), as Multetudes seats it: the pad rides
+   * row 1 under its "Notepad" heading; the Practice log stays at the module's own mount, the page foot. A saved note keeps
+   * the whole chart (the board announces it as CONFIG_CHANGED.teacher) and Restore étude brings it back. */
+  rows: [
+    { template: "1fr 3fr", cards: ["metronome-card", { part: "notepad-card#pad", heading: "Notepad" }] },
+  ],
   present: {
     title: "Substitute Teacher",
-    blurb: "build a chord chart on the neck, one chord at a time, each in its own key · v1.1.0",
+    blurb: "build a chord chart on the neck, one chord at a time, each in its own key · v1.2.0",
     footer: "A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes.",
   },
 };
