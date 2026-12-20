@@ -284,6 +284,34 @@ export function campfire(symbol, { opens = OPEN_MIDI } = {}) {
   return up ? { shape: up, open: false } : null;
 }
 
+/**
+ * cagedForms(chord, { opens }) → [{ form, frets: [s6 … s1], notes, lo }] in neck order, lowest first; [] for any chord but a
+ * major or minor triad. THE CAGED RULE (Daniel 2026-12-20, the CAGED lesson): a triad's five forms are the open shapes (THE
+ * SHAPE rule at the nut) of C, A, G, E and D of the same quality, each moved up the neck by the frets from that chord's root
+ * to this one; the open strings become the barre (the nut moves with the hand). The shapes are the rule's, never a table.
+ */
+const CAGED = ["C", "A", "G", "E", "D"];
+const openForms = new Map();
+export function cagedForms(chord, { opens = OPEN_MIDI } = {}) {
+  const ch = parsed(chord), d = distinct(ch).map((p) => mod12(p - ch.root.pc)).sort((x, y) => x - y).join();
+  const q = d === "0,4,7" ? "" : d === "0,3,7" ? "m" : null;
+  if (q == null) return [];
+  const out = [];
+  for (const f of CAGED) {
+    const key = f + q + "|" + STRINGS.map((s) => opens[s]).join();
+    if (!openForms.has(key)) openForms.set(key, chordShape(f + q, { maxLo: 0, opens }));
+    const o = openForms.get(key);
+    if (!o) continue;
+    const k = mod12(ch.root.pc - parseChord(f).root.pc);
+    const notes = o.notes.map((n) => ({ string: n.string, fret: n.fret + k, midi: n.midi + k }));
+    if (notes.some((n) => n.fret > NFRETS)) continue;
+    if (mod12(notes[0].midi) !== ch.root.pc || distinct(ch).some((p) => !notes.some((n) => mod12(n.midi) === p)) || notes.some((n) => !distinct(ch).includes(mod12(n.midi))))
+      throw new Error(`grips: the ${f} form of ${ch.symbol} left the chord`);
+    out.push({ form: f, frets: o.frets.map((x) => (x == null ? null : x + k)), notes, lo: k });
+  }
+  return out.sort((a, b) => a.lo - b.lo);
+}
+
 /* ---------------- load-time assertions (golden rule 1) ---------------- */
 {
   const fail = (m) => { throw new Error("grips: " + m); };
@@ -298,6 +326,12 @@ export function campfire(symbol, { opens = OPEN_MIDI } = {}) {
   const want = { C7: "x32310", Ab: "466544", "C#": "x46664", C: "x32010", D: "xx0232", Em: "022000", Am: "x02210", G: "320003", E: "022100", A: "x02220", F: "133211", Bb: "x13331", Bm: "x24432" };
   for (const [sym, txt] of Object.entries(want)) { const s = chordShape(sym); if (!s || shapeText(s) !== txt) fail(`${sym} should be ${txt}, the rule found ${s ? shapeText(s) : "nothing"}`); }
   // (F in open position is checked in the tests: what the rule prints there is reviewed, not assumed)
+  // CAGED: C major's five forms are the ones every teacher draws, in the order C A G E D up the neck
+  const cf = cagedForms("C").map((x) => `${x.form}@${x.lo}:${x.frets.map((f) => (f == null ? "x" : f)).join(".")}`).join(" ");
+  if (cf !== "C@0:x.3.2.0.1.0 A@3:x.3.5.5.5.3 G@5:8.7.5.5.5.8 E@8:8.10.10.9.8.8 D@10:x.x.10.12.13.12") fail(`C's CAGED forms should be C A G E D at 0 3 5 8 10, the rule found ${cf}`);
+  for (const r of ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]) for (const q of ["", "m"])
+    if (cagedForms(r + q).length !== 5) fail(`${r + q} should have all five CAGED forms on the neck`);
+  if (cagedForms("C7").length) fail("CAGED is for a major or minor triad");
   // one finger moves: C → Cadd9, D → Dsus4
   const c9 = buildOn(chordShape("C"), "Cadd9"), d4 = buildOn(chordShape("D"), "Dsus4");
   if (!c9 || shapeText(c9) !== "x32030" || !d4 || shapeText(d4) !== "xx0233") fail("C → Cadd9 is x32030 and D → Dsus4 is xx0233");

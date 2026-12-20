@@ -35,7 +35,7 @@
  */
 import { parseChord, pcOf } from "../../engine/chord.mjs";
 import { OPEN_MIDI } from "../../engine/field.mjs";
-import { gripsThrough, voiceLead, chordShape, shapeText, buildOn, placeChain, campfire, setsFor, SHELL_SETS, NFRETS, REACH } from "../../engine/grips.mjs";
+import { gripsThrough, voiceLead, cagedForms, chordShape, shapeText, buildOn, placeChain, campfire, setsFor, SHELL_SETS, NFRETS, REACH } from "../../engine/grips.mjs";
 import { STRINGS } from "../../engine/field.mjs";
 import { keysHolding, readAgainst, readIn, nameStack } from "../../engine/key-finder.mjs";
 import { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, substitutionsFor, searchBehind, standInKey, guessKeys, asEtude, etudeChords } from "../../engine/chart-link.mjs";
@@ -98,7 +98,7 @@ export const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo",
+    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
   markup: `
@@ -173,6 +173,8 @@ export const teacherBoard = {
       <div class="tchGripsBox"><span class="tchGripsLab">Strings</span><div id="tchGrips" data-control="tchGrips"></div></div>
       <label class="chk tchStretch"><input type="checkbox" id="tchStretch" data-control="tchStretch"> Allow 5-fret grips (default is 4)</label>
     </div>
+    <div id="tchCagedBox" class="tchRow"><span class="tchGripsLab">CAGED</span><div id="tchCaged" data-control="tchCaged" role="group" aria-label="The chord's CAGED forms"></div>
+      <label class="chk tchGrow"><input type="checkbox" id="tchGrow" data-control="tchGrow"> Grow the pentatonic box into the mode</label><span id="tchCagedSay" class="tchGripsLab"></span></div>
     <div id="tchAsk" data-control="tchAsk" role="group" aria-label="What the change means"><span id="tchAskSay"></span><button type="button" data-ask="just">Just this chord</button><button type="button" data-ask="all">Move the whole chart</button><button type="button" data-ask="sub">Make it a stand-in</button></div>
     <div id="tchStep"></div>
     <div id="tchNeckWrap"><svg id="tchNeck" data-control="tchNeck" role="group" aria-label="the neck"></svg></div>
@@ -213,7 +215,7 @@ export const teacherBoard = {
     <div id="tchLibDo" data-control="tchLibDo" role="group" aria-label="A tap on a chord"><span class="tchGripsLab">A tap on a chord</span><button type="button" class="tchChip" data-libdo="next">adds it after this chord</button><button type="button" class="tchChip" data-libdo="replace">replaces this chord</button><button type="button" class="tchChip" data-libdo="sub">lays it over this chord as a stand-in</button><span id="tchLibSay" class="tchGripsLab"></span></div>
     <div id="tchLib"></div>
   </div>
-  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode. Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement, left for you to place, or as Campfire Chords (open position, where the rule finds a shape). Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. File holds Save, Open, Import chords and As an étude. Save writes the chart to a chart file (the family's atchart format); Open reads one back. Import chords (in File) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
+  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode. Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement, left for you to place, or as Campfire Chords (open position, where the rule finds a shape). Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. File holds Save, Open, Import chords and As an étude. Save writes the chart to a chart file (the family's atchart format); Open reads one back. Import chords (in File) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
 
   styles: `
 .tchRow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;margin-bottom:8px}
@@ -257,6 +259,7 @@ export const teacherBoard = {
 .tchChip{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .tchChip:disabled{opacity:.45;cursor:default}
 #tchRun{font-size:14px;padding:6px 12px;border-color:var(--ink)}
+#tchCagedBox{align-items:center;gap:6px;margin:4px 0 2px}#tchCaged{display:flex;gap:4px;flex-wrap:wrap}
 #tchLibDo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
 .tchChip[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 #tchAlso{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--gray);margin:2px 0 6px}
@@ -334,7 +337,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      * A chord: { root, character, anchor, set, notes, added, key, colour }. A placed chord has EITHER a grip (anchor + set:
      * the tapped note and the strings) OR notes (a voice-led or library chord: [{string, fret}]). */
     const fresh = (root = "Bb", colour = "key") => ({ root, character: "maj", anchor: null, set: null, notes: null, added: [], key: null, colour, aim: null, built: false, sub: null, subOn: true, guess: false });
-    let chart = [fresh()], cur = 0, stretch = false;
+    let chart = [fresh()], cur = 0, stretch = false, grow = false;
     /* WHAT PLAY PLAYS (Daniel 2026-12-20): the chord alone, or the chord then its scale; the scale from the chord's root
      * (its mode: D Dorian on Dm7 in C) or from the key's root (the key's own scale, tonic to tonic, over the chord) */
     let playScale = true, scaleFrom = "chord";
@@ -365,6 +368,17 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     /** the box around a placed chord: every note it sounds and every note taken out of it, a fret either side */
     const spanOf = (c) => { const fr = [...notesOf(c), ...outOf(c)].map((n) => n.fret);
       return { lo: Math.max(0, Math.min(...fr) - 1), hi: Math.min(NFRETS, Math.max(...fr) + 1) }; };
+    /** THE CAGED LESSON (Daniel 2026-12-20): a major or minor chord's five forms (engine/grips.mjs cagedForms), each with its
+     *  pentatonic box under it: the triad and its 2 and 6 (major), or its 4 and ♭7 (minor). "Grow into the mode" fills the box
+     *  out to the key's scale, the mode the chord's root makes there. A form is read from the notes, never stored. */
+    const formsOf = (c) => (c.character === "maj" || c.character === "min" ? cagedForms(triad(c), { opens }) : []);
+    const formOf = (c) => {
+      if (c.added.length || outOf(c).length || !placed(c)) return null;
+      const here = baseOf(c).map((n) => `${n.string}/${n.fret}`).sort().join();
+      const f = formsOf(c).find((x) => x.notes.map((n) => `${n.string}/${n.fret}`).sort().join() === here);
+      return f ? f.form : null;
+    };
+    const pentOf = (c) => { const r = pcOf(c.root); return (c.character === "maj" ? [0, 2, 4, 7, 9] : [0, 3, 5, 7, 10]).map((x) => mod12(r + x)); };
     const notesOf = (c) => (placed(c) ? [...baseOf(c), ...c.added.map((a) => at(a.string, a.fret, "added"))].sort((a, b) => a.midi - b.midi) : []);
     const pcsOf = (c) => { const ns = notesOf(c); return ns.length ? [...new Set(ns.map((n) => mod12(n.midi)))] : [...new Set(triad(c).pcs.map(mod12))]; };
     const nameOf = (c) => { const ns = notesOf(c); if (!ns.length) return triad(c).symbol; try { return nameStack(c.root, pcsOf(c), mod12(ns[0].midi)); } catch (err) { return null; } };
@@ -381,7 +395,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       for (const p of pcs) {
         if (p === here) continue;
         let nm = null; try { nm = nameStack(spell(p), pcs, bass); } catch (err) { nm = null; }
-        if (nm && nm !== mine && holds(nm, pcs)) out.roots.push({ root: spell(p), name: nm });
+        // a plain name only, with the bass spelled as the board spells it (a C triad is not "Em♯5/B♯")
+        const plain = nm && /^[A-G][b#]?(m|7|m7|maj7|6|m6|m7b5|dim7|sus2|sus4)?$/.test(bare(nm)) && (!nm.includes("/") || nm.endsWith("/" + spell(bass)));
+        if (plain && nm !== mine && holds(nm, pcs)) out.roots.push({ root: spell(p), name: nm });
       }
       const upper = pcs.filter((p) => p !== here);
       if (upper.length >= 3) for (const p of upper) {
@@ -461,12 +477,12 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       }
       // steps 3–4: the chord; with a key, its scale faint in a box around the chord's own notes
       const ns = notesOf(c), here = new Set([...ns, ...outOf(c)].map((n) => `${n.string}/${n.fret}`));
-      const e = entryOf(c);
-      if (e) {
+      const e = entryOf(c), form = formOf(c);
+      if (e || form) {
         const { lo, hi } = spanOf(c);
         const x0 = lo === 0 ? fx(0) - 14 : G.X0 + (lo - 1) * G.FW + 2, x1 = G.X0 + hi * G.FW - 2;
         el("rect", { x: x0, y: sy(1) - 16, width: x1 - x0, height: sy(6) - sy(1) + 32, rx: 9, fill: "none", stroke: "#73737A", "stroke-width": "1.6", "stroke-dasharray": "7 5" }, svg);
-        const inKey = new Set(e.pcs);
+        const inKey = new Set(form && !(grow && e) ? pentOf(c) : e.pcs);   // under a CAGED form: its pentatonic, grown into the mode on request
         const faint = el("g", { "data-nct": "", style: "opacity:var(--nct,1);transition:opacity .15s" }, svg);
         for (let s = 1; s <= 6; s++) for (let f = lo; f <= hi; f++)
           if (inKey.has(mod12(opens[s] + f)) && !here.has(`${s}/${f}`)) dot(faint, c, { string: s, fret: f }, { faint: true, tap: "add" });
@@ -944,6 +960,22 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchByChord").setAttribute("aria-pressed", String(c.colour === "chord"));
       byId("tchByKey").setAttribute("aria-pressed", String(c.colour === "key"));
 
+      // the CAGED forms of a major or minor chord: a tap places that form; the one the chord is now is pressed
+      const fl = formsOf(c), fNow = formOf(c), cg = byId("tchCaged"); cg.textContent = "";
+      byId("tchCagedBox").style.display = fl.length ? "" : "none";
+      for (const x of fl) {
+        const b = button(`${x.form} form · ${x.lo ? `fret ${x.lo}` : "open"}`, () => {
+          Object.assign(c, { anchor: null, set: null, notes: x.notes.map((n) => ({ string: n.string, fret: n.fret })), added: [], aim: null, sub: null, subOn: true });
+          delete c.out; delete c.written; delete c.sym; note = ""; preview = null;
+          if (c.key && !entryOf(c)) c.key = null;
+          update(); soundChord();
+        });
+        b.className = "tchChip"; b.dataset.form = x.form; b.setAttribute("aria-pressed", String(fNow === x.form));
+        cg.appendChild(b);
+      }
+      byId("tchGrow").checked = grow; byId("tchGrow").disabled = !fNow || !e;
+      byId("tchCagedSay").textContent = !fNow ? "" : !e ? `The ${fNow} form, with ${glyph(c.root)}'s ${c.character === "maj" ? "major" : "minor"} pentatonic around it. Choose a key to grow it into the mode.`
+        : grow ? `The ${fNow} form in ${glyph(e.mode)}: the whole mode in the box.` : `The ${fNow} form, with ${glyph(c.root)}'s ${c.character === "maj" ? "major" : "minor"} pentatonic around it.`;
       // grips (step 2, kept in view after so the choice can change) — a voice-led or library chord has no grip to choose
       const gb = byId("tchGrips"); gb.textContent = "";
       gb.parentNode.style.display = c.anchor && !c.notes ? "" : "none";   // a voice-led or library chord has no grip to choose
@@ -1114,8 +1146,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      * (and the stretch) as it stood is kept, up to fifty steps, while the page is open; a step that only moves between
      * cards is none. Undo takes the chart back, Redo forward; a new change after an Undo drops what Redo held. */
     let past = [], future = [], lastKey = null, lastSnap = null;
-    const snap = () => ({ chart: JSON.parse(JSON.stringify(chart)), cur, stretch });
-    const stateKey = () => JSON.stringify({ chart, stretch });
+    const snap = () => ({ chart: JSON.parse(JSON.stringify(chart)), cur, stretch, grow });
+    const stateKey = () => JSON.stringify({ chart, stretch, grow });
     const update = () => {
       if (ask) { if (ask.fresh) ask.fresh = false; else ask = null; }
       settle();
@@ -1125,7 +1157,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       render(); sayChart();
     };
     const restoreSnap = (x) => {
-      chart = x.chart; cur = Math.min(x.cur, chart.length - 1); stretch = x.stretch;
+      chart = x.chart; cur = Math.min(x.cur, chart.length - 1); stretch = x.stretch; grow = !!x.grow;
       lastKey = stateKey(); lastSnap = snap(); preview = null; note = ""; ask = null;
       hush(); render(); sayChart();
     };
@@ -1346,6 +1378,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const restart = () => { delete C().written; delete C().out; Object.assign(C(), { anchor: null, set: null, notes: null, added: [], key: null, colour: "key", sub: null, subOn: true }); note = ""; preview = null; update(); };
     byId("tchRoot").addEventListener("change", (ev) => change("root", ev.target.value));
     byId("tchChar").addEventListener("change", (ev) => change("character", ev.target.value));
+    byId("tchGrow").addEventListener("change", (ev) => { grow = ev.target.checked; update(); });
     byId("tchStretch").addEventListener("change", (ev) => {
       stretch = ev.target.checked;
       for (const c of chart) if (c.set && !grip(c)) { Object.assign(c, { set: null, added: [], key: null }); delete c.out; }   // a stretch grip, with the stretch turned off
@@ -1421,7 +1454,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       return serializeAtchart(writeApp(doc, APP_ID, appBlock()));
     };
     /** the chart as its choices: what the file's app block holds, and what a notepad entry saves (CONFIG_CHANGED.teacher) */
-    const appBlock = () => ({ v: 1, stretch, chords: chart.map((c) => ({
+    const appBlock = () => ({ v: 1, stretch, ...(grow ? { grow: true } : {}), chords: chart.map((c) => ({
         root: c.root, character: c.character,
         ...(c.anchor && !c.notes ? { anchor: [c.anchor.string, c.anchor.fret] } : {}),
         ...(c.set && !c.notes ? { strings: c.set } : {}),
@@ -1501,7 +1534,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     /** an app block (a file's, or a notepad entry's) → the chords it holds, each choice checked; what does not hold is named in dropped */
     const fromApp = (app, dropped) => {
       if (!app || !Array.isArray(app.chords) || !app.chords.length) return [];
-      stretch = app.stretch === true;
+      stretch = app.stretch === true; grow = app.grow === true;
       const pl = app.play && typeof app.play === "object" ? app.play : {};
       playScale = pl.scale !== false; scaleFrom = pl.from === "key" ? "key" : "chord";
       const read = app.chords.map((x, i) => [x, readChord(x, i, dropped)]).filter(([, c]) => c);
@@ -1559,7 +1592,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      * as Tetradetudes carries it — a Focus journal button at the end of the Notepad's row; the journal is Multetudes', and
      * this board says what its chart is, in its own words, from a saved chart's choices (never the live one by accident). */
     const chartSaid = (tb) => {
-      const keep = stretch, cs = fromApp(tb, []); stretch = keep;
+      const keep = stretch, keepG = grow, cs = fromApp(tb, []); stretch = keep; grow = keepG;
       return cs.filter(placed).map((c) => ({ sym: glyph(symbolOf(c)), key: entryOf(c) ? glyph(entryOf(c).keyName) : null }));
     };
     const listOf = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);

@@ -6087,6 +6087,28 @@ console.log(JSON.stringify(out));
         click("#tchUndo")
         check("Your stand-in" not in names4()[0] and page.text_content("#tchName") == "Fmaj7", f"{tag} v1.9: Undo takes the stand-in off")
         click('#tchView button[data-view="library"]'); click('#tchLibDo button[data-libdo="next"]'); click('#tchView button[data-view="neck"]')
+        # v1.10 (Daniel 2026-12-20, the CAGED lesson tied to Modes from Pentatonic Boxes): a major or minor chord's five forms,
+        # each placed on a tap with its pentatonic box under it; "grow" fills the box out to the key's mode
+        OPEN6 = {1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40}
+        faint_pcs = lambda: sorted({(OPEN6[int(x.split("/")[0])] + int(x.split("/")[1])) % 12 for x in page.eval_on_selector_all('#tchNeck [data-tap="add"], #tchNeck [data-tap="drop"]', "gs => gs.map(g => g.dataset.str + '/' + g.dataset.fret)")})   # the box: faint and lit
+        page.evaluate("() => document.querySelector('#tchMore').click()")
+        choose("#tchRoot", "C")
+        forms = page.eval_on_selector_all("#tchCaged button", "bs => bs.map(b => b.textContent)")
+        check(forms == ["C form \u00b7 open", "A form \u00b7 fret 3", "G form \u00b7 fret 5", "E form \u00b7 fret 8", "D form \u00b7 fret 10"],
+              f"{tag} v1.10: C major's CAGED forms, in order up the neck: {forms}")
+        click('#tchCaged button[data-form="E"]')
+        check(neck_notes() == sorted(["6/8", "5/10", "4/10", "3/9", "2/8", "1/8"]) and page.get_attribute('#tchCaged button[data-form="E"]', "aria-pressed") == "true"
+              and faint_pcs() == sorted([0, 2, 4, 7, 9]) and page.is_disabled("#tchGrow"),
+              f"{tag} v1.10: the E form at the 8th fret, C major pentatonic faint around it, grow waiting for a key: {neck_notes()} {faint_pcs()}")
+        page.evaluate("() => document.querySelector('#tchKeys > div > button').click()")
+        click("#tchGrow")
+        check("in C Ionian" in page.text_content("#tchCagedSay") and faint_pcs() == sorted([0, 2, 4, 5, 7, 9, 11]) and "the whole mode in the box" in page.text_content("#tchCagedSay"),
+              f"{tag} v1.10: grown, the box holds C Ionian, the whole key: {faint_pcs()} {page.text_content('#tchCagedSay')!r}")
+        click("#tchGrow")
+        page.evaluate("() => document.querySelector('#tchNeck [data-tap=\"drop\"][data-str=\"1\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))")
+        with absent_ok("a note taken out of the form: no form is pressed any more, the absence is the assertion"):
+          check(not page.eval_on_selector_all('#tchCaged button[aria-pressed="true"]', "bs => bs"), f"{tag} v1.10: a note out, the chord is no longer the E form")
+        click("#tchRemove")
         # v1.7 (Daniel 2026-12-20, "Do we have a way to play the chart"): Play the chart runs the metronome and moves a chord
         # a bar, the card following; Stop stops the click too
         page.evaluate("() => { window.__tn = []; }")
