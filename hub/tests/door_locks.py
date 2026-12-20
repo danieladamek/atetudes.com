@@ -6212,6 +6212,58 @@ console.log(JSON.stringify(out));
         check(len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n14 and page.eval_on_selector_all("#tchCards > button:not(#tchMore) .tchBarN", "ss => ss.map(s => s.textContent)") == bars14,
               f"{tag} v1.14: Undo takes the bar back as it was")
         click('#tchTabs button[data-tab="key"]')
+        # v1.15 (select a span, the mockup Daniel approved): I–vi–ii–V in C comes in after chord 1; a click on its first card
+        # and a Shift+click on its last select the four; one scale (C major) holds every note; Simplify drops the ii; a
+        # substitute replaces the span (one Undo); Save writes only the span; Esc lets it go; a bar number takes its bar;
+        # on a phone, Select chords then two taps
+        n15 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        page.evaluate("() => document.querySelector('#tchCards button:nth-child(1)').click()")
+        click("#tchPresetBtn"); choose("#tchForm", "cad-I-vi-ii-V"); choose("#tchPKey", "C"); click('#tchPChords button[data-pc="sevenths"]'); click('#tchPPlace button[data-pp="led"]')
+        click("#tchPUse")
+        tap15 = lambda i, shift=False: page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({i + 1})').dispatchEvent(new MouseEvent('click', {{ bubbles: true, shiftKey: {str(shift).lower()} }}))")
+        seld = lambda: page.eval_on_selector_all("#tchCards > button:not(#tchMore)", "bs => bs.map((b, i) => b.dataset.sel ? i : -1).filter(i => i >= 0)")
+        names15 = lambda idx: [page.eval_on_selector(f"#tchCards button:nth-child({i + 1}) b", "b => b.textContent").split("  ")[0].split("/")[0] for i in idx]
+        tap15(1); tap15(4, True)
+        lab15 = page.text_content("#tchSpanLab"); sc15 = page.eval_on_selector_all("#tchSpanScales button", "bs => bs.map(b => b.textContent)")
+        check(seld() == [1, 2, 3, 4] and lab15.startswith("4 chords, bar") and sc15 == ["C major"] and names15([1, 2, 3, 4]) == ["Cmaj7", "Am7", "Dm7", "G7"]
+              and page.text_content("#tchRegripLab") == "Grips for these chords",
+              f"{tag} v1.15: click then Shift+click selects the four, and C major alone holds them: {seld()} {lab15!r} {sc15} {names15([1, 2, 3, 4])}")
+        click('#tchSpan button[data-span="simp"]')
+        simp15 = page.eval_on_selector_all("#tchSpanOpts button:not([data-spanplay]) b", "bs => bs.map(b => b.textContent)")
+        check(simp15[:1] == ["Cmaj7 Am7 G7"], f"{tag} v1.15: Simplify drops the ii first: {simp15}")
+        with page.expect_download() as _dl15:
+            click('#tchSpan button[data-span="save"]')
+        rows15 = [l for l in Path(_dl15.value.path()).read_text().splitlines() if l.startswith("|")]
+        check(rows15 and " ".join(rows15).split() == ["|", "Cmaj7/E", "Am7/E", "|", "Dm7", "G7/D", "|"] if rows15 else False, f"{tag} v1.15: Save these writes only the span: {rows15}")
+        click('#tchSpan button[data-span="subs"]')
+        sub15 = page.eval_on_selector_all("#tchSpanOpts button:not([data-spanplay]) b", "bs => bs.map(b => b.textContent)")
+        # the span leads to chord 6 (the chart's own next chord): the first offer is the ii–V of ii into it, four chords
+        gl15 = lambda x: x.replace("\u266d", "b").replace("\u266f", "#")
+        if sub15: page.evaluate("() => document.querySelector('#tchSpanOpts button:not([data-spanplay])').click()")
+        check(bool(sub15) and len(sub15[0].split()) == 4 and names15([1, 2, 3, 4]) == [gl15(x) for x in sub15[0].split()] and seld() == [1, 2, 3, 4]
+              and len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n15 + 4,
+              f"{tag} v1.15: a substitute takes the span's place: {sub15[:2]} -> {names15([1, 2, 3, 4])}")
+        if sub15: click("#tchUndo")
+        check(names15([1, 2, 3, 4]) == ["Cmaj7", "Am7", "Dm7", "G7"], f"{tag} v1.15: Undo brings the I–vi–ii–V back: {names15([1, 2, 3, 4])}")
+        page.keyboard.press("Escape")
+        esc15 = seld()
+        page.evaluate("() => document.querySelector('#tchCards button:nth-child(4) .tchBarN').dispatchEvent(new MouseEvent('click', { bubbles: true }))")
+        bar15 = seld()
+        page.keyboard.press("Escape")
+        click("#tchSelect"); tap15(2); pend15 = page.text_content("#tchSpanLab"); tap15(4); ph15 = seld(); click("#tchSelect")
+        check(esc15 == [] and bar15 == [3, 4] and pend15 == "Tap the last chord of the span." and ph15 == [2, 3, 4] and seld() == [] and page.text_content("#tchSelect") == "Select chords",
+              f"{tag} v1.15: Esc clears; a bar number takes its bar; Select chords, a tap, another: {esc15} {bar15} {pend15!r} {ph15}")
+        click("#tchUndo")
+        check(len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n15, f"{tag} v1.15: Undo takes the preset back out")
+        # v1.15 (Daniel: "how to play a chord without the scale"): "then its scale" sits beside Play; unticked, Play sounds the
+        # chord alone; ticked, the chord and then its scale
+        k15 = page.eval_on_selector_all("#tchCards > button:not(#tchMore) small:first-of-type", "ss => ss.findIndex(x => / (major|minor)/.test(x.textContent))")
+        page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({k15 + 1})').click()")
+        nn15 = page.evaluate("() => document.querySelectorAll('#tchNeck [data-tap=\"drop\"], #tchNeck [data-tap=\"remove\"]').length")
+        page.evaluate("() => document.querySelector('#tchThenScale').click()"); only15 = heard(); off15 = page.is_checked("#tchThenScale")
+        page.evaluate("() => document.querySelector('#tchThenScale').click()"); both15 = heard()
+        check(not off15 and len(only15) == nn15 and len(both15) > nn15 and page.is_checked("#tchThenScale"),
+              f"{tag} v1.15: unticked, Play is the chord alone ({len(only15)} of {nn15} notes); ticked, the scale follows ({len(both15)})")
         # v1.7 (Daniel 2026-12-20, "Do we have a way to play the chart"): Play the chart runs the metronome and moves a chord
         # a bar, the card following; Stop stops the click too
         page.evaluate("() => { window.__tn = []; }")

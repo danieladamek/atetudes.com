@@ -116,7 +116,8 @@ engine/
 │                        list. Nothing forked; slot-mode parens refused loudly
 ├── key-finder.mjs       EVERY KEY THAT HOLDS A CHORD (Substitute Teacher, 261218): seven-note keys (major, harmonic,
 │                        melodic) with the numeral and the mode its root makes; whole tone and diminished named by
-│                        degree; readAgainst (chord root or tonic); nameStack — a stack named by read-back (pure)
+│                        degree; readAgainst (chord root or tonic); nameStack — a stack named by read-back; scalesHolding,
+│                        every scale that holds a set of pitch classes (a span's sounding notes) (pure)
 ├── grips.mjs            WHERE A CHORD GOES (261218): grips through a tapped note inside the four-fret reach (a stretch
 │                        on request), the voice-led move on the same strings, and the library/Campfire Chords shape found by
 │                        rule (C x32010, F 133211 are its output) with one-finger build-on, the CAGED forms, and the genre
@@ -126,7 +127,8 @@ engine/
 ├── song-forms.mjs       THE SONG-FORM CATALOG (261220): cadences, jazz, rock, soul forms and public-domain songs as
 │                        numerals in bars, resolved in any key; the title rule (a real title only in the US public
 │                        domain, asserted against the year), the key each chord is heard toward, and the bar fills
-│                        (two or four chords into a target: ii–V, tritone sub, backdoor, falling ii–Vs) (pure)
+│                        (two or four chords into a target: ii–V, tritone sub, backdoor, falling ii–Vs), and a span's
+│                        substitutes and simplifications (pure)
 ├── transport.mjs        THE ÉTUDE'S WALK along a beat grid: bar splits (drill's
 │                        own table, consumed), the beat→step attack, count-in
 │                        and the loop counter. Owns NO clock — beats are

@@ -120,6 +120,28 @@ export function keysHolding(chord, { scales = [...SEVEN, ...SYMMETRIC] } = {}) {
   return out;
 }
 
+/**
+ * scalesHolding(pcs, { scales }) → [{ kind, tonic, scale, keyName, pcs }]
+ * THE SCALES THAT HOLD A SPAN (Daniel 2026-12-20: "the scales inside of which that set of chords sits"): every key —
+ * seven-note first, then each symmetric set once — whose notes include every pitch class given. Fewer tones (a shell
+ * leaves out the 5) open more scales; a minor ii–V–i usually opens none.
+ */
+export function scalesHolding(pcs, { scales = [...SEVEN, ...SYMMETRIC] } = {}) {
+  const want = [...new Set(pcs.map(mod12))], out = [], seen = new Set();
+  for (const scale of scales.filter((s) => SEVEN.includes(s)))
+    for (const tonic of tonicsOf(scale)) {
+      const kp = scaleNotes(tonic, scale).map((n) => n.pc);
+      if (want.every((p) => kp.includes(p))) out.push({ kind: "seven", tonic, scale, keyName: `${tonic} ${SCALE_NAMES[scale]}`, pcs: kp });
+    }
+  for (const id of scales.filter((s) => SYMMETRIC.includes(s)))
+    for (const tonic of COLLECTION_KEYS) {
+      const kp = collection({ key: tonic, id }).notes.map((n) => n.pc), set = [...kp].sort((a, b) => a - b).join(",");
+      if (seen.has(set) || !want.every((p) => kp.includes(p))) continue;
+      seen.add(set); out.push({ kind: "symmetric", tonic, scale: id, keyName: `${tonic} ${SCALE_NAMES[id]}`, pcs: kp });
+    }
+  return out;
+}
+
 /** the label and family a pitch class wears in a key entry: against the chord root (the mode) or the tonic (the key) */
 export function readIn(entry, pc, against = "chord") {
   if (against === "key") return readAgainst(entry.pcs[0], pc, entry.kind === "seven" ? entry.keyIvs : null);
@@ -167,6 +189,13 @@ export function nameStack(rootName, pcs, bassPc = null) {
   if (nameStack("Bb", P(["Bb", "D", "F", "A"])) !== "Bbmaj7") fail("B♭ D F A reads back as B♭maj7");
   if (nameStack("Bb", P(["Bb", "D", "F", "A", "C"])) !== "Bbmaj9") fail("B♭ D F A C reads back as B♭maj9");
   if (nameStack("Bb", P(["Bb", "D", "F"]), pcOf("D")) !== "Bb/D") fail("B♭ over D is B♭/D");
+  // the scales that hold a span (the mockup Daniel approved): I–vi–ii–V in C → C major alone; Dm7 G7 full → C major and
+  // C melodic minor; as shells (no 5ths) → also C harmonic minor; the minor ii–V–i in C → none
+  const sh = (syms) => scalesHolding(syms.flatMap((x) => (Array.isArray(x) ? x.map(pcOf) : parseChord(x).pcs))).map((k) => k.keyName).join(", ");
+  if (sh(["Cmaj7", "Am7", "Dm7", "G7"]) !== "C major") fail(`I–vi–ii–V in C sits in C major alone, found ${sh(["Cmaj7", "Am7", "Dm7", "G7"])}`);
+  if (sh(["Dm7", "G7"]) !== "C major, C melodic minor") fail(`Dm7 G7 sits in C major and C melodic minor, found ${sh(["Dm7", "G7"])}`);
+  if (sh([["D", "F", "C"], ["G", "B", "F"]]) !== "C major, C harmonic minor, C melodic minor") fail(`the shell ii–V sits in three, found ${sh([["D", "F", "C"], ["G", "B", "F"]])}`);
+  if (sh(["Dm7b5", "G7", "Cm7"]) !== "") fail(`no one scale holds the minor ii–V–i, found ${sh(["Dm7b5", "G7", "Cm7"])}`);
   // every entry, every chord tone is in the key
   for (const sym of ["Bb", "Bbmaj7", "C7", "Dm7b5", "Ebm", "F#", "Cdim7", "Caug"])
     for (const k of keysHolding(sym))

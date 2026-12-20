@@ -149,6 +149,7 @@ export const FILLS = [
   { id: "ii-V-of-ii", n: 4, name: "the ii–V of ii, then the ii–V", romans: ["iii7", "VI7", "ii7", "V7"] },
   { id: "half-step", n: 4, name: "ii–Vs falling a half step", romans: ["biii7", "bVI7", "ii7", "V7"] },
   { id: "subs-falling", n: 4, name: "each V as its tritone sub, falling by half steps", romans: ["iii7", "bIII7", "ii7", "bII7"] },
+  { id: "flat-turnaround", n: 4, name: "the I–♭III–♭VI–♭II turnaround", romans: ["Imaj7", "bIII7", "bVI7", "bII7"], major: true },
 ];
 const PLAIN = { Fb: "E", Cb: "B", "E#": "F", "B#": "C" };
 const plainRoot = (sym) => sym.replace(/^([A-G](?:bb|##|b|#)?)/, (r) => PLAIN[r] || r);
@@ -169,6 +170,48 @@ export function fillsToward(target, n) {
     heardToward(list);
     out.push({ id: f.id, name: f.name, romans, chords: list.slice(0, -1) });
   }
+  return out;
+}
+
+/**
+ * spanSubs(symbols, target) → [{ id, name, keep, chords: [{ symbol, key }] }]
+ * SUBSTITUTE A SPAN (v1.15, plan "Substitute this span"): options that start and land where the span does. The span's
+ * last two or four chords give way to a bar fill of the same count into the span's target (the chord after it); the
+ * chords before them stay (keep). An option the span already is is not offered.
+ */
+export function spanSubs(symbols, target) {
+  const out = [], n = symbols.length, have = symbols.join(" ");
+  for (const m of [4, 2]) {
+    if (n < m) continue;
+    for (const f of fillsToward(target, m)) {
+      const keep = n - m, next = [...symbols.slice(0, keep), ...f.chords.map((x) => x.symbol)].join(" ");
+      if (next !== have && !out.some((o) => o.chords.map((x) => x.symbol).join(" ") === f.chords.map((x) => x.symbol).join(" ") && o.keep === keep))
+        out.push({ id: f.id, name: f.name, keep, chords: f.chords });
+    }
+  }
+  return out;
+}
+
+/**
+ * simplifySpan(symbols, next) → [{ id, name, keep: [indices] }]
+ * SIMPLIFY A SPAN (plan "Simplify this span": "collapse a span back to its centres", a ii–V–I becomes V–I, then just I):
+ * first each ii goes (a minor seventh or half-diminished chord whose next chord is a dominant a fourth up), then each
+ * dominant that resolves (to the chord a fourth up or a half step down, the next in the span or the chord after it).
+ * Each level is offered only when it leaves fewer chords than the one before, and never none: the first chord stays.
+ */
+export function simplifySpan(symbols, next = null) {
+  const P = symbols.map((x) => parseChord(x)), N = next ? parseChord(next) : null;
+  const q = (c) => c.symbol.slice(c.root.name.length);
+  const after = (i, live) => { for (let j = i + 1; j < P.length; j++) if (live.includes(j)) return P[j]; return N; };
+  const dom = (c) => /^(7|9|13)(b9|#9|#11|b13)?$/.test(q(c));
+  const isII = (i, live) => { const a = after(i, live); return /^(m7|m7b5|m9)$/.test(q(P[i])) && a && dom(a) && mod12(a.root.pc - P[i].root.pc) === 5; };
+  const isV = (i, live) => { const a = after(i, live); return dom(P[i]) && a && [5, 11].includes(mod12(a.root.pc - P[i].root.pc)); };
+  const out = [];
+  let live = P.map((_, i) => i);
+  const l1 = live.filter((i) => !isII(i, live));
+  if (l1.length < live.length) { out.push({ id: "no-ii", name: "without the ii chords", keep: l1.length ? l1 : [0] }); live = l1.length ? l1 : [0]; }
+  const l2 = live.filter((i) => !isV(i, live));
+  if (l2.length < live.length) out.push({ id: "centres", name: "the chords it resolves to", keep: l2.length ? l2 : [live[0]] });
   return out;
 }
 
@@ -212,11 +255,19 @@ export function fillsToward(target, n) {
   const CM = keysHolding("Cmaj7").find((k) => k.tonic === "C" && k.scale === "major");
   const f2 = fl("Cmaj7", CM, 2), f4 = fl("Cmaj7", CM, 4);
   if (f2 !== "ii-V:Dm7/C G7/C · ii-subV:Dm7/C Db7/Gb · sub-ii-V:Abm7/Gb Db7/Gb · backdoor:Fm7/Eb Bb7/Eb") fail(`the two-chord fills into Cmaj7: ${f2}`);
-  if (f4 !== "ii-V-of-ii:Em7/C A7/Dharm Dm7/C G7/C · half-step:Ebm7/Db Ab7/Db Dm7/C G7/C · subs-falling:Em7/C Eb7/Ab Dm7/C Db7/Gb") fail(`the four-chord fills into Cmaj7: ${f4}`);
+  if (f4 !== "ii-V-of-ii:Em7/C A7/Dharm Dm7/C G7/C · half-step:Ebm7/Db Ab7/Db Dm7/C G7/C · subs-falling:Em7/C Eb7/Ab Dm7/C Db7/Gb · flat-turnaround:Cmaj7/C Eb7/Ab Ab7/Db Db7/Gb") fail(`the four-chord fills into Cmaj7: ${f4}`);
   const fm = fl("Cm7", null, 2);
   if (fm !== "ii-V:Dm7b5/Charm G7/Charm · ii-subV:Dm7b5/Charm Db7/Gb · sub-ii-V:Abm7/Gb Db7/Gb") fail(`the fills into Cm7: ${fm}`);
   const fm4 = fillsToward({ symbol: "Cm7", key: null }, 4)[0].chords.map((c) => c.symbol).join(" ");
   if (fm4 !== "Em7b5 A7 Dm7b5 G7") fail(`the ii–V of ii into Cm7 is minor all the way: ${fm4}`);
+  // span tools: I–vi–ii–V into C may become the chromatic descent from iii (Daniel's example); a ii–V–I simplifies to
+  // V–I, then I
+  const ss = spanSubs(["Cmaj7", "Am7", "Dm7", "G7"], { symbol: "Cmaj7", key: CM }).map((o) => o.chords.map((x) => x.symbol).join(" ") + "/" + o.keep);
+  if (!ss.includes("Em7 Eb7 Dm7 Db7/0") || !ss.includes("Em7 A7 Dm7 G7/0") || !ss.includes("Cmaj7 Eb7 Ab7 Db7/0") || ss.includes("Dm7 G7/2")) fail(`I–vi–ii–V's substitutes: ${ss.join(" · ")}`);
+  const sm = simplifySpan(["Dm7", "G7", "Cmaj7"]).map((o) => o.keep.join("")).join(" ");
+  if (sm !== "12 2") fail(`ii–V–I simplifies to V–I, then I: ${sm}`);
+  const sm2 = simplifySpan(["Cmaj7", "Am7", "Dm7", "G7"], "Cmaj7").map((o) => o.keep.join("")).join(" ");
+  if (sm2 !== "013 01") fail(`I–vi–ii–V into I simplifies to I–vi–V, then I–vi: ${sm2}`);
   const eb = fillsToward({ symbol: "Ebmaj7", key: null }, 2).find((f) => f.id === "ii-subV").chords.map((c) => c.symbol).join(" ");
   if (eb !== "Fm7 E7") fail(`the tritone sub into E♭ is written E7, not F♭7: ${eb}`);
 }
