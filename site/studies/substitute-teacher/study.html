@@ -235,6 +235,8 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
 .tchChip{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .tchChip:disabled{opacity:.45;cursor:default}
 #tchRun{font-size:14px;padding:6px 12px;border-color:var(--ink)}
+#tchLibDo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+.tchChip[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 #tchAlso{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--gray);margin:2px 0 6px}
 #tchRoman{font-size:16px;color:var(--ink)}
 #tchMode{font-size:14px;color:var(--gray)}
@@ -401,7 +403,7 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
   <section class="tchArea" id="tchAreaChart" aria-label="The chart">
   <div class="tchAreaLab"><b>The progression</b><span>every chord, in order</span></div>
   <div class="tchRow">
-    <div id="tchView" data-control="tchView" role="group" aria-label="View"><button type="button" data-view="neck">Neck</button><button type="button" data-view="chart">Chart</button></div>
+    <div id="tchView" data-control="tchView" role="group" aria-label="View"><button type="button" data-view="neck">Neck</button><button type="button" data-view="chart">Chart</button><button type="button" data-view="library">Library</button></div>
     <button id="tchRun" data-control="tchRun" class="tchChip" type="button" aria-pressed="false">▶ Play the chart</button>
     <button id="tchUndo" data-control="tchUndo" class="tchChip" type="button" aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
     <button id="tchRedo" data-control="tchRedo" class="tchChip" type="button" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">Redo</button>
@@ -501,10 +503,11 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
   </div>
   <div id="tchChartView">
     <div class="tchRow">
-      <div id="tchLook" data-control="tchLook" role="group" aria-label="Show"><button type="button" data-look="chart">Chart</button><button type="button" data-look="library">Library</button></div>
+      <div id="tchLook" data-control="tchLook" role="group" aria-label="Show" style="display:none"><button type="button" data-look="chart">Chart</button><button type="button" data-look="library">Library</button></div>
       <div id="tchOrient" data-control="tchOrient" role="group" aria-label="The neck"><button type="button" data-orient="v">Vertical</button><button type="button" data-orient="h">Horizontal</button></div>
     </div>
     <div id="tchSheet" data-control="tchSheet"></div>
+    <div id="tchLibDo" data-control="tchLibDo" role="group" aria-label="A tap on a chord"><span class="tchGripsLab">A tap on a chord</span><button type="button" class="tchChip" data-libdo="next">adds it after this chord</button><button type="button" class="tchChip" data-libdo="replace">replaces this chord</button><button type="button" class="tchChip" data-libdo="sub">lays it over this chord as a stand-in</button><span id="tchLibSay" class="tchGripsLab"></span></div>
     <div id="tchLib"></div>
   </div>
   <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode. Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement, left for you to place, or as Campfire Chords (open position, where the rule finds a shape). Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. File holds Save, Open, Import chords and As an étude. Save writes the chart to a chart file (the family's atchart format); Open reads one back. Import chords (in File) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div></div>
@@ -12752,7 +12755,7 @@ const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore",
+    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
   markup: `
@@ -12760,7 +12763,7 @@ const teacherBoard = {
   <section class="tchArea" id="tchAreaChart" aria-label="The chart">
   <div class="tchAreaLab"><b>The progression</b><span>every chord, in order</span></div>
   <div class="tchRow">
-    <div id="tchView" data-control="tchView" role="group" aria-label="View"><button type="button" data-view="neck">Neck</button><button type="button" data-view="chart">Chart</button></div>
+    <div id="tchView" data-control="tchView" role="group" aria-label="View"><button type="button" data-view="neck">Neck</button><button type="button" data-view="chart">Chart</button><button type="button" data-view="library">Library</button></div>
     <button id="tchRun" data-control="tchRun" class="tchChip" type="button" aria-pressed="false">▶ Play the chart</button>
     <button id="tchUndo" data-control="tchUndo" class="tchChip" type="button" aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
     <button id="tchRedo" data-control="tchRedo" class="tchChip" type="button" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">Redo</button>
@@ -12860,10 +12863,11 @@ const teacherBoard = {
   </div>
   <div id="tchChartView">
     <div class="tchRow">
-      <div id="tchLook" data-control="tchLook" role="group" aria-label="Show"><button type="button" data-look="chart">Chart</button><button type="button" data-look="library">Library</button></div>
+      <div id="tchLook" data-control="tchLook" role="group" aria-label="Show" style="display:none"><button type="button" data-look="chart">Chart</button><button type="button" data-look="library">Library</button></div>
       <div id="tchOrient" data-control="tchOrient" role="group" aria-label="The neck"><button type="button" data-orient="v">Vertical</button><button type="button" data-orient="h">Horizontal</button></div>
     </div>
     <div id="tchSheet" data-control="tchSheet"></div>
+    <div id="tchLibDo" data-control="tchLibDo" role="group" aria-label="A tap on a chord"><span class="tchGripsLab">A tap on a chord</span><button type="button" class="tchChip" data-libdo="next">adds it after this chord</button><button type="button" class="tchChip" data-libdo="replace">replaces this chord</button><button type="button" class="tchChip" data-libdo="sub">lays it over this chord as a stand-in</button><span id="tchLibSay" class="tchGripsLab"></span></div>
     <div id="tchLib"></div>
   </div>
   <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode. Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement, left for you to place, or as Campfire Chords (open position, where the rule finds a shape). Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. File holds Save, Open, Import chords and As an étude. Save writes the chart to a chart file (the family's atchart format); Open reads one back. Import chords (in File) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
@@ -12910,6 +12914,8 @@ const teacherBoard = {
 .tchChip{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .tchChip:disabled{opacity:.45;cursor:default}
 #tchRun{font-size:14px;padding:6px 12px;border-color:var(--ink)}
+#tchLibDo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+.tchChip[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 #tchAlso{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--gray);margin:2px 0 6px}
 #tchRoman{font-size:16px;color:var(--ink)}
 #tchMode{font-size:14px;color:var(--gray)}
@@ -13423,11 +13429,18 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       return svg;
     };
 
-    let libraryCache = null;
+    let libraryCache = null, libDo = "next", libSay = "";   // what a tap on a library chord does to the chord you are on
     const drawSheet = () => {
       const sheet = byId("tchSheet"), lib = byId("tchLib"), vertical = orient === "v";
       sheet.style.display = look === "chart" ? "" : "none";
       lib.style.display = look === "library" ? "" : "none";
+      byId("tchLibDo").style.display = look === "library" ? "" : "none";
+      for (const b of byId("tchLibDo").querySelectorAll("button")) {
+        b.setAttribute("aria-pressed", String(b.dataset.libdo === libDo));
+        if (b.dataset.libdo !== "next") b.textContent = `${b.dataset.libdo === "replace" ? "replaces" : "lays it over"} ${glyph(symbolOf(C()))} (chord ${cur + 1})${b.dataset.libdo === "sub" ? " as a stand-in" : ""}`;
+        else b.textContent = `adds it after ${glyph(symbolOf(C()))}`;
+      }
+      byId("tchLibSay").textContent = libSay;
       if (look === "chart") {
         sheet.textContent = "";
         let prevShown = null;
@@ -13459,7 +13472,15 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         lib.appendChild(h("h3", null, glyph(r)));
         for (const { ch, shape } of libraryCache[ri]) {
           const b = button("", () => {
-            insert({ ...fresh(ch.root.name), character: characterOf(ch.symbol), notes: shape.notes.map((n) => ({ string: n.string, fret: n.fret })) });
+            const made = { ...fresh(ch.root.name), character: characterOf(ch.symbol), notes: shape.notes.map((n) => ({ string: n.string, fret: n.fret })) };
+            if (libDo === "replace") { chart[cur] = made; preview = null; note = ""; page = "neck"; update(); soundChord(); return; }
+            if (libDo === "sub") {   // the library chord voice-led from this chord's own notes, as a layer over it
+              const c = C(), keep = c.sub, keepOn = c.subOn;
+              c.sub = { family: YOURS, chord: ch.symbol }; c.subOn = true;
+              if (!layerOf(cur)) { c.sub = keep; c.subOn = keepOn; libSay = `${glyph(ch.symbol)} does not voice-lead from ${glyph(symbolOf(c))} on its strings: place ${glyph(symbolOf(c))} on three or four strings first.`; render(); return; }
+              note = ""; page = "neck"; update(); playAll(); return;
+            }
+            insert(made);
             page = "neck"; update();
           });
           b.appendChild(h("b", null, glyph(ch.symbol)));
@@ -13533,7 +13554,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       renderPreset();
       byId("tchNeckView").style.display = page === "neck" ? "" : "none";
       byId("tchChartView").style.display = page === "chart" ? "" : "none";
-      pressed("tchView", "view", page); pressed("tchLook", "look", look); pressed("tchOrient", "orient", orient);
+      pressed("tchView", "view", page === "chart" && look === "library" ? "library" : page); pressed("tchLook", "look", look); pressed("tchOrient", "orient", orient);
       drawCards();
       byId("tchRun").disabled = !running && !chart.some(placed);
       byId("tchFileMenu").style.display = fileOpen ? "" : "none";
@@ -14040,7 +14061,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       download(`${name} étude.md`, `# ${o.syms.join(" ")}\n\n\`\`\`${ETUDE_FENCE}\n${o.body}\n\`\`\`\n`);
       etSays = "Saved: look in your downloads."; update();
     });
-    for (const b of byId("tchView").querySelectorAll("button")) b.addEventListener("click", () => { page = b.dataset.view; update(); });
+    // THE LIBRARY IS ITS OWN VIEW (Daniel 2026-12-20: "the library is to choose from"): Neck · Chart · Library
+    for (const b of byId("tchView").querySelectorAll("button")) b.addEventListener("click", () => {
+      const v = b.dataset.view; page = v === "neck" ? "neck" : "chart"; if (v !== "neck") look = v === "library" ? "library" : "chart"; update(); });
+    for (const b of byId("tchLibDo").querySelectorAll("button")) b.addEventListener("click", () => { libDo = b.dataset.libdo; libSay = ""; render(); });
     for (const b of byId("tchLook").querySelectorAll("button")) b.addEventListener("click", () => { look = b.dataset.look; update(); });
     for (const b of byId("tchOrient").querySelectorAll("button")) b.addEventListener("click", () => { orient = b.dataset.orient; update(); });
 
@@ -14731,7 +14755,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_teacher_board_mjs.teacherBoard, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.8.1","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
+const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.9.0","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>

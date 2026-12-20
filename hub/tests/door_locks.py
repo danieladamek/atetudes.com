@@ -5810,7 +5810,7 @@ console.log(JSON.stringify(out));
         click('#tchOrient button[data-orient="v"]')
         dots_h = page.eval_on_selector_all("#tchSheet > button:nth-child(1) svg circle[data-fam]", "cs => cs.map(c => c.dataset.fam).sort().join()")
         check(dots_v == dots_h and len(dots_v) > 0, f"{tag} the same notes, the same colours, either way up: {dots_v}")
-        click('#tchLook button[data-look="library"]')
+        click('#tchView button[data-view="library"]')   # v1.9: the Library is a view of its own
         _stl = subprocess.run(["node", "--input-type=module", "-e",
             "const G = await import('./engine/grips.mjs');"
             " console.log(JSON.stringify(['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'].flatMap((r) => ['', 'm', '7', 'maj7', 'm7'].map((q) => { const s = G.chordShape(r + q); return s ? G.shapeText(s) : null; }))))"],
@@ -5821,7 +5821,7 @@ console.log(JSON.stringify(out));
         page.evaluate("() => document.querySelector('#tchLib > button:nth-of-type(1)').click()")   # C, x32010
         check(page.text_content("#tchName") == "C" and len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == 4,
               f"{tag} a library shape joins the chart after the chord you were on, and opens on the neck: {page.text_content('#tchName')!r}")
-        click('#tchView button[data-view="chart"]'); click('#tchLook button[data-look="chart"]')   # both looks drawn for the sweep
+        click('#tchView button[data-view="library"]'); click('#tchView button[data-view="chart"]')   # both looks drawn for the sweep
         # ---- the file: the whole chart saved, opened back whole ----
         with page.expect_download() as _dl:
             click("#tchSave")
@@ -6065,6 +6065,28 @@ console.log(JSON.stringify(out));
                 f"{tag} v1.8.1: tapped back, the notes return and the chord is Fmaj7 again: {page.text_content('#tchName')!r}")
         for _ in range(5): click("#tchUndo")
         check(page.text_content("#tchName") == "Fmaj7" and neck_notes() == f_notes, f"{tag} v1.8.1: Undo walks it all back")
+        # v1.9 (Daniel 2026-12-20): the Library is its own view, and what a tap on its chord does is chosen above it: add it
+        # after this chord, replace this chord, or lay it over this chord as a stand-in; each one undoable
+        n9 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        click('#tchView button[data-view="library"]')
+        do9 = page.eval_on_selector_all("#tchLibDo button", "bs => bs.map(b => b.textContent)")
+        check(page.get_attribute('#tchView button[data-view="library"]', "aria-pressed") == "true" and page.is_visible("#tchLib") and page.is_visible("#tchLibDo")
+              and do9[0] == "adds it after Fmaj7" and do9[1].startswith("replaces Fmaj7 (chord ") and do9[2].endswith(") as a stand-in"),
+              f"{tag} v1.9: Library is a view of its own, and says what a tap does to the chord you are on: {do9}")
+        click('#tchLibDo button[data-libdo="replace"]')
+        page.evaluate("() => document.querySelector('#tchLib > button:nth-of-type(1)').click()")   # C, x32010
+        check(page.text_content("#tchName") == "C" and len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n9 and names4()[0].startswith("C "),
+              f"{tag} v1.9: replace puts C in Fmaj7's place, the chart no longer: {names4()[0]!r}")
+        click("#tchUndo")
+        check(page.text_content("#tchName") == "Fmaj7" and neck_notes() == f_notes, f"{tag} v1.9: Undo brings Fmaj7 back")
+        click('#tchView button[data-view="library"]'); click('#tchLibDo button[data-libdo="sub"]')
+        page.evaluate("() => document.querySelector('#tchLib > button:nth-of-type(50)').click()")   # Am7
+        check(page.text_content("#tchName") == "Fmaj7" and "Am7 plays in place of Fmaj7" in page.text_content("#tchSays") and "Your stand-in" in names4()[0]
+              and len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n9,
+              f"{tag} v1.9: stand-in lays Am7 over Fmaj7, voice-led from it: {names4()[0]!r} {page.text_content('#tchSays')[-80:]!r}")
+        click("#tchUndo")
+        check("Your stand-in" not in names4()[0] and page.text_content("#tchName") == "Fmaj7", f"{tag} v1.9: Undo takes the stand-in off")
+        click('#tchView button[data-view="library"]'); click('#tchLibDo button[data-libdo="next"]'); click('#tchView button[data-view="neck"]')
         # v1.7 (Daniel 2026-12-20, "Do we have a way to play the chart"): Play the chart runs the metronome and moves a chord
         # a bar, the card following; Stop stops the click too
         page.evaluate("() => { window.__tn = []; }")
