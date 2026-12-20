@@ -38,13 +38,17 @@ The site's interactive studies operate under the Contracts above, plus:
    Every proposed dependency must pass the inline test; CI loads the built file from
    `file://` with network disabled and asserts zero failed requests, zero console errors.
    (Adopted 2026-08-08.)
-6. **Copyright posture.** At-Etudes publishes no copyrighted musical works. Substitute
-   Teacher ships with an empty library; example charts, if any, are original or public
-   domain. Charts live in the user's browser storage and their own files; nothing is
-   transmitted. **No server-side chart library, chart-sharing feature, account system, or
-   community collection will be built** — the moment charts move between users through
-   the site, the architectural answer to copyright stops being an answer. Ratified
-   knowingly: this permanently forecloses those features.
+6. **Copyright posture.** At-Etudes publishes no copyrighted musical works. A chart the user
+   makes lives in their browser storage and their own files; nothing is transmitted. **The Song
+   Library** (amended 2026-12-20) is the one place where charts move between users. It is a curated
+   set of chord charts, published as static `.atchart.md` files in the repository. A visitor
+   downloads one and opens it in an app as a file. Every library chart is chords only, with no
+   melody, lyrics or arrangement. It carries its real title only if the song is in the US public
+   domain, and an invented name otherwise. Each chart passes the library gate, and Daniel approves
+   each one before it is published. Contributions come in as files, by email or a GitHub pull
+   request. With each one, the contributor states that the chart is chords only and is their own
+   work or in the public domain. **No server-side chart library, upload form, account system or
+   unreviewed community collection will be built, and no app fetches the library at runtime.**
 7. **The authored/user-input boundary (golden rule 1, site form).** Golden rule 1 governs
    *authored* content — anything At-Etudes ships. **User-supplied input at runtime is
    data, not code**, and is exempt: a chart the user types or imports is theirs, and the
