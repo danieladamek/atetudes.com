@@ -42,7 +42,7 @@ import { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePre
 import { etudeBlockBody, readEtudeBlock, checkEtude, ETUDE_V, ETUDE_FENCE } from "../../engine/etude-block.mjs";
 import { fromFragment } from "../../engine/etude-link.mjs";
 import { parseAtchart, serializeAtchart, writeApp, readApp } from "../../engine/atchart.mjs";
-import { NOTE, MIXER, CONFIG_CHANGED, CLOCK, announce, listen } from "../bus.mjs";
+import { NOTE, MIXER, CONFIG_CHANGED, CLOCK, CLOCK_STATE, BEAT, announce, listen } from "../bus.mjs";
 import { focusSeam } from "../focus-seam.mjs";
 import { etudeRecord } from "../etude-record.mjs";
 import { notesOf as notesRecord } from "../notes-record.mjs";
@@ -98,13 +98,14 @@ export const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso",
+    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
   markup: `
   <div class="bh"><span>The chart</span></div>
   <div class="tchRow">
     <div id="tchView" data-control="tchView" role="group" aria-label="View"><button type="button" data-view="neck">Neck</button><button type="button" data-view="chart">Chart</button></div>
+    <button id="tchRun" data-control="tchRun" class="primary" type="button" aria-pressed="false">▶ Play the chart</button>
     <button id="tchPresetBtn" data-control="tchPresetBtn" type="button" aria-expanded="false">Presets…</button>
     <button id="tchImportBtn" data-control="tchImportBtn" type="button" aria-expanded="false">Import…</button>
     <div class="tchFile">
@@ -152,8 +153,8 @@ export const teacherBoard = {
       <span class="transport tchTr">
         <button id="tchPlay" data-control="tchPlay" class="primary" type="button">Play</button>
         <button id="tchAdd" data-control="tchAdd" type="button">+ Next chord</button>
-        <button id="tchReset" data-control="tchReset" type="button">Re-place</button>
-        <button id="tchRemove" data-control="tchRemove" type="button">Remove</button>
+        <button id="tchReset" data-control="tchReset" type="button" title="Clear this chord and place it again on the neck">Place again</button>
+        <button id="tchRemove" data-control="tchRemove" type="button" title="Take this chord out of the chart (Undo brings it back)">Remove chord</button>
         <button id="tchUndo" data-control="tchUndo" type="button" aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
         <button id="tchRedo" data-control="tchRedo" type="button" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">Redo</button>
       </span>
@@ -843,6 +844,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchChartView").style.display = page === "chart" ? "" : "none";
       pressed("tchView", "view", page); pressed("tchLook", "look", look); pressed("tchOrient", "orient", orient);
       drawCards();
+      byId("tchRun").disabled = !running && !chart.some(placed);
       if (page === "chart") { drawSheet(); return; }
       const sr = byId("tchRoot"); sr.textContent = "";
       for (const r of ROOTS) opt(sr, r, glyph(r), pcOf(r) === pcOf(c.root));
@@ -1096,6 +1098,41 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       [...ivs, 12].forEach((iv, i) => later(t + i * 230, () => announce(d, NOTE, { midi: r0 + iv, dur: 0.5 })));
     };
 
+    /* PLAY THE CHART (Daniel 2026-12-20: "Do we have a way to play the chart"): every chord in order, a bar each, on the
+     * family's clock — Play asks the metronome to run (CLOCK, owner "transport") and each bar of BEATs moves one chord,
+     * as Collections' walk does. A stand-in that is on plays in place of its chord, a bar for each of its chords. The card
+     * and the neck follow; the chart loops until Stop, and a stop from the metronome stops it too. */
+    let running = false, spent = 0, step = 0, meter = 4, bpm = 120;
+    const runList = () => chart.flatMap((c, i) => (placed(c) ? shownAt(i).list.map((x) => ({ i, x })) : []));
+    const soundBar = () => {
+      const L = runList(); if (!L.length) { stopRun(); return; }
+      step = step % L.length;
+      const { i, x } = L[step];
+      if (cur !== i) { cur = i; preview = null; update(); }
+      for (const n of notesOf(x)) announce(d, NOTE, { midi: n.midi, dur: meter * 60 / bpm * 0.95 });
+    };
+    const showRun = () => { const b = byId("tchRun"); b.textContent = running ? "■ Stop the chart" : "▶ Play the chart"; b.setAttribute("aria-pressed", String(running)); };
+    const startRun = () => {
+      if (!runList().length) return;
+      hush(); running = true; spent = 0; step = 0; showRun();
+      announce(d, MIXER, { on: true });
+      soundBar();   // the first chord sounds NOW, seated before the clock (the family's 260902 lesson)
+      announce(d, CLOCK, { run: true, owner: "transport" });
+    };
+    const stopRun = () => { if (!running) return; running = false; showRun(); announce(d, CLOCK, { run: false, owner: "transport" }); };
+    listen(d, BEAT, (ev) => {
+      if (!running || !ev || ev.sub) return;
+      spent += 1;
+      if (spent <= meter) return;
+      spent = 1; step += 1; soundBar();
+    });
+    listen(d, CLOCK_STATE, (m) => {
+      if (!m) return;
+      if (typeof m.meter === "number") meter = m.meter;
+      if (typeof m.bpm === "number") bpm = m.bpm;
+      if (m.running === false && running) { running = false; showRun(); }
+    });
+
     /* ---------------- taps ---------------- */
     byId("tchNeck").addEventListener("click", (ev) => {
       const gEl = ev.target.closest && ev.target.closest("[data-tap]");
@@ -1255,6 +1292,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     byId("tchRemove").addEventListener("click", () => { if (chart.length < 2) return; const gone = glyph(symbolOf(C())); chart.splice(cur, 1);
       note = `Removed ${gone}. Undo (Ctrl+Z) brings it back.`; cur = Math.min(cur, chart.length - 1); preview = null; update(); });
     byId("tchPlay").addEventListener("click", playAll);
+    byId("tchRun").addEventListener("click", () => (running ? stopRun() : startRun()));
     byId("tchAdd").addEventListener("click", addNext);
     for (const b of byId("tchAsk").querySelectorAll("button")) b.addEventListener("click", () => {
       const a = ask; ask = null; if (!a) return;

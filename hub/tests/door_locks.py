@@ -6036,6 +6036,18 @@ console.log(JSON.stringify(out));
         check(page.text_content("#tchName").startswith("Fmaj7") and "without its root" not in also(), f"{tag} v1.6: an F brought back re-centres the chord on F: {page.text_content('#tchName')!r} {also()!r}")
         click("#tchUndo"); click("#tchUndo")
         check(page.text_content("#tchName") == "Fmaj7" and neck_notes() == f_notes, f"{tag} v1.6: Undo puts the root back where it was")
+        # v1.7 (Daniel 2026-12-20, "Do we have a way to play the chart"): Play the chart runs the metronome and moves a chord
+        # a bar, the card following; Stop stops the click too
+        page.evaluate("() => { window.__tn = []; }")
+        m_pre = page.text_content("#metroBtn")
+        click("#tchRun"); a0 = on_at(); page.wait_for_timeout(200)
+        first = page.evaluate("() => window.__tn.slice()")
+        on_run = page.text_content("#tchRun") == "\u25a0 Stop the chart" and page.text_content("#metroBtn") == "Stop"
+        page.wait_for_timeout(2400); a1 = on_at()
+        click("#tchRun"); page.wait_for_timeout(200)
+        check(first and on_run and a1 != a0 and page.text_content("#tchRun") == "\u25b6 Play the chart" and page.text_content("#metroBtn") == m_pre,
+              f"{tag} v1.7: Play the chart sounds the first chord at once, starts the click, moves to the next chord a bar later, and Stop leaves the click as it was before: {len(first)} notes, card {a0}\u2192{a1}, running {on_run}, after stop {page.text_content('#tchRun')!r} {page.text_content('#metroBtn')!r}")
+        card4(0)
         click("#tchRemove")
         n_r = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
         check(n_r == n_v - 1 and "Removed Fmaj7. Undo (Ctrl+Z) brings it back." in page.text_content("#tchSays"), f"{tag} v1.3: Remove says what went and how to bring it back: {page.text_content('#tchSays')[-70:]!r}")
