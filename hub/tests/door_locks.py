@@ -6617,7 +6617,8 @@ console.log(JSON.stringify(out));
     # THEN unmute the slider muted for the check: in a door where the metronome
     # is the collapsed card, its icon is display:none until the card reopens. The Substitute Teacher's preset explorer
     # (v1.18), opened for the sweep, sits over the page, so it is shut first
-    page.evaluate("() => { const b = document.getElementById('tchPresetBtn'); if (b && b.getAttribute('aria-expanded') === 'true') b.click(); }")
+    if door_id == "substitute-teacher":
+        page.evaluate("() => { const b = document.getElementById('tchPresetBtn'); if (b.getAttribute('aria-expanded') === 'true') b.click(); }")
     for p in collapsed_for_check:
         btn = p.query_selector(".clpsBtn")
         if btn:
