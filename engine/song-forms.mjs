@@ -16,7 +16,7 @@
  *
  * Pure: no DOM. Load-time assertions at the foot (golden rule 1).
  */
-import { resolveRomans } from "./chart-link.mjs";
+import { resolveRomans, resolvePreset, FORMS } from "./chart-link.mjs";
 import { parseRoman, parseChord } from "./chord.mjs";
 import { keysHolding } from "./key-finder.mjs";
 
@@ -88,14 +88,28 @@ export function barsOf(song) {
  * `join` marks a chord that shares the bar of the chord before (Substitute Teacher's bars); `chords` is "sevenths" (as
  * written), "triads" (the seventh left off) or "shells" (as written; the board places the shell).
  */
-export function songChart(id, tonic = null, chords = "sevenths") {
+export function songChart(id, tonic = null, chords = "sevenths", level = 0) {
   const song = SONGS.find((s) => s.id === id);
   if (!song) throw new Error(`song-forms: no entry "${id}"`);
-  const bars = barsOf(song), romans = bars.flat();
-  const read = resolveRomans({ scale: song.scale, read: "major", romans }, tonic || song.tonic, chords);
+  return barsChart(barsOf(song), song.scale, tonic || song.tonic, chords, level);
+}
+/** a short form (chart-link's FORMS: one chord to a bar) as a chart at a reharmonization level; level 0 is resolvePreset's */
+export function formChart(form, tonic, chords = "sevenths", level = 0) {
+  return barsChart(form.romans.map((r) => [r]), form.scale, tonic, chords, level);
+}
+/** bars of numerals, reharmonized to `level` (reharmBars), resolved in a key and heard toward their targets; a chord the
+ * reharmonization put there carries `why` */
+function barsChart(romanBars, scale, tonic, chords, level) {
+  const bars = reharmBars(romanBars, level), romans = bars.flat().map((x) => x.roman);
+  const read = resolveRomans({ scale, read: "major", romans }, tonic, chords);
   let k = 0;
-  const out = bars.flatMap((b, bar) => b.map((roman, j) => ({ ...read[k++], join: j > 0, bar })));
-  return heardToward(out, song.scale);
+  const out = bars.flatMap((b, bar) => b.map((x, j) => {
+    const r = read[k++];
+    if (!x.why) return { ...r, join: j > 0, bar };
+    const sym = plainRoot(r.symbol), key = sym === r.symbol ? r.key : keysHolding(sym).find((kk) => kk.kind === "seven" && kk.scale === "major") || null;
+    return { ...r, symbol: sym, key, join: j > 0, bar, why: x.why };
+  }));
+  return heardToward(out, scale);
 }
 
 /**
@@ -215,6 +229,229 @@ export function simplifySpan(symbols, next = null) {
   return out;
 }
 
+/* ---------------- REHARMONIZE (v1.18, the preset explorer's Advanced mode; Daniel 2026-12-20) ----------------
+ * Five levels, each a named rule on the numerals, applied in order to the form as written; every chord a rule adds or
+ * changes says which rule put it there (`why`). The rules read the numerals as offsets from the tonic (the major scale's
+ * steps, with accidentals) and write their chords back as numerals, so the key is chosen after, as for any form. A rule
+ * decides on the chart the level before it left, never on its own output, so nothing cascades within a level. The form
+ * repeats: the last bar leads into the first. */
+export const REHARM_LEVELS = [
+  { level: 0, name: "As written", say: "the form as players learn it" },
+  { level: 1, name: "+ ii–Vs", say: "a bar that holds the chord before it becomes the ii–V into the next bar's chord, and a dominant on its own gets its ii" },
+  { level: 2, name: "+ tritone subs", say: "the V of every ii–V that resolves down a fifth trades places with its tritone sub" },
+  { level: 3, name: "+ ii–Vs of ii–Vs", say: "a bar on one chord before a ii hands over, halfway, to that ii's own V" },
+  { level: 4, name: "Everything", say: "each ii before a tritone sub becomes the sub's own ii (♭vi7), so both chords fall by half steps" },
+];
+const MAJ_STEPS = [0, 2, 4, 5, 7, 9, 11];
+const OFF_NUM = ["I", "bII", "II", "bIII", "III", "IV", "bV", "V", "bVI", "VI", "bVII", "VII"];
+/** a numeral as { off, kind }: kind dom (V7), min (ii7), hd (iiø7) or other */
+const readNum = (roman) => {
+  const p = parseRoman(roman);
+  if (!p) throw new Error(`song-forms: "${roman}" is not a numeral`);
+  const kind = p.halfDim ? "hd" : p.caseQuality === "maj" && p.seventh === "7" ? "dom" : p.caseQuality === "min" && p.seventh === "7" ? "min" : "other";
+  return { off: mod12(MAJ_STEPS[p.degree] + p.accidental), kind, minor: p.caseQuality === "min" || p.caseQuality === "dim" };
+};
+/** a chord written back as a numeral against the major scale: flats for the steps between (♭II, ♭VI) */
+const writeNum = (off, kind) => {
+  const n = OFF_NUM[mod12(off)];
+  return kind === "dom" ? n + "7" : kind === "hd" ? n.toLowerCase() + "ø7" : n.toLowerCase() + "7";
+};
+/** reharmBars([[roman, …], …], level) → [[{ roman, why }], …] */
+export function reharmBars(romanBars, level = 0) {
+  let bars = romanBars.map((b) => b.map((x) => (typeof x === "string" ? { roman: x, why: null } : x)));
+  const N = (x) => ({ ...readNum(x.roman), ...x });
+  const iiOf = (t, why) => ({ roman: writeNum(t.off + 2, t.minor ? "hd" : "min"), why });
+  const VOf = (t, why) => ({ roman: writeNum(t.off + 7, "dom"), why });
+  const flat = (bs) => bs.flatMap((b, bi) => b.map((x, j) => ({ ...N(x), bi, j })));
+  const isIIof = (p, c) => p && (p.kind === "min" || p.kind === "hd") && mod12(c.off - p.off) === 5;
+  if (level >= 1) {   // + ii–Vs
+    const src = bars, n = src.length;
+    bars = src.map((b, i) => {
+      if (b.length !== 1) return b;
+      const it = N(b[0]), nx = N(src[(i + 1) % n][0]), pv = i > 0 ? N(src[i - 1][src[i - 1].length - 1]) : null;
+      if (nx.roman === it.roman) return b;
+      const intoNext = `the ii–V into ${nx.roman}`;
+      if (pv && pv.roman === it.roman) {   // a held bar
+        if (it.kind === "dom" && mod12(it.off - nx.off) === 7) return [iiOf(nx, `the ii of ${it.roman}`), b[0]];
+        return [iiOf(nx, intoNext), VOf(nx, intoNext)];
+      }
+      if (it.kind === "dom" && it.off !== 0 && mod12(nx.off - it.off) === 5 && !isIIof(pv, it)) return [iiOf(nx, `the ii of ${it.roman}`), b[0]];
+      return b;
+    });
+  }
+  if (level >= 2) {   // + tritone subs
+    const f = flat(bars), L = f.length;
+    const out = bars.map((b) => b.slice());
+    f.forEach((c, k) => {
+      const p = k > 0 ? f[k - 1] : f[L - 1], nx = f[(k + 1) % L];
+      if (c.kind === "dom" && mod12(nx.off - c.off) === 5 && isIIof(p, c)) out[c.bi][c.j] = { roman: writeNum(c.off + 6, "dom"), why: `the tritone sub for ${c.roman}` };
+    });
+    bars = out;
+  }
+  if (level >= 3) {   // + ii–Vs of ii–Vs
+    const f = flat(bars), L = f.length, out = bars.map((b) => b.slice());
+    f.forEach((c, k) => {
+      const nx = f[(k + 1) % L];
+      const leads = (c.kind === "min" || c.kind === "hd") && nx.kind === "dom" && [5, 11].includes(mod12(nx.off - c.off));
+      if (!leads || c.j !== 0) return;
+      const pb = (c.bi - 1 + bars.length) % bars.length;
+      if (pb === c.bi || bars[pb].length !== 1) return;
+      const P = N(bars[pb][0]);
+      if (P.off === c.off || (P.kind === "dom" && mod12(P.off - c.off) === 7)) return;
+      out[pb] = [bars[pb][0], { roman: writeNum(c.off + 7, "dom"), why: `the V of ${c.roman}` }];
+    });
+    bars = out;
+  }
+  if (level >= 4) {   // everything: the sub's own ii
+    const f = flat(bars), L = f.length, out = bars.map((b) => b.slice());
+    f.forEach((c, k) => {
+      const nx = f[(k + 1) % L], pv = f[(k - 1 + L) % L];
+      if (!((c.kind === "min" || c.kind === "hd") && nx.kind === "dom" && nx.why && mod12(nx.off - c.off) === 11)) return;
+      const ii = writeNum(c.off + 6, "min");
+      out[c.bi][c.j] = { roman: ii, why: `the tritone sub's own ii, for ${c.roman}` };
+      // the V that level 3 put before the old ii now leads into the new one: it moves with it, a half step above
+      if (pv.why && pv.why.startsWith("the V of") && mod12(pv.off - c.off) === 7) out[pv.bi][pv.j] = { roman: writeNum(c.off + 1, "dom"), why: `the V of ${ii}` };
+    });
+    bars = out;
+  }
+  return bars;
+}
+
+/* ---------------- PLAYER STYLES (v1.19, Daniel 2026-12-20: "once the basic framework is there we can have fun adding
+ * style as we go") ----------------
+ * A style is a set of named rules on the numerals, like the levels above, applied to the form as written. Each rule's
+ * words are shown with it, and every chord a rule writes names the rule. A style needs phrases: it applies to forms of
+ * eight bars or more, read in four-bar phrases.
+ *
+ * CHARLIE PARKER (the Bird blues, his own reharmonization of the twelve-bar blues, is the worked case, asserted below):
+ *   P1 the opening tonic is a major seventh, not a dominant
+ *   P2 back-cycling: in every phrase but the last (and but one that ends a section, which keeps its cadence), the first bar stays and the other three become a chain of ii–Vs, a bar
+ *      each, aimed at the next phrase's first chord, walking the cycle: each ii–V leads to the next one's ii, into a minor chord
+ *      as into any other (Daniel 2026-12-20; the Bird blues itself slides by half steps into bar 9 there)
+ *   P3 the last phrase: a V7 followed by IV7 becomes ii7–V7, a bar on one chord before the last bar takes the next ii's
+ *      V in its second half, and the last bar is the ii–V back to the top, unless the form comes home to the tonic there
+ *   The ii chords take the key's own quality where the key has one (♭5 on vii), else minor seventh. */
+export const STYLES = [
+  { id: "parker", name: "Charlie Parker", short: "back-cycled ii–Vs, as in his blues",
+    rules: [
+      "The opening tonic is a major seventh chord, not a dominant.",
+      "Back-cycling: in each four-bar phrase but the last, and but one that ends a section, the first bar stays and the other three become ii–Vs, one a bar, aimed at the next phrase's first chord. They walk the cycle backwards, each ii–V leading to the next one's ii.",
+      "The last phrase turns around: V7–IV7 becomes ii7–V7, the bar before the last takes the ii's own V in its second half, and the last bar is the ii–V back to the top, unless the form comes home to the tonic there.",
+    ] },
+];
+const DIATONIC_II = { 2: "min", 4: "min", 9: "min", 11: "hd" };
+export function styleBars(romanBars, styleId, scale = "major", sectionEnds = []) {
+  if (styleId !== "parker") throw new Error(`song-forms: no style "${styleId}"`);
+  const n = romanBars.length;
+  if (n < 8 || n % 4) throw new Error("a style reads four-bar phrases: it needs a form of eight bars or more, in fours");
+  const src = romanBars.map((b) => b.map((roman) => ({ roman, why: null })));
+  const bars = src.map((b) => b.slice());
+  const N = (x) => ({ ...readNum(x.roman), ...x });
+  const iiAt = (off) => writeNum(off, scale === "major" ? DIATONIC_II[mod12(off)] || "min" : "min");
+  const first = (i) => N(bars[i % n][0]);
+  // P1
+  const o = N(src[0][0]);
+  if (scale === "major" && o.off === 0 && o.kind === "dom") bars[0] = [{ roman: "Imaj7", why: "Parker: the opening tonic as a major seventh" }, ...src[0].slice(1)];
+  // P3 first: the last phrase's ii7–V7 can change what the phrase before it aims at
+  const p = n - 4;
+  for (let b = p; b < n - 1; b++) {
+    const x = src[b], y = src[b + 1];
+    if (x.length === 1 && y.length === 1) {
+      const X = N(x[0]), Y = N(y[0]);
+      if (X.kind === "dom" && X.off === 7 && Y.kind === "dom" && Y.off === 5) { bars[b] = [{ roman: "ii7", why: "Parker: V7–IV7 becomes ii7–V7" }]; bars[b + 1] = [{ roman: "V7", why: "Parker: V7–IV7 becomes ii7–V7" }]; b++; }
+    }
+  }
+  // P2
+  for (let p = 0; p + 4 < n; p += 4) {
+    if (sectionEnds.includes(p + 3)) continue;   // a phrase that ends a section keeps its cadence
+    const T = first(p + 4);   // read after P1 and P3, so it is the chord the phrase now lands on
+    let x = T;
+    for (let k = 0; k < 3; k++) {
+      const b = p + 3 - k;
+      // the cycle, into a minor chord as into any other (Daniel 2026-12-20): the ii–V into x, then x becomes that ii
+      const ii = iiAt(x.off + 2), why = `Parker: back-cycling, the ii–V into ${x.roman}`;
+      bars[b] = [{ roman: ii, why }, { roman: writeNum(x.off + 7, "dom"), why }];
+      x = { ...readNum(ii), roman: ii };
+    }
+  }
+  const top = first(0), ii = iiAt(top.off + 2), why = "Parker: the turnaround, the ii–V back to the top";
+  const end = N(src[n - 1][0]);
+  if (src[n - 1].length === 1 && end.off === top.off && end.kind !== "dom") return unmarked(bars, src);   // a form that comes home to the tonic keeps it
+  bars[n - 1] = [{ roman: ii, why }, { roman: writeNum(top.off + 7, "dom"), why }];
+  if (bars[n - 2].length === 1) bars[n - 2] = [bars[n - 2][0], { roman: writeNum(readNum(ii).off + 7, "dom"), why: `Parker: the V of ${ii}, into the turnaround` }];
+  return unmarked(bars, src);
+}
+/** a chord a style writes where the form already has it is the form's own: it names no rule */
+function unmarked(bars, src) {
+  return bars.map((b, i) => b.map((x, j) => (x.why && src[i].length === b.length && readNum(src[i][j].roman).off === readNum(x.roman).off && readNum(src[i][j].roman).kind === readNum(x.roman).kind ? src[i][j] : x)));
+}
+/** a catalog entry in a player's style, resolved in a key: songChart's shape, each written chord with its rule */
+export function styleChart(id, styleId, tonic = null, chords = "sevenths") {
+  const song = SONGS.find((s) => s.id === id);
+  if (!song) throw new Error(`song-forms: no entry "${id}"`);
+  const order = song.order || Object.keys(song.sections);
+  const ends = order.map((name) => song.sections[name].split("|").length).map((len, i, a) => a.slice(0, i + 1).reduce((x, y) => x + y, 0) - 1);
+  return spellIIs(barsChart(styleBars(barsOf(song), styleId, song.scale, ends), song.scale, tonic || song.tonic, chords, 0));
+}
+/** a written ii–V is spelled as players spell it, from the chord it resolves to back: a V takes the letter a fifth above its
+ *  target's, and a ii the letter a fifth above its V's (C#m7–F#7–Bm7, never D♭m7–G♭7–Bm7) */
+const LETTERS = "CDEFGAB", LETTER_PC = [0, 2, 4, 5, 7, 9, 11], ACC = { "-1": "b", 0: "", 1: "#" };
+function spellIIs(list) {
+  const out = list.slice();
+  for (let i = out.length - 2; i >= 0; i--) {
+    const x = out[i], t = out[i + 1];
+    if (!x.why) continue;
+    const c = parseChord(x.symbol), d = parseChord(t.symbol), q = c.symbol.slice(c.root.name.length);
+    const isV = q === "7", isII = /^m(?!aj)/.test(q) && d.symbol.slice(d.root.name.length) === "7";
+    if (!(isV || isII) || mod12(c.root.pc - d.root.pc) !== 7) continue;
+    const li = (LETTERS.indexOf(d.root.name[0]) + 4) % 7, a = mod12(c.root.pc - LETTER_PC[li] + 6) - 6;
+    if (!(a in ACC)) continue;
+    const sym = LETTERS[li] + ACC[a] + q;
+    if (sym !== x.symbol) out[i] = { ...x, symbol: sym, key: keysHolding(sym).find((kk) => kk.kind === "seven" && kk.scale === (isV ? "major" : "major")) || x.key };
+  }
+  return out;
+}
+
+/* ---------------- ABOUT EACH PRESET (v1.18, the explorer's details) ----------------
+ * Words, not music: where a form comes from and the key players usually call it in. Every catalog entry and short form
+ * has one (asserted). The title rule holds here too: no song is named unless it is in the US public domain. */
+export const ABOUT = {
+  "I-vi-ii-V": { key: "any; C and F are common", from: "the swing-era turnaround", text: "Four chords that walk home by fifths: I to vi, then ii–V back to I. It closes countless swing and bebop tunes and opens rhythm changes. Jazz players practice it in every key." },
+  "ii-V-I": { key: "any key", from: "functional harmony, the backbone of jazz", text: "The subdominant ii, the dominant V7 and the tonic I, each root a fifth below the last. Most standards are strings of ii–V–Is moving through keys, so it is the first progression jazz players learn in all twelve." },
+  "I-IV-V": { key: "any; E, A, G and D on guitar", from: "folk, gospel, the blues and rock", text: "The three primary chords of a major key. Hymns, folk songs, the blues and early rock and roll are built from them." },
+  "I-vi-IV-V": { key: "C and G are common", from: "1950s doo-wop", text: "The \u201cdoo-wop changes\u201d: the tonic, its relative minor, the subdominant and the dominant, a bar each. It ran under a great many 1950s ballads." },
+  "minor-ii-V-i": { key: "any; C minor and D minor are common", from: "minor-key jazz harmony", text: "The minor key's cadence: a half-diminished ii, a dominant V7 (from harmonic minor, for its leading tone) and a minor i. It is how standards turn to a minor key." },
+  cycle: { key: "any key", from: "Baroque sequences and jazz practice", text: "Every degree of the key, each root a fourth above the last. Baroque composers used the diatonic circle as a sequence; jazz players drill it because it holds every chord of the key and voice-leads smoothly." },
+  blues: { key: "F and B\u266d in jazz; E and A in blues and rock", from: "African-American blues, early 1900s", text: "Twelve bars on I, IV and V, all dominant sevenths. It took shape in the American South around the turn of the twentieth century and became the most played form in jazz, R&B and rock." },
+  "cad-ii-V-I": { key: "any key", from: "functional harmony", text: "The ii–V–I over four bars, with the I held for two: the shape it takes at the end of a phrase." },
+  "cad-minor-ii-V-i": { key: "any; C minor is common", from: "minor-key jazz harmony", text: "The minor ii–V–i over four bars: half-diminished ii, V7, then the minor i held for two." },
+  "cad-I-vi-ii-V": { key: "any key", from: "the swing-era turnaround", text: "I–vi–ii–V in two bars, two chords a bar: the turnaround at the end of a chorus that leads back to the top." },
+  "cad-iii-VI-ii-V": { key: "any key", from: "jazz turnarounds", text: "iii stands in for I and VI7, a secondary dominant, points at ii: each chord is the dominant or the ii of the next. A common way to dress up I–vi–ii–V." },
+  "cad-tritone": { key: "any key", from: "bebop", text: "The V7 swapped for the dominant a tritone away (\u266dII7). The two share their 3rd and 7th, so the guide tones stay put while the bass falls by half steps. Bebop players made it routine." },
+  "cad-backdoor": { key: "any key", from: "standards, gospel and soul", text: "iv–\u266dVII7–I: the cadence borrowed from the parallel minor. \u266dVII7 resolves up a whole step to I, a softer arrival than V7–I." },
+  "cad-descending": { key: "any key", from: "bebop", text: "ii–Vs falling by half steps (iii–VI, \u266diii–\u266dVI, ii–V) into I: a bebop way to fill the bars before a cadence." },
+  "cad-chromatic": { key: "any key", from: "jazz reharmonization", text: "iii, \u266diii, ii, \u266dII, I: a line falling by half steps, each chord leading to the next, the \u266diii and \u266dII standing in for dominants." },
+  "cad-flat-turn": { key: "any key", from: "bebop turnarounds", text: "I–\u266dIII–\u266dVI–\u266dII: the turnaround with each dominant a tritone away from the usual one (VI7, II7, V7). It closes many bebop tunes." },
+  "cad-coltrane": { key: "any key", from: "John Coltrane, late 1950s", text: "Coltrane's substitution for ii–V–I: dominants carry the key down by major thirds (\u266dVI, III) before landing on I, three key centres a major third apart. Players call them Coltrane changes." },
+  "blues-12": { key: "F and B\u266d in jazz; E and A in blues and rock", from: "African-American blues, early 1900s", text: "The plain twelve-bar blues on I7, IV7 and V7: the form every other blues here dresses up." },
+  "blues-jazz": { key: "F, also B\u266d", from: "swing and bebop", text: "The twelve-bar blues as swing-era bands reharmonized it: a ii–V into the IV, a passing diminished chord in bar 6, a VI7 into ii, and a turnaround at the end. By the 1940s it was the blues every jazz player expects to be called." },
+  "blues-minor": { key: "C minor is common", from: "hard bop and modal jazz", text: "The blues in a minor key on i, iv and a V7 with its \u266dVI7 lead-in. It was a favorite of hard bop and modal players in the late 1950s and 1960s." },
+  "blues-bebop": { key: "F", from: "Charlie Parker, 1950s", text: "Parker's blues: the first bars descend in ii–Vs (vii–III, vi–II, v–I) to the IV, and the second half falls by half steps. Players call it the Bird blues." },
+  "rhythm-changes": { key: "B\u266d, nearly always", from: "George Gershwin, 1930", text: "The chords of Gershwin's I Got Rhythm in the form jazz players adopted: AABA, 32 bars, the A sections on I–vi–ii–V turnarounds and the bridge a chain of dominants around the cycle (III7, VI7, II7, V7). After the blues it is the most used form in jazz; bebop players wrote dozens of new melodies over it." },
+  "rhythm-a": { key: "B\u266d", from: "George Gershwin, 1930", text: "The A section of rhythm changes: I–vi–ii–V turnarounds, a move to IV and back. The eight bars most players practice first." },
+  "i-got-rhythm": { key: "B\u266d", from: "George and Ira Gershwin, 1930", text: "From the musical Girl Crazy (1930), in the US public domain since January 1, 2026. Its changes became rhythm changes." },
+  saints: { key: "F, also B\u266d and G", from: "traditional, American South", text: "A spiritual that became a New Orleans brass band standard: sixteen bars on I, IV and V." },
+  "amazing-grace": { key: "G, also F and D", from: "John Newton's hymn, 1779", text: "Newton's hymn text, sung to the American tune New Britain since the 1830s: sixteen bars on I, IV and V." },
+  "rising-sun": { key: "A minor", from: "traditional American folk song", text: "A folk song collected in the 1930s; the chords here are the minor-key arrangement that has been popular since the 1960s, a bass line falling through i, \u266dIII, IV and \u266dVI." },
+  "rock-I-IV-V": { key: "G, A, E and D", from: "1950s rock and roll", text: "Rock and roll's three chords, a bar each." },
+  "rock-12": { key: "A and E", from: "1950s rock and roll", text: "The twelve-bar blues as 1950s rock and roll played it, usually with plain triads or power chords and a driving shuffle." },
+  "pop-50s": { key: "C and G", from: "1950s doo-wop", text: "I–vi–IV–V, the doo-wop changes, a bar each: the sound of the 1950s ballad." },
+  "pop-four": { key: "C, G and D", from: "pop since the 1980s", text: "I–V–vi–IV: the four chords under a great many pop songs. Its rotations (vi–IV–I–V, IV–I–V–vi) are just as common." },
+  andalusian: { key: "A minor, also E minor", from: "Andalusian flamenco, with roots in the Renaissance", text: "Four chords stepping down from the minor tonic, i–\u266dVII–\u266dVI–V, named for the flamenco of Andalusia in southern Spain. It turns up in rock, pop and film music." },
+  "soul-IV-iii-vi": { key: "any; C is common", from: "1990s neo-soul", text: "A major seventh on IV falling to iii7 and vi7, with no dominant to pull it home: the floating vamp of 1990s and 2000s neo-soul." },
+  "soul-dorian": { key: "A minor, also D and E minor", from: "funk and soul, 1960s on", text: "i7 to IV7: the Dorian minor vamp of funk and soul (the major IV brings in the Dorian mode's natural 6). It can ride one groove for minutes." },
+};
+
 /* ---------------- load-time assertions (golden rule 1) ---------------- */
 {
   const fail = (m) => { throw new Error("song-forms: " + m); };
@@ -268,6 +505,32 @@ export function simplifySpan(symbols, next = null) {
   if (sm !== "12 2") fail(`ii–V–I simplifies to V–I, then I: ${sm}`);
   const sm2 = simplifySpan(["Cmaj7", "Am7", "Dm7", "G7"], "Cmaj7").map((o) => o.keep.join("")).join(" ");
   if (sm2 !== "013 01") fail(`I–vi–ii–V into I simplifies to I–vi–V, then I–vi: ${sm2}`);
+  // the reharmonizer: every level of the jazz blues and the plain blues in F, chord by chord
+  const lv = (id, n) => songChart(id, null, "sevenths", n).map((x) => (x.join ? "" : "| ") + x.symbol + (x.why ? "*" : "")).join(" ").trim();
+  const jb = [0, 1, 2, 3, 4].map((n) => lv("blues-jazz", n));
+  if (jb[0] !== "| F7 | Bb7 | F7 | Cm7 F7 | Bb7 | Bdim7 | F7 | D7 | Gm7 | C7 | F7 D7 | Gm7 C7") fail(`the jazz blues as written: ${jb[0]}`);
+  if (jb[1] !== "| F7 | Bb7 | F7 | Cm7 F7 | Bb7 | Bdim7 | F7 | Am7b5* D7 | Gm7 | C7 | F7 D7 | Gm7 C7") fail(`the jazz blues + ii–Vs: ${jb[1]}`);
+  if (jb[2] !== "| F7 | Bb7 | F7 | Cm7 B7* | Bb7 | Bdim7 | F7 | Am7b5* Ab7* | Gm7 | Gb7* | F7 D7 | Gm7 Gb7*") fail(`the jazz blues + tritone subs: ${jb[2]}`);
+  if (jb[3] !== "| F7 | Bb7 | F7 G7* | Cm7 B7* | Bb7 | Bdim7 | F7 E7* | Am7b5* Ab7* | Gm7 | Gb7* | F7 D7 | Gm7 Gb7*") fail(`the jazz blues + ii–Vs of ii–Vs: ${jb[3]}`);
+  if (jb[4] !== "| F7 | Bb7 | F7 Db7* | Gbm7* B7* | Bb7 | Bdim7 | F7 Bb7* | Ebm7* Ab7* | Dbm7* | Gb7* | F7 D7 | Dbm7* Gb7*") fail(`the jazz blues, everything: ${jb[4]}`);
+  const pb = lv("blues-12", 1);
+  if (pb !== "| F7 | Bb7 | F7 | Cm7* F7 | Bb7 | Gm7* C7* | F7 | Dm7* G7* | C7 | Bb7 | F7 | Gm7* C7") fail(`the plain blues + ii–Vs: ${pb}`);
+  for (const id of SONGS.map((x) => x.id)) for (const n of [1, 2, 3, 4]) songChart(id, null, "sevenths", n);   // every entry reharmonizes whole
+  for (const f of FORMS) {
+    if (formChart(f, "C").map((x) => x.symbol).join(" ") !== resolvePreset(f.id, "C").map((x) => x.symbol).join(" ")) fail(`${f.name} as written is resolvePreset's chart`);
+    for (const n of [1, 2, 3, 4]) formChart(f, "F", "sevenths", n);
+  }
+  // Parker (rules approved by Daniel 2026-12-20, the cycle into minor chords too): both blues open as the Bird blues does,
+  // then walk the cycle back from Gm7; spelled as players spell (C#m7 F#7, not Dbm7 Gb7); a section's cadence stays
+  const pk = (id) => styleChart(id, "parker").map((x) => (x.join ? "" : "| ") + x.symbol + (x.why ? "*" : "")).join(" ").trim();
+  const head = (t) => t.replace(/\*/g, "").split(" | ").slice(0, 5).join(" | ");
+  for (const id of ["blues-jazz", "blues-12"]) if (head(pk(id)) !== head(lv("blues-bebop", 0))) fail(`${id} in Parker's style opens as the Bird blues: ${pk(id)}`);
+  if (pk("blues-jazz") !== "| Fmaj7* | Em7b5* A7* | Dm7* G7* | Cm7 F7 | Bb7 | C#m7* F#7* | Bm7* E7* | Am7* D7* | Gm7 | C7 | F7 D7 | Gm7 C7") fail(`the jazz blues in Parker's style, only his chords marked: ${pk("blues-jazz")}`);
+  if (pk("blues-12") !== "| Fmaj7* | Em7b5* A7* | Dm7* G7* | Cm7* F7* | Bb7 | C#m7* F#7* | Bm7* E7* | Am7* D7* | Gm7* | C7* | F7 D7* | Gm7* C7*") fail(`the plain blues in Parker's style: ${pk("blues-12")}`);
+  if (pk("rhythm-a") !== "| Bbmaj7 G7 | Bm7* E7* | Am7b5* D7* | Gm7* C7* | Fm7 Bb7 | Eb7 Edim7 | Dm7 G7 | Cm7 F7") fail(`rhythm changes' A in Parker's style walks the cycle into iv, and the A keeps its cadence: ${pk("rhythm-a")}`);
+  if (!pk("rhythm-changes").endsWith("| Cm7 F7 | Bbmaj7") || !pk("rhythm-changes").includes("| D7 | F#m7* B7* | Em7* A7* | Dm7* G7* | C7 | C7 | F7 | F7 |")) fail(`rhythm changes in Parker's style: ${pk("rhythm-changes")}`);
+  for (const id of SONGS.filter((x) => barsOf(x).length >= 8 && barsOf(x).length % 4 === 0).map((x) => x.id)) styleChart(id, "parker");
+  for (const id of [...SONGS.map((x) => x.id), ...FORMS.map((f) => f.id)]) if (!ABOUT[id] || !ABOUT[id].text || !ABOUT[id].key || !ABOUT[id].from) fail(`${id} has no details for the explorer`);
   const eb = fillsToward({ symbol: "Ebmaj7", key: null }, 2).find((f) => f.id === "ii-subV").chords.map((c) => c.symbol).join(" ");
   if (eb !== "Fm7 E7") fail(`the tritone sub into E♭ is written E7, not F♭7: ${eb}`);
 }

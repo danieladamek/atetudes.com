@@ -5761,7 +5761,7 @@ console.log(JSON.stringify(out));
         check("an arpeggio, not a grip" in page.text_content("#tchSays") and page.text_content("#tchPlay") == "Arpeggiate",
               f"{tag} two notes on one string: the plain note, and Play becomes Arpeggiate: {page.text_content('#tchSays')!r}")
         tap(2, 5)
-        check(page.text_content("#tchPlay") == "Play", f"{tag} tapping the added note again takes it out")
+        check(page.text_content("#tchPlay") == "Hear it", f"{tag} tapping the added note again takes it out")
         # ---- step 3: the next chord, voice-led from B♭maj7 (strings 4-3-2-1); every option and count from the engine ----
         _stn = subprocess.run(["node", "--input-type=module", "-e",
             "const G = await import('./engine/grips.mjs'); const K = await import('./engine/key-finder.mjs'); const L = await import('./engine/chart-link.mjs');"
@@ -5989,7 +5989,7 @@ console.log(JSON.stringify(out));
         fm1 = page.evaluate("() => document.querySelector('#tchFileMenu').style.display"); click("#tchFileBtn")
         po0 = page.evaluate("() => document.querySelector('#tchPlayOpts').style.display"); click("#tchPlayMore")
         po1 = page.evaluate("() => document.querySelector('#tchPlayOpts').style.display"); click("#tchPlayMore")
-        check(labs8 == ["The progression", "Build this chord", "Key", "What comes next", "Stand-ins for this chord"] and fm0 == "none" and fm1 == ""
+        check(labs8 == ["The progression", "On the neck", "Key", "What comes next", "Stand-ins for this chord"] and fm0 == "none" and fm1 == ""
               and po0 == "none" and po1 == "" and page.text_content("#tchImportBtn") == "Import chords\u2026"
               and page.evaluate("() => document.querySelector('#tchNext').contains(document.querySelector('#tchAdd'))"),
               f"{tag} v1.8: the labeled areas in order; File and Play's \u25be open and shut; one Import, for chords; + Next chord heads What comes next: {labs8} {fm0!r}/{fm1!r} {po0!r}/{po1!r}")
@@ -6273,8 +6273,10 @@ console.log(JSON.stringify(out));
         page.evaluate("() => document.querySelector('#tchPrevC').click()"); back16 = on_at()
         n16 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
         page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({n16})').click()")
-        lab16 = page.text_content("#tchNextC")
-        check(prev16 and at16 == 1 and back16 == 0 and lab16 == "+ Next chord", f"{tag} v1.16: Next chord and Previous walk the chart; the last chord's Next adds one: {prev16} {at16} {back16} {lab16!r}")
+        last16 = page.is_disabled("#tchNextC")
+        page.evaluate("() => document.querySelector('#tchAddC').click()"); add16 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        click("#tchUndo")
+        check(prev16 and at16 == 1 and back16 == 0 and last16 and add16 == n16 + 1, f"{tag} v1.16/v1.17: ⏭ and ⏮ walk the chart, ⏭ stops at the last chord, + Add chord adds one: {prev16} {at16} {back16} {last16} {n16}->{add16}")
         page.evaluate("() => document.querySelector('#tchCards button:nth-child(2)').click()")
         click('#tchView button[data-view="chart"]')
         on16 = page.eval_on_selector_all("#tchSheet > button", "bs => bs.map((b, i) => b.dataset.on === 'true' ? i : -1).filter(i => i >= 0)")
@@ -6282,21 +6284,103 @@ console.log(JSON.stringify(out));
         page.evaluate("() => document.querySelectorAll('#tchSheet > button')[3].click()")
         neck16 = page.evaluate("() => getComputedStyle(document.getElementById('tchNeckView')).display") != "none"
         check(len(on16) == 1 and ed16 == 1 and neck16 and on_at() >= 2, f"{tag} v1.16: the Chart view rings the chord you are on and a tap opens one on the neck: {on16} {ed16} {neck16} {on_at()}")
-        click('#tchView button[data-view="chart"]'); click("#tchRun"); page.wait_for_timeout(700)
+        click('#tchView button[data-view="chart"]'); click('#tchChartMini [data-tr="run"]'); page.wait_for_timeout(700)
         bar16 = page.evaluate("() => { const x = document.getElementById('tchBeatBar'); return x ? x.style.width : null; }")
         ring16 = page.eval_on_selector_all("#tchSheet > button", "bs => bs.filter(b => b.dataset.on === 'true').length")
-        click("#tchRun"); click('#tchView button[data-view="neck"]')
+        click('#tchChartMini [data-tr="stop"]'); click('#tchView button[data-view="neck"]')
         check(bool(bar16) and bar16.endswith("%") and ring16 == 1, f"{tag} v1.16: while the chart plays, the sounding chord is ringed with its beat bar: {bar16} {ring16}")
+        # v1.17 (Daniel 2026-12-20, the mockup card "Yes, build it this way"): the cards are Multetudes' chart line — a chip
+        # per chord with the root's degree dot in its key and the numeral under it (a secondary dominant by its target), bars
+        # numbered; the neck's header boxes the chord with its dot and mode, carries bpm and the click as the clock's second
+        # views, and the family's transport; the legend under the neck names the centre the colors read against
+        PAL17 = {"R": "#B82929", "2": "#3C8B2F", "3": "#2959A6", "4": "#A9ABB4", "5": "#212126", "6": "#1CB8D1", "7": "#D99A08"}
+        nb17 = len(page.eval_on_selector_all("#tchCards .tchBarNo", "x => x"))
+        click("#tchPresetBtn"); preset("rhythm-a", "Bb", "sevenths", "swing"); click("#tchPUse")
+        at17 = on_at()
+        chips17 = page.evaluate("""(at) => {
+          const hex = (c) => { const m = (c || '').match(/\\d+/g); return m ? '#' + m.slice(0, 3).map((x) => (+x).toString(16).padStart(2, '0')).join('').toUpperCase() : null; };
+          return [...document.querySelectorAll('#tchCards > button:not(#tchMore)')].slice(at, at + 3).map((b) => {
+            const p = b.querySelector('b'), d = p.querySelector('.tchDot'), r = p.querySelector('.tchRn');
+            return [[...p.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(''), r ? r.textContent.trim() : null, d ? hex(d.style.background) : null];
+          });
+        }""", at17)
+        nb17b = len(page.eval_on_selector_all("#tchCards .tchBarNo", "x => x"))
+        head17 = page.evaluate("""() => { const m = (document.getElementById('tchDot').style.background || '').match(/\\d+/g);
+          return [m ? '#' + m.slice(0, 3).map((x) => (+x).toString(16).padStart(2, '0')).join('').toUpperCase() : null,
+            document.getElementById('tchName').textContent, document.getElementById('tchMode').textContent,
+            (document.querySelector('#tchLegend .legend-words') || {}).textContent]; }""")
+        check(chips17 == [["B\u266dmaj7", "Imaj7", PAL17["R"]], ["G7", "V7/ii", PAL17["5"]], ["Cm7", "ii7", PAL17["2"]]] and nb17b == nb17 + 8,
+              f"{tag} v1.17: the chart line's chips carry the root's degree dot in each chord's key and the numeral, V7/ii by its target; 8 more bars numbered: {chips17} bars {nb17}->{nb17b}")
+        check(head17[0] == PAL17["R"] and head17[1] == "B\u266dmaj7" and head17[2].startswith("B\u266d Ionian") and head17[3] == "color = function against the key, B\u266d major",
+              f"{tag} v1.17: the neck's header boxes the chord with its dot and mode; the legend names the key: {head17}")
+        b17 = page.input_value("#bpmVal")
+        page.fill("#tchBpm", "96"); page.dispatch_event("#tchBpm", "change"); m17 = page.input_value("#bpmVal")
+        page.fill("#tchBpm", b17); page.dispatch_event("#tchBpm", "change")
+        click('#tchView button[data-view="chart"]'); click('#tchChartMini [data-tr="next"]'); nx17 = on_at()
+        click('#tchChartMini [data-tr="prev"]'); pv17 = on_at(); click('#tchView button[data-view="neck"]')
+        check(m17 == "96" and page.input_value("#bpmVal") == b17 and nx17 == at17 + 1 and pv17 == at17,
+              f"{tag} v1.17: the header's bpm is the Metronome card's tempo, and the Chart view's \u23ee \u23ed step the chart: {m17} {nx17} {pv17} (from {at17})")
+        click("#tchUndo")
+        # v1.18 (Daniel 2026-12-20, the preset-explorer mockup, "Let's get this one moving"): Presets… opens the explorer over
+        # the page; search and categories narrow the list, a pick shows its details and chart line; Advanced reharmonizes it
+        # (engine/song-forms.mjs reharmBars, asserted there), the added chords dashed and named; Replace the chart; Esc closes
+        n18 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        click("#tchPresetBtn")
+        page.fill("#tchPxFind", "blues"); page.dispatch_event("#tchPxFind", "input")
+        found18 = page.eval_on_selector_all("#tchPxList button", "bs => bs.map(b => b.dataset.form)")
+        click('#tchPxList button[data-form="blues-jazz"]')
+        det18 = [page.text_content("#tchPxName"), page.input_value("#tchForm"), page.text_content("#tchPxFacts")]
+        line18 = lambda: page.eval_on_selector_all("#tchPxLine b", "bs => bs.map(b => [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('') + (b.dataset.why ? '*' : ''))")
+        basic18 = line18(); adv0 = page.evaluate("() => document.getElementById('tchPxAdv').style.display")
+        click('#tchPxMode button[data-pxmode="adv"]')
+        page.evaluate("() => { const r = document.getElementById('tchPxLevel'); r.value = '2'; r.dispatchEvent(new Event('input', { bubbles: true })); }")
+        adv18 = line18(); prev18 = page.text_content("#tchPPrev")
+        check("blues-jazz" in found18 and "rising-sun" not in found18 and det18[0] == "Jazz blues" and det18[1] == "blues-jazz" and "Usual key" in det18[2] and adv0 == "none",
+              f"{tag} v1.18: the explorer's search finds the blues and not the rest; a pick shows its details: {found18} {det18}")
+        check(basic18 == ["F7", "B\u266d7", "F7", "Cm7", "F7", "B\u266d7", "Bdim7", "F7", "D7", "Gm7", "C7", "F7", "D7", "Gm7", "C7"]
+              and adv18 == ["F7", "B\u266d7", "F7", "Cm7", "B7*", "B\u266d7", "Bdim7", "F7", "Am7\u266d5*", "A\u266d7*", "Gm7", "G\u266d7*", "F7", "D7", "Gm7", "G\u266d7*"]
+              and "Cm7 B7" in prev18,
+              f"{tag} v1.18: as written, then + ii–Vs + tritone subs, the added chords dashed: {basic18} / {adv18}")
+        click("#tchPxReplace")
+        rep18 = [len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")), on_at(), page.evaluate("() => document.getElementById('tchPreset').style.display")]
+        click("#tchUndo")
+        click("#tchPresetBtn")
+        page.evaluate("() => { const r = document.getElementById('tchPxLevel'); r.value = '0'; r.dispatchEvent(new Event('input', { bubbles: true })); }")
+        click('#tchPxMode button[data-pxmode="basic"]'); page.fill("#tchPxFind", ""); page.dispatch_event("#tchPxFind", "input")
+        page.keyboard.press("Escape")
+        esc18 = page.evaluate("() => document.getElementById('tchPreset').style.display")
+        check(rep18 == [16, 0, "none"] and len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n18 and esc18 == "none",
+              f"{tag} v1.18: Replace the chart puts the 16 chords in its place and closes; Undo brings the chart back; Esc closes: {rep18} {esc18}")
+        # v1.19 (Daniel 2026-12-20, "we can have fun adding style as we go"): Advanced offers "In the style of"; Charlie
+        # Parker's rules (engine/song-forms.mjs styleBars, asserted there against the Bird blues) rewrite the plain blues into
+        # the Bird blues' opening, then the cycle back from Gm7, the written chords dashed, the rules listed, the slider resting; a short form cannot take a style
+        click("#tchPresetBtn")
+        click('#tchPxMode button[data-pxmode="adv"]')
+        click('#tchPxList button[data-form="blues-12"]')
+        none19 = page.eval_on_selector_all("#tchPxStyle button", "bs => bs.map(b => b.dataset.style + ':' + b.getAttribute('aria-pressed') + ':' + b.disabled)")
+        click('#tchPxStyle button[data-style="parker"]')
+        pk19 = line18()
+        ui19 = page.evaluate("() => [document.getElementById('tchPxLevel').disabled, document.querySelectorAll('#tchPxRules li').length, document.getElementById('tchPxStyleSay').textContent.startsWith('Charlie Parker')]")
+        check(none19 == ["none:true:false", "parker:false:false"]
+              and pk19 == ["Fmaj7*", "Em7\u266d5*", "A7*", "Dm7*", "G7*", "Cm7*", "F7*", "B\u266d7", "C\u266fm7*", "F\u266f7*", "Bm7*", "E7*", "Am7*", "D7*", "Gm7*", "C7*", "F7", "D7*", "Gm7*", "C7*"]
+              and ui19 == [True, 3, True],
+              f"{tag} v1.19: Charlie Parker's style back-cycles the plain blues, his rules listed, the slider resting: {none19} {pk19} {ui19}")
+        click('#tchPxList button[data-form="cad-ii-V-I"]')
+        short19 = [page.evaluate("() => document.querySelector('#tchPxStyle button[data-style=\"parker\"]').disabled"), "*" in "".join(line18()), page.evaluate("() => document.getElementById('tchPxLevel').disabled")]
+        click('#tchPxList button[data-form="blues-jazz"]')
+        click('#tchPxStyle button[data-style="none"]'); click('#tchPxMode button[data-pxmode="basic"]')
+        page.keyboard.press("Escape")
+        check(short19 == [True, False, False], f"{tag} v1.19: a short form cannot take a style, and the slider is back: {short19}")
         # v1.7 (Daniel 2026-12-20, "Do we have a way to play the chart"): Play the chart runs the metronome and moves a chord
         # a bar, the card following; Stop stops the click too
         page.evaluate("() => { window.__tn = []; }")
         m_pre = page.text_content("#metroBtn")
         click("#tchRun"); a0 = on_at(); page.wait_for_timeout(200)
         first = page.evaluate("() => window.__tn.slice()")
-        on_run = page.text_content("#tchRun") == "\u25a0 Stop the chart" and page.text_content("#metroBtn") == "Stop"
+        on_run = page.get_attribute("#tchRun", "aria-pressed") == "true" and page.text_content("#metroBtn") == "Stop"
         page.wait_for_timeout(2400); a1 = on_at()
-        click("#tchRun"); page.wait_for_timeout(200)
-        check(first and on_run and a1 != a0 and page.text_content("#tchRun") == "\u25b6 Play the chart" and page.text_content("#metroBtn") == m_pre,
+        click("#tchStop"); page.wait_for_timeout(200)
+        check(first and on_run and a1 != a0 and page.get_attribute("#tchRun", "aria-pressed") == "false" and page.text_content("#metroBtn") == m_pre,
               f"{tag} v1.7: Play the chart sounds the first chord at once, starts the click, moves to the next chord a bar later, and Stop leaves the click as it was before: {len(first)} notes, card {a0}\u2192{a1}, running {on_run}, after stop {page.text_content('#tchRun')!r} {page.text_content('#metroBtn')!r}")
         card4(0)
         click("#tchRemove")
@@ -6531,7 +6615,10 @@ console.log(JSON.stringify(out));
     # re-expand the panels collapsed only for the orphan check, so the gate
     # screenshots show the whole page rather than two shut panels — and only
     # THEN unmute the slider muted for the check: in a door where the metronome
-    # is the collapsed card, its icon is display:none until the card reopens
+    # is the collapsed card, its icon is display:none until the card reopens. The Substitute Teacher's preset explorer
+    # (v1.18), opened for the sweep, sits over the page, so it is shut first
+    if door_id == "substitute-teacher":
+        page.evaluate("() => { const b = document.getElementById('tchPresetBtn'); if (b.getAttribute('aria-expanded') === 'true') b.click(); }")
     for p in collapsed_for_check:
         btn = p.query_selector(".clpsBtn")
         if btn:
@@ -9078,7 +9165,7 @@ def main():
                     # a bare "Timeout 30000ms exceeded" had no path and no selector, and cost a run to locate
                     import traceback as _tb
                     frames = [f for f in _tb.extract_tb(e.__traceback__) if f.filename.endswith("door_locks.py")]
-                    where = f" at door_locks.py:{frames[-1].lineno}" if frames else ""
+                    where = f" at door_locks.py:{frames[-1].lineno}" + (f" (from {frames[-2].lineno})" if len(frames) > 1 else "") if frames else ""
                     loc = next((ln.strip() for ln in str(e).splitlines() if "waiting for" in ln or "locator(" in ln), "")
                     check(False, f"[{d}] the suite could not finish this door{where}: "
                                  f"{type(e).__name__}: {str(e).splitlines()[0]}" + (f" — {loc}" if loc else ""))
