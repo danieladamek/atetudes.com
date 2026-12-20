@@ -5983,6 +5983,16 @@ console.log(JSON.stringify(out));
         click('#tchSubOn button[data-subon="false"]')
         check("Dm7 plays; its stand-in " in page.text_content("#tchSays"), f"{tag} v1.4: the original chosen again, the page says so")
         page.evaluate("() => document.querySelector('#tchSubList > div > button:first-child').click()")
+        # v1.8 (Daniel 2026-12-20: related controls together, labeled): the areas in order, the File menu and Play's \u25be
+        labs8 = page.eval_on_selector_all(".tchArea > .tchAreaLab b", "bs => bs.map(b => b.textContent)")
+        fm0 = page.evaluate("() => document.querySelector('#tchFileMenu').style.display"); click("#tchFileBtn")
+        fm1 = page.evaluate("() => document.querySelector('#tchFileMenu').style.display"); click("#tchFileBtn")
+        po0 = page.evaluate("() => document.querySelector('#tchPlayOpts').style.display"); click("#tchPlayMore")
+        po1 = page.evaluate("() => document.querySelector('#tchPlayOpts').style.display"); click("#tchPlayMore")
+        check(labs8 == ["The progression", "Build this chord", "Key", "What comes next", "Stand-ins for this chord"] and fm0 == "none" and fm1 == ""
+              and po0 == "none" and po1 == "" and page.text_content("#tchImportBtn") == "Import chords\u2026"
+              and page.evaluate("() => document.querySelector('#tchNext').contains(document.querySelector('#tchAdd'))"),
+              f"{tag} v1.8: the labeled areas in order; File and Play's \u25be open and shut; one Import, for chords; + Next chord heads What comes next: {labs8} {fm0!r}/{fm1!r} {po0!r}/{po1!r}")
         card4(0)
         n_v = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
         f_notes, f_roman = neck_notes(), page.text_content("#tchRoman")

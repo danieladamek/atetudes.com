@@ -98,20 +98,27 @@ export const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun",
+    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
   markup: `
   <div class="bh"><span>The chart</span></div>
+  <section class="tchArea" id="tchAreaChart" aria-label="The chart">
+  <div class="tchAreaLab"><b>The progression</b><span>every chord, in order</span></div>
   <div class="tchRow">
     <div id="tchView" data-control="tchView" role="group" aria-label="View"><button type="button" data-view="neck">Neck</button><button type="button" data-view="chart">Chart</button></div>
     <button id="tchRun" data-control="tchRun" class="tchChip" type="button" aria-pressed="false">▶ Play the chart</button>
-    <button id="tchPresetBtn" data-control="tchPresetBtn" type="button" aria-expanded="false">Presets…</button>
-    <button id="tchImportBtn" data-control="tchImportBtn" type="button" aria-expanded="false">Import…</button>
+    <button id="tchUndo" data-control="tchUndo" class="tchChip" type="button" aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
+    <button id="tchRedo" data-control="tchRedo" class="tchChip" type="button" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">Redo</button>
     <div class="tchFile">
-      <button id="tchSave" data-control="tchSave" type="button">Save</button>
-      <button id="tchOpen" data-control="tchOpen" type="button">Open…</button>
-      <button id="tchEtudeBtn" data-control="tchEtudeBtn" type="button" aria-expanded="false">As an étude…</button>
+      <button id="tchPresetBtn" data-control="tchPresetBtn" type="button" aria-expanded="false">Presets…</button>
+      <button id="tchFileBtn" data-control="tchFileBtn" class="tchChip" type="button" aria-expanded="false" aria-controls="tchFileMenu">File ▾</button>
+      <div id="tchFileMenu" role="group" aria-label="The chart's file">
+        <button id="tchSave" data-control="tchSave" type="button">Save</button>
+        <button id="tchOpen" data-control="tchOpen" type="button">Open…</button>
+        <button id="tchImportBtn" data-control="tchImportBtn" type="button" aria-expanded="false">Import chords…</button>
+        <button id="tchEtudeBtn" data-control="tchEtudeBtn" type="button" aria-expanded="false">As an étude…</button>
+      </div>
       <input id="tchFileIn" type="file" hidden>
     </div>
   </div>
@@ -140,55 +147,61 @@ export const teacherBoard = {
     <div class="tchRow"><button id="tchEtudeCopy" data-control="tchEtudeCopy" type="button">Copy the block</button><button id="tchEtudeSave" data-control="tchEtudeSave" type="button">Save as a note</button></div>
   </div>
   <div id="tchCards" data-control="tchCards" role="list" aria-label="The chords of the chart"></div>
+  </section>
   <div id="tchNeckView">
-    <div class="tchRow">
-      <div><label for="tchRoot">Root</label><select id="tchRoot" data-control="tchRoot"></select></div>
-      <div><label for="tchChar">Character</label><select id="tchChar" data-control="tchChar"></select></div>
-      <label class="chk tchStretch"><input type="checkbox" id="tchStretch" data-control="tchStretch"> Allow 5-fret grips (default is 4)</label>
-    </div>
+    <section class="tchArea" id="tchAreaBuild" aria-label="Build this chord">
+    <div class="tchAreaLab"><i class="tchNum">1</i><b>Build this chord</b><span id="tchWhich"></span></div>
     <div class="tchHead">
       <span id="tchName"></span>
       <span id="tchRoman"></span>
       <span id="tchMode"></span>
       <span class="transport tchTr">
         <button id="tchPlay" data-control="tchPlay" class="primary" type="button">Play</button>
-        <button id="tchAdd" data-control="tchAdd" type="button">+ Next chord</button>
+        <button id="tchPlayMore" data-control="tchPlayMore" class="tchChip" type="button" aria-expanded="false" aria-controls="tchPlayOpts" aria-label="What Play plays">▾</button>
         <button id="tchReset" data-control="tchReset" type="button" title="Clear this chord and place it again on the neck">Place again</button>
         <button id="tchRemove" data-control="tchRemove" type="button" title="Take this chord out of the chart (Undo brings it back)">Remove chord</button>
-        <button id="tchUndo" data-control="tchUndo" type="button" aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
-        <button id="tchRedo" data-control="tchRedo" type="button" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">Redo</button>
       </span>
     </div>
+    <div id="tchPlayOpts" data-control="tchPlayOpts" role="group" aria-label="What Play plays">
+      <span>Play</span><button type="button" data-pscale="false">the chord</button><button type="button" data-pscale="true">the chord, then its scale</button>
+      <span class="tchFrom">the scale from</span><button type="button" data-pfrom="chord">the chord's root</button><button type="button" data-pfrom="key">the key's root</button>
+    </div>
     <div id="tchAlso" data-control="tchAlso" aria-live="polite"></div>
+    <div class="tchRow tchBuildRow">
+      <div><label for="tchRoot">Root</label><select id="tchRoot" data-control="tchRoot"></select></div>
+      <div><label for="tchChar">Character</label><select id="tchChar" data-control="tchChar"></select></div>
+      <div class="tchGripsBox"><span class="tchGripsLab">Strings</span><div id="tchGrips" data-control="tchGrips"></div></div>
+      <label class="chk tchStretch"><input type="checkbox" id="tchStretch" data-control="tchStretch"> Allow 5-fret grips (default is 4)</label>
+    </div>
     <div id="tchAsk" data-control="tchAsk" role="group" aria-label="What the change means"><span id="tchAskSay"></span><button type="button" data-ask="just">Just this chord</button><button type="button" data-ask="all">Move the whole chart</button><button type="button" data-ask="sub">Make it a stand-in</button></div>
     <div id="tchStep"></div>
     <div id="tchNeckWrap"><svg id="tchNeck" data-control="tchNeck" role="group" aria-label="the neck"></svg></div>
     <div id="tchFlag"></div>
+    </section>
+    <section class="tchArea" id="tchAreaKey" aria-label="Key">
+    <div class="tchAreaLab"><i class="tchNum">2</i><b>Key</b><span>every key that holds this chord; ▶ plays it as Play's ▾ says</span></div>
+    <div id="tchKeys" data-control="tchKeys"></div>
     <div id="tchColour" data-control="tchColour" role="group" aria-label="Color reads against">
       <span>Color reads against</span>
       <button type="button" data-colour="chord" id="tchByChord">the chord</button>
       <button type="button" data-colour="key" id="tchByKey">the key</button>
     </div>
-    <div id="tchGrips" data-control="tchGrips"></div>
-    <div id="tchPlayOpts" data-control="tchPlayOpts" role="group" aria-label="What Play plays">
-      <span>Play</span><button type="button" data-pscale="false">the chord</button><button type="button" data-pscale="true">the chord, then its scale</button>
-      <span class="tchFrom">the scale from</span><button type="button" data-pfrom="chord">the chord's root</button><button type="button" data-pfrom="key">the key's root</button>
-    </div>
-    <div id="tchKeys" data-control="tchKeys"></div>
-    <div id="tchNext" data-control="tchNext">
-      <div class="tchSub">Or choose the next chord from this one</div>
+    </section>
+    <section id="tchNext" data-control="tchNext" class="tchArea" aria-label="What comes next">
+      <div class="tchAreaLab"><i class="tchNum">3</i><b>What comes next</b></div>
+      <div class="tchRow"><button id="tchAdd" data-control="tchAdd" class="tchChip" type="button">+ Next chord</button><span class="tchGripsLab">a blank chord to place by hand, or choose one from this chord:</span></div>
       <div id="tchTabs" role="group" aria-label="Where the next chord comes from"></div>
       <div id="tchOpts"></div>
       <div id="tchWhy"></div>
-    </div>
-    <div id="tchSubs" data-control="tchSubs">
-      <div class="tchSub">Stand-ins for this chord</div>
+    </section>
+    <section id="tchSubs" data-control="tchSubs" class="tchArea">
+      <div class="tchAreaLab"><b>Stand-ins for this chord</b><span>what could play in its place</span></div>
       <div id="tchSubOn" data-control="tchSubOn" role="group" aria-label="The chart plays"><span>The chart plays</span><button type="button" data-subon="false">the original</button><button type="button" data-subon="true">the stand-in</button></div>
       <div id="tchSubList"></div>
       <div class="tchRow tchBehindRow"><span>Search behind: the chains that land on this chord,</span><div id="tchBehind" data-control="tchBehind" role="group" aria-label="How far back"><button type="button" data-behind="1">1</button><button type="button" data-behind="2">2</button><button type="button" data-behind="3">3</button><button type="button" data-behind="4">4</button></div><span>deep</span></div>
       <div id="tchBehindList"></div>
       <div id="tchSubWhy"></div>
-    </div>
+    </section>
     <div id="tchSays"></div>
   </div>
   <div id="tchChartView">
@@ -199,10 +212,18 @@ export const teacherBoard = {
     <div id="tchSheet" data-control="tchSheet"></div>
     <div id="tchLib"></div>
   </div>
-  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode. Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (or the + card at the end) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement, left for you to place, or as Campfire Chords (open position, where the rule finds a shape). Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. Save writes the chart to a chart file (the family's atchart format); Open reads one back. Import brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
+  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode. Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement, left for you to place, or as Campfire Chords (open position, where the rule finds a shape). Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. File holds Save, Open, Import chords and As an étude. Save writes the chart to a chart file (the family's atchart format); Open reads one back. Import chords (in File) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
 
   styles: `
 .tchRow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;margin-bottom:8px}
+.tchArea{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:0 0 12px}
+.tchAreaLab{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);margin:0 0 8px}
+.tchAreaLab b{color:var(--ink)}
+.tchAreaLab span{letter-spacing:.04em;text-transform:none;font-size:12px}
+.tchNum{display:inline-flex;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--card);font-style:normal;font-weight:bold;font-size:11px;letter-spacing:0;align-items:center;justify-content:center}
+.tchGripsBox{display:flex;flex-direction:column;gap:3px}
+.tchGripsLab{font-size:12px;color:var(--gray)}
+#tchFileMenu{display:flex;gap:6px;flex-wrap:wrap}
 .tchRow>div{flex:0 1 auto}
 .tchStretch{margin:0 0 6px}
 .tchFile{margin-left:auto;display:flex;gap:6px}
@@ -254,7 +275,6 @@ export const teacherBoard = {
 #tchKeys>div>span:nth-child(3){color:var(--gray);font-size:13px}
 #tchKeys svg{display:block;max-width:100%;height:auto}
 #tchNext{margin:12px 0 4px;padding-top:8px;border-top:1px solid var(--edge)}
-.tchSub{font-size:12px;font-weight:bold;letter-spacing:.04em;text-transform:uppercase;color:var(--gray);margin-bottom:6px}
 #tchOpts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #tchOpts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:112px}
 #tchOpts small{color:var(--gray);font-size:11.5px}
@@ -297,6 +317,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId, view = d.defaultView;
     fieldDimmer(d, byId("tchNeckWrap"));
+    /* ON A PHONE THE CHART COMES FIRST (Daniel 2026-12-20, this app only for now): the metronome and notepad row opens
+     * shut, its one-line summary showing, so the chart is on the first screen; its ▸ opens it. Not remembered. */
+    view.setTimeout(() => {
+      if (!(view.matchMedia && view.matchMedia("(max-width: 600px)").matches)) return;
+      const m = byId("metroBtn"), card = m && m.closest(".card, .board"), b = card && card.querySelector(":scope > .clpsBtn");
+      if (b && !card.classList.contains("clpsd")) b.click();
+    }, 0);
     byId("tchFileIn").setAttribute("accept", ".md,.atchart.md,text/markdown,text/plain");
     const opens = OPEN_MIDI;   // the default tuning: this door offers no tuning control yet
 
@@ -308,6 +335,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     /* WHAT PLAY PLAYS (Daniel 2026-12-20): the chord alone, or the chord then its scale; the scale from the chord's root
      * (its mode: D Dorian on Dm7 in C) or from the key's root (the key's own scale, tonic to tonic, over the chord) */
     let playScale = true, scaleFrom = "chord";
+    let playOpen = false, fileOpen = false;   // the ▾ beside Play and the File menu (2026-12-20 layout: grouped, labeled areas)
     let ask = null;   // the quiet bar after a root or character change: { i, field, was, d, fresh }
     const YOURS = "Your stand-in";   // the family name of a stand-in the player made by changing a chord
     let page = "neck", look = "chart", orient = "v", tab = "key", preview = null;
@@ -848,6 +876,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       pressed("tchView", "view", page); pressed("tchLook", "look", look); pressed("tchOrient", "orient", orient);
       drawCards();
       byId("tchRun").disabled = !running && !chart.some(placed);
+      byId("tchFileMenu").style.display = fileOpen ? "" : "none";
+      byId("tchFileBtn").setAttribute("aria-expanded", String(fileOpen));
+      byId("tchWhich").textContent = `chord ${cur + 1} of ${chart.length}`;
       if (page === "chart") { drawSheet(); return; }
       const sr = byId("tchRoot"); sr.textContent = "";
       for (const r of ROOTS) opt(sr, r, glyph(r), pcOf(r) === pcOf(c.root));
@@ -891,13 +922,14 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
 
       // grips (step 2, kept in view after so the choice can change) — a voice-led or library chord has no grip to choose
       const gb = byId("tchGrips"); gb.textContent = "";
+      gb.parentNode.style.display = c.anchor && !c.notes ? "" : "none";   // a voice-led or library chord has no grip to choose
       if (c.anchor && !c.notes) {
         const list = grips(c);
         if (!list.length) gb.appendChild(h("span", null, `No grip of ${glyph(triad(c).symbol)} through string ${c.anchor.string}, fret ${c.anchor.fret} fits in four frets.` + (stretch ? "" : " Allow a stretch, or tap another note.")));
         for (const gr of list) {
           const b = button("", () => { c.set = [...gr.set]; c.added = []; c.key = null; c.colour = "key"; note = ""; update(); soundChord(); });
           b.setAttribute("aria-pressed", String(!!(c.set && c.set.join() === gr.set.join())));
-          b.appendChild(h("b", null, `Strings ${gr.set.join("-")}`));
+          b.appendChild(h("b", null, gr.set.join("-")));
           const fr = gr.notes.map((n) => n.fret);
           b.appendChild(h("small", null, `${INV[gr.inv] || ""} · frets ${Math.min(...fr)}–${Math.max(...fr)}${gr.stretch ? " · a stretch" : ""}`));
           gb.appendChild(b);
@@ -914,7 +946,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       }
 
       // what Play plays
-      byId("tchPlayOpts").style.display = base.length ? "" : "none";
+      byId("tchPlayOpts").style.display = base.length && playOpen ? "" : "none";
+      byId("tchPlayMore").setAttribute("aria-expanded", String(playOpen));
+      byId("tchPlayMore").disabled = !base.length;
       for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pscale]")) b.setAttribute("aria-pressed", String(String(playScale) === b.dataset.pscale));
       for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pfrom]")) { b.setAttribute("aria-pressed", String(scaleFrom === b.dataset.pfrom)); b.disabled = !playScale || !e; }
       byId("tchPlayOpts").querySelector('[data-pfrom="key"]').textContent = e ? `the key's root (${glyph(e.tonic)})` : "the key's root";
@@ -1295,6 +1329,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     byId("tchRemove").addEventListener("click", () => { if (chart.length < 2) return; const gone = glyph(symbolOf(C())); chart.splice(cur, 1);
       note = `Removed ${gone}. Undo (Ctrl+Z) brings it back.`; cur = Math.min(cur, chart.length - 1); preview = null; update(); });
     byId("tchPlay").addEventListener("click", playAll);
+    byId("tchPlayMore").addEventListener("click", () => { playOpen = !playOpen; render(); });
+    byId("tchFileBtn").addEventListener("click", () => { fileOpen = !fileOpen; render(); });
     byId("tchRun").addEventListener("click", () => (running ? stopRun() : startRun()));
     byId("tchAdd").addEventListener("click", addNext);
     for (const b of byId("tchAsk").querySelectorAll("button")) b.addEventListener("click", () => {
