@@ -39,6 +39,7 @@ import { gripsThrough, voiceLead, cagedForms, chordShape, shapeText, buildOn, pl
 import { STRINGS } from "../../engine/field.mjs";
 import { keysHolding, readAgainst, readIn, nameStack } from "../../engine/key-finder.mjs";
 import { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, substitutionsFor, searchBehind, standInKey, guessKeys, asEtude, etudeChords } from "../../engine/chart-link.mjs";
+import { SONGS, GROUPS, songChart, arityOf } from "../../engine/song-forms.mjs";
 import { etudeBlockBody, readEtudeBlock, checkEtude, ETUDE_V, ETUDE_FENCE } from "../../engine/etude-block.mjs";
 import { fromFragment } from "../../engine/etude-link.mjs";
 import { parseAtchart, serializeAtchart, writeApp, readApp } from "../../engine/atchart.mjs";
@@ -650,14 +651,21 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     };
 
     /* ---------------- presets (§3): a form, a key, the chords, and how they are placed ---------------- */
-    const presetArity = () => (pre.chords === "triads" ? 3 : 4);
+    /* THE SONG-FORM CATALOG (engine/song-forms.mjs, Daniel 2026-12-20): a catalog entry is offered beside the short forms;
+     * it comes in bar by bar (several chords to a bar) and, written in triads, places as triads whatever is chosen */
+    const songOf = () => SONGS.find((x) => x.id === pre.form) || null;
+    const presetList = () => (songOf() ? songChart(pre.form, pre.tonic, pre.chords) : resolvePreset(pre.form, pre.tonic, pre.chords).map((x) => ({ ...x, join: false })));
+    const presetArity = () => (pre.chords === "triads" || (songOf() && arityOf(pre.form) === 3) ? 3 : 4);
     const presetSets = () => (pre.chords === "shells" ? [SHELL_SETS] : setsFor(presetArity()).map((x) => [x]));
     /** the set the preset places on: the one chosen, else the top strings (4-3-2-1 for sevenths, 3-2-1 for triads) */
     const presetSet = () => { const ss = presetSets(); return pre.set != null && pre.set < ss.length ? pre.set : Math.max(0, ss.findIndex((x) => x[0][x[0].length - 1] === 1 && x[0][0] - 1 === x[0].length - 1)); };
-    const presetForm = () => FORMS.find((f) => f.id === pre.form);
+    const presetForm = () => FORMS.find((f) => f.id === pre.form) || songOf();
     /** the preset made whole: its chords, each with notes (voice-led or Campfire Chords) or left to be placed by hand */
     const presetChords = () => {
-      const list = resolvePreset(pre.form, pre.tonic, pre.chords);
+      const list = presetList();
+      return presetMade(list).map((c, i) => { if (list[i].join) c.join = true; return c; });
+    };
+    const presetMade = (list) => {
       const keyOf = (x) => (x.key ? { tonic: x.key.tonic, scale: x.key.scale } : null);
       if (pre.place === "each") return list.map((x) => {
         const ch = parseChord(x.symbol), c = fresh(ch.root.name);
@@ -669,7 +677,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         return { ...fresh(ch.root.name), character: characterOf(x.symbol), notes: f.shape.notes.map((n) => ({ string: n.string, fret: n.fret })), key: keyOf(x) };
       });
       const sets = presetSets()[presetSet()];
-      return placeChain(list.map((x) => x.symbol), { sets, kind: pre.chords === "shells" ? "shell" : "grip", stretch, opens }).map((p, i) => {
+      return placeChain(list.map((x) => x.symbol), { sets, kind: pre.chords === "shells" && presetArity() === 4 ? "shell" : "grip", stretch, opens }).map((p, i) => {
         const ch = parseChord(p.symbol);
         return { ...fresh(ch.root.name), character: characterOf(p.symbol), notes: p.notes.map((n) => ({ string: n.string, fret: n.fret })), key: keyOf(list[i]) };
       });
@@ -1143,17 +1151,29 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchPreset").style.display = pre.open ? "" : "none";
       byId("tchPresetBtn").setAttribute("aria-expanded", String(pre.open));
       const sf = byId("tchForm"); sf.textContent = "";
-      for (const f of FORMS) opt(sf, f.id, f.name, f.id === pre.form);
+      { const g0 = d.createElement("optgroup"); g0.label = "Short forms"; sf.appendChild(g0);
+        for (const f of FORMS) opt(g0, f.id, f.name, f.id === pre.form);
+        for (const g of GROUPS) {
+          const og = d.createElement("optgroup"); og.label = g.name; sf.appendChild(og);
+          for (const x of SONGS.filter((y) => y.group === g.id)) opt(og, x.id, x.name + (x.year ? ` (${x.year})` : ""), x.id === pre.form);
+        } }
       const minor = presetForm().scale !== "major", sk = byId("tchPKey"); sk.textContent = "";
       for (const r of (minor ? ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"] : ROOTS)) opt(sk, r, glyph(r) + (minor ? " minor" : " major"), pcOf(r) === pcOf(pre.tonic));
       if (![...sk.options].some((o) => o.value === pre.tonic)) pre.tonic = sk.value;
       const ss = byId("tchPSet"); ss.textContent = "";
       presetSets().forEach((sets, i) => opt(ss, String(i), sets.map((x) => x.join("-")).join(" or "), i === presetSet()));
       ss.disabled = pre.place !== "led" || pre.chords === "shells";
-      for (const b of byId("tchPChords").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.pc === pre.chords));
+      for (const b of byId("tchPChords").querySelectorAll("button")) {
+        b.setAttribute("aria-pressed", String(b.dataset.pc === pre.chords));
+        b.disabled = !!songOf() && arityOf(pre.form) === 3 && b.dataset.pc !== "triads";   // a chart of triads places as triads
+      }
       for (const b of byId("tchPPlace").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.pp === pre.place));
       let prev;
-      try { prev = resolvePreset(pre.form, pre.tonic, pre.chords).map((x) => `${glyph(x.symbol)} ${x.key ? (x.key.roman || x.key.degreeName) + " in " + glyph(x.key.keyName) : ""}`).join(" · "); }
+      try {
+        const L = presetList();
+        prev = songOf() ? `${songOf().length} bars: ` + L.map((x) => (x.join ? "" : "| ") + glyph(x.symbol)).join(" ") + " |" + (songOf().source ? ` (${songOf().source})` : "")
+          : L.map((x) => `${glyph(x.symbol)} ${x.key ? (x.key.roman || x.key.degreeName) + " in " + glyph(x.key.keyName) : ""}`).join(" · ");
+      }
       catch (err) { prev = err.message; }
       byId("tchPPrev").textContent = prev + (pre.place === "fire" ? ". Each in open position where the rule finds one, else up the neck." : pre.place === "each" ? ". Each one left for you to place." : ".");
     };
@@ -1451,7 +1471,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     byId("tchByChord").addEventListener("click", () => { C().colour = "chord"; update(); });
     byId("tchByKey").addEventListener("click", () => { C().colour = "key"; update(); });
     byId("tchPresetBtn").addEventListener("click", () => { pre.open = !pre.open; update(); });
-    byId("tchForm").addEventListener("change", (ev) => { pre.form = ev.target.value; update(); });
+    byId("tchForm").addEventListener("change", (ev) => {
+      pre.form = ev.target.value; const sg = songOf();
+      if (sg) { pre.tonic = sg.tonic; if (arityOf(sg.id) === 3) pre.chords = "triads"; }   // a song opens in its own key
+      pre.set = null; update(); });
     byId("tchPKey").addEventListener("change", (ev) => { pre.tonic = ev.target.value; update(); });
     byId("tchPSet").addEventListener("change", (ev) => { pre.set = Number(ev.target.value); update(); });
     for (const b of byId("tchPChords").querySelectorAll("button")) b.addEventListener("click", () => { pre.chords = b.dataset.pc; pre.set = null; update(); });
@@ -1614,7 +1637,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (!m || !m.teacher || typeof m.teacher !== "object" || JSON.stringify(m.teacher) === said) return;
       const ps = m.teacher.preset;
       if (ps && typeof ps === "object") {   // each choice checked against what the panel offers
-        if (FORMS.some((f) => f.id === ps.form)) pre.form = ps.form;
+        if (FORMS.some((f) => f.id === ps.form) || SONGS.some((f) => f.id === ps.form)) pre.form = ps.form;
         if (typeof ps.tonic === "string" && ROOTS.includes(ps.tonic)) pre.tonic = ps.tonic;
         if (["triads", "sevenths", "shells"].includes(ps.chords)) pre.chords = ps.chords;
         if (["led", "each", "fire"].includes(ps.place)) pre.place = ps.place;

@@ -362,10 +362,19 @@ const TRIAD_SUFFIX = { maj: "", min: "m", dim: "dim", aug: "aug" };
 export function resolvePreset(formId, tonic, chords = "sevenths") {
   const form = FORMS.find((f) => f.id === formId);
   if (!form) throw new Error(`chart-link: no form "${formId}"`);
+  return resolveRomans(form, tonic, chords);
+}
+/**
+ * resolveRomans({ scale, romans, read }, tonic, chords) → [{ symbol, roman, key }]: a list of numerals made chords in a key,
+ * each with the key it is heard in (the home key where it holds the chord). `read` is the scale the numerals are spelled
+ * against (default the form's own scale); song forms write every numeral against the major scale of the tonic, with
+ * accidentals (♭III, ♭VI), and name their home scale apart. resolvePreset is this for one of FORMS.
+ */
+export function resolveRomans(form, tonic, chords = "sevenths") {
   const home = keysHolding(parseChord(tonic + (form.scale === "major" ? "" : "m"))).find((k) => k.tonic === tonic && k.scale === form.scale);
   if (!home) throw new Error(`chart-link: ${tonic} ${form.scale} is not a key the key finder lists`);
   return form.romans.map((roman) => {
-    const r = resolveRoman(roman, tonic, form.scale);
+    const r = resolveRoman(roman, tonic, form.read || form.scale);
     if (!r) throw new Error(`chart-link: ${roman} did not resolve in ${tonic} ${form.scale}`);
     const seventh = parseChord(r.symbol);
     const symbol = chords === "triads" ? parseChord(seventh.root.name + TRIAD_SUFFIX[seventh.triad]).symbol : seventh.symbol;

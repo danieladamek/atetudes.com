@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Substitute Teacher · At-Etudes</title>
 <!-- BUILT FILE. Door "substitute-teacher", lock {"surface":"substitute-teacher","notepad":true,"audio":true}.
-     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/metronome.mjs, hub/bpm-field.mjs, engine/degree-palette.mjs, hub/stage.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, engine/atchart.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/tunings.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/modules/notepad-card.mjs, engine/triad-voicings.mjs, engine/grips.mjs, engine/role.mjs, engine/reference.mjs, engine/collection.mjs, engine/numeral.mjs, engine/key-finder.mjs, engine/position.mjs, engine/selection.mjs, engine/progression.mjs, engine/chart-link.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/focus-seam.mjs, hub/palette.mjs, hub/field-dimmer.mjs, hub/modules/teacher-board.mjs, hub/modules/theme-switch.mjs, hub/card-shell.mjs, hub/shell.mjs
+     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/metronome.mjs, hub/bpm-field.mjs, engine/degree-palette.mjs, hub/stage.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, engine/atchart.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/tunings.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/modules/notepad-card.mjs, engine/triad-voicings.mjs, engine/grips.mjs, engine/role.mjs, engine/reference.mjs, engine/collection.mjs, engine/numeral.mjs, engine/key-finder.mjs, engine/position.mjs, engine/selection.mjs, engine/progression.mjs, engine/chart-link.mjs, engine/song-forms.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/focus-seam.mjs, hub/palette.mjs, hub/field-dimmer.mjs, hub/modules/teacher-board.mjs, hub/modules/theme-switch.mjs, hub/card-shell.mjs, hub/shell.mjs
      Regenerate: node hub/tools/build.mjs substitute-teacher
      (What the lock does NOT reach is deliberately unnamed here — a file that
       names its pruned modules still contains their names.) -->
@@ -12097,10 +12097,19 @@ const TRIAD_SUFFIX = { maj: "", min: "m", dim: "dim", aug: "aug" };
 function resolvePreset(formId, tonic, chords = "sevenths") {
   const form = FORMS.find((f) => f.id === formId);
   if (!form) throw new Error(`chart-link: no form "${formId}"`);
+  return resolveRomans(form, tonic, chords);
+}
+/**
+ * resolveRomans({ scale, romans, read }, tonic, chords) → [{ symbol, roman, key }]: a list of numerals made chords in a key,
+ * each with the key it is heard in (the home key where it holds the chord). `read` is the scale the numerals are spelled
+ * against (default the form's own scale); song forms write every numeral against the major scale of the tonic, with
+ * accidentals (♭III, ♭VI), and name their home scale apart. resolvePreset is this for one of FORMS.
+ */
+function resolveRomans(form, tonic, chords = "sevenths") {
   const home = keysHolding(parseChord(tonic + (form.scale === "major" ? "" : "m"))).find((k) => k.tonic === tonic && k.scale === form.scale);
   if (!home) throw new Error(`chart-link: ${tonic} ${form.scale} is not a key the key finder lists`);
   return form.romans.map((roman) => {
-    const r = resolveRoman(roman, tonic, form.scale);
+    const r = resolveRoman(roman, tonic, form.read || form.scale);
     if (!r) throw new Error(`chart-link: ${roman} did not resolve in ${tonic} ${form.scale}`);
     const seventh = parseChord(r.symbol);
     const symbol = chords === "triads" ? parseChord(seventh.root.name + TRIAD_SUFFIX[seventh.triad]).symbol : seventh.symbol;
@@ -12166,7 +12175,186 @@ function resolvePreset(formId, tonic, chords = "sevenths") {
   if (mn.map((c) => c.symbol).join(" ") !== "Em7b5 A7 Dm7" || mn[1].key.keyName !== "D harmonic minor" || mn[2].key.keyName !== "F major") fail("minor ii–V–i in D");
   if (resolvePreset("blues", "F")[0].key.keyName !== "Bb major") fail("the blues' F7 reads as V7 of B♭");
 }
-return { rootMotion, linkBetween, substitutionsFor, searchBehind, standInKey, guessKeys, asEtude, etudeChords, chordsOfKey, borrowedChords, FORMS, resolvePreset };
+return { rootMotion, linkBetween, substitutionsFor, searchBehind, standInKey, guessKeys, asEtude, etudeChords, chordsOfKey, borrowedChords, FORMS, resolvePreset, resolveRomans };
+})();
+
+/* ===== engine/song-forms.mjs ===== */
+const __m_engine_song_forms_mjs = (() => {
+const { resolveRomans } = __m_engine_chart_link_mjs;
+const { parseRoman, parseChord } = __m_engine_chord_mjs;
+const { keysHolding } = __m_engine_key_finder_mjs;
+/* song-forms.mjs — THE SONG-FORM CATALOG (Daniel 2026-12-20, the song-forms plan, approved with its four rulings).
+ *
+ * A catalog entry is a CHORD CHART and its form: numerals in bars, never a melody or a lyric (ruling 3). The numerals are
+ * written once, against the major scale of the tonic with accidentals (♭III, ♭VI, ♯iv°7), and resolved in any key through
+ * chart-link's resolveRomans (chord.mjs's resolveRoman), so no chart is ever typed twelve times.
+ *
+ * THE TITLE RULE (rulings 1 and 2). An entry carries a song's real title only when the song is in the US public domain:
+ * published no later than PD_CUTOFF (the year 96 years before this one; works enter on January 1). Such an entry names
+ * its year and its source. A traditional song names `traditional`. Every other entry is a FORM, named by what it is
+ * (a twelve-bar blues, a backdoor cadence), never by a song. A later standard would come in under an invented name with
+ * `invented: true`, and the original title appears nowhere: not here, not on the page, not in a test. All of it is
+ * asserted at load.
+ *
+ * The bars: `|` between bars, spaces between the chords of a bar (one to four). `sections` are written once and played
+ * in `order`; `length` is the form's bar count, asserted, so a dropped bar is caught here rather than heard.
+ *
+ * Pure: no DOM. Load-time assertions at the foot (golden rule 1).
+ */
+
+
+
+/** the last publication year in the US public domain on a given date: works enter on January 1, 95 years on */
+const pdCutoff = (date = new Date()) => date.getUTCFullYear() - 96;
+const PD_CUTOFF = pdCutoff();
+
+const GROUPS = [
+  { id: "cadence", name: "Cadences and turnarounds" },
+  { id: "jazz", name: "Jazz forms" },
+  { id: "standard", name: "Standards (public domain)" },
+  { id: "traditional", name: "Traditional songs" },
+  { id: "rock", name: "Rock and pop forms" },
+  { id: "soul", name: "Soul and neo-soul" },
+];
+
+const A_RHYTHM = "Imaj7 VI7 | ii7 V7 | iii7 VI7 | ii7 V7 | v7 I7 | IV7 #iv°7 | iii7 VI7 | ii7 V7";
+const A2_RHYTHM = "Imaj7 VI7 | ii7 V7 | iii7 VI7 | ii7 V7 | v7 I7 | IV7 #iv°7 | ii7 V7 | Imaj7";
+const B_RHYTHM = "III7 | III7 | VI7 | VI7 | II7 | II7 | V7 | V7";
+
+const SONGS = [
+  // cadences and turnarounds: the pieces a bar is filled with
+  { id: "cad-ii-V-I", group: "cadence", name: "ii–V–I", tonic: "C", scale: "major", length: 4, sections: { A: "ii7 | V7 | Imaj7 | Imaj7" } },
+  { id: "cad-minor-ii-V-i", group: "cadence", name: "Minor ii–V–i", tonic: "C", scale: "harm", length: 4, sections: { A: "iiø7 | V7 | i7 | i7" } },
+  { id: "cad-I-vi-ii-V", group: "cadence", name: "I–vi–ii–V turnaround", tonic: "C", scale: "major", length: 2, sections: { A: "Imaj7 vi7 | ii7 V7" } },
+  { id: "cad-iii-VI-ii-V", group: "cadence", name: "iii–VI–ii–V turnaround", tonic: "C", scale: "major", length: 3, sections: { A: "iii7 VI7 | ii7 V7 | Imaj7" } },
+  { id: "cad-tritone", group: "cadence", name: "Tritone substitution (ii–♭II–I)", tonic: "C", scale: "major", length: 3, sections: { A: "ii7 | bII7 | Imaj7" } },
+  { id: "cad-backdoor", group: "cadence", name: "Backdoor ii–V (iv–♭VII–I)", tonic: "C", scale: "major", length: 3, sections: { A: "iv7 | bVII7 | Imaj7" } },
+  { id: "cad-descending", group: "cadence", name: "Descending ii–Vs into I", tonic: "C", scale: "major", length: 4, sections: { A: "iii7 VI7 | biii7 bVI7 | ii7 V7 | Imaj7" } },
+  { id: "cad-chromatic", group: "cadence", name: "Chromatic descent from iii", tonic: "C", scale: "major", length: 5, sections: { A: "iii7 | biii7 | ii7 | bII7 | Imaj7" } },
+  { id: "cad-flat-turn", group: "cadence", name: "I–♭III–♭VI–♭II turnaround", tonic: "C", scale: "major", length: 3, sections: { A: "Imaj7 bIIImaj7 | bVImaj7 bIImaj7 | Imaj7" } },
+  { id: "cad-coltrane", group: "cadence", name: "Coltrane changes into I", tonic: "C", scale: "major", length: 4, sections: { A: "ii7 bIII7 | bVImaj7 VII7 | IIImaj7 V7 | Imaj7" } },
+  // jazz forms
+  { id: "blues-12", group: "jazz", name: "Twelve-bar blues", tonic: "F", scale: "major", length: 12, sections: { A: "I7 | IV7 | I7 | I7 | IV7 | IV7 | I7 | I7 | V7 | IV7 | I7 | V7" } },
+  { id: "blues-jazz", group: "jazz", name: "Jazz blues", tonic: "F", scale: "major", length: 12, sections: { A: "I7 | IV7 | I7 | v7 I7 | IV7 | #iv°7 | I7 | VI7 | ii7 | V7 | I7 VI7 | ii7 V7" } },
+  { id: "blues-minor", group: "jazz", name: "Minor blues", tonic: "C", scale: "harm", length: 12, sections: { A: "i7 | i7 | i7 | i7 | iv7 | iv7 | i7 | i7 | bVI7 | V7 | i7 | V7" } },
+  { id: "blues-bebop", group: "jazz", name: "Bebop blues (descending ii–Vs)", tonic: "F", scale: "major", length: 12, sections: { A: "Imaj7 | viiø7 III7 | vi7 II7 | v7 I7 | IV7 | iv7 bVII7 | iii7 VI7 | biii7 bVI7 | ii7 | V7 | I7 VI7 | ii7 V7" } },
+  { id: "rhythm-changes", group: "jazz", name: "Rhythm changes (AABA, 32 bars)", tonic: "Bb", scale: "major", length: 32, sections: { A: A_RHYTHM, A2: A2_RHYTHM, B: B_RHYTHM }, order: ["A", "A2", "B", "A2"] },
+  { id: "rhythm-a", group: "jazz", name: "Rhythm changes, the A section", tonic: "Bb", scale: "major", length: 8, sections: { A: A_RHYTHM } },
+  // standards in the public domain, under their real titles: the changes a jam session plays
+  { id: "i-got-rhythm", group: "standard", name: "I Got Rhythm", year: 1930, source: "George and Ira Gershwin, Girl Crazy (1930); the session changes, as rhythm changes", tonic: "Bb", scale: "major", length: 32, sections: { A: A_RHYTHM, A2: A2_RHYTHM, B: B_RHYTHM }, order: ["A", "A2", "B", "A2"] },
+  // traditional songs
+  { id: "saints", group: "traditional", traditional: true, name: "When the Saints Go Marching In", tonic: "F", scale: "major", length: 16, sections: { A: "I | I | I | I | I | I | V | V | I | I | IV | IV | I | V | I | I" } },
+  { id: "amazing-grace", group: "traditional", traditional: true, name: "Amazing Grace", tonic: "G", scale: "major", length: 16, sections: { A: "I | I | IV | I | I | I | V | V | I | I | IV | I | I | V | I | I" } },
+  { id: "rising-sun", group: "traditional", traditional: true, name: "House of the Rising Sun", tonic: "A", scale: "harm", length: 8, sections: { A: "i bIII | IV bVI | i bIII | V | i bIII | IV bVI | i V | i V" } },
+  // rock and pop forms
+  { id: "rock-I-IV-V", group: "rock", name: "Three-chord rock (I–IV–V)", tonic: "G", scale: "major", length: 4, sections: { A: "I | IV | I | V" } },
+  { id: "rock-12", group: "rock", name: "Twelve-bar rock and roll", tonic: "A", scale: "major", length: 12, sections: { A: "I | I | I | I | IV | IV | I | I | V | IV | I | V" } },
+  { id: "pop-50s", group: "rock", name: "The '50s progression (I–vi–IV–V)", tonic: "C", scale: "major", length: 4, sections: { A: "I | vi | IV | V" } },
+  { id: "pop-four", group: "rock", name: "Four-chord pop (I–V–vi–IV)", tonic: "C", scale: "major", length: 4, sections: { A: "I | V | vi | IV" } },
+  { id: "andalusian", group: "rock", name: "Andalusian cadence (i–♭VII–♭VI–V)", tonic: "A", scale: "harm", length: 4, sections: { A: "i | bVII | bVI | V" } },
+  // soul
+  { id: "soul-IV-iii-vi", group: "soul", name: "Neo-soul vamp (IVmaj7–iii7–vi7)", tonic: "C", scale: "major", length: 4, sections: { A: "IVmaj7 | iii7 | vi7 | vi7" } },
+  { id: "soul-dorian", group: "soul", name: "Minor soul vamp (i7–IV7)", tonic: "A", scale: "harm", length: 2, sections: { A: "i7 | IV7" } },
+];
+
+/** an entry's bars, played in order: [[roman, …], …] */
+function barsOf(song) {
+  const order = song.order || Object.keys(song.sections);
+  return order.flatMap((name) => {
+    const text = song.sections[name];
+    if (typeof text !== "string") throw new Error(`song-forms: ${song.id} plays a section ${name} it does not have`);
+    return text.split("|").map((b) => b.trim().split(/\s+/).filter(Boolean));
+  });
+}
+
+/**
+ * songChart(id, tonic, chords) → [{ symbol, roman, key, join, bar }]: the entry resolved in a key (its own by default).
+ * `join` marks a chord that shares the bar of the chord before (Substitute Teacher's bars); `chords` is "sevenths" (as
+ * written), "triads" (the seventh left off) or "shells" (as written; the board places the shell).
+ */
+function songChart(id, tonic = null, chords = "sevenths") {
+  const song = SONGS.find((s) => s.id === id);
+  if (!song) throw new Error(`song-forms: no entry "${id}"`);
+  const bars = barsOf(song), romans = bars.flat();
+  const read = resolveRomans({ scale: song.scale, read: "major", romans }, tonic || song.tonic, chords);
+  let k = 0;
+  const out = bars.flatMap((b, bar) => b.map((roman, j) => ({ ...read[k++], join: j > 0, bar })));
+  return heardToward(out, song.scale);
+}
+
+/**
+ * THE KEY A CHORD IS HEARD IN, off the home key (the tonicization rule): a chord the home key does not hold is heard in
+ * the key it leads into, read backwards from the end — a dominant seventh is V7 of the key a fourth above its root (minor
+ * there when the chord it resolves to is minor), and a minor seventh or half-diminished chord that goes to that dominant
+ * is ii of the same key, a major seventh its own dominant led to is Imaj7 there, and a diminished seventh is vii°7 of the minor key a half step above its root. Anything else keeps resolveRomans' reading. A chord the home key holds is never moved.
+ */
+const mod12 = (n) => ((n % 12) + 12) % 12;
+function heardToward(list, homeScale) {
+  const home = list.length ? list[list.length - 1].key : null;
+  const inHome = (x) => x.key && home && x.key.tonic === home.tonic && x.key.scale === home.scale;
+  const keyAt = (sym, tonicPc, scale) => keysHolding(sym).find((k) => k.kind === "seven" && mod12(parseChord(k.tonic).root.pc) === tonicPc && k.scale === scale) || null;
+  for (let i = list.length - 1; i >= 0; i--) {
+    const x = list[i], ch = parseChord(x.symbol), nx = list[i + 1] ? parseChord(list[i + 1].symbol) : null;
+    if (inHome(x)) continue;
+    const q = ch.symbol.slice(ch.root.name.length);
+    if (q === "7" || q === "9") {
+      const t = mod12(ch.root.pc + 5), minor = nx && mod12(nx.root.pc) === t && /^m(?!aj)/.test(nx.symbol.slice(nx.root.name.length));
+      const kk = keyAt(x.symbol, t, minor ? "harm" : "major");
+      if (kk) x.key = kk;
+    } else if (q === "maj7" && i > 0 && parseChord(list[i - 1].symbol).symbol.endsWith("7") && mod12(parseChord(list[i - 1].symbol).root.pc - ch.root.pc) === 7) {
+      const kk = keyAt(x.symbol, ch.root.pc, "major");   // a major seventh its own dominant led to: Imaj7, a key of its own
+      if (kk) x.key = kk;
+    } else if (q === "dim7") {   // a diminished seventh leads up a half step: vii°7 of the (harmonic) minor key there
+      const kk = keyAt(x.symbol, mod12(ch.root.pc + 1), "harm");
+      if (kk) x.key = kk;
+    } else if ((q === "m7" || q === "m7b5") && nx && mod12(nx.root.pc - ch.root.pc) === 5 && list[i + 1].key) {
+      const kk = keyAt(x.symbol, mod12(parseChord(list[i + 1].key.tonic).root.pc), list[i + 1].key.scale);
+      if (kk) x.key = kk;
+    }
+  }
+  return list;
+}
+
+/** the number of tones in each chord of an entry, as written: 3 for a chart of triads, 4 for sevenths */
+const arityOf = (id, tonic = null) => Math.max(...songChart(id, tonic).map((x) => new Set(parseChord(x.symbol).pcs.map((p) => ((p % 12) + 12) % 12)).size));
+
+/* ---------------- load-time assertions (golden rule 1) ---------------- */
+{
+  const fail = (m) => { throw new Error("song-forms: " + m); };
+  if (pdCutoff(new Date(Date.UTC(2026, 5, 1))) !== 1930) fail("in 2026 the public domain reaches works published in 1930");
+  if (pdCutoff(new Date(Date.UTC(2027, 0, 1))) !== 1931) fail("on January 1, 2027, works published in 1931 enter");
+  const ids = new Set(), groups = new Set(GROUPS.map((g) => g.id));
+  for (const s of SONGS) {
+    if (ids.has(s.id)) fail(`${s.id} is listed twice`);
+    ids.add(s.id);
+    if (!groups.has(s.group)) fail(`${s.id} is in no group`);
+    // THE TITLE RULE: a real title only in the public domain, with its year and source; else a form or an invented name
+    if (s.group === "standard") {
+      if (!Number.isInteger(s.year) || !s.source) fail(`${s.name} needs its publication year and source`);
+      if (s.year > PD_CUTOFF) fail(`${s.name} (${s.year}) is not in the US public domain until January 1, ${s.year + 96}: it needs an invented name`);
+    } else if (s.year != null) fail(`${s.id} names a year but is not a public-domain standard`);
+    if (s.group === "traditional" && s.traditional !== true) fail(`${s.id} must say it is traditional`);
+    const bars = barsOf(s);
+    if (bars.length !== s.length) fail(`${s.name} should be ${s.length} bars, its sections make ${bars.length}`);
+    for (const b of bars) {
+      if (b.length < 1 || b.length > 4) fail(`${s.name} has a bar of ${b.length} chords (one to four)`);
+      for (const r of b) if (!parseRoman(r)) fail(`${s.name}: "${r}" is not a numeral`);
+    }
+    const chart = songChart(s.id);
+    if (chart.length !== bars.flat().length || chart.some((x) => !x.symbol)) fail(`${s.name} did not resolve whole`);
+  }
+  // the worked cases: the bebop blues' second bar and rhythm changes' bridge, in their home keys
+  const bb = songChart("blues-bebop").filter((x) => x.bar === 1).map((x) => x.symbol).join(" ");
+  if (bb !== "Em7b5 A7") fail(`the bebop blues' bar 2 in F is Em7♭5 A7, found ${bb}`);
+  const br = songChart("rhythm-changes").filter((x) => x.bar >= 16 && x.bar < 24).map((x) => x.symbol).join(" ");
+  if (br !== "D7 D7 G7 G7 C7 C7 F7 F7") fail(`rhythm changes' bridge in B♭ is D7 G7 C7 F7, two bars each; found ${br}`);
+  const rk = songChart("rhythm-a").map((x) => `${x.symbol}:${x.key ? x.key.roman + "/" + x.key.tonic + (x.key.scale === "major" ? "" : "m") : "-"}`).slice(0, 12).join(" ");
+  if (rk !== "Bbmaj7:Imaj7/Bb G7:V7/Cm Cm7:ii7/Bb F7:V7/Bb Dm7:iii7/Bb G7:V7/Cm Cm7:ii7/Bb F7:V7/Bb Fm7:ii7/Eb Bb7:V7/Eb Eb7:V7/Ab Edim7:vii°7/Fm")
+    fail(`rhythm changes' A section heard toward its targets: ${rk}`);
+  const co = songChart("cad-coltrane").map((x) => x.symbol).join(" ");
+  if (co !== "Dm7 Eb7 Abmaj7 B7 Emaj7 G7 Cmaj7") fail(`Coltrane changes into C: Dm7 E♭7 A♭maj7 B7 Emaj7 G7 Cmaj7, found ${co}`);
+}
+return { pdCutoff, PD_CUTOFF, GROUPS, SONGS, barsOf, songChart, arityOf };
 })();
 
 /* ===== engine/etude-block.mjs ===== */
@@ -12685,6 +12873,7 @@ const { gripsThrough, voiceLead, cagedForms, chordShape, shapeText, buildOn, pla
 const { STRINGS } = __m_engine_field_mjs;
 const { keysHolding, readAgainst, readIn, nameStack } = __m_engine_key_finder_mjs;
 const { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, substitutionsFor, searchBehind, standInKey, guessKeys, asEtude, etudeChords } = __m_engine_chart_link_mjs;
+const { SONGS, GROUPS, songChart, arityOf } = __m_engine_song_forms_mjs;
 const { etudeBlockBody, readEtudeBlock, checkEtude, ETUDE_V, ETUDE_FENCE } = __m_engine_etude_block_mjs;
 const { fromFragment } = __m_engine_etude_link_mjs;
 const { parseAtchart, serializeAtchart, writeApp, readApp } = __m_engine_atchart_mjs;
@@ -12730,6 +12919,7 @@ const { stageSvg, STAGE } = __m_hub_stage_mjs;
  *
  * Nothing here places a note: every note comes from the engine's grips and shapes, the key's pitch classes, or a tap.
  */
+
 
 
 
@@ -13346,14 +13536,21 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     };
 
     /* ---------------- presets (§3): a form, a key, the chords, and how they are placed ---------------- */
-    const presetArity = () => (pre.chords === "triads" ? 3 : 4);
+    /* THE SONG-FORM CATALOG (engine/song-forms.mjs, Daniel 2026-12-20): a catalog entry is offered beside the short forms;
+     * it comes in bar by bar (several chords to a bar) and, written in triads, places as triads whatever is chosen */
+    const songOf = () => SONGS.find((x) => x.id === pre.form) || null;
+    const presetList = () => (songOf() ? songChart(pre.form, pre.tonic, pre.chords) : resolvePreset(pre.form, pre.tonic, pre.chords).map((x) => ({ ...x, join: false })));
+    const presetArity = () => (pre.chords === "triads" || (songOf() && arityOf(pre.form) === 3) ? 3 : 4);
     const presetSets = () => (pre.chords === "shells" ? [SHELL_SETS] : setsFor(presetArity()).map((x) => [x]));
     /** the set the preset places on: the one chosen, else the top strings (4-3-2-1 for sevenths, 3-2-1 for triads) */
     const presetSet = () => { const ss = presetSets(); return pre.set != null && pre.set < ss.length ? pre.set : Math.max(0, ss.findIndex((x) => x[0][x[0].length - 1] === 1 && x[0][0] - 1 === x[0].length - 1)); };
-    const presetForm = () => FORMS.find((f) => f.id === pre.form);
+    const presetForm = () => FORMS.find((f) => f.id === pre.form) || songOf();
     /** the preset made whole: its chords, each with notes (voice-led or Campfire Chords) or left to be placed by hand */
     const presetChords = () => {
-      const list = resolvePreset(pre.form, pre.tonic, pre.chords);
+      const list = presetList();
+      return presetMade(list).map((c, i) => { if (list[i].join) c.join = true; return c; });
+    };
+    const presetMade = (list) => {
       const keyOf = (x) => (x.key ? { tonic: x.key.tonic, scale: x.key.scale } : null);
       if (pre.place === "each") return list.map((x) => {
         const ch = parseChord(x.symbol), c = fresh(ch.root.name);
@@ -13365,7 +13562,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         return { ...fresh(ch.root.name), character: characterOf(x.symbol), notes: f.shape.notes.map((n) => ({ string: n.string, fret: n.fret })), key: keyOf(x) };
       });
       const sets = presetSets()[presetSet()];
-      return placeChain(list.map((x) => x.symbol), { sets, kind: pre.chords === "shells" ? "shell" : "grip", stretch, opens }).map((p, i) => {
+      return placeChain(list.map((x) => x.symbol), { sets, kind: pre.chords === "shells" && presetArity() === 4 ? "shell" : "grip", stretch, opens }).map((p, i) => {
         const ch = parseChord(p.symbol);
         return { ...fresh(ch.root.name), character: characterOf(p.symbol), notes: p.notes.map((n) => ({ string: n.string, fret: n.fret })), key: keyOf(list[i]) };
       });
@@ -13839,17 +14036,29 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchPreset").style.display = pre.open ? "" : "none";
       byId("tchPresetBtn").setAttribute("aria-expanded", String(pre.open));
       const sf = byId("tchForm"); sf.textContent = "";
-      for (const f of FORMS) opt(sf, f.id, f.name, f.id === pre.form);
+      { const g0 = d.createElement("optgroup"); g0.label = "Short forms"; sf.appendChild(g0);
+        for (const f of FORMS) opt(g0, f.id, f.name, f.id === pre.form);
+        for (const g of GROUPS) {
+          const og = d.createElement("optgroup"); og.label = g.name; sf.appendChild(og);
+          for (const x of SONGS.filter((y) => y.group === g.id)) opt(og, x.id, x.name + (x.year ? ` (${x.year})` : ""), x.id === pre.form);
+        } }
       const minor = presetForm().scale !== "major", sk = byId("tchPKey"); sk.textContent = "";
       for (const r of (minor ? ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"] : ROOTS)) opt(sk, r, glyph(r) + (minor ? " minor" : " major"), pcOf(r) === pcOf(pre.tonic));
       if (![...sk.options].some((o) => o.value === pre.tonic)) pre.tonic = sk.value;
       const ss = byId("tchPSet"); ss.textContent = "";
       presetSets().forEach((sets, i) => opt(ss, String(i), sets.map((x) => x.join("-")).join(" or "), i === presetSet()));
       ss.disabled = pre.place !== "led" || pre.chords === "shells";
-      for (const b of byId("tchPChords").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.pc === pre.chords));
+      for (const b of byId("tchPChords").querySelectorAll("button")) {
+        b.setAttribute("aria-pressed", String(b.dataset.pc === pre.chords));
+        b.disabled = !!songOf() && arityOf(pre.form) === 3 && b.dataset.pc !== "triads";   // a chart of triads places as triads
+      }
       for (const b of byId("tchPPlace").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.pp === pre.place));
       let prev;
-      try { prev = resolvePreset(pre.form, pre.tonic, pre.chords).map((x) => `${glyph(x.symbol)} ${x.key ? (x.key.roman || x.key.degreeName) + " in " + glyph(x.key.keyName) : ""}`).join(" · "); }
+      try {
+        const L = presetList();
+        prev = songOf() ? `${songOf().length} bars: ` + L.map((x) => (x.join ? "" : "| ") + glyph(x.symbol)).join(" ") + " |" + (songOf().source ? ` (${songOf().source})` : "")
+          : L.map((x) => `${glyph(x.symbol)} ${x.key ? (x.key.roman || x.key.degreeName) + " in " + glyph(x.key.keyName) : ""}`).join(" · ");
+      }
       catch (err) { prev = err.message; }
       byId("tchPPrev").textContent = prev + (pre.place === "fire" ? ". Each in open position where the rule finds one, else up the neck." : pre.place === "each" ? ". Each one left for you to place." : ".");
     };
@@ -14147,7 +14356,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     byId("tchByChord").addEventListener("click", () => { C().colour = "chord"; update(); });
     byId("tchByKey").addEventListener("click", () => { C().colour = "key"; update(); });
     byId("tchPresetBtn").addEventListener("click", () => { pre.open = !pre.open; update(); });
-    byId("tchForm").addEventListener("change", (ev) => { pre.form = ev.target.value; update(); });
+    byId("tchForm").addEventListener("change", (ev) => {
+      pre.form = ev.target.value; const sg = songOf();
+      if (sg) { pre.tonic = sg.tonic; if (arityOf(sg.id) === 3) pre.chords = "triads"; }   // a song opens in its own key
+      pre.set = null; update(); });
     byId("tchPKey").addEventListener("change", (ev) => { pre.tonic = ev.target.value; update(); });
     byId("tchPSet").addEventListener("change", (ev) => { pre.set = Number(ev.target.value); update(); });
     for (const b of byId("tchPChords").querySelectorAll("button")) b.addEventListener("click", () => { pre.chords = b.dataset.pc; pre.set = null; update(); });
@@ -14310,7 +14522,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (!m || !m.teacher || typeof m.teacher !== "object" || JSON.stringify(m.teacher) === said) return;
       const ps = m.teacher.preset;
       if (ps && typeof ps === "object") {   // each choice checked against what the panel offers
-        if (FORMS.some((f) => f.id === ps.form)) pre.form = ps.form;
+        if (FORMS.some((f) => f.id === ps.form) || SONGS.some((f) => f.id === ps.form)) pre.form = ps.form;
         if (typeof ps.tonic === "string" && ROOTS.includes(ps.tonic)) pre.tonic = ps.tonic;
         if (["triads", "sevenths", "shells"].includes(ps.chords)) pre.chords = ps.chords;
         if (["led", "each", "fire"].includes(ps.place)) pre.place = ps.place;
@@ -14865,7 +15077,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_teacher_board_mjs.teacherBoard, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.11.0","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
+const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.12.0","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>

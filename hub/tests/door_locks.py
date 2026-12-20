@@ -6124,6 +6124,25 @@ console.log(JSON.stringify(out));
               f"{tag} v1.11: Dm7 shares Fmaj7's bar (beats 1 and 3), the next chord moves up a bar, and the file writes them in one bar: {b0} -> {b1} {rows11}")
         click("#tchUndo")
         check([bar_of(0), bar_of(1), bar_of(2)] == b0 and not page.is_checked("#tchJoin"), f"{tag} v1.11: Undo gives Dm7 its own bar again")
+        # v1.12 (the song-form catalog): rhythm changes comes in whole, 32 bars, two chords to most bars, in B\u266d; the
+        # public-domain standard wears its real title and year; a chart of triads places as triads
+        opts12 = page.eval_on_selector_all("#tchForm optgroup", "gs => gs.map(g => g.label + ': ' + [...g.querySelectorAll('option')].map(o => o.textContent).join(', '))")
+        n12 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        barN = lambda t: int(t.split(",")[0].split()[1])
+        last12 = barN(page.eval_on_selector_all("#tchCards > button:not(#tchMore) .tchBarN", "ss => ss.map(s => s.textContent)")[-1])
+        click("#tchPresetBtn"); choose("#tchForm", "rhythm-changes")
+        prev12 = page.text_content("#tchPPrev")
+        click("#tchPUse")
+        cards12 = page.eval_on_selector_all("#tchCards > button:not(#tchMore) .tchBarN", "ss => ss.map(s => s.textContent)")
+        check(any(o.startswith("Standards (public domain): ") and "I Got Rhythm (1930)" in o for o in opts12) and prev12.startswith("32 bars: | B\u266dmaj7 G7 | Cm7 F7 |")
+              and len(cards12) == n12 + 54 and barN(cards12[-1]) == last12 + 32 if cards12 else False,
+              f"{tag} v1.12: rhythm changes in B\u266d, 54 chords over 32 bars, joins the chart: {prev12[:60]!r} {len(cards12)} cards after {n12}, last {cards12[-1] if cards12 else None!r}")
+        click("#tchUndo")
+        click("#tchPresetBtn"); choose("#tchForm", "rising-sun")
+        pc12 = page.eval_on_selector_all("#tchPChords button", "bs => bs.map(b => b.dataset.pc + (b.disabled ? '-off' : '') + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''))")
+        check(pc12 == ["triads*", "sevenths-off", "shells-off"] and page.input_value("#tchPKey") == "A", f"{tag} v1.12: a chart of triads in its own key, as triads: {pc12}")
+        choose("#tchForm", "I-vi-ii-V"); choose("#tchPKey", "F"); click('#tchPChords button[data-pc="sevenths"]'); click("#tchPresetBtn")
+        check(len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n12, f"{tag} v1.12: Undo took the song back out")
         # v1.7 (Daniel 2026-12-20, "Do we have a way to play the chart"): Play the chart runs the metronome and moves a chord
         # a bar, the card following; Stop stops the click too
         page.evaluate("() => { window.__tn = []; }")

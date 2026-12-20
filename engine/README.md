@@ -122,6 +122,9 @@ engine/
 │                        rule (C x32010, F 133211 are its output) with one-finger build-on (pure)
 ├── chart-link.mjs       HOW ONE CHORD RELATES TO THE NEXT (261218): diatonic · secondary · borrowed · pivot · new key,
 │                        the root motion, and the substitution catalog — every sentence read off the chords (pure)
+├── song-forms.mjs       THE SONG-FORM CATALOG (261220): cadences, jazz, rock, soul forms and public-domain songs as
+│                        numerals in bars, resolved in any key; the title rule (a real title only in the US public
+│                        domain, asserted against the year) and the key each chord is heard toward (pure)
 ├── transport.mjs        THE ÉTUDE'S WALK along a beat grid: bar splits (drill's
 │                        own table, consumed), the beat→step attack, count-in
 │                        and the loop counter. Owns NO clock — beats are
