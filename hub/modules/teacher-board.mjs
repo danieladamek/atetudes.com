@@ -371,7 +371,11 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     /** THE CAGED LESSON (Daniel 2026-12-20): a major or minor chord's five forms (engine/grips.mjs cagedForms), each with its
      *  pentatonic box under it: the triad and its 2 and 6 (major), or its 4 and ♭7 (minor). "Grow into the mode" fills the box
      *  out to the key's scale, the mode the chord's root makes there. A form is read from the notes, never stored. */
-    const formsOf = (c) => (c.character === "maj" || c.character === "min" ? cagedForms(triad(c), { opens }) : []);
+    const formsOf = (c) => {   // a plain major or minor triad (or one not placed yet): a seventh or a colour is not a CAGED form
+      if (c.character !== "maj" && c.character !== "min") return [];
+      const t = triad(c), tp = [...new Set(t.pcs.map(mod12))].sort().join(), cp = [...new Set(notesOf(c).map((n) => mod12(n.midi)))].sort().join();
+      return placed(c) && cp !== tp ? [] : cagedForms(t, { opens });
+    };
     const formOf = (c) => {
       if (c.added.length || outOf(c).length || !placed(c)) return null;
       const here = baseOf(c).map((n) => `${n.string}/${n.fret}`).sort().join();

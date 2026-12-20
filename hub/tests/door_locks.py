@@ -6091,6 +6091,8 @@ console.log(JSON.stringify(out));
         # each placed on a tap with its pentatonic box under it; "grow" fills the box out to the key's mode
         OPEN6 = {1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40}
         faint_pcs = lambda: sorted({(OPEN6[int(x.split("/")[0])] + int(x.split("/")[1])) % 12 for x in page.eval_on_selector_all('#tchNeck [data-tap="add"], #tchNeck [data-tap="drop"]', "gs => gs.map(g => g.dataset.str + '/' + g.dataset.fret)")})   # the box: faint and lit
+        check(page.text_content("#tchName") == "Fmaj7" and page.evaluate("() => document.querySelector('#tchCagedBox').style.display") == "none",
+              f"{tag} v1.10: a seventh chord offers no CAGED forms (they are a triad's)")
         page.evaluate("() => document.querySelector('#tchMore').click()")
         choose("#tchRoot", "C")
         forms = page.eval_on_selector_all("#tchCaged button", "bs => bs.map(b => b.textContent)")
