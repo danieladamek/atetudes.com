@@ -105,7 +105,7 @@ export const teacherBoard = {
   <div class="bh"><span>The chart</span></div>
   <div class="tchRow">
     <div id="tchView" data-control="tchView" role="group" aria-label="View"><button type="button" data-view="neck">Neck</button><button type="button" data-view="chart">Chart</button></div>
-    <button id="tchRun" data-control="tchRun" class="primary" type="button" aria-pressed="false">▶ Play the chart</button>
+    <button id="tchRun" data-control="tchRun" class="tchChip" type="button" aria-pressed="false">▶ Play the chart</button>
     <button id="tchPresetBtn" data-control="tchPresetBtn" type="button" aria-expanded="false">Presets…</button>
     <button id="tchImportBtn" data-control="tchImportBtn" type="button" aria-expanded="false">Import…</button>
     <div class="tchFile">
@@ -232,6 +232,9 @@ export const teacherBoard = {
 #tchName.tchPulse{animation:tchPulse .6s ease-out}
 @keyframes tchPulse{0%{opacity:.3}100%{opacity:1}}
 @media (prefers-reduced-motion: reduce){#tchName.tchPulse{animation:none}}
+.tchChip{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tchChip:disabled{opacity:.45;cursor:default}
+#tchRun{font-size:14px;padding:6px 12px;border-color:var(--ink)}
 #tchAlso{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--gray);margin:2px 0 6px}
 #tchRoman{font-size:16px;color:var(--ink)}
 #tchMode{font-size:14px;color:var(--gray)}
@@ -861,7 +864,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         if (rd.roots.length || rd.over.length) also.appendChild(h("span", null, "Also:"));
         for (const r of rd.roots) {   // a tap hears the notes from that root
           const b = button(glyph(r.name), () => { const before = plainOf(c); c.written = c.written || before; c.root = r.root; c.character = characterOf(bare(r.name)); delete c.sym; c.aim = null; recentre(c, c.written); pulse = true; update(); });
-          b.setAttribute("aria-label", `Hear these notes as ${r.name}`); also.appendChild(b);
+          b.className = "tchChip"; b.setAttribute("aria-label", `Hear these notes as ${r.name}`); also.appendChild(b);
         }
         for (const o of rd.over) also.appendChild(h("span", null, glyph(o)));
       }
