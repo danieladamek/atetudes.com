@@ -22,6 +22,8 @@ import { progressionOf, chordAt } from "../engine/progression.mjs";
 import { oneOfEach, UNCAPPED } from "../engine/selection.mjs";
 import { placeChain } from "../engine/grips.mjs";
 import { resolvePreset } from "../engine/chart-link.mjs";
+import { songChart } from "../engine/song-forms.mjs";
+import { scaleNotes } from "../engine/chord.mjs";
 
 const mod=(n,m=12)=>((n%m)+m)%m, MAJ=[0,2,4,5,7,9,11];
 const DARKTEXT=new Set(["4","6","7"]);
@@ -119,6 +121,23 @@ function chart(th,{tonic="F",form="I-vi-ii-V",cols=4}={}){const list=resolvePres
       const role=({0:"R",3:"b3",4:"3",6:"b5",7:"5",10:"b7",11:"7"})[mod(n.midi-ch.root.pc)],f=({0:"R",2:"2",4:"3",5:"4",7:"5",9:"6",11:"7"})[mod(n.midi-key)];
       ok(role&&f,"a role in the chord and a degree in the key");b+=dot(n.fret===0?ox-13:ox+(n.fret-f0-.5)*cw,oy+(n.string-1)*rh,17.5,f,role,th)})});
   return svg(cols*W,Math.ceil(chain.length/cols)*H,b)}
+/* BARS (Daniel 2026-12-20: the full-width Substitute Teacher panel shows rhythm changes, the A section): the catalog's
+ * eight bars in B♭, four to a row (Spec §7 rule 4), the chords of a bar side by side, voice-led on the top four strings;
+ * each note's colour is its degree in the key that chord is heard in (the board's rule), its number its role in the chord */
+function bars(th,{id="rhythm-a",tonic="Bb",perRow=4}={}){const list=songChart(id,tonic,"sevenths");const chain=placeChain(list.map(x=>x.symbol),{sets:[[4,3,2,1]]});ok(chain.length===list.length,"every chord placed");
+  const cw=34,rh=26,DW=200,top=46,RH=236,nb=Math.max(...list.map(x=>x.bar))+1,BW=2*DW+20,W=perRow*BW+12;let b="";
+  for(let r=0;r<Math.ceil(nb/perRow);r++)for(let k=0;k<=perRow;k++){const x=6+k*BW;b+=`<line x1="${x}" x2="${x}" y1="${r*RH+18}" y2="${r*RH+RH-30}" stroke="${th.fret}" stroke-width="${k===0||k===perRow?4:2}"/>`}
+  chain.forEach((c,i)=>{const x=list[i],ch=parseChord(c.symbol),ns=c.notes,inBar=list.filter(y=>y.bar===x.bar),j=inBar.indexOf(x);
+    ok(x.key,"the chord is heard in a key");const sc=scaleNotes(x.key.tonic,x.key.scale).map(n=>n.pc);
+    const m=Math.min(...ns.map(n=>n.fret)),M=Math.max(...ns.map(n=>n.fret)),f0=Math.max(0,Math.min(m-1,M-5));ok(M-f0<=5,"grip fits five frets");ok(new Set(ns.map(n=>n.string)).size===ns.length,"a note a string");
+    const ox=6+(x.bar%perRow)*BW+20+j*DW+(inBar.length===1?DW/2:0),oy=Math.floor(x.bar/perRow)*RH+top+40;
+    b+=`<text x="${ox+2.5*cw}" y="${oy-30}" text-anchor="middle" font-size="22" font-weight="700" fill="${th.ink}">${ch.symbol.replace("b","♭").replace("dim7","°7")}</text>`;
+    b+=grid({...th,inlay:"none"},{f0,f1:f0+5,cw,rh,x0:ox,y0:oy,strings:[1,2,3,4,5,6]});
+    ns.forEach(n=>{ok(OPEN_MIDI[n.string]+n.fret===n.midi,"fret→pitch");ok(ch.pcs.map(p=>mod(p)).includes(mod(n.midi)),"chord tone");
+      const deg=sc.indexOf(mod(n.midi));ok(deg>=0,`${ch.symbol}: every note is in the key it is heard in`);
+      const role=({0:"R",3:"b3",4:"3",6:"b5",7:"5",9:"6",10:"b7",11:"7"})[mod(n.midi-ch.root.pc)];ok(role,"a role in the chord");
+      b+=dot(n.fret===0?ox-11:ox+(n.fret-f0-.5)*cw,oy+(n.string-1)*rh,13.5,["R","2","3","4","5","6","7"][deg],ch.symbol.endsWith("dim7")&&role==="6"?"°7":role,th)})});
+  return svg(W,Math.ceil(nb/perRow)*RH,b)}
 /* ROLL: the pass arpeggiated low to high — RiffRaft's piano roll */
 function roll(th,{key="F",cycle="fourths",w=1000,h=460}={}){const p=tetradPass({key,cycle,setIndex:1});const ev=p.steps.slice(0,4).flatMap((s,i)=>s.voicing.notes.map((n,j)=>({t:i*4+j,m:n.midi,f:fam(s.labels[j])})));
   const lo=Math.min(...ev.map(e=>e.m)),hi=Math.max(...ev.map(e=>e.m)),pad=2,rh=h/(hi-lo+1+2*pad),cw=w/16;let b="";
@@ -152,7 +171,7 @@ for (const [dir, th] of [["", STAGE], ["paper/", PAPER]]) {
     triadetudes: triads(th, "D", { f1: 12, rh: 120, cw: 84, r: 33 }),
     tetradetudes: grips(th), metronome: meter(th), "tetrad-voice-leading": ribbons(th, { r: 24 }),
     "modes-from-pentatonic-boxes": box(th), riffraft: roll(th, { h: 300 }), slog: guides(th),
-    "substitute-teacher": chart(th),
+    "substitute-teacher": bars(th),
   }).map(([k, v]) => [dir + k, v])));
 }
 const tidy = (s) => s.replace(/-?\d+\.\d{3,}/g, (n) => String(Math.round(n * 100) / 100)) + "\n";

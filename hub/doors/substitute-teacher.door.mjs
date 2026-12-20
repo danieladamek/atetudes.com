@@ -26,7 +26,7 @@ export default {
     { template: "1fr 3fr", cards: ["metronome-card", { part: "notepad-card#pad", heading: "Notepad" }] },
   ],
   present: {
-    title: "Substitute Teacher",
+    title: "The Substitute Teacher",
     blurb: "build a chord chart on the neck, one chord at a time, each in its own key · v1.12.0",
     footer: "A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes.",
   },
