@@ -6351,6 +6351,26 @@ console.log(JSON.stringify(out));
         esc18 = page.evaluate("() => document.getElementById('tchPreset').style.display")
         check(rep18 == [16, 0, "none"] and len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n18 and esc18 == "none",
               f"{tag} v1.18: Replace the chart puts the 16 chords in its place and closes; Undo brings the chart back; Esc closes: {rep18} {esc18}")
+        # v1.19 (Daniel 2026-12-20, "we can have fun adding style as we go"): Advanced offers "In the style of"; Charlie
+        # Parker's rules (engine/song-forms.mjs styleBars, asserted there against the Bird blues) rewrite the plain blues into
+        # the Bird blues' opening, then the cycle back from Gm7, the written chords dashed, the rules listed, the slider resting; a short form cannot take a style
+        click("#tchPresetBtn")
+        click('#tchPxMode button[data-pxmode="adv"]')
+        click('#tchPxList button[data-form="blues-12"]')
+        none19 = page.eval_on_selector_all("#tchPxStyle button", "bs => bs.map(b => b.dataset.style + ':' + b.getAttribute('aria-pressed') + ':' + b.disabled)")
+        click('#tchPxStyle button[data-style="parker"]')
+        pk19 = line18()
+        ui19 = page.evaluate("() => [document.getElementById('tchPxLevel').disabled, document.querySelectorAll('#tchPxRules li').length, document.getElementById('tchPxStyleSay').textContent.startsWith('Charlie Parker')]")
+        check(none19 == ["none:true:false", "parker:false:false"]
+              and pk19 == ["Fmaj7*", "Em7\u266d5*", "A7*", "Dm7*", "G7*", "Cm7*", "F7*", "B\u266d7", "C\u266fm7*", "F\u266f7*", "Bm7*", "E7*", "Am7*", "D7*", "Gm7*", "C7*", "F7", "D7*", "Gm7*", "C7*"]
+              and ui19 == [True, 3, True],
+              f"{tag} v1.19: Charlie Parker's style back-cycles the plain blues, his rules listed, the slider resting: {none19} {pk19} {ui19}")
+        click('#tchPxList button[data-form="cad-ii-V-I"]')
+        short19 = [page.evaluate("() => document.querySelector('#tchPxStyle button[data-style=\"parker\"]').disabled"), "*" in "".join(line18()), page.evaluate("() => document.getElementById('tchPxLevel').disabled")]
+        click('#tchPxList button[data-form="blues-jazz"]')
+        click('#tchPxStyle button[data-style="none"]'); click('#tchPxMode button[data-pxmode="basic"]')
+        page.keyboard.press("Escape")
+        check(short19 == [True, False, False], f"{tag} v1.19: a short form cannot take a style, and the slider is back: {short19}")
         # v1.7 (Daniel 2026-12-20, "Do we have a way to play the chart"): Play the chart runs the metronome and moves a chord
         # a bar, the card following; Stop stops the click too
         page.evaluate("() => { window.__tn = []; }")

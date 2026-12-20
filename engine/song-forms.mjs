@@ -326,16 +326,16 @@ export function reharmBars(romanBars, level = 0) {
  * CHARLIE PARKER (the Bird blues, his own reharmonization of the twelve-bar blues, is the worked case, asserted below):
  *   P1 the opening tonic is a major seventh, not a dominant
  *   P2 back-cycling: in every phrase but the last (and but one that ends a section, which keeps its cadence), the first bar stays and the other three become a chain of ii–Vs, a bar
- *      each, aimed at the next phrase's first chord. Into a major or dominant chord the chain walks the cycle (each ii–V
- *      leads to the next one's ii); into a minor chord it slides down by half steps, ending on the tritone sub's ii–V
+ *      each, aimed at the next phrase's first chord, walking the cycle: each ii–V leads to the next one's ii, into a minor chord
+ *      as into any other (Daniel 2026-12-20; the Bird blues itself slides by half steps into bar 9 there)
  *   P3 the last phrase: a V7 followed by IV7 becomes ii7–V7, a bar on one chord before the last bar takes the next ii's
  *      V in its second half, and the last bar is the ii–V back to the top, unless the form comes home to the tonic there
  *   The ii chords take the key's own quality where the key has one (♭5 on vii), else minor seventh. */
 export const STYLES = [
-  { id: "parker", name: "Charlie Parker", short: "back-cycled ii–Vs and the chromatic slide, as in his blues",
+  { id: "parker", name: "Charlie Parker", short: "back-cycled ii–Vs, as in his blues",
     rules: [
       "The opening tonic is a major seventh chord, not a dominant.",
-      "Back-cycling: in each four-bar phrase but the last, and but one that ends a section, the first bar stays and the other three become ii–Vs, one a bar, aimed at the next phrase's first chord. Into a major or dominant chord they walk the cycle, each ii–V leading to the next one's ii; into a minor chord they slide down by half steps.",
+      "Back-cycling: in each four-bar phrase but the last, and but one that ends a section, the first bar stays and the other three become ii–Vs, one a bar, aimed at the next phrase's first chord. They walk the cycle backwards, each ii–V leading to the next one's ii.",
       "The last phrase turns around: V7–IV7 becomes ii7–V7, the bar before the last takes the ii's own V in its second half, and the last bar is the ii–V back to the top, unless the form comes home to the tonic there.",
     ] },
 ];
@@ -368,14 +368,10 @@ export function styleBars(romanBars, styleId, scale = "major", sectionEnds = [])
     let x = T;
     for (let k = 0; k < 3; k++) {
       const b = p + 3 - k;
-      if (!T.minor) {   // the cycle: the ii–V into x, then x becomes that ii
-        const ii = iiAt(x.off + 2), why = `Parker: back-cycling, the ii–V into ${x.roman}`;
-        bars[b] = [{ roman: ii, why }, { roman: writeNum(x.off + 7, "dom"), why }];
-        x = { ...readNum(ii), roman: ii };
-      } else {          // the slide: the tritone sub's ii–V, then each ii–V a half step higher
-        const why = `Parker: the chromatic slide into ${T.roman}`;
-        bars[b] = [{ roman: writeNum(T.off + 1 + k, "min"), why }, { roman: writeNum(T.off + 6 + k, "dom"), why }];
-      }
+      // the cycle, into a minor chord as into any other (Daniel 2026-12-20): the ii–V into x, then x becomes that ii
+      const ii = iiAt(x.off + 2), why = `Parker: back-cycling, the ii–V into ${x.roman}`;
+      bars[b] = [{ roman: ii, why }, { roman: writeNum(x.off + 7, "dom"), why }];
+      x = { ...readNum(ii), roman: ii };
     }
   }
   const top = first(0), ii = iiAt(top.off + 2), why = "Parker: the turnaround, the ii–V back to the top";
@@ -397,20 +393,23 @@ export function styleChart(id, styleId, tonic = null, chords = "sevenths") {
   const ends = order.map((name) => song.sections[name].split("|").length).map((len, i, a) => a.slice(0, i + 1).reduce((x, y) => x + y, 0) - 1);
   return spellIIs(barsChart(styleBars(barsOf(song), styleId, song.scale, ends), song.scale, tonic || song.tonic, chords, 0));
 }
-/** a written ii takes the letter a fifth above its V's (C#m7–F#7, never D♭m7–F#7), as players spell a ii–V */
+/** a written ii–V is spelled as players spell it, from the chord it resolves to back: a V takes the letter a fifth above its
+ *  target's, and a ii the letter a fifth above its V's (C#m7–F#7–Bm7, never D♭m7–G♭7–Bm7) */
 const LETTERS = "CDEFGAB", LETTER_PC = [0, 2, 4, 5, 7, 9, 11], ACC = { "-1": "b", 0: "", 1: "#" };
 function spellIIs(list) {
-  return list.map((x, i) => {
-    const v = list[i + 1];
-    if (!x.why || !v) return x;
-    const c = parseChord(x.symbol), d = parseChord(v.symbol), q = c.symbol.slice(c.root.name.length);
-    if (!/^m(?!aj)/.test(q) || d.symbol.slice(d.root.name.length) !== "7" || mod12(c.root.pc - d.root.pc) !== 7) return x;
+  const out = list.slice();
+  for (let i = out.length - 2; i >= 0; i--) {
+    const x = out[i], t = out[i + 1];
+    if (!x.why) continue;
+    const c = parseChord(x.symbol), d = parseChord(t.symbol), q = c.symbol.slice(c.root.name.length);
+    const isV = q === "7", isII = /^m(?!aj)/.test(q) && d.symbol.slice(d.root.name.length) === "7";
+    if (!(isV || isII) || mod12(c.root.pc - d.root.pc) !== 7) continue;
     const li = (LETTERS.indexOf(d.root.name[0]) + 4) % 7, a = mod12(c.root.pc - LETTER_PC[li] + 6) - 6;
-    if (!(a in ACC)) return x;
+    if (!(a in ACC)) continue;
     const sym = LETTERS[li] + ACC[a] + q;
-    if (sym === x.symbol) return x;
-    return { ...x, symbol: sym, key: keysHolding(sym).find((kk) => kk.kind === "seven" && kk.scale === "major") || x.key };
-  });
+    if (sym !== x.symbol) out[i] = { ...x, symbol: sym, key: keysHolding(sym).find((kk) => kk.kind === "seven" && kk.scale === (isV ? "major" : "major")) || x.key };
+  }
+  return out;
 }
 
 /* ---------------- ABOUT EACH PRESET (v1.18, the explorer's details) ----------------
@@ -521,14 +520,14 @@ export const ABOUT = {
     if (formChart(f, "C").map((x) => x.symbol).join(" ") !== resolvePreset(f.id, "C").map((x) => x.symbol).join(" ")) fail(`${f.name} as written is resolvePreset's chart`);
     for (const n of [1, 2, 3, 4]) formChart(f, "F", "sevenths", n);
   }
-  // Parker: the jazz blues and the plain blues both become the Bird blues, chord for chord; spelled as players spell
-  const bird = lv("blues-bebop", 0).replace(/\*/g, "");
+  // Parker (rules approved by Daniel 2026-12-20, the cycle into minor chords too): both blues open as the Bird blues does,
+  // then walk the cycle back from Gm7; spelled as players spell (C#m7 F#7, not Dbm7 Gb7); a section's cadence stays
   const pk = (id) => styleChart(id, "parker").map((x) => (x.join ? "" : "| ") + x.symbol + (x.why ? "*" : "")).join(" ").trim();
-  for (const id of ["blues-jazz", "blues-12"]) if (pk(id).replace(/\*/g, "") !== bird) fail(`${id} in Parker's style is the Bird blues: ${pk(id)}`);
-  if (pk("blues-bebop") !== lv("blues-bebop", 0)) fail(`the Bird blues in Parker's style is itself, unmarked: ${pk("blues-bebop")}`);
-  if (pk("blues-jazz") !== "| Fmaj7* | Em7b5* A7* | Dm7* G7* | Cm7 F7 | Bb7 | Bbm7* Eb7* | Am7* D7* | Abm7* Db7* | Gm7 | C7 | F7 D7 | Gm7 C7") fail(`Parker marks only what he changed: ${pk("blues-jazz")}`);
-  if (!pk("amazing-grace").includes("C#m7* F#7*") || !pk("rhythm-a").includes("F#m7* B7*")) fail(`a written ii takes the letter a fifth above its V: ${pk("amazing-grace")} · ${pk("rhythm-a")}`);
-  if (pk("rhythm-a") !== "| Bbmaj7 G7 | Abm7* Db7* | Gm7* C7* | F#m7* B7* | Fm7 Bb7 | Eb7 Edim7 | Dm7 G7 | Cm7 F7") fail(`rhythm changes' A in Parker's style slides into iv, and the A keeps its cadence: ${pk("rhythm-a")}`);
+  const head = (t) => t.replace(/\*/g, "").split(" | ").slice(0, 5).join(" | ");
+  for (const id of ["blues-jazz", "blues-12"]) if (head(pk(id)) !== head(lv("blues-bebop", 0))) fail(`${id} in Parker's style opens as the Bird blues: ${pk(id)}`);
+  if (pk("blues-jazz") !== "| Fmaj7* | Em7b5* A7* | Dm7* G7* | Cm7 F7 | Bb7 | C#m7* F#7* | Bm7* E7* | Am7* D7* | Gm7 | C7 | F7 D7 | Gm7 C7") fail(`the jazz blues in Parker's style, only his chords marked: ${pk("blues-jazz")}`);
+  if (pk("blues-12") !== "| Fmaj7* | Em7b5* A7* | Dm7* G7* | Cm7* F7* | Bb7 | C#m7* F#7* | Bm7* E7* | Am7* D7* | Gm7* | C7* | F7 D7* | Gm7* C7*") fail(`the plain blues in Parker's style: ${pk("blues-12")}`);
+  if (pk("rhythm-a") !== "| Bbmaj7 G7 | Bm7* E7* | Am7b5* D7* | Gm7* C7* | Fm7 Bb7 | Eb7 Edim7 | Dm7 G7 | Cm7 F7") fail(`rhythm changes' A in Parker's style walks the cycle into iv, and the A keeps its cadence: ${pk("rhythm-a")}`);
   if (!pk("rhythm-changes").endsWith("| Cm7 F7 | Bbmaj7") || !pk("rhythm-changes").includes("| D7 | F#m7* B7* | Em7* A7* | Dm7* G7* | C7 | C7 | F7 | F7 |")) fail(`rhythm changes in Parker's style: ${pk("rhythm-changes")}`);
   for (const id of SONGS.filter((x) => barsOf(x).length >= 8 && barsOf(x).length % 4 === 0).map((x) => x.id)) styleChart(id, "parker");
   for (const id of [...SONGS.map((x) => x.id), ...FORMS.map((f) => f.id)]) if (!ABOUT[id] || !ABOUT[id].text || !ABOUT[id].key || !ABOUT[id].from) fail(`${id} has no details for the explorer`);

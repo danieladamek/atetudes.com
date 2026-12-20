@@ -248,6 +248,9 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
 #tchPxLevel{width:100%;accent-color:var(--ink)}
 #tchPxTicks{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--gray)}
 #tchPxSay{font-size:12.5px;color:var(--gray);margin-top:6px}
+.tchPxStyleH{margin-top:12px}
+#tchPxStyleSay{font-size:12.5px;color:var(--gray);margin-top:6px}
+#tchPxRules{font-size:12.5px;color:var(--ink);margin:6px 0 0;padding-left:18px}
 #tchPxLine{display:flex;overflow-x:auto;padding:12px 0 4px;margin:6px 0 10px}
 #tchPxLine .tchPxBar{display:flex;flex:1 0 auto;gap:2px;border-left:2px solid var(--line);padding:2px 6px;position:relative;min-width:56px}
 #tchPxLine .tchPxBar:last-child{border-right:2px solid var(--line)}
@@ -509,6 +512,10 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
         <input id="tchPxLevel" data-control="tchPxLevel" type="range" min="0" max="4" step="1" value="0" aria-label="How much to reharmonize">
         <div id="tchPxTicks"></div>
         <div id="tchPxSay"></div>
+        <div class="tchPxH tchPxStyleH">In the style of</div>
+        <span id="tchPxStyle" data-control="tchPxStyle" class="tchPxTog" role="group" aria-label="In the style of"><button type="button" data-style="none">No one</button><button type="button" data-style="parker">Charlie Parker</button></span>
+        <div id="tchPxStyleSay"></div>
+        <ol id="tchPxRules"></ol>
       </div>
       <div id="tchPxLine" aria-label="The preset's chords"></div>
       <div class="tchRow">
@@ -12693,7 +12700,7 @@ const writeNum = (off, kind) => {
 };
 /** reharmBars([[roman, …], …], level) → [[{ roman, why }], …] */
 function reharmBars(romanBars, level = 0) {
-  let bars = romanBars.map((b) => b.map((roman) => ({ roman, why: null })));
+  let bars = romanBars.map((b) => b.map((x) => (typeof x === "string" ? { roman: x, why: null } : x)));
   const N = (x) => ({ ...readNum(x.roman), ...x });
   const iiOf = (t, why) => ({ roman: writeNum(t.off + 2, t.minor ? "hd" : "min"), why });
   const VOf = (t, why) => ({ roman: writeNum(t.off + 7, "dom"), why });
@@ -12750,6 +12757,101 @@ function reharmBars(romanBars, level = 0) {
     bars = out;
   }
   return bars;
+}
+
+/* ---------------- PLAYER STYLES (v1.19, Daniel 2026-12-20: "once the basic framework is there we can have fun adding
+ * style as we go") ----------------
+ * A style is a set of named rules on the numerals, like the levels above, applied to the form as written. Each rule's
+ * words are shown with it, and every chord a rule writes names the rule. A style needs phrases: it applies to forms of
+ * eight bars or more, read in four-bar phrases.
+ *
+ * CHARLIE PARKER (the Bird blues, his own reharmonization of the twelve-bar blues, is the worked case, asserted below):
+ *   P1 the opening tonic is a major seventh, not a dominant
+ *   P2 back-cycling: in every phrase but the last (and but one that ends a section, which keeps its cadence), the first bar stays and the other three become a chain of ii–Vs, a bar
+ *      each, aimed at the next phrase's first chord, walking the cycle: each ii–V leads to the next one's ii, into a minor chord
+ *      as into any other (Daniel 2026-12-20; the Bird blues itself slides by half steps into bar 9 there)
+ *   P3 the last phrase: a V7 followed by IV7 becomes ii7–V7, a bar on one chord before the last bar takes the next ii's
+ *      V in its second half, and the last bar is the ii–V back to the top, unless the form comes home to the tonic there
+ *   The ii chords take the key's own quality where the key has one (♭5 on vii), else minor seventh. */
+const STYLES = [
+  { id: "parker", name: "Charlie Parker", short: "back-cycled ii–Vs, as in his blues",
+    rules: [
+      "The opening tonic is a major seventh chord, not a dominant.",
+      "Back-cycling: in each four-bar phrase but the last, and but one that ends a section, the first bar stays and the other three become ii–Vs, one a bar, aimed at the next phrase's first chord. They walk the cycle backwards, each ii–V leading to the next one's ii.",
+      "The last phrase turns around: V7–IV7 becomes ii7–V7, the bar before the last takes the ii's own V in its second half, and the last bar is the ii–V back to the top, unless the form comes home to the tonic there.",
+    ] },
+];
+const DIATONIC_II = { 2: "min", 4: "min", 9: "min", 11: "hd" };
+function styleBars(romanBars, styleId, scale = "major", sectionEnds = []) {
+  if (styleId !== "parker") throw new Error(`song-forms: no style "${styleId}"`);
+  const n = romanBars.length;
+  if (n < 8 || n % 4) throw new Error("a style reads four-bar phrases: it needs a form of eight bars or more, in fours");
+  const src = romanBars.map((b) => b.map((roman) => ({ roman, why: null })));
+  const bars = src.map((b) => b.slice());
+  const N = (x) => ({ ...readNum(x.roman), ...x });
+  const iiAt = (off) => writeNum(off, scale === "major" ? DIATONIC_II[mod12(off)] || "min" : "min");
+  const first = (i) => N(bars[i % n][0]);
+  // P1
+  const o = N(src[0][0]);
+  if (scale === "major" && o.off === 0 && o.kind === "dom") bars[0] = [{ roman: "Imaj7", why: "Parker: the opening tonic as a major seventh" }, ...src[0].slice(1)];
+  // P3 first: the last phrase's ii7–V7 can change what the phrase before it aims at
+  const p = n - 4;
+  for (let b = p; b < n - 1; b++) {
+    const x = src[b], y = src[b + 1];
+    if (x.length === 1 && y.length === 1) {
+      const X = N(x[0]), Y = N(y[0]);
+      if (X.kind === "dom" && X.off === 7 && Y.kind === "dom" && Y.off === 5) { bars[b] = [{ roman: "ii7", why: "Parker: V7–IV7 becomes ii7–V7" }]; bars[b + 1] = [{ roman: "V7", why: "Parker: V7–IV7 becomes ii7–V7" }]; b++; }
+    }
+  }
+  // P2
+  for (let p = 0; p + 4 < n; p += 4) {
+    if (sectionEnds.includes(p + 3)) continue;   // a phrase that ends a section keeps its cadence
+    const T = first(p + 4);   // read after P1 and P3, so it is the chord the phrase now lands on
+    let x = T;
+    for (let k = 0; k < 3; k++) {
+      const b = p + 3 - k;
+      // the cycle, into a minor chord as into any other (Daniel 2026-12-20): the ii–V into x, then x becomes that ii
+      const ii = iiAt(x.off + 2), why = `Parker: back-cycling, the ii–V into ${x.roman}`;
+      bars[b] = [{ roman: ii, why }, { roman: writeNum(x.off + 7, "dom"), why }];
+      x = { ...readNum(ii), roman: ii };
+    }
+  }
+  const top = first(0), ii = iiAt(top.off + 2), why = "Parker: the turnaround, the ii–V back to the top";
+  const end = N(src[n - 1][0]);
+  if (src[n - 1].length === 1 && end.off === top.off && end.kind !== "dom") return unmarked(bars, src);   // a form that comes home to the tonic keeps it
+  bars[n - 1] = [{ roman: ii, why }, { roman: writeNum(top.off + 7, "dom"), why }];
+  if (bars[n - 2].length === 1) bars[n - 2] = [bars[n - 2][0], { roman: writeNum(readNum(ii).off + 7, "dom"), why: `Parker: the V of ${ii}, into the turnaround` }];
+  return unmarked(bars, src);
+}
+/** a chord a style writes where the form already has it is the form's own: it names no rule */
+function unmarked(bars, src) {
+  return bars.map((b, i) => b.map((x, j) => (x.why && src[i].length === b.length && readNum(src[i][j].roman).off === readNum(x.roman).off && readNum(src[i][j].roman).kind === readNum(x.roman).kind ? src[i][j] : x)));
+}
+/** a catalog entry in a player's style, resolved in a key: songChart's shape, each written chord with its rule */
+function styleChart(id, styleId, tonic = null, chords = "sevenths") {
+  const song = SONGS.find((s) => s.id === id);
+  if (!song) throw new Error(`song-forms: no entry "${id}"`);
+  const order = song.order || Object.keys(song.sections);
+  const ends = order.map((name) => song.sections[name].split("|").length).map((len, i, a) => a.slice(0, i + 1).reduce((x, y) => x + y, 0) - 1);
+  return spellIIs(barsChart(styleBars(barsOf(song), styleId, song.scale, ends), song.scale, tonic || song.tonic, chords, 0));
+}
+/** a written ii–V is spelled as players spell it, from the chord it resolves to back: a V takes the letter a fifth above its
+ *  target's, and a ii the letter a fifth above its V's (C#m7–F#7–Bm7, never D♭m7–G♭7–Bm7) */
+const LETTERS = "CDEFGAB", LETTER_PC = [0, 2, 4, 5, 7, 9, 11], ACC = { "-1": "b", 0: "", 1: "#" };
+function spellIIs(list) {
+  const out = list.slice();
+  for (let i = out.length - 2; i >= 0; i--) {
+    const x = out[i], t = out[i + 1];
+    if (!x.why) continue;
+    const c = parseChord(x.symbol), d = parseChord(t.symbol), q = c.symbol.slice(c.root.name.length);
+    const isV = q === "7", isII = /^m(?!aj)/.test(q) && d.symbol.slice(d.root.name.length) === "7";
+    if (!(isV || isII) || mod12(c.root.pc - d.root.pc) !== 7) continue;
+    const li = (LETTERS.indexOf(d.root.name[0]) + 4) % 7, a = mod12(c.root.pc - LETTER_PC[li] + 6) - 6;
+    if (!(a in ACC)) continue;
+    const sym = LETTERS[li] + ACC[a] + q;
+    if (sym !== x.symbol) out[i] = { ...x, symbol: sym, key: keysHolding(sym).find((kk) => kk.kind === "seven" && kk.scale === (isV ? "major" : "major")) || x.key };
+  }
+  return out;
 }
 
 /* ---------------- ABOUT EACH PRESET (v1.18, the explorer's details) ----------------
@@ -12860,11 +12962,21 @@ const ABOUT = {
     if (formChart(f, "C").map((x) => x.symbol).join(" ") !== resolvePreset(f.id, "C").map((x) => x.symbol).join(" ")) fail(`${f.name} as written is resolvePreset's chart`);
     for (const n of [1, 2, 3, 4]) formChart(f, "F", "sevenths", n);
   }
+  // Parker (rules approved by Daniel 2026-12-20, the cycle into minor chords too): both blues open as the Bird blues does,
+  // then walk the cycle back from Gm7; spelled as players spell (C#m7 F#7, not Dbm7 Gb7); a section's cadence stays
+  const pk = (id) => styleChart(id, "parker").map((x) => (x.join ? "" : "| ") + x.symbol + (x.why ? "*" : "")).join(" ").trim();
+  const head = (t) => t.replace(/\*/g, "").split(" | ").slice(0, 5).join(" | ");
+  for (const id of ["blues-jazz", "blues-12"]) if (head(pk(id)) !== head(lv("blues-bebop", 0))) fail(`${id} in Parker's style opens as the Bird blues: ${pk(id)}`);
+  if (pk("blues-jazz") !== "| Fmaj7* | Em7b5* A7* | Dm7* G7* | Cm7 F7 | Bb7 | C#m7* F#7* | Bm7* E7* | Am7* D7* | Gm7 | C7 | F7 D7 | Gm7 C7") fail(`the jazz blues in Parker's style, only his chords marked: ${pk("blues-jazz")}`);
+  if (pk("blues-12") !== "| Fmaj7* | Em7b5* A7* | Dm7* G7* | Cm7* F7* | Bb7 | C#m7* F#7* | Bm7* E7* | Am7* D7* | Gm7* | C7* | F7 D7* | Gm7* C7*") fail(`the plain blues in Parker's style: ${pk("blues-12")}`);
+  if (pk("rhythm-a") !== "| Bbmaj7 G7 | Bm7* E7* | Am7b5* D7* | Gm7* C7* | Fm7 Bb7 | Eb7 Edim7 | Dm7 G7 | Cm7 F7") fail(`rhythm changes' A in Parker's style walks the cycle into iv, and the A keeps its cadence: ${pk("rhythm-a")}`);
+  if (!pk("rhythm-changes").endsWith("| Cm7 F7 | Bbmaj7") || !pk("rhythm-changes").includes("| D7 | F#m7* B7* | Em7* A7* | Dm7* G7* | C7 | C7 | F7 | F7 |")) fail(`rhythm changes in Parker's style: ${pk("rhythm-changes")}`);
+  for (const id of SONGS.filter((x) => barsOf(x).length >= 8 && barsOf(x).length % 4 === 0).map((x) => x.id)) styleChart(id, "parker");
   for (const id of [...SONGS.map((x) => x.id), ...FORMS.map((f) => f.id)]) if (!ABOUT[id] || !ABOUT[id].text || !ABOUT[id].key || !ABOUT[id].from) fail(`${id} has no details for the explorer`);
   const eb = fillsToward({ symbol: "Ebmaj7", key: null }, 2).find((f) => f.id === "ii-subV").chords.map((c) => c.symbol).join(" ");
   if (eb !== "Fm7 E7") fail(`the tritone sub into E♭ is written E7, not F♭7: ${eb}`);
 }
-return { pdCutoff, PD_CUTOFF, GROUPS, SONGS, barsOf, songChart, formChart, arityOf, FILLS, fillsToward, spanSubs, simplifySpan, REHARM_LEVELS, reharmBars, ABOUT };
+return { pdCutoff, PD_CUTOFF, GROUPS, SONGS, barsOf, songChart, formChart, arityOf, FILLS, fillsToward, spanSubs, simplifySpan, REHARM_LEVELS, reharmBars, STYLES, styleBars, styleChart, ABOUT };
 })();
 
 /* ===== engine/etude-block.mjs ===== */
@@ -13416,7 +13528,7 @@ const { gripsThrough, voiceLead, cagedForms, chordShape, shapeText, buildOn, pla
 const { STRINGS } = __m_engine_field_mjs;
 const { keysHolding, readAgainst, readIn, nameStack, scalesHolding } = __m_engine_key_finder_mjs;
 const { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, substitutionsFor, searchBehind, standInKey, guessKeys, asEtude, etudeChords } = __m_engine_chart_link_mjs;
-const { SONGS, GROUPS, songChart, formChart, arityOf, fillsToward, spanSubs, simplifySpan, REHARM_LEVELS, ABOUT } = __m_engine_song_forms_mjs;
+const { SONGS, GROUPS, songChart, formChart, styleChart, STYLES, barsOf: songBars, arityOf, fillsToward, spanSubs, simplifySpan, REHARM_LEVELS, ABOUT } = __m_engine_song_forms_mjs;
 const { etudeBlockBody, readEtudeBlock, checkEtude, ETUDE_V, ETUDE_FENCE } = __m_engine_etude_block_mjs;
 const { fromFragment } = __m_engine_etude_link_mjs;
 const { parseAtchart, serializeAtchart, writeApp, readApp } = __m_engine_atchart_mjs;
@@ -13533,7 +13645,7 @@ const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxHear", "tchPxReplace", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
+    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
   markup: `
@@ -13582,6 +13694,10 @@ const teacherBoard = {
         <input id="tchPxLevel" data-control="tchPxLevel" type="range" min="0" max="4" step="1" value="0" aria-label="How much to reharmonize">
         <div id="tchPxTicks"></div>
         <div id="tchPxSay"></div>
+        <div class="tchPxH tchPxStyleH">In the style of</div>
+        <span id="tchPxStyle" data-control="tchPxStyle" class="tchPxTog" role="group" aria-label="In the style of"><button type="button" data-style="none">No one</button>${STYLES.map((x) => `<button type="button" data-style="${x.id}">${x.name}</button>`).join("")}</span>
+        <div id="tchPxStyleSay"></div>
+        <ol id="tchPxRules"></ol>
       </div>
       <div id="tchPxLine" aria-label="The preset's chords"></div>
       <div class="tchRow">
@@ -13753,6 +13869,9 @@ const teacherBoard = {
 #tchPxLevel{width:100%;accent-color:var(--ink)}
 #tchPxTicks{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--gray)}
 #tchPxSay{font-size:12.5px;color:var(--gray);margin-top:6px}
+.tchPxStyleH{margin-top:12px}
+#tchPxStyleSay{font-size:12.5px;color:var(--gray);margin-top:6px}
+#tchPxRules{font-size:12.5px;color:var(--ink);margin:6px 0 0;padding-left:18px}
 #tchPxLine{display:flex;overflow-x:auto;padding:12px 0 4px;margin:6px 0 10px}
 #tchPxLine .tchPxBar{display:flex;flex:1 0 auto;gap:2px;border-left:2px solid var(--line);padding:2px 6px;position:relative;min-width:56px}
 #tchPxLine .tchPxBar:last-child{border-right:2px solid var(--line)}
@@ -13890,7 +14009,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     let ask = null;   // the quiet bar after a root or character change: { i, field, was, d, fresh }
     const YOURS = "Your stand-in";   // the family name of a stand-in the player made by changing a chord
     let page = "neck", look = "chart", orient = "v", tab = "key", preview = null;
-    let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing", adv: false, level: 0, cat: "all", find: "" };   // the preset panel's choices; set null = the top strings
+    let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing", adv: false, level: 0, style: "none", cat: "all", find: "" };   // the preset panel's choices; set null = the top strings
     let note = "";   // a line about the last open, when something in a file was not applied
     let behind = 2;   // search behind: how many chords (or ii–V pairs) back
     let impOpen = false, impSays = "", etOpen = false, etSays = "";   // the import and étude panels
@@ -14239,7 +14358,11 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const songOf = () => SONGS.find((x) => x.id === pre.form) || null;
     /** the explorer's reharmonizing level, in Advanced only (Basic is the form as written) */
     const preLevel = () => (pre.adv ? pre.level : 0);
-    const presetList = () => (songOf() ? songChart(pre.form, pre.tonic, pre.chords, preLevel())
+    /** a player's style (Advanced only) reads four-bar phrases: catalog entries of eight bars or more, in fours */
+    const styleFits = () => { const sg = songOf(); if (!sg) return false; const n = songBars(sg).length; return n >= 8 && n % 4 === 0; };
+    const preStyle = () => (pre.adv && pre.style !== "none" && styleFits() ? pre.style : null);
+    const presetList = () => (preStyle() ? styleChart(pre.form, preStyle(), pre.tonic, pre.chords)
+      : songOf() ? songChart(pre.form, pre.tonic, pre.chords, preLevel())
       : preLevel() ? formChart(FORMS.find((f) => f.id === pre.form), pre.tonic, pre.chords, preLevel())
       : resolvePreset(pre.form, pre.tonic, pre.chords).map((x) => ({ ...x, join: false })));
     const presetArity = () => (pre.chords === "triads" || (songOf() && arityOf(pre.form) === 3) ? 3 : 4);
@@ -14501,7 +14624,16 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchPxLevel").value = String(pre.level);
       const tk = byId("tchPxTicks"); tk.textContent = "";
       for (const L of REHARM_LEVELS) { const t = h("span", null, L.name); if (L.level === pre.level) { t.style.color = "var(--ink)"; t.style.fontWeight = "bold"; } tk.appendChild(t); }
-      byId("tchPxSay").textContent = `Level ${pre.level} of ${REHARM_LEVELS.length - 1}: ${REHARM_LEVELS[pre.level].say}.` + (pre.level ? " Dashed chords are the ones it added or changed; hover one for its rule." : "");
+      const sty = preStyle(), st = STYLES.find((x) => x.id === pre.style);
+      byId("tchPxLevel").disabled = !!sty; byId("tchPxLevel").style.opacity = sty ? "0.4" : "";
+      byId("tchPxSay").textContent = sty ? `The slider rests while ${st.name}'s style is on: the style is its own set of rules.`
+        : `Level ${pre.level} of ${REHARM_LEVELS.length - 1}: ${REHARM_LEVELS[pre.level].say}.` + (pre.level ? " Dashed chords are the ones it added or changed; hover one for its rule." : "");
+      pressed("tchPxStyle", "style", pre.style);
+      for (const b of byId("tchPxStyle").querySelectorAll("button")) b.disabled = b.dataset.style !== "none" && !styleFits();
+      byId("tchPxStyleSay").textContent = !styleFits() ? "A player's style reads four-bar phrases: pick a form of eight bars or more, in fours (the blues, rhythm changes, a tune)."
+        : sty ? `${st.name}: ${st.short}. Dashed chords are the ones the style wrote; hover one for its rule.` : "Pick a player to hear the form the way they reharmonized it.";
+      const rl = byId("tchPxRules"); rl.textContent = "";
+      if (sty) for (const r of st.rules) { const li = h("li", null, r); li.style.margin = "3px 0"; rl.appendChild(li); }
       // the chart line of the preset: a chip per chord, the root's degree dot in its key, the numeral under it
       const ln = byId("tchPxLine"); ln.textContent = "";
       let L = [];
@@ -15081,7 +15213,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      * only when it changes; a message equal to the last said is this board's own echo. */
     let said = "";
     /* the preset panel's choices ride the note too (the whole bench comes back, hub/etude-record.mjs): not the file's */
-    const presetOf = () => ({ form: pre.form, tonic: pre.tonic, chords: pre.chords, place: pre.place, set: pre.set, regrip: pre.regrip, adv: pre.adv, level: pre.level });
+    const presetOf = () => ({ form: pre.form, tonic: pre.tonic, chords: pre.chords, place: pre.place, set: pre.set, regrip: pre.regrip, adv: pre.adv, level: pre.level, style: pre.style });
     const sayChart = () => {
       const s = JSON.stringify({ ...appBlock(), preset: presetOf() });
       if (s !== said) { said = s; announce(d, CONFIG_CHANGED, { teacher: JSON.parse(s) }); }
@@ -15408,6 +15540,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     byId("tchPxClose").addEventListener("click", () => { pre.open = false; hearStop(); update(); byId("tchPresetBtn").focus({ preventScroll: true }); });
     byId("tchPreset").addEventListener("click", (ev) => { if (ev.target === byId("tchPreset")) { pre.open = false; hearStop(); update(); } });   // the scrim closes it
     for (const b of byId("tchPxMode").querySelectorAll("button")) b.addEventListener("click", () => { pre.adv = b.dataset.pxmode === "adv"; update(); });
+    for (const b of byId("tchPxStyle").querySelectorAll("button")) b.addEventListener("click", () => { pre.style = b.dataset.style; update(); });
     { const cats = byId("tchPxCats");
       for (const c of CATS) { const b = button(c.name, () => { pre.cat = c.id; update(); }); b.dataset.cat = c.id; cats.appendChild(b); } }
     byId("tchPxFind").addEventListener("input", (ev) => { pre.find = ev.target.value; render(); });
@@ -15590,6 +15723,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         if (["led", "each", "fire", "swing", "neo", "rock"].includes(ps.place)) pre.place = ps.place;
         if (["swing", "shells", "neo", "top", "rock", "fire"].includes(ps.regrip)) pre.regrip = ps.regrip;
         pre.adv = ps.adv === true; pre.level = Number.isInteger(ps.level) && ps.level >= 0 && ps.level < REHARM_LEVELS.length ? ps.level : 0;
+        pre.style = typeof ps.style === "string" && STYLES.some((x) => x.id === ps.style) ? ps.style : "none";
         pre.set = Number.isInteger(ps.set) && ps.set >= 0 && ps.set < presetSets().length ? ps.set : null;
       }
       const dropped = [], next = fromApp(m.teacher, dropped);
@@ -16141,7 +16275,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_teacher_board_mjs.teacherBoard, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.18.0","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
+const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.19.0","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>

@@ -39,7 +39,7 @@ import { gripsThrough, voiceLead, cagedForms, chordShape, shapeText, buildOn, pl
 import { STRINGS } from "../../engine/field.mjs";
 import { keysHolding, readAgainst, readIn, nameStack, scalesHolding } from "../../engine/key-finder.mjs";
 import { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, substitutionsFor, searchBehind, standInKey, guessKeys, asEtude, etudeChords } from "../../engine/chart-link.mjs";
-import { SONGS, GROUPS, songChart, formChart, arityOf, fillsToward, spanSubs, simplifySpan, REHARM_LEVELS, ABOUT } from "../../engine/song-forms.mjs";
+import { SONGS, GROUPS, songChart, formChart, styleChart, STYLES, barsOf as songBars, arityOf, fillsToward, spanSubs, simplifySpan, REHARM_LEVELS, ABOUT } from "../../engine/song-forms.mjs";
 import { etudeBlockBody, readEtudeBlock, checkEtude, ETUDE_V, ETUDE_FENCE } from "../../engine/etude-block.mjs";
 import { fromFragment } from "../../engine/etude-link.mjs";
 import { parseAtchart, serializeAtchart, writeApp, readApp } from "../../engine/atchart.mjs";
@@ -103,7 +103,7 @@ export const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxHear", "tchPxReplace", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
+    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
   markup: `
@@ -152,6 +152,10 @@ export const teacherBoard = {
         <input id="tchPxLevel" data-control="tchPxLevel" type="range" min="0" max="4" step="1" value="0" aria-label="How much to reharmonize">
         <div id="tchPxTicks"></div>
         <div id="tchPxSay"></div>
+        <div class="tchPxH tchPxStyleH">In the style of</div>
+        <span id="tchPxStyle" data-control="tchPxStyle" class="tchPxTog" role="group" aria-label="In the style of"><button type="button" data-style="none">No one</button>${STYLES.map((x) => `<button type="button" data-style="${x.id}">${x.name}</button>`).join("")}</span>
+        <div id="tchPxStyleSay"></div>
+        <ol id="tchPxRules"></ol>
       </div>
       <div id="tchPxLine" aria-label="The preset's chords"></div>
       <div class="tchRow">
@@ -323,6 +327,9 @@ export const teacherBoard = {
 #tchPxLevel{width:100%;accent-color:var(--ink)}
 #tchPxTicks{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--gray)}
 #tchPxSay{font-size:12.5px;color:var(--gray);margin-top:6px}
+.tchPxStyleH{margin-top:12px}
+#tchPxStyleSay{font-size:12.5px;color:var(--gray);margin-top:6px}
+#tchPxRules{font-size:12.5px;color:var(--ink);margin:6px 0 0;padding-left:18px}
 #tchPxLine{display:flex;overflow-x:auto;padding:12px 0 4px;margin:6px 0 10px}
 #tchPxLine .tchPxBar{display:flex;flex:1 0 auto;gap:2px;border-left:2px solid var(--line);padding:2px 6px;position:relative;min-width:56px}
 #tchPxLine .tchPxBar:last-child{border-right:2px solid var(--line)}
@@ -460,7 +467,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     let ask = null;   // the quiet bar after a root or character change: { i, field, was, d, fresh }
     const YOURS = "Your stand-in";   // the family name of a stand-in the player made by changing a chord
     let page = "neck", look = "chart", orient = "v", tab = "key", preview = null;
-    let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing", adv: false, level: 0, cat: "all", find: "" };   // the preset panel's choices; set null = the top strings
+    let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing", adv: false, level: 0, style: "none", cat: "all", find: "" };   // the preset panel's choices; set null = the top strings
     let note = "";   // a line about the last open, when something in a file was not applied
     let behind = 2;   // search behind: how many chords (or ii–V pairs) back
     let impOpen = false, impSays = "", etOpen = false, etSays = "";   // the import and étude panels
@@ -809,7 +816,11 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const songOf = () => SONGS.find((x) => x.id === pre.form) || null;
     /** the explorer's reharmonizing level, in Advanced only (Basic is the form as written) */
     const preLevel = () => (pre.adv ? pre.level : 0);
-    const presetList = () => (songOf() ? songChart(pre.form, pre.tonic, pre.chords, preLevel())
+    /** a player's style (Advanced only) reads four-bar phrases: catalog entries of eight bars or more, in fours */
+    const styleFits = () => { const sg = songOf(); if (!sg) return false; const n = songBars(sg).length; return n >= 8 && n % 4 === 0; };
+    const preStyle = () => (pre.adv && pre.style !== "none" && styleFits() ? pre.style : null);
+    const presetList = () => (preStyle() ? styleChart(pre.form, preStyle(), pre.tonic, pre.chords)
+      : songOf() ? songChart(pre.form, pre.tonic, pre.chords, preLevel())
       : preLevel() ? formChart(FORMS.find((f) => f.id === pre.form), pre.tonic, pre.chords, preLevel())
       : resolvePreset(pre.form, pre.tonic, pre.chords).map((x) => ({ ...x, join: false })));
     const presetArity = () => (pre.chords === "triads" || (songOf() && arityOf(pre.form) === 3) ? 3 : 4);
@@ -1071,7 +1082,16 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchPxLevel").value = String(pre.level);
       const tk = byId("tchPxTicks"); tk.textContent = "";
       for (const L of REHARM_LEVELS) { const t = h("span", null, L.name); if (L.level === pre.level) { t.style.color = "var(--ink)"; t.style.fontWeight = "bold"; } tk.appendChild(t); }
-      byId("tchPxSay").textContent = `Level ${pre.level} of ${REHARM_LEVELS.length - 1}: ${REHARM_LEVELS[pre.level].say}.` + (pre.level ? " Dashed chords are the ones it added or changed; hover one for its rule." : "");
+      const sty = preStyle(), st = STYLES.find((x) => x.id === pre.style);
+      byId("tchPxLevel").disabled = !!sty; byId("tchPxLevel").style.opacity = sty ? "0.4" : "";
+      byId("tchPxSay").textContent = sty ? `The slider rests while ${st.name}'s style is on: the style is its own set of rules.`
+        : `Level ${pre.level} of ${REHARM_LEVELS.length - 1}: ${REHARM_LEVELS[pre.level].say}.` + (pre.level ? " Dashed chords are the ones it added or changed; hover one for its rule." : "");
+      pressed("tchPxStyle", "style", pre.style);
+      for (const b of byId("tchPxStyle").querySelectorAll("button")) b.disabled = b.dataset.style !== "none" && !styleFits();
+      byId("tchPxStyleSay").textContent = !styleFits() ? "A player's style reads four-bar phrases: pick a form of eight bars or more, in fours (the blues, rhythm changes, a tune)."
+        : sty ? `${st.name}: ${st.short}. Dashed chords are the ones the style wrote; hover one for its rule.` : "Pick a player to hear the form the way they reharmonized it.";
+      const rl = byId("tchPxRules"); rl.textContent = "";
+      if (sty) for (const r of st.rules) { const li = h("li", null, r); li.style.margin = "3px 0"; rl.appendChild(li); }
       // the chart line of the preset: a chip per chord, the root's degree dot in its key, the numeral under it
       const ln = byId("tchPxLine"); ln.textContent = "";
       let L = [];
@@ -1651,7 +1671,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      * only when it changes; a message equal to the last said is this board's own echo. */
     let said = "";
     /* the preset panel's choices ride the note too (the whole bench comes back, hub/etude-record.mjs): not the file's */
-    const presetOf = () => ({ form: pre.form, tonic: pre.tonic, chords: pre.chords, place: pre.place, set: pre.set, regrip: pre.regrip, adv: pre.adv, level: pre.level });
+    const presetOf = () => ({ form: pre.form, tonic: pre.tonic, chords: pre.chords, place: pre.place, set: pre.set, regrip: pre.regrip, adv: pre.adv, level: pre.level, style: pre.style });
     const sayChart = () => {
       const s = JSON.stringify({ ...appBlock(), preset: presetOf() });
       if (s !== said) { said = s; announce(d, CONFIG_CHANGED, { teacher: JSON.parse(s) }); }
@@ -1978,6 +1998,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     byId("tchPxClose").addEventListener("click", () => { pre.open = false; hearStop(); update(); byId("tchPresetBtn").focus({ preventScroll: true }); });
     byId("tchPreset").addEventListener("click", (ev) => { if (ev.target === byId("tchPreset")) { pre.open = false; hearStop(); update(); } });   // the scrim closes it
     for (const b of byId("tchPxMode").querySelectorAll("button")) b.addEventListener("click", () => { pre.adv = b.dataset.pxmode === "adv"; update(); });
+    for (const b of byId("tchPxStyle").querySelectorAll("button")) b.addEventListener("click", () => { pre.style = b.dataset.style; update(); });
     { const cats = byId("tchPxCats");
       for (const c of CATS) { const b = button(c.name, () => { pre.cat = c.id; update(); }); b.dataset.cat = c.id; cats.appendChild(b); } }
     byId("tchPxFind").addEventListener("input", (ev) => { pre.find = ev.target.value; render(); });
@@ -2160,6 +2181,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         if (["led", "each", "fire", "swing", "neo", "rock"].includes(ps.place)) pre.place = ps.place;
         if (["swing", "shells", "neo", "top", "rock", "fire"].includes(ps.regrip)) pre.regrip = ps.regrip;
         pre.adv = ps.adv === true; pre.level = Number.isInteger(ps.level) && ps.level >= 0 && ps.level < REHARM_LEVELS.length ? ps.level : 0;
+        pre.style = typeof ps.style === "string" && STYLES.some((x) => x.id === ps.style) ? ps.style : "none";
         pre.set = Number.isInteger(ps.set) && ps.set >= 0 && ps.set < presetSets().length ? ps.set : null;
       }
       const dropped = [], next = fromApp(m.teacher, dropped);
