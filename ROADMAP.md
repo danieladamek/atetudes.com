@@ -18,6 +18,22 @@ here and add one to `CHANGELOG.md`. The old backlog is kept, for reference only,
 
 Plan for 3–5 (1 and 2 are done): `docs/sitebuilder.md`.
 
+## Future features
+
+Ideas Daniel wants kept in view. Not in the queue yet; each needs its own plan and his OK before work starts.
+
+### Sound engine
+
+Daniel, 2026-12-20. A sound engine run from the site that both the web apps and locally run applications can connect to.
+The basic sounds always work; online, a visitor can pick from a much fuller synth engine and sound library, to hear the
+voices move in a sound that resonates with them. Most useful for RiffRaft Too, and for every app that plays.
+
+- **Charter §5 tension.** The single-file promise stands: every app keeps its built-in voices and plays offline from a
+  double-click, with no runtime network calls. The online engine and library can only be an optional layer on top, so
+  this needs a §5 decision (the proposed tool tier, or an amendment) before it is built.
+- **Not designed yet.** No engine, transport or library format is chosen. Start from the current voices (pad, tone,
+  pluck, sustain, bass), which Daniel picked by ear.
+
 ## Surfaces
 
 | Surface | Address | Holds |
