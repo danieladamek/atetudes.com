@@ -98,7 +98,7 @@ export const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts",
+    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
   markup: `
@@ -158,6 +158,7 @@ export const teacherBoard = {
         <button id="tchRedo" data-control="tchRedo" type="button" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">Redo</button>
       </span>
     </div>
+    <div id="tchAsk" data-control="tchAsk" role="group" aria-label="What the change means"><span id="tchAskSay"></span><button type="button" data-ask="just">Just this chord</button><button type="button" data-ask="all">Move the whole chart</button><button type="button" data-ask="sub">Make it a stand-in</button></div>
     <div id="tchStep"></div>
     <div id="tchNeckWrap"><svg id="tchNeck" data-control="tchNeck" role="group" aria-label="the neck"></svg></div>
     <div id="tchFlag"></div>
@@ -251,10 +252,10 @@ export const teacherBoard = {
 #tchWhy{font-size:12.5px;color:var(--gray);margin-top:6px}
 #tchSays{font-size:12.5px;color:var(--gray);margin-top:6px;line-height:1.45}
 #tchSubs{margin:12px 0 4px;padding-top:8px;border-top:1px solid var(--edge)}
-#tchSubOn,#tchBehind,#tchPlayOpts{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-#tchSubOn,#tchPlayOpts{font-size:12.5px;color:var(--gray);margin:0 0 6px;gap:6px}
+#tchSubOn,#tchBehind,#tchPlayOpts,#tchAsk{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#tchSubOn,#tchPlayOpts,#tchAsk{font-size:12.5px;color:var(--gray);margin:0 0 6px;gap:6px}
 #tchPlayOpts{margin:8px 0}#tchPlayOpts .tchFrom{margin-left:10px}
-#tchSubOn button,#tchPlayOpts button,#tchBehind button,#tchSubList button,#tchBehindList button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#tchSubOn button,#tchPlayOpts button,#tchAsk button,#tchBehind button,#tchSubList button,#tchBehindList button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchSubOn button[aria-pressed="true"],#tchPlayOpts button[aria-pressed="true"],#tchBehind button[aria-pressed="true"],#tchSubList>div>button[aria-pressed="true"],#tchBehindList>div>button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 #tchSubList,#tchBehindList{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
 #tchSubList>div,#tchBehindList>div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:stretch}
@@ -298,6 +299,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     /* WHAT PLAY PLAYS (Daniel 2026-12-20): the chord alone, or the chord then its scale; the scale from the chord's root
      * (its mode: D Dorian on Dm7 in C) or from the key's root (the key's own scale, tonic to tonic, over the chord) */
     let playScale = true, scaleFrom = "chord";
+    let ask = null;   // the quiet bar after a root or character change: { i, field, was, d, fresh }
+    const YOURS = "Your stand-in";   // the family name of a stand-in the player made by changing a chord
     let page = "neck", look = "chart", orient = "v", tab = "key", preview = null;
     let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null };   // the preset panel's choices; set null = the top strings
     let note = "";   // a line about the last open, when something in a file was not applied
@@ -524,6 +527,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const layerOf = (i) => {
       const c = chart[i];
       if (!c.sub || !placed(c)) return null;
+      if (c.sub.chord) { try { return realise(c, { family: YOURS, chords: [c.sub.chord] }); } catch (err) { return null; } }
       try {
         const plain = plainOf(c), list = c.sub.depth ? searchBehind(plain, c.sub.depth)
           : substitutionsFor(plain, { key: entryOf(c), next: neighbour(i + 1), prev: neighbour(i - 1) });
@@ -853,6 +857,15 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         }
       }
 
+      // the ask after a change (only while it is the chord being looked at)
+      const A = ask && ask.i === cur ? ask : null, std = A ? asStandIn(A) : null;
+      byId("tchAsk").style.display = A ? "" : "none";
+      if (A) {
+        byId("tchAskSay").textContent = A.field === "root" ? `${glyph(plainOf(A.was))} moved to ${glyph(nm || triad(c).symbol)}. Only this chord changed.` : `${glyph(plainOf(A.was))} is now ${glyph(nm || triad(c).symbol)}.`;
+        byId("tchAsk").querySelector('[data-ask="all"]').style.display = A.field === "root" && chart.length > 1 ? "" : "none";
+        byId("tchAsk").querySelector('[data-ask="sub"]').style.display = std ? "" : "none";
+      }
+
       // what Play plays
       byId("tchPlayOpts").style.display = base.length ? "" : "none";
       for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pscale]")) b.setAttribute("aria-pressed", String(String(playScale) === b.dataset.pscale));
@@ -999,6 +1012,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const snap = () => ({ chart: JSON.parse(JSON.stringify(chart)), cur, stretch });
     const stateKey = () => JSON.stringify({ chart, stretch });
     const update = () => {
+      if (ask) { if (ask.fresh) ask.fresh = false; else ask = null; }
       settle();
       const k = stateKey();
       if (lastKey !== null && k !== lastKey) { past.push(lastSnap); if (past.length > 50) past.shift(); future = []; }
@@ -1007,7 +1021,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     };
     const restoreSnap = (x) => {
       chart = x.chart; cur = Math.min(x.cur, chart.length - 1); stretch = x.stretch;
-      lastKey = stateKey(); lastSnap = snap(); preview = null; note = "";
+      lastKey = stateKey(); lastSnap = snap(); preview = null; note = ""; ask = null;
       hush(); render(); sayChart();
     };
     const undo = () => { if (!past.length) return; future.push(lastSnap); restoreSnap(past.pop()); };
@@ -1069,22 +1083,24 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      *  its strings and each added note's degree are kept. A new character voice-leads the chord's own notes on the same
      *  strings to the nearest notes of the new triad. The key is kept while it still holds the chord, else it moves
      *  with the root (the numeral stays). Nothing that derives: the chord is placed again by hand, and the page says why. */
-    const recast = (c, was) => {
+    let shifted = 0;   // the half steps the last root change moved the notes (signed)
+    const recast = (c, was, { by = null, keyMoves = false } = {}) => {
       const keep = { key: c.key, added: c.added };
       if (!placed(was)) return false;
       const ok = (f) => f >= 0 && f <= NFRETS;
       if (pcOf(c.root) !== pcOf(was.root)) {
-        const iv = mod12(pcOf(c.root) - pcOf(was.root)), steps = iv > 6 ? [iv - 12, iv] : [iv, iv - 12];
+        const iv = mod12(pcOf(c.root) - pcOf(was.root)), steps = by != null ? [by, by > 0 ? by - 12 : by + 12] : iv > 6 ? [iv - 12, iv] : [iv, iv - 12];
         const all = [...(was.anchor ? [was.anchor] : []), ...(was.notes || []), ...was.added];
         const d = steps.find((x) => all.every((n) => ok(n.fret + x)));
         if (d == null) return false;
+        shifted = d;
         const mv = (n) => ({ ...n, fret: n.fret + d });
         Object.assign(c, { anchor: was.anchor ? mv(was.anchor) : null, set: was.set, notes: was.notes ? was.notes.map(mv) : null, added: was.added.map(mv) });
         if (c.set && !grip(c)) return false;
         if (keep.key) {
           const k = keep.key, held = keysOf(c).find((x) => x.tonic === k.tonic && x.scale === k.scale);
           const moved = ROOTS.find((r) => pcOf(r) === mod12(pcOf(k.tonic) + d)), there = moved && keysOf(c).find((x) => pcOf(x.tonic) === pcOf(moved) && x.scale === k.scale);
-          c.key = held ? keep.key : there ? { tonic: there.tonic, scale: there.scale } : null;
+          c.key = held && !keyMoves ? keep.key : there ? { tonic: there.tonic, scale: there.scale } : null;
         }
         return true;
       }
@@ -1110,10 +1126,39 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const c = C(), was = { ...c, added: c.added.map((a) => ({ ...a })) };
       c[field] = value;
       Object.assign(c, { sub: null, subOn: true, aim: null }); delete c.sym;   // the name is read back from the notes again
-      if (recast(c, was)) { note = ""; preview = null; update(); soundChord(); return; }
+      if (recast(c, was)) {
+        note = ""; preview = null;
+        ask = { i: cur, field, was: JSON.parse(JSON.stringify(was)), d: field === "root" ? shifted : null, fresh: true };
+        update(); soundChord(); return;
+      }
       const what = glyph(triad(c).symbol);
       restart();
       if (placed(was)) { note = `${what} has no grip in reach on those strings, so it is placed again by hand.`; render(); }
+    };
+    /* THE ASK AFTER A CHANGE (Daniel 2026-12-20; a quiet bar, never a pop-up): a new root moved only this chord, and the
+     * bar under its name offers the other two readings. Ignoring it is "Just this chord"; it goes at the next change. */
+    /** the chord as it was, with the changed chord laid over it as a stand-in — or null when it does not voice-lead */
+    const asStandIn = (a) => {
+      const now = chart[a.i], sym = placed(now) ? nameOf(now) : null;
+      if (!sym) return null;
+      const back = { ...JSON.parse(JSON.stringify(a.was)), sub: { family: YOURS, chord: sym }, subOn: true };
+      const keepC = chart[a.i]; chart[a.i] = back;
+      const L = layerOf(a.i); chart[a.i] = keepC;
+      return L ? back : null;
+    };
+    const moveAll = (a) => {
+      const missed = [];
+      chart.forEach((cj, j) => {
+        if (j === a.i) { if (a.was.key) { const there = keysOf(cj).find((x) => pcOf(x.tonic) === mod12(pcOf(a.was.key.tonic) + a.d) && x.scale === a.was.key.scale); cj.key = there ? { tonic: there.tonic, scale: there.scale } : null; } return; }
+        const wj = JSON.parse(JSON.stringify(cj));
+        cj.root = ROOTS.find((r) => pcOf(r) === mod12(pcOf(cj.root) + a.d));
+        cj.aim = null; delete cj.sym;
+        if (!placed(wj)) return;
+        if (!recast(cj, wj, { by: a.d, keyMoves: true })) {
+          Object.assign(cj, { anchor: null, set: null, notes: null, added: [], key: null, sub: null, subOn: true }); missed.push(j + 1);
+        }
+      });
+      note = missed.length ? `Chord${missed.length > 1 ? "s" : ""} ${missed.join(", ")} would leave the neck, so ${missed.length > 1 ? "they are" : "it is"} placed again by hand.` : "";
     };
     const restart = () => { Object.assign(C(), { anchor: null, set: null, notes: null, added: [], key: null, colour: "key", sub: null, subOn: true }); note = ""; preview = null; update(); };
     byId("tchRoot").addEventListener("change", (ev) => change("root", ev.target.value));
@@ -1140,6 +1185,12 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       note = `Removed ${gone}. Undo (Ctrl+Z) brings it back.`; cur = Math.min(cur, chart.length - 1); preview = null; update(); });
     byId("tchPlay").addEventListener("click", playAll);
     byId("tchAdd").addEventListener("click", addNext);
+    for (const b of byId("tchAsk").querySelectorAll("button")) b.addEventListener("click", () => {
+      const a = ask; ask = null; if (!a) return;
+      if (b.dataset.ask === "all") { moveAll(a); update(); playChain(chart.filter(placed)); return; }
+      if (b.dataset.ask === "sub") { const back = asStandIn(a); if (back) { chart[a.i] = back; note = ""; } update(); playAll(); return; }
+      update();
+    });
     for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pscale]")) b.addEventListener("click", () => { playScale = b.dataset.pscale === "true"; update(); });
     for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pfrom]")) b.addEventListener("click", () => { scaleFrom = b.dataset.pfrom; update(); });
     for (const b of byId("tchSubOn").querySelectorAll("button")) b.addEventListener("click", () => { C().subOn = b.dataset.subon === "true"; update(); });
@@ -1191,7 +1242,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         ...(c.aim ? { aim: c.aim } : {}),
         ...(c.built ? { built: true } : {}),
         ...(c.guess && c.key ? { guess: true } : {}),
-        ...(c.sub ? { sub: { family: c.sub.family, ...(c.sub.depth ? { depth: c.sub.depth } : {}), on: c.subOn } } : {}),
+        ...(c.sub ? { sub: { family: c.sub.family, ...(c.sub.depth ? { depth: c.sub.depth } : {}), ...(c.sub.chord ? { chord: c.sub.chord } : {}), on: c.subOn } } : {}),
       })), ...(playScale && scaleFrom === "chord" ? {} : { play: { scale: playScale, from: scaleFrom } }) });
     const download = (name, text) => {
       const blob = new view.Blob([text], { type: "text/markdown" });
@@ -1256,7 +1307,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       read.forEach(([x, c], i) => {
         const sb = x.sub;
         if (!sb || typeof sb.family !== "string") return;
-        c.sub = { family: sb.family, ...(Number.isInteger(sb.depth) && sb.depth >= 1 && sb.depth <= 4 ? { depth: sb.depth } : {}) }; c.subOn = sb.on !== false;
+        c.sub = { family: sb.family, ...(Number.isInteger(sb.depth) && sb.depth >= 1 && sb.depth <= 4 ? { depth: sb.depth } : {}),
+          ...(sb.family === YOURS && typeof sb.chord === "string" ? { chord: sb.chord } : {}) }; c.subOn = sb.on !== false;
         if (!layerOf(i)) { dropped.push(`chord ${i + 1}'s stand-in (${sb.family} does not follow from it)`); c.sub = null; c.subOn = true; }
       });
       chart = keepChart;

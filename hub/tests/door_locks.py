@@ -6001,6 +6001,28 @@ console.log(JSON.stringify(out));
         check(page.text_content("#tchName") == "FmMaj7" and len(moved) == 1 and sorted(labs) == sorted(["R", "5", "7", "\u266d3"]),
               f"{tag} v1.3: major to minor moves only the 3rd, a fret down on its string; the 7th stays: {page.text_content('#tchName')!r} {fm} {labs}")
         click("#tchUndo")
+        # v1.5 (Daniel 2026-12-20, "a quiet bar"): after a root change the bar offers Just this chord, Move the whole chart,
+        # Make it a stand-in; ignoring it keeps the change to this chord and the bar goes at the next step
+        shown = lambda: page.evaluate("() => document.querySelector('#tchAsk').style.display !== 'none'")
+        names4 = lambda: [page.evaluate(f"() => {{ const b = document.querySelector('#tchCards button:nth-child({at4 + 2 + j})'); return [...b.children].filter(e => e.tagName !== 'EM').map(e => e.textContent).join(' ').replace(/\\s+/g, ' '); }}") for j in range(4)]
+        choose("#tchRoot", "G")
+        check(shown() and page.text_content("#tchAskSay") == "Fmaj7 moved to Gmaj7. Only this chord changed.", f"{tag} v1.5: a root change shows the quiet bar: {page.text_content('#tchAskSay')!r}")
+        click('#tchAsk button[data-ask="all"]')
+        n4 = names4()
+        check([x.split(" ")[0] for x in n4] == ["Gmaj7", "Em7/G", "Am7/G", "D7/F\u266f"] and all("G major" in x for x in n4) and not shown(),
+              f"{tag} v1.5: Move the whole chart moves every chord and its key up a whole step: {n4}")
+        click("#tchUndo"); click("#tchUndo")
+        check([x.split(" ")[0] for x in names4()] == ["Fmaj7", "Dm7/F", "Gm7/F", "C7/E"], f"{tag} v1.5: Undo takes the move and the root change back: {names4()}")
+        choose("#tchRoot", "Ab")
+        click('#tchAsk button[data-ask="sub"]')
+        n4 = names4()
+        check(n4[0].startswith("A\u266dmaj7 Your stand-in for Fmaj7") and page.text_content("#tchName") == "Fmaj7" and " plays in place of Fmaj7" in page.text_content("#tchSays"),
+              f"{tag} v1.5: Make it a stand-in puts Fmaj7 back with A\u266dmaj7 over it: {n4[0]!r}")
+        click("#tchUndo"); click("#tchUndo")
+        choose("#tchRoot", "G"); card4(1)
+        check(not shown(), f"{tag} v1.5: the bar goes at the next step (ignored = just this chord)")
+        card4(0); click("#tchUndo")
+        check(page.text_content("#tchName") == "Fmaj7", f"{tag} v1.5: back to Fmaj7")
         click("#tchRemove")
         n_r = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
         check(n_r == n_v - 1 and "Removed Fmaj7. Undo (Ctrl+Z) brings it back." in page.text_content("#tchSays"), f"{tag} v1.3: Remove says what went and how to bring it back: {page.text_content('#tchSays')[-70:]!r}")
