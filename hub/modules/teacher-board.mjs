@@ -97,7 +97,7 @@ export const teacherBoard = {
   mount_point: "boards",
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
-    "tchReset", "tchCards", "tchRemove", "tchAdd", "tchNext", "tchLook", "tchOrient", "tchSheet",
+    "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
     "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
@@ -143,7 +143,7 @@ export const teacherBoard = {
     <div class="tchRow">
       <div><label for="tchRoot">Root</label><select id="tchRoot" data-control="tchRoot"></select></div>
       <div><label for="tchChar">Character</label><select id="tchChar" data-control="tchChar"></select></div>
-      <label class="chk tchStretch"><input type="checkbox" id="tchStretch" data-control="tchStretch"> Allow a stretch (five frets)</label>
+      <label class="chk tchStretch"><input type="checkbox" id="tchStretch" data-control="tchStretch"> Allow 5-fret grips (default is 4)</label>
     </div>
     <div class="tchHead">
       <span id="tchName"></span>
@@ -154,6 +154,8 @@ export const teacherBoard = {
         <button id="tchAdd" data-control="tchAdd" type="button">+ Next chord</button>
         <button id="tchReset" data-control="tchReset" type="button">Re-place</button>
         <button id="tchRemove" data-control="tchRemove" type="button">Remove</button>
+        <button id="tchUndo" data-control="tchUndo" type="button" aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
+        <button id="tchRedo" data-control="tchRedo" type="button" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">Redo</button>
       </span>
     </div>
     <div id="tchStep"></div>
@@ -495,6 +497,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       return { ...x, chords, cost, last: ends ? ns : from };
     };
     /** the half steps from a chain's last notes into the chord after it, when there is one in reach */
+    /** a stand-in that is only the chord itself or a chord beside it is no stand-in: it plays that neighbour early or
+     *  twice (Daniel 2026-12-20, "Dm7 shares the same 3 tones as Dm7" on F maj7 before Dm7). Dropped from the catalog. */
+    const fresher = (i, x) => !(x.chords.length === 1 && [plainOf(chart[i]), neighbour(i - 1), neighbour(i + 1)].includes(plainOf(x.chords[0])));
     const intoNext = (i, notes) => { const nx = neighbour(i + 1); if (!nx) return null; try { return voiceLead(notes, nx, { stretch, opens }).cost; } catch (err) { return null; } };
     /** every stand-in on offer for chord i, realised: the catalog, and search behind at the chosen depth — or { why } */
     const standIns = (i) => {
@@ -505,7 +510,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const plain = plainOf(c), keep = (list) => list.flatMap((x) => { try { return [realise(c, x)]; } catch (err) { return []; } });
       const chains = keep(searchBehind(plain, behind)), same = new Set(chains.map((x) => x.chords.map(plainOf).join(" ")));
       // a catalog family that is one of the chains on offer (back-cycling, two deep) is listed once, under search behind
-      return { catalog: keep(substitutionsFor(plain, { key: entryOf(c), next: neighbour(i + 1), prev: neighbour(i - 1) })).filter((x) => !same.has(x.chords.map(plainOf).join(" "))), chains };
+      return { catalog: keep(substitutionsFor(plain, { key: entryOf(c), next: neighbour(i + 1), prev: neighbour(i - 1) })).filter((x) => fresher(i, x) && !same.has(x.chords.map(plainOf).join(" "))), chains };
     };
     /** the layer chord i carries, realised now — null when it no longer derives from the chord and its neighbours */
     const layerOf = (i) => {
@@ -515,7 +520,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         const plain = plainOf(c), list = c.sub.depth ? searchBehind(plain, c.sub.depth)
           : substitutionsFor(plain, { key: entryOf(c), next: neighbour(i + 1), prev: neighbour(i - 1) });
         const x = list.find((y) => y.family === c.sub.family);
-        return x ? realise(c, x) : null;
+        if (!x) return null;
+        const r = realise(c, x);
+        return c.sub.depth || fresher(i, r) ? r : null;
       } catch (err) { return null; }
     };
     /** what chart position i presents: the stand-in's chords while its layer is on, else the chord itself */
@@ -810,7 +817,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchReset").disabled = !(c.anchor || c.notes);
       byId("tchRemove").disabled = chart.length < 2;
       byId("tchAdd").disabled = !base.length;
-      byId("tchStep").textContent = base.length ? (!e ? "3 · Choose a key: every key that holds the chord is listed." : "4 · Tap the key's faint notes to bring them in or out. This chord is kept on its card above: press + Next chord to place another by hand, or choose one below.")
+      byId("tchUndo").disabled = !past.length;
+      byId("tchRedo").disabled = !future.length;
+      const chosen = c.anchor && c.set && !c.notes && grips(c).length > 1 ? `Strings ${c.set.join("-")} chosen: tap another set under the neck to change. ` : "";
+      byId("tchStep").textContent = base.length ? (!e ? `3 · ${chosen}Choose a key: every key that holds the chord is listed.` : "4 · Tap the key's faint notes to bring them in or out. This chord is kept on its card above: press + Next chord to place another by hand, or choose one below.")
         : !c.anchor ? `1 · Tap any lit note to build ${glyph(triad(c).symbol)} there.` : `2 · Choose a grip through string ${c.anchor.string}, fret ${c.anchor.fret}.`;
       if (c.aim && nm !== c.aim) byId("tchStep").textContent += ` The preset asks for ${glyph(c.aim)}: ${base.length ? "bring in the rest from the key" : "place the triad, then bring in the rest from the key"}.`;
       // the flag: when "the chord" is chosen over a known key, it says so
@@ -960,7 +970,26 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const s = JSON.stringify({ ...appBlock(), preset: presetOf() });
       if (s !== said) { said = s; announce(d, CONFIG_CHANGED, { teacher: JSON.parse(s) }); }
     };
-    const update = () => { settle(); render(); sayChart(); };
+    /* UNDO (Daniel 2026-12-20: "a revert everywhere", and Ctrl+Z). Every change to the chart is one step: the whole chart
+     * (and the stretch) as it stood is kept, up to fifty steps, while the page is open; a step that only moves between
+     * cards is none. Undo takes the chart back, Redo forward; a new change after an Undo drops what Redo held. */
+    let past = [], future = [], lastKey = null, lastSnap = null;
+    const snap = () => ({ chart: JSON.parse(JSON.stringify(chart)), cur, stretch });
+    const stateKey = () => JSON.stringify({ chart, stretch });
+    const update = () => {
+      settle();
+      const k = stateKey();
+      if (lastKey !== null && k !== lastKey) { past.push(lastSnap); if (past.length > 50) past.shift(); future = []; }
+      lastKey = k; lastSnap = snap();
+      render(); sayChart();
+    };
+    const restoreSnap = (x) => {
+      chart = x.chart; cur = Math.min(x.cur, chart.length - 1); stretch = x.stretch;
+      lastKey = stateKey(); lastSnap = snap(); preview = null; note = "";
+      hush(); render(); sayChart();
+    };
+    const undo = () => { if (!past.length) return; future.push(lastSnap); restoreSnap(past.pop()); };
+    const redo = () => { if (!future.length) return; past.push(lastSnap); restoreSnap(future.pop()); };
     const chooseKey = (k) => { C().key = { tonic: k.tonic, scale: k.scale }; C().guess = false; update(); };
 
     /* ---------------- sound ---------------- */
@@ -994,8 +1023,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const c = C(), s = Number(gEl.dataset.str), f = Number(gEl.dataset.fret), kind = gEl.dataset.tap;
       if (kind === "anchor") {
         Object.assign(c, { anchor: { string: s, fret: f }, set: null, notes: null, added: [], key: null, colour: "key", sub: null, subOn: true }); note = "";
-        const list = grips(c);
-        if (list.length === 1) c.set = [...list[0].set];   // one grip: it is the grip
+        const g0 = compact(grips(c));
+        if (g0) c.set = [...g0.set];   // the most compact grip at once (Daniel 2026-12-20: a tap that waits feels dead); the others stay listed to switch
       } else if (kind === "add") c.added.push({ string: s, fret: f });
       else if (kind === "remove") c.added = c.added.filter((a) => !(a.string === s && a.fret === f));
       announce(d, MIXER, { on: true });
@@ -1005,16 +1034,86 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     byId("tchNeck").addEventListener("keydown", (ev) => {
       if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest && ev.target.closest("[data-tap]")) { ev.preventDefault(); ev.target.closest("[data-tap]").dispatchEvent(new view.MouseEvent("click", { bubbles: true })); }
     });
+    /** the grip with the smallest span of frets (the engine's order breaks a tie) */
+    const compact = (list) => list.reduce((best, g) => {
+      const sp = (x) => { const fr = x.notes.map((n) => n.fret); return Math.max(...fr) - Math.min(...fr); };
+      return !best || sp(g) < sp(best) ? g : best;
+    }, null);
+    /** A ROOT OR CHARACTER CHANGE KEEPS THE CHORD'S DESIGN (Daniel 2026-12-20: F to G♭ "should just replace the tonal
+     *  center"). The design is the strings and each note's degree (the relative-state rule); the frets are derived again.
+     *  A new root moves every note by the interval, nearest way (an octave over when that leaves the neck), so the grip,
+     *  its strings and each added note's degree are kept. A new character voice-leads the chord's own notes on the same
+     *  strings to the nearest notes of the new triad. The key is kept while it still holds the chord, else it moves
+     *  with the root (the numeral stays). Nothing that derives: the chord is placed again by hand, and the page says why. */
+    const recast = (c, was) => {
+      const keep = { key: c.key, added: c.added };
+      if (!placed(was)) return false;
+      const ok = (f) => f >= 0 && f <= NFRETS;
+      if (pcOf(c.root) !== pcOf(was.root)) {
+        const iv = mod12(pcOf(c.root) - pcOf(was.root)), steps = iv > 6 ? [iv - 12, iv] : [iv, iv - 12];
+        const all = [...(was.anchor ? [was.anchor] : []), ...(was.notes || []), ...was.added];
+        const d = steps.find((x) => all.every((n) => ok(n.fret + x)));
+        if (d == null) return false;
+        const mv = (n) => ({ ...n, fret: n.fret + d });
+        Object.assign(c, { anchor: was.anchor ? mv(was.anchor) : null, set: was.set, notes: was.notes ? was.notes.map(mv) : null, added: was.added.map(mv) });
+        if (c.set && !grip(c)) return false;
+        if (keep.key) {
+          const k = keep.key, held = keysOf(c).find((x) => x.tonic === k.tonic && x.scale === k.scale);
+          const moved = ROOTS.find((r) => pcOf(r) === mod12(pcOf(k.tonic) + d)), there = moved && keysOf(c).find((x) => pcOf(x.tonic) === pcOf(moved) && x.scale === k.scale);
+          c.key = held ? keep.key : there ? { tonic: there.tonic, scale: there.scale } : null;
+        }
+        return true;
+      }
+      // a new character: each tone of the old triad moves on its string to the same tone of the new one (the 3rd to the
+      // 3rd, the 5th to the 5th, the nearest way); the root and every other note (a 7th, an added note) stay put
+      const was3 = triad(was).pcs.map(mod12), now3 = triad(c).pcs.map(mod12);
+      const mv = (n) => { const i = was3.indexOf(mod12(opens[n.string] + n.fret)); if (i < 1) return { ...n };
+        let dd = mod12(now3[i] - was3[i]); if (dd > 6) dd -= 12; return { ...n, fret: n.fret + dd }; };
+      const base = baseOf(was).map((n) => mv({ string: n.string, fret: n.fret }));
+      if (!base.every((n) => ok(n.fret))) return false;
+      if (was.anchor) {   // a grip stays a grip on the same strings when the engine has it there; else its notes stand as placed
+        const a = base.find((n) => n.string === was.anchor.string);
+        Object.assign(c, { anchor: a, set: was.set, notes: null });
+        const g = grip(c);
+        if (!g || g.notes.map((n) => `${n.string}/${n.fret}`).sort().join() !== base.map((n) => `${n.string}/${n.fret}`).sort().join())
+          Object.assign(c, { anchor: null, set: null, notes: base });
+      } else Object.assign(c, { notes: base });
+      const nowHeld = keep.key && keysOf(c).find((x) => x.tonic === keep.key.tonic && x.scale === keep.key.scale);
+      c.key = nowHeld ? keep.key : null;
+      return true;
+    };
+    const change = (field, value) => {
+      const c = C(), was = { ...c, added: c.added.map((a) => ({ ...a })) };
+      c[field] = value;
+      Object.assign(c, { sub: null, subOn: true, aim: null }); delete c.sym;   // the name is read back from the notes again
+      if (recast(c, was)) { note = ""; preview = null; update(); soundChord(); return; }
+      const what = glyph(triad(c).symbol);
+      restart();
+      if (placed(was)) { note = `${what} has no grip in reach on those strings, so it is placed again by hand.`; render(); }
+    };
     const restart = () => { Object.assign(C(), { anchor: null, set: null, notes: null, added: [], key: null, colour: "key", sub: null, subOn: true }); note = ""; preview = null; update(); };
-    byId("tchRoot").addEventListener("change", (ev) => { C().root = ev.target.value; restart(); });
-    byId("tchChar").addEventListener("change", (ev) => { C().character = ev.target.value; restart(); });
+    byId("tchRoot").addEventListener("change", (ev) => change("root", ev.target.value));
+    byId("tchChar").addEventListener("change", (ev) => change("character", ev.target.value));
     byId("tchStretch").addEventListener("change", (ev) => {
       stretch = ev.target.checked;
       for (const c of chart) if (c.set && !grip(c)) Object.assign(c, { set: null, added: [], key: null });   // a stretch grip, with the stretch turned off
       update();
     });
     byId("tchReset").addEventListener("click", restart);
-    byId("tchRemove").addEventListener("click", () => { if (chart.length < 2) return; chart.splice(cur, 1); cur = Math.min(cur, chart.length - 1); preview = null; update(); });
+    byId("tchUndo").addEventListener("click", undo);
+    byId("tchRedo").addEventListener("click", redo);
+    d.addEventListener("keydown", (ev) => {
+      if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
+      const k = (ev.key || "").toLowerCase(), t = ev.target;
+      if (k !== "z" && k !== "y") return;
+      if (t && t.closest && t.closest("input, textarea, select, [contenteditable]")) return;   // a text box keeps its own undo
+      const back = k === "z" && !ev.shiftKey;
+      if (back ? !past.length : !future.length) return;
+      ev.preventDefault();
+      if (back) undo(); else redo();
+    });
+    byId("tchRemove").addEventListener("click", () => { if (chart.length < 2) return; const gone = glyph(symbolOf(C())); chart.splice(cur, 1);
+      note = `Removed ${gone}. Undo (Ctrl+Z) brings it back.`; cur = Math.min(cur, chart.length - 1); preview = null; update(); });
     byId("tchPlay").addEventListener("click", playAll);
     byId("tchAdd").addEventListener("click", addNext);
     for (const b of byId("tchSubOn").querySelectorAll("button")) b.addEventListener("click", () => { C().subOn = b.dataset.subon === "true"; update(); });

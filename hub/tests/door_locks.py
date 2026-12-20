@@ -5948,6 +5948,46 @@ console.log(JSON.stringify(out));
         at2 = on_at(); click("#tchPUse")
         got = placed(at2 + 1, 3)
         check(STP and got == STP["shells"] and all(len(x) == 3 for x in got), f"{tag} shells: three notes each, the engine's chain on 6-4-3 / 5-4-3: {got}")
+        # ---- v1.3 (Daniel 2026-12-20): no stand-in is its own chord or a neighbour; a root or character change keeps the
+        # chord's design (strings, each note's degree); Undo / Redo / Ctrl+Z over every change; a tap places a grip at once ----
+        click("#tchPresetBtn"); preset("I-vi-ii-V", "F", "sevenths", "led")
+        at4 = on_at(); click("#tchPUse")
+        card4 = lambda j: page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({at4 + 2 + j})').click()")
+        heads = lambda: page.eval_on_selector_all("#tchSubList > div > button:first-child b", "bs => bs.map(b => b.textContent.split('  \u2192  ')[0])")
+        card4(0); f_cat = heads(); card4(1); d_cat = heads()
+        check(page.text_content("#tchName").startswith("Dm7") and f_cat and "Dm7" not in f_cat and d_cat and "Fmaj7" not in d_cat and "Dm7" not in d_cat,
+              f"{tag} v1.3: no stand-in is the chord itself or the chord beside it (Daniel's \u201cDm7 shares the same 3 tones as Dm7\u201d): Fmaj7 {f_cat}, Dm7 {d_cat}")
+        card4(0)
+        n_v = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        f_notes, f_roman = neck_notes(), page.text_content("#tchRoman")
+        choose("#tchRoot", "Gb")
+        up1 = sorted(f"{x.split('/')[0]}/{int(x.split('/')[1]) + 1}" for x in f_notes)
+        check(page.text_content("#tchName") == "G\u266dmaj7" and neck_notes() == up1 and page.text_content("#tchRoman") == f_roman,
+              f"{tag} v1.3: F to G\u266d moves the chord up a half step on the same strings and keeps its numeral, not a wipe: {page.text_content('#tchName')!r} {neck_notes()} vs {up1}, {page.text_content('#tchRoman')!r}")
+        page.keyboard.press("Control+z")
+        check(page.text_content("#tchName") == "Fmaj7" and neck_notes() == f_notes and not page.is_disabled("#tchRedo"), f"{tag} v1.3: Ctrl+Z takes the root change back: {neck_notes()}")
+        page.keyboard.press("Control+Shift+z")
+        check(page.text_content("#tchName") == "G\u266dmaj7", f"{tag} v1.3: Ctrl+Shift+Z does it again")
+        click("#tchUndo")
+        choose("#tchChar", "min")
+        fm = neck_notes(); moved = sorted(set(fm) - set(f_notes))
+        labs = page.eval_on_selector_all('#tchNeck [data-tap="sound"]', "gs => gs.map(g => g.dataset.lab)")
+        check(page.text_content("#tchName") == "FmMaj7" and len(moved) == 1 and sorted(labs) == sorted(["R", "5", "7", "\u266d3"]),
+              f"{tag} v1.3: major to minor moves only the 3rd, a fret down on its string; the 7th stays: {page.text_content('#tchName')!r} {fm} {labs}")
+        click("#tchUndo")
+        click("#tchRemove")
+        n_r = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        check(n_r == n_v - 1 and "Removed Fmaj7. Undo (Ctrl+Z) brings it back." in page.text_content("#tchSays"), f"{tag} v1.3: Remove says what went and how to bring it back: {page.text_content('#tchSays')[-70:]!r}")
+        page.keyboard.press("Control+z")
+        check(len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n_v and page.text_content("#tchName") == "Fmaj7" and neck_notes() == f_notes,
+              f"{tag} v1.3: Ctrl+Z brings the removed chord back where it was")
+        page.evaluate("() => document.querySelector('#tchMore').click()")
+        page.evaluate("() => document.querySelector('#tchNeck [data-tap=\"anchor\"][data-str=\"5\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))")
+        g_on = page.eval_on_selector_all('#tchGrips button[aria-pressed="true"] b', "bs => bs.map(b => b.textContent)")
+        check(len(page.eval_on_selector_all('#tchNeck [data-tap="sound"]', "gs => gs")) == 3 and len(g_on) == 1 and g_on[0] in page.text_content("#tchStep") and "chosen" in page.text_content("#tchStep"),
+              f"{tag} v1.3: a tap places the most compact grip at once and says which strings: {g_on} {page.text_content('#tchStep')!r}")
+        check(page.text_content("label.tchStretch").strip() == "Allow 5-fret grips (default is 4)", f"{tag} v1.3: the stretch says what it does")
+        click("#tchRemove")
         # ---- step 5: stand-ins (§5), a layer over a chord; the catalog, search behind and every count from the engine ----
         _sts = subprocess.run(["node", "--input-type=module", "-e",
             "const G = await import('./engine/grips.mjs'); const L = await import('./engine/chart-link.mjs'); const K = await import('./engine/key-finder.mjs');"
@@ -5958,7 +5998,7 @@ console.log(JSON.stringify(out));
             " const keep = (xs) => xs.flatMap((x) => { try { return [real(x)]; } catch (e) { return []; } });"
             " const chains = keep(L.searchBehind('C7', 2)), same = new Set(chains.map((x) => x.chords.join(' ')));"
             " const F = K.keysHolding('C7').find((k) => k.tonic === 'F' && k.scale === 'major');"
-            " const cat = keep(L.substitutionsFor('C7', { key: F, next: 'Fmaj7', prev: 'Gm7' })).filter((x) => !same.has(x.chords.join(' ')));"
+            " const cat = keep(L.substitutionsFor('C7', { key: F, next: 'Fmaj7', prev: 'Gm7' })).filter((x) => !(x.chords.length === 1 && ['C7', 'Gm7', 'Fmaj7'].includes(x.chords[0])) && !same.has(x.chords.join(' ')));"
             " console.log(JSON.stringify({ cat, chains, deep3: L.searchBehind('C7', 3)[0].chords }))"],
             capture_output=True, text=True, cwd=REPO)
         STS = json.loads(_sts.stdout) if _sts.returncode == 0 else {}
