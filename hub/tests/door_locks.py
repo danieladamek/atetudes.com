@@ -6046,6 +6046,25 @@ console.log(JSON.stringify(out));
         check(page.text_content("#tchName").startswith("Fmaj7") and "without its root" not in also(), f"{tag} v1.6: an F brought back re-centres the chord on F: {page.text_content('#tchName')!r} {also()!r}")
         click("#tchUndo"); click("#tchUndo")
         check(page.text_content("#tchName") == "Fmaj7" and neck_notes() == f_notes, f"{tag} v1.6: Undo puts the root back where it was")
+        # v1.8.1 (Daniel 2026-12-20, "The boundary collapsed when I deselected some notes and couldn't be returned"): the box
+        # spans every note the chord sounds and every note taken out of it; a note taken out stays faint inside it, a tap
+        # brings it back, and an added note outside the grip is never left stranded
+        tapn = lambda kind, s_, f_: page.evaluate(f"() => document.querySelector('#tchNeck [data-tap=\"{kind}\"][data-str=\"{s_}\"][data-fret=\"{f_}\"]').dispatchEvent(new MouseEvent('click', {{ bubbles: true }}))")
+        inbox = lambda: page.evaluate("""() => { const r = document.querySelector('#tchNeck rect[stroke-dasharray]'); if (!r) return null;
+            const x0 = +r.getAttribute('x'), x1 = x0 + +r.getAttribute('width');
+            return [...document.querySelectorAll('#tchNeck [data-tap="drop"],#tchNeck [data-tap="remove"],#tchNeck [data-tap="back"]')].every(g => { const cx = +g.querySelector('circle').getAttribute('cx'); return cx > x0 && cx < x1; }); }""")
+        tapn("add", 3, 2); tapn("drop", 4, 3)
+        backs = sorted(page.eval_on_selector_all('#tchNeck [data-tap="back"]', "gs => gs.map(g => g.dataset.str + '/' + g.dataset.fret)"))
+        check(backs == ["4/3"] and inbox() is True and page.text_content("#tchName").startswith("Am"),
+              f"{tag} v1.8.1: the root taken out stays faint where it was, and the box still holds every note: back {backs}, in box {inbox()}, {page.text_content('#tchName')!r}")
+        tapn("drop", 3, 5)
+        check(inbox() is True and len(page.eval_on_selector_all('#tchNeck [data-tap="back"]', "gs => gs")) == 2, f"{tag} v1.8.1: a second note out, the box holds")
+        tapn("back", 3, 5); tapn("back", 4, 3)
+        with absent_ok("every note taken out is back in the chord: no faint taken-out note is left, the absence is the assertion"):
+          check(page.text_content("#tchName") == "Fmaj7" and not page.eval_on_selector_all('#tchNeck [data-tap="back"]', "gs => gs") and inbox() is True,
+                f"{tag} v1.8.1: tapped back, the notes return and the chord is Fmaj7 again: {page.text_content('#tchName')!r}")
+        for _ in range(5): click("#tchUndo")
+        check(page.text_content("#tchName") == "Fmaj7" and neck_notes() == f_notes, f"{tag} v1.8.1: Undo walks it all back")
         # v1.7 (Daniel 2026-12-20, "Do we have a way to play the chart"): Play the chart runs the metronome and moves a chord
         # a bar, the card following; Stop stops the click too
         page.evaluate("() => { window.__tn = []; }")

@@ -357,6 +357,11 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const at = (s, f, from) => ({ string: s, fret: f, midi: opens[s] + f, from });
     const baseOf = (c) => (c.notes ? c.notes.map((n) => at(n.string, n.fret, "base")) : (grip(c) || { notes: [] }).notes.map((n) => at(n.string, n.fret, "grip")));
     const placed = (c) => baseOf(c).length > 0;
+    /** the notes taken out of the chord (Daniel 2026-12-20): they stay faint where they were, to tap back in */
+    const outOf = (c) => c.out || [];
+    /** the box around a placed chord: every note it sounds and every note taken out of it, a fret either side */
+    const spanOf = (c) => { const fr = [...notesOf(c), ...outOf(c)].map((n) => n.fret);
+      return { lo: Math.max(0, Math.min(...fr) - 1), hi: Math.min(NFRETS, Math.max(...fr) + 1) }; };
     const notesOf = (c) => (placed(c) ? [...baseOf(c), ...c.added.map((a) => at(a.string, a.fret, "added"))].sort((a, b) => a.midi - b.midi) : []);
     const pcsOf = (c) => { const ns = notesOf(c); return ns.length ? [...new Set(ns.map((n) => mod12(n.midi)))] : [...new Set(triad(c).pcs.map(mod12))]; };
     const nameOf = (c) => { const ns = notesOf(c); if (!ns.length) return triad(c).symbol; try { return nameStack(c.root, pcsOf(c), mod12(ns[0].midi)); } catch (err) { return null; } };
@@ -428,7 +433,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       // before that the whole neck scrolls sideways, so any note can be tapped
       const base = baseOf(c), narrow = !!(view.matchMedia && view.matchMedia("(max-width: 600px)").matches);
       if (narrow && base.length) {
-        const fr = base.map((n) => n.fret), lo = Math.max(0, Math.min(NFRETS - 5, Math.min(...fr) - 1));
+        const lo = Math.max(0, Math.min(NFRETS - 5, spanOf(c).lo));
         const x0 = lo === 0 ? 0 : G.X0 + (lo - 1) * G.FW - 6, x1 = G.X0 + (lo + 5) * G.FW + 6;
         svg.setAttribute("viewBox", `${x0} 0 ${x1 - x0} ${H}`);
         svg.style.minWidth = "0";
@@ -452,10 +457,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         return;
       }
       // steps 3–4: the chord; with a key, its scale faint in a box around the chord's own notes
-      const ns = notesOf(c), here = new Set(ns.map((n) => `${n.string}/${n.fret}`));
+      const ns = notesOf(c), here = new Set([...ns, ...outOf(c)].map((n) => `${n.string}/${n.fret}`));
       const e = entryOf(c);
       if (e) {
-        const fr = base.map((n) => n.fret), lo = Math.max(0, Math.min(...fr) - 1), hi = Math.min(NFRETS, Math.max(...fr) + 1);
+        const { lo, hi } = spanOf(c);
         const x0 = lo === 0 ? fx(0) - 14 : G.X0 + (lo - 1) * G.FW + 2, x1 = G.X0 + hi * G.FW - 2;
         el("rect", { x: x0, y: sy(1) - 16, width: x1 - x0, height: sy(6) - sy(1) + 32, rx: 9, fill: "none", stroke: "#73737A", "stroke-width": "1.6", "stroke-dasharray": "7 5" }, svg);
         const inKey = new Set(e.pcs);
@@ -466,6 +471,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const prevNotes = cur > 0 ? new Set(notesOf(chart[cur - 1]).map((n) => `${n.string}/${n.fret}`)) : null;
       const moved = c.built && prevNotes ? ns.filter((n) => !prevNotes.has(`${n.string}/${n.fret}`)) : [];
       const moving = new Set([...(preview || []), ...(preview ? [] : moved)].map((m) => `${m.string}/${m.fret}`));
+      for (const n of outOf(c)) dot(svg, c, n, { faint: true, tap: "back" });   // taken out: faint, a tap brings it back
       for (const n of ns) dot(svg, c, n, { tap: n.from === "added" ? "remove" : "drop", ring: moving.has(`${n.string}/${n.fret}`) });
     };
 
@@ -1176,12 +1182,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (!gEl) return;
       const c = C(), s = Number(gEl.dataset.str), f = Number(gEl.dataset.fret), kind = gEl.dataset.tap;
       if (kind === "anchor") {
-        Object.assign(c, { anchor: { string: s, fret: f }, set: null, notes: null, added: [], key: null, colour: "key", sub: null, subOn: true }); delete c.written; note = "";
+        Object.assign(c, { anchor: { string: s, fret: f }, set: null, notes: null, added: [], key: null, colour: "key", sub: null, subOn: true }); delete c.written; delete c.out; note = "";
         const g0 = compact(grips(c));
         if (g0) c.set = [...g0.set];   // the most compact grip at once (Daniel 2026-12-20: a tap that waits feels dead); the others stay listed to switch
       } else if (kind === "add") c.added.push({ string: s, fret: f });
       else if (kind === "remove") c.added = c.added.filter((a) => !(a.string === s && a.fret === f));
       else if (kind === "drop") dropNote(c, s, f);
+      else if (kind === "back") backNote(c, s, f);
       if (kind === "add" || kind === "remove") { const before = plainOf(c); delete c.sym; if (c.written) recentre(c, c.written); if (plainOf(c) !== before) pulse = true; }
       announce(d, MIXER, { on: true });
       announce(d, NOTE, { midi: opens[s] + f });
@@ -1208,12 +1215,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const ok = (f) => f >= 0 && f <= NFRETS;
       if (pcOf(c.root) !== pcOf(was.root)) {
         const iv = mod12(pcOf(c.root) - pcOf(was.root)), steps = by != null ? [by, by > 0 ? by - 12 : by + 12] : iv > 6 ? [iv - 12, iv] : [iv, iv - 12];
-        const all = [...(was.anchor ? [was.anchor] : []), ...(was.notes || []), ...was.added];
+        const all = [...(was.anchor ? [was.anchor] : []), ...(was.notes || []), ...was.added, ...outOf(was)];
         const d = steps.find((x) => all.every((n) => ok(n.fret + x)));
         if (d == null) return false;
         shifted = d;
         const mv = (n) => ({ ...n, fret: n.fret + d });
         Object.assign(c, { anchor: was.anchor ? mv(was.anchor) : null, set: was.set, notes: was.notes ? was.notes.map(mv) : null, added: was.added.map(mv) });
+        if (was.out) c.out = was.out.map(mv);
         if (c.set && !grip(c)) return false;
         if (keep.key) {
           const k = keep.key, held = keysOf(c).find((x) => x.tonic === k.tonic && x.scale === k.scale);
@@ -1273,7 +1281,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         cj.aim = null; delete cj.sym;
         if (!placed(wj)) return;
         if (!recast(cj, wj, { by: a.d, keyMoves: true })) {
-          Object.assign(cj, { anchor: null, set: null, notes: null, added: [], key: null, sub: null, subOn: true }); missed.push(j + 1);
+          Object.assign(cj, { anchor: null, set: null, notes: null, added: [], key: null, sub: null, subOn: true }); delete cj.out; missed.push(j + 1);
         }
       });
       note = missed.length ? `Chord${missed.length > 1 ? "s" : ""} ${missed.join(", ")} would leave the neck, so ${missed.length > 1 ? "they are" : "it is"} placed again by hand.` : "";
@@ -1287,8 +1295,20 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (notesOf(c).length <= 2) { note = "A chord keeps at least two notes."; return; }
       const base = baseOf(c).filter((n) => !(n.string === s && n.fret === f)).map((n) => ({ string: n.string, fret: n.fret }));
       const written = c.written || before;
-      Object.assign(c, { anchor: null, set: null, notes: base, aim: null }); delete c.sym;
+      const out = [...outOf(c).filter((n) => !(n.string === s && n.fret === f)), { string: s, fret: f }];
+      Object.assign(c, { anchor: null, set: null, notes: base, aim: null, out }); delete c.sym;
       recentre(c, written);
+      if (plainOf(c) !== before) pulse = true;
+    };
+    /** a note taken out, tapped again: back in the chord where it was, and the chord heard again from its notes */
+    const backNote = (c, s, f) => {
+      const before = plainOf(c);
+      const base = baseOf(c).filter((n) => n.string !== s).map((n) => ({ string: n.string, fret: n.fret }));
+      const swapped = baseOf(c).filter((n) => n.string === s).map((n) => ({ string: n.string, fret: n.fret }));
+      const out = [...outOf(c).filter((n) => !(n.string === s && n.fret === f)), ...swapped];
+      Object.assign(c, { anchor: null, set: null, notes: [...base, { string: s, fret: f }], aim: null, added: c.added.filter((a) => !(a.string === s && a.fret === f)) }); delete c.sym;
+      if (out.length) c.out = out; else delete c.out;
+      recentre(c, c.written || before);
       if (plainOf(c) !== before) pulse = true;
     };
     /** the chord's centre, from its notes: kept while its root sounds, else the best reading of what is left */
@@ -1305,12 +1325,12 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       }
       if (c.key && !keysOf(c).some((k) => k.tonic === c.key.tonic && k.scale === c.key.scale)) c.key = null;
     };
-    const restart = () => { delete C().written; Object.assign(C(), { anchor: null, set: null, notes: null, added: [], key: null, colour: "key", sub: null, subOn: true }); note = ""; preview = null; update(); };
+    const restart = () => { delete C().written; delete C().out; Object.assign(C(), { anchor: null, set: null, notes: null, added: [], key: null, colour: "key", sub: null, subOn: true }); note = ""; preview = null; update(); };
     byId("tchRoot").addEventListener("change", (ev) => change("root", ev.target.value));
     byId("tchChar").addEventListener("change", (ev) => change("character", ev.target.value));
     byId("tchStretch").addEventListener("change", (ev) => {
       stretch = ev.target.checked;
-      for (const c of chart) if (c.set && !grip(c)) Object.assign(c, { set: null, added: [], key: null });   // a stretch grip, with the stretch turned off
+      for (const c of chart) if (c.set && !grip(c)) { Object.assign(c, { set: null, added: [], key: null }); delete c.out; }   // a stretch grip, with the stretch turned off
       update();
     });
     byId("tchReset").addEventListener("click", restart);
@@ -1386,6 +1406,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         ...(c.set && !c.notes ? { strings: c.set } : {}),
         ...(c.notes ? { notes: c.notes.map((n) => [n.string, n.fret]) } : {}),
         ...(c.added.length ? { added: c.added.map((a) => [a.string, a.fret]) } : {}),
+        ...(outOf(c).length ? { out: outOf(c).map((a) => [a.string, a.fret]) } : {}),
         ...(c.key ? { key: [c.key.tonic, c.key.scale], colour: c.colour } : {}),
         ...(c.aim ? { aim: c.aim } : {}),
         ...(c.written ? { written: c.written } : {}),
@@ -1430,12 +1451,24 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
           else dropped.push(`${tag}'s grip (none in reach on strings ${x.strings.join("-")})`);
         }
       }
+      if (placed(c) && c.notes && Array.isArray(x.out)) {   // notes taken out: off the chord's own notes, one a place
+        const taken = (s, f) => baseOf(c).some((n) => n.string === s && n.fret === f) || outOf(c).some((n) => n.string === s && n.fret === f);
+        const fr = baseOf(c).map((n) => n.fret), near = (f) => f >= Math.min(...fr) - 4 && f <= Math.max(...fr) + 4;   // inside a grip's reach of what is left
+        for (const a of x.out) { if (ok2(a) && near(a[1]) && !taken(a[0], a[1])) c.out = [...outOf(c), { string: a[0], fret: a[1] }]; else dropped.push(`${tag}: a note taken out that is not beside the chord`); }
+      }
       if (placed(c) && Array.isArray(x.added)) {
-        const base = baseOf(c), fr = base.map((n) => n.fret), lo = Math.max(0, Math.min(...fr) - 1), hi = Math.max(...fr) + 1;
-        for (const a of x.added) {
-          if (ok2(a) && a[1] >= lo && a[1] <= hi && !c.added.some((y) => y.string === a[0] && y.fret === a[1])) c.added.push({ string: a[0], fret: a[1] });
-          else dropped.push(`${tag}: a tone beside the chord`);
+        // each added note was tapped inside the box (spanOf) of the notes before it: read them back nearest first
+        const rest = x.added.filter((a) => { if (ok2(a)) return true; dropped.push(`${tag}: a tone beside the chord`); return false; });
+        for (let grew = true; grew && rest.length;) {
+          grew = false;
+          for (let k = 0; k < rest.length; k++) {
+            const a = rest[k], { lo, hi } = spanOf(c);
+            if (a[1] < lo || a[1] > hi) continue;
+            if (!c.added.some((y) => y.string === a[0] && y.fret === a[1])) c.added.push({ string: a[0], fret: a[1] });
+            rest.splice(k--, 1); grew = true;
+          }
         }
+        for (const a of rest) dropped.push(`${tag}: a tone beside the chord`);
       }
       if (placed(c) && Array.isArray(x.key) && x.key.length === 2) {
         const k = keysOf(c).find((y) => y.tonic === x.key[0] && y.scale === x.key[1]);
