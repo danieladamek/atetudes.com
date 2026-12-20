@@ -5857,7 +5857,7 @@ console.log(JSON.stringify(out));
             capture_output=True, text=True, cwd=REPO)
         STP = json.loads(_stp.stdout) if _stp.returncode == 0 else {}
         check(bool(STP), f"{tag} the engine's preset expectations could not be read: {_stp.stderr[-300:]}")
-        neck_notes = lambda: sorted(page.eval_on_selector_all('#tchNeck [data-tap="sound"]', "gs => gs.map(g => g.dataset.str + '/' + g.dataset.fret)"))
+        neck_notes = lambda: sorted(page.eval_on_selector_all('#tchNeck [data-tap="drop"]', "gs => gs.map(g => g.dataset.str + '/' + g.dataset.fret)"))
         on_at = lambda: page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs.findIndex(b => b.dataset.on === 'true')")
         prev_of = lambda xs: " \u00b7 ".join(f"{gl(s)} {r} in {gl(k)}" for s, r, k in xs)
         def placed(n_from, n):   # the notes of n chords from card n_from, each opened in turn
@@ -5997,7 +5997,7 @@ console.log(JSON.stringify(out));
         click("#tchUndo")
         choose("#tchChar", "min")
         fm = neck_notes(); moved = sorted(set(fm) - set(f_notes))
-        labs = page.eval_on_selector_all('#tchNeck [data-tap="sound"]', "gs => gs.map(g => g.dataset.lab)")
+        labs = page.eval_on_selector_all('#tchNeck [data-tap="drop"]', "gs => gs.map(g => g.dataset.lab)")
         check(page.text_content("#tchName") == "FmMaj7" and len(moved) == 1 and sorted(labs) == sorted(["R", "5", "7", "\u266d3"]),
               f"{tag} v1.3: major to minor moves only the 3rd, a fret down on its string; the 7th stays: {page.text_content('#tchName')!r} {fm} {labs}")
         click("#tchUndo")
@@ -6023,6 +6023,19 @@ console.log(JSON.stringify(out));
         check(not shown(), f"{tag} v1.5: the bar goes at the next step (ignored = just this chord)")
         card4(0); click("#tchUndo")
         check(page.text_content("#tchName") == "Fmaj7", f"{tag} v1.5: back to Fmaj7")
+        # v1.6 (Daniel 2026-12-20): a chord note, the root too, comes out on a tap; without its root the chord is heard again
+        # from what is left (Fmaj7 less F reads Am, over C in the bass), the written chord kept; the root brought back re-centres it
+        also = lambda: page.text_content("#tchAlso")
+        check("Am/F" in also(), f"{tag} v1.6: Fmaj7's other name, A minor over F, is shown under it: {also()!r}")
+        page.evaluate("() => document.querySelector('#tchNeck [data-tap=\"drop\"][data-lab=\"R\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))")
+        labs6 = sorted(page.eval_on_selector_all('#tchNeck [data-tap="drop"]', "gs => gs.map(g => g.dataset.lab)"))
+        check(page.text_content("#tchName") == "Am/C" and "Fmaj7 without its root" in also() and labs6 == sorted(["R", "\u266d3", "5"])
+              and page.evaluate("() => document.querySelector('#tchName').classList.contains('tchPulse')"),
+              f"{tag} v1.6: the root tapped off, the notes left are heard as Am over C, the name pulses, and Fmaj7 is named as written: {page.text_content('#tchName')!r} {also()!r} {labs6}")
+        page.evaluate("() => [...document.querySelectorAll('#tchNeck [data-tap=\"add\"]')].find(g => g.dataset.lab === '\u266d6').dispatchEvent(new MouseEvent('click', { bubbles: true }))")
+        check(page.text_content("#tchName").startswith("Fmaj7") and "without its root" not in also(), f"{tag} v1.6: an F brought back re-centres the chord on F: {page.text_content('#tchName')!r} {also()!r}")
+        click("#tchUndo"); click("#tchUndo")
+        check(page.text_content("#tchName") == "Fmaj7" and neck_notes() == f_notes, f"{tag} v1.6: Undo puts the root back where it was")
         click("#tchRemove")
         n_r = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
         check(n_r == n_v - 1 and "Removed Fmaj7. Undo (Ctrl+Z) brings it back." in page.text_content("#tchSays"), f"{tag} v1.3: Remove says what went and how to bring it back: {page.text_content('#tchSays')[-70:]!r}")
@@ -6032,7 +6045,7 @@ console.log(JSON.stringify(out));
         page.evaluate("() => document.querySelector('#tchMore').click()")
         page.evaluate("() => document.querySelector('#tchNeck [data-tap=\"anchor\"][data-str=\"5\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))")
         g_on = page.eval_on_selector_all('#tchGrips button[aria-pressed="true"] b', "bs => bs.map(b => b.textContent)")
-        check(len(page.eval_on_selector_all('#tchNeck [data-tap="sound"]', "gs => gs")) == 3 and len(g_on) == 1 and g_on[0] in page.text_content("#tchStep") and "chosen" in page.text_content("#tchStep"),
+        check(len(page.eval_on_selector_all('#tchNeck [data-tap="drop"]', "gs => gs")) == 3 and len(g_on) == 1 and g_on[0] in page.text_content("#tchStep") and "chosen" in page.text_content("#tchStep"),
               f"{tag} v1.3: a tap places the most compact grip at once and says which strings: {g_on} {page.text_content('#tchStep')!r}")
         check(page.text_content("label.tchStretch").strip() == "Allow 5-fret grips (default is 4)", f"{tag} v1.3: the stretch says what it does")
         click("#tchRemove")
