@@ -6111,6 +6111,19 @@ console.log(JSON.stringify(out));
         with absent_ok("a note taken out of the form: no form is pressed any more, the absence is the assertion"):
           check(not page.eval_on_selector_all('#tchCaged button[aria-pressed="true"]', "bs => bs"), f"{tag} v1.10: a note out, the chord is no longer the E form")
         click("#tchRemove")
+        # v1.11 (Daniel 2026-12-20, the song-forms plan): bars — a chord can share the bar of the chord before; the cards say
+        # which bar and beat, the file writes the bar, and Undo takes it back
+        bar_of = lambda j: page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({at4 + 2 + j}) .tchBarN').textContent")
+        card4(1); b0 = [bar_of(0), bar_of(1), bar_of(2)]
+        click("#tchJoin"); b1 = [bar_of(0), bar_of(1), bar_of(2)]
+        with page.expect_download() as _dl11:
+            click("#tchSave")
+        rows11 = [l for l in Path(_dl11.value.path()).read_text().splitlines() if l.startswith("|")]
+        check(b1[0].endswith(", beat 1") and b1[1].endswith(", beat 3") and b1[0].split(",")[0] == b1[1].split(",")[0] and b1[2] == b0[1]
+              and any("| Fmaj7 Dm7/F |" in r for r in rows11) and page.is_checked("#tchJoin"),
+              f"{tag} v1.11: Dm7 shares Fmaj7's bar (beats 1 and 3), the next chord moves up a bar, and the file writes them in one bar: {b0} -> {b1} {rows11}")
+        click("#tchUndo")
+        check([bar_of(0), bar_of(1), bar_of(2)] == b0 and not page.is_checked("#tchJoin"), f"{tag} v1.11: Undo gives Dm7 its own bar again")
         # v1.7 (Daniel 2026-12-20, "Do we have a way to play the chart"): Play the chart runs the metronome and moves a chord
         # a bar, the card following; Stop stops the click too
         page.evaluate("() => { window.__tn = []; }")

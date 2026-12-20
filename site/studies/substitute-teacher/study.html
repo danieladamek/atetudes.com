@@ -204,7 +204,8 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
 .tchGripsLab{font-size:12px;color:var(--gray)}
 #tchFileMenu{display:flex;gap:6px;flex-wrap:wrap}
 .tchRow>div{flex:0 1 auto}
-.tchStretch{margin:0 0 6px}
+.tchStretch{margin:0 0 6px}.tchJoinLab{margin:0 0 6px}
+.tchBarN{color:var(--gray);font-size:11px}
 .tchFile{margin-left:auto;display:flex;gap:6px}
 .tchFile button,#tchColour button,#tchGrips button,#tchKeys button,#tchView button,#tchLook button,#tchOrient button,#tchTabs button,#tchOpts button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchView,#tchLook,#tchOrient,#tchTabs,#tchPChords,#tchPPlace{display:flex;gap:4px;flex-wrap:wrap}
@@ -470,6 +471,7 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
       <div><label for="tchChar">Character</label><select id="tchChar" data-control="tchChar"></select></div>
       <div class="tchGripsBox"><span class="tchGripsLab">Strings</span><div id="tchGrips" data-control="tchGrips"></div></div>
       <label class="chk tchStretch"><input type="checkbox" id="tchStretch" data-control="tchStretch"> Allow 5-fret grips (default is 4)</label>
+      <label class="chk tchJoinLab"><input type="checkbox" id="tchJoin" data-control="tchJoin"> In the same bar as the chord before</label>
     </div>
     <div id="tchCagedBox" class="tchRow"><span class="tchGripsLab">CAGED</span><div id="tchCaged" data-control="tchCaged" role="group" aria-label="The chord's CAGED forms"></div>
       <label class="chk tchGrow"><input type="checkbox" id="tchGrow" data-control="tchGrow"> Grow the pentatonic box into the mode</label><span id="tchCagedSay" class="tchGripsLab"></span></div>
@@ -12792,7 +12794,7 @@ const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow",
+    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
   markup: `
@@ -12866,6 +12868,7 @@ const teacherBoard = {
       <div><label for="tchChar">Character</label><select id="tchChar" data-control="tchChar"></select></div>
       <div class="tchGripsBox"><span class="tchGripsLab">Strings</span><div id="tchGrips" data-control="tchGrips"></div></div>
       <label class="chk tchStretch"><input type="checkbox" id="tchStretch" data-control="tchStretch"> Allow 5-fret grips (default is 4)</label>
+      <label class="chk tchJoinLab"><input type="checkbox" id="tchJoin" data-control="tchJoin"> In the same bar as the chord before</label>
     </div>
     <div id="tchCagedBox" class="tchRow"><span class="tchGripsLab">CAGED</span><div id="tchCaged" data-control="tchCaged" role="group" aria-label="The chord's CAGED forms"></div>
       <label class="chk tchGrow"><input type="checkbox" id="tchGrow" data-control="tchGrow"> Grow the pentatonic box into the mode</label><span id="tchCagedSay" class="tchGripsLab"></span></div>
@@ -12922,7 +12925,8 @@ const teacherBoard = {
 .tchGripsLab{font-size:12px;color:var(--gray)}
 #tchFileMenu{display:flex;gap:6px;flex-wrap:wrap}
 .tchRow>div{flex:0 1 auto}
-.tchStretch{margin:0 0 6px}
+.tchStretch{margin:0 0 6px}.tchJoinLab{margin:0 0 6px}
+.tchBarN{color:var(--gray);font-size:11px}
 .tchFile{margin-left:auto;display:flex;gap:6px}
 .tchFile button,#tchColour button,#tchGrips button,#tchKeys button,#tchView button,#tchLook button,#tchOrient button,#tchTabs button,#tchOpts button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchView,#tchLook,#tchOrient,#tchTabs,#tchPChords,#tchPPlace{display:flex;gap:4px;flex-wrap:wrap}
@@ -13237,7 +13241,20 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       }
       return out;
     };
-    const insert = (chord) => { chart.splice(cur + 1, 0, chord); cur += 1; preview = null; note = ""; update(); soundChord(); };
+    const insert = (chord) => { delete chord.join; chart.splice(cur + 1, 0, chord); cur += 1; preview = null; note = ""; update(); soundChord(); };
+    /* BARS (Daniel 2026-12-20, the song-forms plan): a chord either starts a bar or shares the bar of the chord before
+     * (c.join); a bar holds up to four. The file writes them as .atchart bars (several chords to a bar, the beats split
+     * evenly, §2.2); playing counts each chord's share of the bar's beats, the longer share first (two then one then one). */
+    const PER_BAR = 4;
+    const barsOf = () => {
+      const out = [];
+      chart.forEach((c, i) => { const b = out[out.length - 1];
+        if (i > 0 && c.join && b.length < PER_BAR) b.push(i); else out.push([i]); });
+      return out;
+    };
+    const posOf = (i) => { const bs = barsOf(), bar = bs.findIndex((b) => b.includes(i)); return { bar, k: bs[bar].indexOf(i), n: bs[bar].length }; };
+    const share = (k, n, m) => Math.ceil(((k + 1) * m) / n) - Math.ceil((k * m) / n);   // chord k of n in an m-beat bar
+    const barText = (i) => { const { bar, k, n } = posOf(i); return n === 1 ? `bar ${bar + 1}` : `bar ${bar + 1}, beat ${Math.ceil((k * 4) / n) + 1}`; };
     /** + Next chord: this chord stays on its card; a blank one follows it, its root this chord's, to be placed by hand */
     const addNext = () => { if (!placed(C())) return; insert(fresh(C().root, "key")); };
 
@@ -13515,6 +13532,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
             b.appendChild(svg);
           } else b.appendChild(h("small", null, "not placed yet"));
           b.appendChild(h("small", null, e ? `${numeral(e)} · ${glyph(e.keyName)}` : "no key yet"));
+          if (j === 0) { const sb = h("small", null, barText(i)); sb.className = "tchBarN"; b.appendChild(sb); }
+          if (j === 0 && posOf(i).k === 0) { b.style.borderLeft = "2px solid var(--gray)"; b.style.borderRadius = "0"; }   // the bar line, before each bar's first chord
           b.setAttribute("aria-label", `Chord ${i + 1}${L ? ` (${L.family}, ${j + 1} of ${list.length})` : ""}, ${symbolOf(c)}: open it on the neck`);
           sheet.appendChild(b);
         }); });
@@ -13530,7 +13549,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         for (const { ch, shape } of libraryCache[ri]) {
           const b = button("", () => {
             const made = { ...fresh(ch.root.name), character: characterOf(ch.symbol), notes: shape.notes.map((n) => ({ string: n.string, fret: n.fret })) };
-            if (libDo === "replace") { chart[cur] = made; preview = null; note = ""; page = "neck"; update(); soundChord(); return; }
+            if (libDo === "replace") { if (C().join) made.join = true; chart[cur] = made; preview = null; note = ""; page = "neck"; update(); soundChord(); return; }
             if (libDo === "sub") {   // the library chord voice-led from this chord's own notes, as a layer over it
               const c = C(), keep = c.sub, keepOn = c.subOn;
               c.sub = { family: YOURS, chord: ch.symbol }; c.subOn = true;
@@ -13593,6 +13612,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
           const link = PE && FE && placed(F) && placed(P) ? linkBetween({ chord: symbolOf(P), key: PE }, { chord: symbolOf(F), key: FE }, { sub: L ? L.family : null }) : null;
           b.appendChild(h("small", null, link ? (link.kind === "substitute" ? "" : glyphText(link.text) + " · ") + link.motion.text : rootMotion(symbolOf(P), symbolOf(F)).text));
         }
+        const sb = h("small", null, barText(i)); sb.className = "tchBarN"; b.appendChild(sb);
+        if (posOf(i).k > 0) b.style.borderLeftStyle = "dashed";   // the bar's second (third, fourth) chord: the same bar
         b.setAttribute("aria-current", String(i === cur));
         box.appendChild(b);
       });
@@ -13623,6 +13644,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const sc = byId("tchChar"); sc.textContent = "";
       for (const x of CHARACTERS) opt(sc, x.id, x.label, x.id === c.character);
       byId("tchStretch").checked = stretch;
+      { const j = byId("tchJoin"), pb = cur > 0 ? barsOf().find((b) => b.includes(cur - 1)) : null;
+        j.checked = cur > 0 && posOf(cur).k > 0; j.disabled = cur === 0 || (!j.checked && pb.length >= PER_BAR); }
       const nm = nameOf(c);
       byId("tchName").textContent = glyph(nm || triad(c).symbol);
       if (pulse) { const t = byId("tchName"); t.classList.remove("tchPulse"); void t.offsetWidth; t.classList.add("tchPulse"); pulse = false; }
@@ -13894,13 +13917,18 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      * as Collections' walk does. A stand-in that is on plays in place of its chord, a bar for each of its chords. The card
      * and the neck follow; the chart loops until Stop, and a stop from the metronome stops it too. */
     let running = false, spent = 0, step = 0, meter = 4, bpm = 120;
-    const runList = () => chart.flatMap((c, i) => (placed(c) ? shownAt(i).list.map((x) => ({ i, x })) : []));
+    const runList = () => chart.flatMap((c, i) => {
+      if (!placed(c)) return [];
+      const { k, n } = posOf(i), mine = share(k, n, meter), list = shownAt(i).list;
+      // a stand-in shares its chord's beats among its own chords (a whole bar each when its chord has the bar alone)
+      return list.map((x, j) => ({ i, x, beats: n === 1 ? meter : Math.max(1, share(j, list.length, mine)) }));
+    });
     const soundBar = () => {
       const L = runList(); if (!L.length) { stopRun(); return; }
       step = step % L.length;
       const { i, x } = L[step];
       if (cur !== i) { cur = i; preview = null; update(); }
-      for (const n of notesOf(x)) announce(d, NOTE, { midi: n.midi, dur: meter * 60 / bpm * 0.95 });
+      for (const n of notesOf(x)) announce(d, NOTE, { midi: n.midi, dur: L[step].beats * 60 / bpm * 0.95 });
     };
     const showRun = () => { const b = byId("tchRun"); b.textContent = running ? "■ Stop the chart" : "▶ Play the chart"; b.setAttribute("aria-pressed", String(running)); };
     const startRun = () => {
@@ -13914,7 +13942,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     listen(d, BEAT, (ev) => {
       if (!running || !ev || ev.sub) return;
       spent += 1;
-      if (spent <= meter) return;
+      const L = runList(), now = L.length ? L[step % L.length].beats : meter;
+      if (spent <= now) return;
       spent = 1; step += 1; soundBar();
     });
     listen(d, CLOCK_STATE, (m) => {
@@ -14076,6 +14105,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const restart = () => { delete C().written; delete C().out; Object.assign(C(), { anchor: null, set: null, notes: null, added: [], key: null, colour: "key", sub: null, subOn: true }); note = ""; preview = null; update(); };
     byId("tchRoot").addEventListener("change", (ev) => change("root", ev.target.value));
     byId("tchChar").addEventListener("change", (ev) => change("character", ev.target.value));
+    byId("tchJoin").addEventListener("change", (ev) => { if (ev.target.checked) C().join = true; else delete C().join; update(); });
     byId("tchGrow").addEventListener("change", (ev) => { grow = ev.target.checked; update(); });
     byId("tchStretch").addEventListener("change", (ev) => {
       stretch = ev.target.checked;
@@ -14095,7 +14125,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       ev.preventDefault();
       if (back) undo(); else redo();
     });
-    byId("tchRemove").addEventListener("click", () => { if (chart.length < 2) return; const gone = glyph(symbolOf(C())); chart.splice(cur, 1);
+    byId("tchRemove").addEventListener("click", () => { if (chart.length < 2) return; const gone = glyph(symbolOf(C()));
+      if (!(cur > 0 && C().join) && chart[cur + 1] && chart[cur + 1].join) delete chart[cur + 1].join;   // the bar it started stays a bar
+      chart.splice(cur, 1); if (chart[0]) delete chart[0].join;
       note = `Removed ${gone}. Undo (Ctrl+Z) brings it back.`; cur = Math.min(cur, chart.length - 1); preview = null; update(); });
     byId("tchPlay").addEventListener("click", playAll);
     byId("tchPlayMore").addEventListener("click", () => { playOpen = !playOpen; render(); });
@@ -14146,8 +14178,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const fileText = () => {
       const first = entryOf(chart[0]);
       const keyLine = first && first.kind === "seven" ? `key: ${first.tonic}${first.scale === "major" ? "" : "m"}\n` : "";
-      const syms = chart.map(symbolOf), rows = [];
-      for (let i = 0; i < syms.length; i += 4) rows.push("| " + syms.slice(i, i + 4).join(" | ") + " |");
+      const bars = barsOf().map((b) => b.map((i) => symbolOf(chart[i])).join(" ")), rows = [];
+      for (let i = 0; i < bars.length; i += 4) rows.push("| " + bars.slice(i, i + 4).join(" | ") + " |");
       const doc = parseAtchart(`---\natchart: 1\ntitle: Substitute Teacher chart\n${keyLine}---\n\n\`\`\`chart\n${rows.join("\n")}\n\`\`\`\n`);
       return serializeAtchart(writeApp(doc, APP_ID, appBlock()));
     };
@@ -14163,6 +14195,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         ...(c.aim ? { aim: c.aim } : {}),
         ...(c.written ? { written: c.written } : {}),
         ...(c.built ? { built: true } : {}),
+        ...(c.join && chart.indexOf(c) > 0 ? { join: true } : {}),
         ...(c.guess && c.key ? { guess: true } : {}),
         ...(c.sub ? { sub: { family: c.sub.family, ...(c.sub.depth ? { depth: c.sub.depth } : {}), ...(c.sub.chord ? { chord: c.sub.chord } : {}), on: c.subOn } } : {}),
       })), ...(playScale && scaleFrom === "chord" ? {} : { play: { scale: playScale, from: scaleFrom } }) });
@@ -14188,6 +14221,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const c = fresh(x.root); c.character = x.character;
       if (typeof x.aim === "string") { try { c.aim = parseChord(x.aim).symbol; } catch (err) { dropped.push(`${tag}'s aim (${x.aim} is not a chord)`); } }
       c.built = x.built === true;
+      if (x.join === true && i > 0) c.join = true;
       if (typeof x.written === "string") { try { c.written = parseChord(bare(x.written)).symbol + (x.written.includes("/") ? x.written.slice(x.written.indexOf("/")) : ""); } catch (err) { dropped.push(`${tag}'s written name (${x.written} is not a chord)`); } }
       if (Array.isArray(x.notes)) {
         const ns = x.notes.filter(ok2), strings = ns.map((n) => n[0]);
@@ -14257,10 +14291,12 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (app && Array.isArray(app.chords) && app.chords.length) next = fromApp(app, dropped);
       else {
         // no entry of ours (RiffRaft's, or any family app's): the chart's chords, brought in by the import rule
-        const syms = doc.sections.flatMap((s) => s.bars).flatMap((b) => b.chords).filter((ch) => ch.parsed).map((ch) => ch.parsed.symbol);
+        const inBars = doc.sections.flatMap((s) => s.bars).map((b) => b.chords.filter((ch) => ch.parsed).map((ch) => ch.parsed.symbol)).filter((b) => b.length);
+        const syms = inBars.flat(), joins = inBars.flatMap((b) => b.map((x, k) => k > 0 && k < PER_BAR));
         if (syms.length) {
           const meta = doc.meta && typeof doc.meta.key === "string" ? doc.meta.key.match(/^([A-G](?:b|#)?)(m?)$/) : null;
           next = importChords({ syms, keys: meta ? { tonic: meta[1], scale: meta[2] ? "harm" : "major" } : null });
+          if (next.length === joins.length) next.forEach((c, k) => { if (joins[k]) c.join = true; });
           dropped.push("this chart was not written by Substitute Teacher: its chords were placed voice-led and their keys guessed, to confirm");
         }
       }
@@ -14829,7 +14865,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_teacher_board_mjs.teacherBoard, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.10.0","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
+const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.11.0","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>
