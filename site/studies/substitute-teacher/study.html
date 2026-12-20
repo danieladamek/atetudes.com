@@ -215,7 +215,48 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
 #tchView,#tchLook,#tchOrient,#tchTabs,#tchPChords,#tchPPlace{display:flex;gap:4px;flex-wrap:wrap}
 #tchPresetBtn,#tchPChords button,#tchPPlace button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchPresetBtn[aria-expanded="true"],#tchPChords button[aria-pressed="true"],#tchPPlace button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
-#tchPreset,#tchImport,#tchEtude{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+#tchImport,#tchEtude{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+/* THE PRESET EXPLORER (v1.18): over the page, a scrim behind it */
+#tchPreset{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);overflow:auto;padding:40px 12px;-webkit-overflow-scrolling:touch}
+.tchPxBox{max-width:1060px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);color:var(--ink)}
+.tchPxHd{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--edge)}
+.tchPxHd b{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+#tchPxClose{margin-left:auto}
+.tchPxTog{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tchPxTog button{font:inherit;font-size:13px;padding:4px 11px;border:0;background:transparent;color:var(--gray);cursor:pointer}
+.tchPxTog button[aria-pressed="true"]{background:var(--ink);color:var(--card);font-weight:bold}
+.tchPxBody{display:grid;grid-template-columns:290px minmax(0,1fr)}
+.tchPxLeft{border-right:1px solid var(--edge);padding:12px}
+#tchPxFind{width:100%;box-sizing:border-box;font:inherit;font-size:14px;background:var(--field,#fff);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+#tchPxCats{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+#tchPxCats button{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:transparent;color:var(--gray);cursor:pointer}
+#tchPxCats button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#tchPxList{max-height:470px;overflow:auto}
+#tchPxList button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;text-align:left;font:inherit;font-size:13.5px;padding:7px 9px;border:0;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+#tchPxList button[aria-selected="true"]{background:var(--field,#fff);box-shadow:inset 0 0 0 1.4px var(--ink)}
+#tchPxList small{color:var(--gray);font-size:11.5px;white-space:nowrap}
+#tchPxList .tchPxGrp{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);margin:10px 9px 3px}
+.tchPxRight{padding:14px 18px;min-width:0}
+#tchPxName{font-size:22px;font-weight:bold}
+#tchPxSub{color:var(--gray);font-size:13px;margin:2px 0 8px}
+#tchPxFacts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;margin:8px 0}
+#tchPxFacts dt{color:var(--gray)}
+#tchPxFacts dd{margin:0}
+#tchPxAbout{font-size:13.5px;line-height:1.5;max-width:64ch;margin:0 0 10px}
+#tchPxAdv{border:1px solid var(--edge);border-radius:10px;padding:10px 12px;margin:6px 0 4px}
+.tchPxH{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);margin-bottom:4px}
+#tchPxLevel{width:100%;accent-color:var(--ink)}
+#tchPxTicks{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--gray)}
+#tchPxSay{font-size:12.5px;color:var(--gray);margin-top:6px}
+#tchPxLine{display:flex;overflow-x:auto;padding:12px 0 4px;margin:6px 0 10px}
+#tchPxLine .tchPxBar{display:flex;flex:1 0 auto;gap:2px;border-left:2px solid var(--line);padding:2px 6px;position:relative;min-width:56px}
+#tchPxLine .tchPxBar:last-child{border-right:2px solid var(--line)}
+#tchPxLine .tchPxBar>i{position:absolute;top:-11px;left:4px;font-style:normal;font-size:9.5px;color:var(--gray)}
+#tchPxLine b{display:inline-flex;flex-direction:column;align-items:center;flex:1;padding:3px 6px;border:1.4px solid transparent;border-radius:999px;font-size:12.5px;font-weight:normal;line-height:1.15;white-space:nowrap}
+#tchPxLine b em{font-style:italic;font-size:9.5px;color:var(--gray)}
+#tchPxLine .tchDot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-bottom:1px}
+#tchPxHear,#tchPxReplace{font-size:13px}
+@media (max-width:600px){#tchPreset{padding:8px}.tchPxBody{grid-template-columns:1fr}.tchPxLeft{border-right:0;border-bottom:1px solid var(--edge)}#tchPxList{max-height:210px}}
 #tchImportBtn,#tchEtudeBtn,#tchEtudeCopy,#tchEtudeSave{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchImportBtn[aria-expanded="true"],#tchEtudeBtn[aria-expanded="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 #tchImport label{display:block;font-size:12.5px;color:var(--gray);margin-bottom:4px}
@@ -445,18 +486,45 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
   </div>
   <div id="tchRegripBox" class="tchRow"><label for="tchRegrip" id="tchRegripLab" class="tchGripsLab">Grips for the whole chart</label><select id="tchRegrip" data-control="tchRegrip"></select>
     <button id="tchRegripGo" data-control="tchRegripGo" class="tchChip" type="button">Place the chart again</button><span id="tchRegripSay" class="tchGripsLab" aria-live="polite"></span></div>
+  <!-- THE PRESET EXPLORER (v1.18, the mockup Daniel approved 2026-12-20): Presets… opens it over the page. Search and the
+       category chips narrow the list; a pick shows its details (usual key, form, where it comes from) and its chart line;
+       Advanced adds the reharmonizing slider (engine/song-forms.mjs reharmBars), every added chord dashed and named. -->
   <div id="tchPreset">
-    <div class="tchRow">
-      <div><label for="tchForm">Form</label><select id="tchForm" data-control="tchForm"></select></div>
-      <div><label for="tchPKey">Key</label><select id="tchPKey" data-control="tchPKey"></select></div>
-      <div><label for="tchPSet">Strings</label><select id="tchPSet" data-control="tchPSet"></select></div>
+   <div class="tchPxBox" role="dialog" aria-modal="true" aria-labelledby="tchPxTitle">
+    <div class="tchPxHd"><b id="tchPxTitle">Preset explorer</b>
+      <span id="tchPxMode" data-control="tchPxMode" class="tchPxTog" role="group" aria-label="Mode"><button type="button" data-pxmode="basic">Basic</button><button type="button" data-pxmode="adv">Advanced</button></span>
+      <button id="tchPxClose" data-control="tchPxClose" class="tchChip" type="button" aria-label="Close the explorer">✕</button></div>
+    <div class="tchPxBody">
+     <div class="tchPxLeft">
+      <input id="tchPxFind" data-control="tchPxFind" type="search" placeholder="Search the presets" aria-label="Search the presets" autocomplete="off">
+      <div id="tchPxCats" data-control="tchPxCats" role="group" aria-label="Category"></div>
+      <div id="tchPxList" data-control="tchPxList" role="listbox" aria-label="Presets"></div>
+     </div>
+     <div class="tchPxRight">
+      <div id="tchPxName"></div><div id="tchPxSub"></div>
+      <dl id="tchPxFacts"></dl>
+      <p id="tchPxAbout"></p>
+      <div id="tchPxAdv">
+        <div class="tchPxH">Reharmonize it</div>
+        <input id="tchPxLevel" data-control="tchPxLevel" type="range" min="0" max="4" step="1" value="0" aria-label="How much to reharmonize">
+        <div id="tchPxTicks"></div>
+        <div id="tchPxSay"></div>
+      </div>
+      <div id="tchPxLine" aria-label="The preset's chords"></div>
+      <div class="tchRow">
+        <div style="display:none"><label for="tchForm">Form</label><select id="tchForm" data-control="tchForm"></select></div>
+        <div><label for="tchPKey">Key</label><select id="tchPKey" data-control="tchPKey"></select></div>
+        <div><label for="tchPSet">Strings</label><select id="tchPSet" data-control="tchPSet"></select></div>
+      </div>
+      <div class="tchRow">
+        <div id="tchPChords" data-control="tchPChords" role="group" aria-label="Chords"><button type="button" data-pc="triads">Triads</button><button type="button" data-pc="sevenths">Sevenths</button><button type="button" data-pc="shells">Shells</button></div>
+        <div id="tchPPlace" data-control="tchPPlace" role="group" aria-label="Placement"><button type="button" data-pp="led">Voice-led on one string set</button><button type="button" data-pp="swing">Swing grips</button><button type="button" data-pp="neo">Neo-soul grips</button><button type="button" data-pp="rock">Rock and pop barres</button><button type="button" data-pp="fire">Campfire Chords</button><button type="button" data-pp="each">I'll place each one</button></div>
+      </div>
+      <div id="tchPPrev"></div>
+      <div class="tchRow"><button id="tchPxHear" data-control="tchPxHear" class="tchChip" type="button">▶ Hear it</button><button id="tchPUse" data-control="tchPUse" class="primary" type="button">Add to the chart</button><button id="tchPxReplace" data-control="tchPxReplace" class="tchChip" type="button">Replace the chart</button></div>
+     </div>
     </div>
-    <div class="tchRow">
-      <div id="tchPChords" data-control="tchPChords" role="group" aria-label="Chords"><button type="button" data-pc="triads">Triads</button><button type="button" data-pc="sevenths">Sevenths</button><button type="button" data-pc="shells">Shells</button></div>
-      <div id="tchPPlace" data-control="tchPPlace" role="group" aria-label="Placement"><button type="button" data-pp="led">Voice-led on one string set</button><button type="button" data-pp="swing">Swing grips</button><button type="button" data-pp="neo">Neo-soul grips</button><button type="button" data-pp="rock">Rock and pop barres</button><button type="button" data-pp="fire">Campfire Chords</button><button type="button" data-pp="each">I'll place each one</button></div>
-    </div>
-    <div id="tchPPrev"></div>
-    <button id="tchPUse" data-control="tchPUse" class="primary" type="button">Add to the chart</button>
+   </div>
   </div>
   <div id="tchImport">
     <label for="tchImpText">A chart line (| Fmaj7 Dm7 | Gm7 C7 |), chord names, an étude link or an étude block</label>
@@ -12363,7 +12431,7 @@ return { rootMotion, linkBetween, substitutionsFor, searchBehind, standInKey, gu
 
 /* ===== engine/song-forms.mjs ===== */
 const __m_engine_song_forms_mjs = (() => {
-const { resolveRomans } = __m_engine_chart_link_mjs;
+const { resolveRomans, resolvePreset, FORMS } = __m_engine_chart_link_mjs;
 const { parseRoman, parseChord } = __m_engine_chord_mjs;
 const { keysHolding } = __m_engine_key_finder_mjs;
 /* song-forms.mjs — THE SONG-FORM CATALOG (Daniel 2026-12-20, the song-forms plan, approved with its four rulings).
@@ -12455,14 +12523,28 @@ function barsOf(song) {
  * `join` marks a chord that shares the bar of the chord before (Substitute Teacher's bars); `chords` is "sevenths" (as
  * written), "triads" (the seventh left off) or "shells" (as written; the board places the shell).
  */
-function songChart(id, tonic = null, chords = "sevenths") {
+function songChart(id, tonic = null, chords = "sevenths", level = 0) {
   const song = SONGS.find((s) => s.id === id);
   if (!song) throw new Error(`song-forms: no entry "${id}"`);
-  const bars = barsOf(song), romans = bars.flat();
-  const read = resolveRomans({ scale: song.scale, read: "major", romans }, tonic || song.tonic, chords);
+  return barsChart(barsOf(song), song.scale, tonic || song.tonic, chords, level);
+}
+/** a short form (chart-link's FORMS: one chord to a bar) as a chart at a reharmonization level; level 0 is resolvePreset's */
+function formChart(form, tonic, chords = "sevenths", level = 0) {
+  return barsChart(form.romans.map((r) => [r]), form.scale, tonic, chords, level);
+}
+/** bars of numerals, reharmonized to `level` (reharmBars), resolved in a key and heard toward their targets; a chord the
+ * reharmonization put there carries `why` */
+function barsChart(romanBars, scale, tonic, chords, level) {
+  const bars = reharmBars(romanBars, level), romans = bars.flat().map((x) => x.roman);
+  const read = resolveRomans({ scale, read: "major", romans }, tonic, chords);
   let k = 0;
-  const out = bars.flatMap((b, bar) => b.map((roman, j) => ({ ...read[k++], join: j > 0, bar })));
-  return heardToward(out, song.scale);
+  const out = bars.flatMap((b, bar) => b.map((x, j) => {
+    const r = read[k++];
+    if (!x.why) return { ...r, join: j > 0, bar };
+    const sym = plainRoot(r.symbol), key = sym === r.symbol ? r.key : keysHolding(sym).find((kk) => kk.kind === "seven" && kk.scale === "major") || null;
+    return { ...r, symbol: sym, key, join: j > 0, bar, why: x.why };
+  }));
+  return heardToward(out, scale);
 }
 
 /**
@@ -12582,6 +12664,134 @@ function simplifySpan(symbols, next = null) {
   return out;
 }
 
+/* ---------------- REHARMONIZE (v1.18, the preset explorer's Advanced mode; Daniel 2026-12-20) ----------------
+ * Five levels, each a named rule on the numerals, applied in order to the form as written; every chord a rule adds or
+ * changes says which rule put it there (`why`). The rules read the numerals as offsets from the tonic (the major scale's
+ * steps, with accidentals) and write their chords back as numerals, so the key is chosen after, as for any form. A rule
+ * decides on the chart the level before it left, never on its own output, so nothing cascades within a level. The form
+ * repeats: the last bar leads into the first. */
+const REHARM_LEVELS = [
+  { level: 0, name: "As written", say: "the form as players learn it" },
+  { level: 1, name: "+ ii–Vs", say: "a bar that holds the chord before it becomes the ii–V into the next bar's chord, and a dominant on its own gets its ii" },
+  { level: 2, name: "+ tritone subs", say: "the V of every ii–V that resolves down a fifth trades places with its tritone sub" },
+  { level: 3, name: "+ ii–Vs of ii–Vs", say: "a bar on one chord before a ii hands over, halfway, to that ii's own V" },
+  { level: 4, name: "Everything", say: "each ii before a tritone sub becomes the sub's own ii (♭vi7), so both chords fall by half steps" },
+];
+const MAJ_STEPS = [0, 2, 4, 5, 7, 9, 11];
+const OFF_NUM = ["I", "bII", "II", "bIII", "III", "IV", "bV", "V", "bVI", "VI", "bVII", "VII"];
+/** a numeral as { off, kind }: kind dom (V7), min (ii7), hd (iiø7) or other */
+const readNum = (roman) => {
+  const p = parseRoman(roman);
+  if (!p) throw new Error(`song-forms: "${roman}" is not a numeral`);
+  const kind = p.halfDim ? "hd" : p.caseQuality === "maj" && p.seventh === "7" ? "dom" : p.caseQuality === "min" && p.seventh === "7" ? "min" : "other";
+  return { off: mod12(MAJ_STEPS[p.degree] + p.accidental), kind, minor: p.caseQuality === "min" || p.caseQuality === "dim" };
+};
+/** a chord written back as a numeral against the major scale: flats for the steps between (♭II, ♭VI) */
+const writeNum = (off, kind) => {
+  const n = OFF_NUM[mod12(off)];
+  return kind === "dom" ? n + "7" : kind === "hd" ? n.toLowerCase() + "ø7" : n.toLowerCase() + "7";
+};
+/** reharmBars([[roman, …], …], level) → [[{ roman, why }], …] */
+function reharmBars(romanBars, level = 0) {
+  let bars = romanBars.map((b) => b.map((roman) => ({ roman, why: null })));
+  const N = (x) => ({ ...readNum(x.roman), ...x });
+  const iiOf = (t, why) => ({ roman: writeNum(t.off + 2, t.minor ? "hd" : "min"), why });
+  const VOf = (t, why) => ({ roman: writeNum(t.off + 7, "dom"), why });
+  const flat = (bs) => bs.flatMap((b, bi) => b.map((x, j) => ({ ...N(x), bi, j })));
+  const isIIof = (p, c) => p && (p.kind === "min" || p.kind === "hd") && mod12(c.off - p.off) === 5;
+  if (level >= 1) {   // + ii–Vs
+    const src = bars, n = src.length;
+    bars = src.map((b, i) => {
+      if (b.length !== 1) return b;
+      const it = N(b[0]), nx = N(src[(i + 1) % n][0]), pv = i > 0 ? N(src[i - 1][src[i - 1].length - 1]) : null;
+      if (nx.roman === it.roman) return b;
+      const intoNext = `the ii–V into ${nx.roman}`;
+      if (pv && pv.roman === it.roman) {   // a held bar
+        if (it.kind === "dom" && mod12(it.off - nx.off) === 7) return [iiOf(nx, `the ii of ${it.roman}`), b[0]];
+        return [iiOf(nx, intoNext), VOf(nx, intoNext)];
+      }
+      if (it.kind === "dom" && it.off !== 0 && mod12(nx.off - it.off) === 5 && !isIIof(pv, it)) return [iiOf(nx, `the ii of ${it.roman}`), b[0]];
+      return b;
+    });
+  }
+  if (level >= 2) {   // + tritone subs
+    const f = flat(bars), L = f.length;
+    const out = bars.map((b) => b.slice());
+    f.forEach((c, k) => {
+      const p = k > 0 ? f[k - 1] : f[L - 1], nx = f[(k + 1) % L];
+      if (c.kind === "dom" && mod12(nx.off - c.off) === 5 && isIIof(p, c)) out[c.bi][c.j] = { roman: writeNum(c.off + 6, "dom"), why: `the tritone sub for ${c.roman}` };
+    });
+    bars = out;
+  }
+  if (level >= 3) {   // + ii–Vs of ii–Vs
+    const f = flat(bars), L = f.length, out = bars.map((b) => b.slice());
+    f.forEach((c, k) => {
+      const nx = f[(k + 1) % L];
+      const leads = (c.kind === "min" || c.kind === "hd") && nx.kind === "dom" && [5, 11].includes(mod12(nx.off - c.off));
+      if (!leads || c.j !== 0) return;
+      const pb = (c.bi - 1 + bars.length) % bars.length;
+      if (pb === c.bi || bars[pb].length !== 1) return;
+      const P = N(bars[pb][0]);
+      if (P.off === c.off || (P.kind === "dom" && mod12(P.off - c.off) === 7)) return;
+      out[pb] = [bars[pb][0], { roman: writeNum(c.off + 7, "dom"), why: `the V of ${c.roman}` }];
+    });
+    bars = out;
+  }
+  if (level >= 4) {   // everything: the sub's own ii
+    const f = flat(bars), L = f.length, out = bars.map((b) => b.slice());
+    f.forEach((c, k) => {
+      const nx = f[(k + 1) % L], pv = f[(k - 1 + L) % L];
+      if (!((c.kind === "min" || c.kind === "hd") && nx.kind === "dom" && nx.why && mod12(nx.off - c.off) === 11)) return;
+      const ii = writeNum(c.off + 6, "min");
+      out[c.bi][c.j] = { roman: ii, why: `the tritone sub's own ii, for ${c.roman}` };
+      // the V that level 3 put before the old ii now leads into the new one: it moves with it, a half step above
+      if (pv.why && pv.why.startsWith("the V of") && mod12(pv.off - c.off) === 7) out[pv.bi][pv.j] = { roman: writeNum(c.off + 1, "dom"), why: `the V of ${ii}` };
+    });
+    bars = out;
+  }
+  return bars;
+}
+
+/* ---------------- ABOUT EACH PRESET (v1.18, the explorer's details) ----------------
+ * Words, not music: where a form comes from and the key players usually call it in. Every catalog entry and short form
+ * has one (asserted). The title rule holds here too: no song is named unless it is in the US public domain. */
+const ABOUT = {
+  "I-vi-ii-V": { key: "any; C and F are common", from: "the swing-era turnaround", text: "Four chords that walk home by fifths: I to vi, then ii–V back to I. It closes countless swing and bebop tunes and opens rhythm changes. Jazz players practice it in every key." },
+  "ii-V-I": { key: "any key", from: "functional harmony, the backbone of jazz", text: "The subdominant ii, the dominant V7 and the tonic I, each root a fifth below the last. Most standards are strings of ii–V–Is moving through keys, so it is the first progression jazz players learn in all twelve." },
+  "I-IV-V": { key: "any; E, A, G and D on guitar", from: "folk, gospel, the blues and rock", text: "The three primary chords of a major key. Hymns, folk songs, the blues and early rock and roll are built from them." },
+  "I-vi-IV-V": { key: "C and G are common", from: "1950s doo-wop", text: "The \u201cdoo-wop changes\u201d: the tonic, its relative minor, the subdominant and the dominant, a bar each. It ran under a great many 1950s ballads." },
+  "minor-ii-V-i": { key: "any; C minor and D minor are common", from: "minor-key jazz harmony", text: "The minor key's cadence: a half-diminished ii, a dominant V7 (from harmonic minor, for its leading tone) and a minor i. It is how standards turn to a minor key." },
+  cycle: { key: "any key", from: "Baroque sequences and jazz practice", text: "Every degree of the key, each root a fourth above the last. Baroque composers used the diatonic circle as a sequence; jazz players drill it because it holds every chord of the key and voice-leads smoothly." },
+  blues: { key: "F and B\u266d in jazz; E and A in blues and rock", from: "African-American blues, early 1900s", text: "Twelve bars on I, IV and V, all dominant sevenths. It took shape in the American South around the turn of the twentieth century and became the most played form in jazz, R&B and rock." },
+  "cad-ii-V-I": { key: "any key", from: "functional harmony", text: "The ii–V–I over four bars, with the I held for two: the shape it takes at the end of a phrase." },
+  "cad-minor-ii-V-i": { key: "any; C minor is common", from: "minor-key jazz harmony", text: "The minor ii–V–i over four bars: half-diminished ii, V7, then the minor i held for two." },
+  "cad-I-vi-ii-V": { key: "any key", from: "the swing-era turnaround", text: "I–vi–ii–V in two bars, two chords a bar: the turnaround at the end of a chorus that leads back to the top." },
+  "cad-iii-VI-ii-V": { key: "any key", from: "jazz turnarounds", text: "iii stands in for I and VI7, a secondary dominant, points at ii: each chord is the dominant or the ii of the next. A common way to dress up I–vi–ii–V." },
+  "cad-tritone": { key: "any key", from: "bebop", text: "The V7 swapped for the dominant a tritone away (\u266dII7). The two share their 3rd and 7th, so the guide tones stay put while the bass falls by half steps. Bebop players made it routine." },
+  "cad-backdoor": { key: "any key", from: "standards, gospel and soul", text: "iv–\u266dVII7–I: the cadence borrowed from the parallel minor. \u266dVII7 resolves up a whole step to I, a softer arrival than V7–I." },
+  "cad-descending": { key: "any key", from: "bebop", text: "ii–Vs falling by half steps (iii–VI, \u266diii–\u266dVI, ii–V) into I: a bebop way to fill the bars before a cadence." },
+  "cad-chromatic": { key: "any key", from: "jazz reharmonization", text: "iii, \u266diii, ii, \u266dII, I: a line falling by half steps, each chord leading to the next, the \u266diii and \u266dII standing in for dominants." },
+  "cad-flat-turn": { key: "any key", from: "bebop turnarounds", text: "I–\u266dIII–\u266dVI–\u266dII: the turnaround with each dominant a tritone away from the usual one (VI7, II7, V7). It closes many bebop tunes." },
+  "cad-coltrane": { key: "any key", from: "John Coltrane, late 1950s", text: "Coltrane's substitution for ii–V–I: dominants carry the key down by major thirds (\u266dVI, III) before landing on I, three key centres a major third apart. Players call them Coltrane changes." },
+  "blues-12": { key: "F and B\u266d in jazz; E and A in blues and rock", from: "African-American blues, early 1900s", text: "The plain twelve-bar blues on I7, IV7 and V7: the form every other blues here dresses up." },
+  "blues-jazz": { key: "F, also B\u266d", from: "swing and bebop", text: "The twelve-bar blues as swing-era bands reharmonized it: a ii–V into the IV, a passing diminished chord in bar 6, a VI7 into ii, and a turnaround at the end. By the 1940s it was the blues every jazz player expects to be called." },
+  "blues-minor": { key: "C minor is common", from: "hard bop and modal jazz", text: "The blues in a minor key on i, iv and a V7 with its \u266dVI7 lead-in. It was a favorite of hard bop and modal players in the late 1950s and 1960s." },
+  "blues-bebop": { key: "F", from: "Charlie Parker, 1950s", text: "Parker's blues: the first bars descend in ii–Vs (vii–III, vi–II, v–I) to the IV, and the second half falls by half steps. Players call it the Bird blues." },
+  "rhythm-changes": { key: "B\u266d, nearly always", from: "George Gershwin, 1930", text: "The chords of Gershwin's I Got Rhythm in the form jazz players adopted: AABA, 32 bars, the A sections on I–vi–ii–V turnarounds and the bridge a chain of dominants around the cycle (III7, VI7, II7, V7). After the blues it is the most used form in jazz; bebop players wrote dozens of new melodies over it." },
+  "rhythm-a": { key: "B\u266d", from: "George Gershwin, 1930", text: "The A section of rhythm changes: I–vi–ii–V turnarounds, a move to IV and back. The eight bars most players practice first." },
+  "i-got-rhythm": { key: "B\u266d", from: "George and Ira Gershwin, 1930", text: "From the musical Girl Crazy (1930), in the US public domain since January 1, 2026. Its changes became rhythm changes." },
+  saints: { key: "F, also B\u266d and G", from: "traditional, American South", text: "A spiritual that became a New Orleans brass band standard: sixteen bars on I, IV and V." },
+  "amazing-grace": { key: "G, also F and D", from: "John Newton's hymn, 1779", text: "Newton's hymn text, sung to the American tune New Britain since the 1830s: sixteen bars on I, IV and V." },
+  "rising-sun": { key: "A minor", from: "traditional American folk song", text: "A folk song collected in the 1930s; the chords here are the minor-key arrangement that has been popular since the 1960s, a bass line falling through i, \u266dIII, IV and \u266dVI." },
+  "rock-I-IV-V": { key: "G, A, E and D", from: "1950s rock and roll", text: "Rock and roll's three chords, a bar each." },
+  "rock-12": { key: "A and E", from: "1950s rock and roll", text: "The twelve-bar blues as 1950s rock and roll played it, usually with plain triads or power chords and a driving shuffle." },
+  "pop-50s": { key: "C and G", from: "1950s doo-wop", text: "I–vi–IV–V, the doo-wop changes, a bar each: the sound of the 1950s ballad." },
+  "pop-four": { key: "C, G and D", from: "pop since the 1980s", text: "I–V–vi–IV: the four chords under a great many pop songs. Its rotations (vi–IV–I–V, IV–I–V–vi) are just as common." },
+  andalusian: { key: "A minor, also E minor", from: "Andalusian flamenco, with roots in the Renaissance", text: "Four chords stepping down from the minor tonic, i–\u266dVII–\u266dVI–V, named for the flamenco of Andalusia in southern Spain. It turns up in rock, pop and film music." },
+  "soul-IV-iii-vi": { key: "any; C is common", from: "1990s neo-soul", text: "A major seventh on IV falling to iii7 and vi7, with no dominant to pull it home: the floating vamp of 1990s and 2000s neo-soul." },
+  "soul-dorian": { key: "A minor, also D and E minor", from: "funk and soul, 1960s on", text: "i7 to IV7: the Dorian minor vamp of funk and soul (the major IV brings in the Dorian mode's natural 6). It can ride one groove for minutes." },
+};
+
 /* ---------------- load-time assertions (golden rule 1) ---------------- */
 {
   const fail = (m) => { throw new Error("song-forms: " + m); };
@@ -12635,10 +12845,26 @@ function simplifySpan(symbols, next = null) {
   if (sm !== "12 2") fail(`ii–V–I simplifies to V–I, then I: ${sm}`);
   const sm2 = simplifySpan(["Cmaj7", "Am7", "Dm7", "G7"], "Cmaj7").map((o) => o.keep.join("")).join(" ");
   if (sm2 !== "013 01") fail(`I–vi–ii–V into I simplifies to I–vi–V, then I–vi: ${sm2}`);
+  // the reharmonizer: every level of the jazz blues and the plain blues in F, chord by chord
+  const lv = (id, n) => songChart(id, null, "sevenths", n).map((x) => (x.join ? "" : "| ") + x.symbol + (x.why ? "*" : "")).join(" ").trim();
+  const jb = [0, 1, 2, 3, 4].map((n) => lv("blues-jazz", n));
+  if (jb[0] !== "| F7 | Bb7 | F7 | Cm7 F7 | Bb7 | Bdim7 | F7 | D7 | Gm7 | C7 | F7 D7 | Gm7 C7") fail(`the jazz blues as written: ${jb[0]}`);
+  if (jb[1] !== "| F7 | Bb7 | F7 | Cm7 F7 | Bb7 | Bdim7 | F7 | Am7b5* D7 | Gm7 | C7 | F7 D7 | Gm7 C7") fail(`the jazz blues + ii–Vs: ${jb[1]}`);
+  if (jb[2] !== "| F7 | Bb7 | F7 | Cm7 B7* | Bb7 | Bdim7 | F7 | Am7b5* Ab7* | Gm7 | Gb7* | F7 D7 | Gm7 Gb7*") fail(`the jazz blues + tritone subs: ${jb[2]}`);
+  if (jb[3] !== "| F7 | Bb7 | F7 G7* | Cm7 B7* | Bb7 | Bdim7 | F7 E7* | Am7b5* Ab7* | Gm7 | Gb7* | F7 D7 | Gm7 Gb7*") fail(`the jazz blues + ii–Vs of ii–Vs: ${jb[3]}`);
+  if (jb[4] !== "| F7 | Bb7 | F7 Db7* | Gbm7* B7* | Bb7 | Bdim7 | F7 Bb7* | Ebm7* Ab7* | Dbm7* | Gb7* | F7 D7 | Dbm7* Gb7*") fail(`the jazz blues, everything: ${jb[4]}`);
+  const pb = lv("blues-12", 1);
+  if (pb !== "| F7 | Bb7 | F7 | Cm7* F7 | Bb7 | Gm7* C7* | F7 | Dm7* G7* | C7 | Bb7 | F7 | Gm7* C7") fail(`the plain blues + ii–Vs: ${pb}`);
+  for (const id of SONGS.map((x) => x.id)) for (const n of [1, 2, 3, 4]) songChart(id, null, "sevenths", n);   // every entry reharmonizes whole
+  for (const f of FORMS) {
+    if (formChart(f, "C").map((x) => x.symbol).join(" ") !== resolvePreset(f.id, "C").map((x) => x.symbol).join(" ")) fail(`${f.name} as written is resolvePreset's chart`);
+    for (const n of [1, 2, 3, 4]) formChart(f, "F", "sevenths", n);
+  }
+  for (const id of [...SONGS.map((x) => x.id), ...FORMS.map((f) => f.id)]) if (!ABOUT[id] || !ABOUT[id].text || !ABOUT[id].key || !ABOUT[id].from) fail(`${id} has no details for the explorer`);
   const eb = fillsToward({ symbol: "Ebmaj7", key: null }, 2).find((f) => f.id === "ii-subV").chords.map((c) => c.symbol).join(" ");
   if (eb !== "Fm7 E7") fail(`the tritone sub into E♭ is written E7, not F♭7: ${eb}`);
 }
-return { pdCutoff, PD_CUTOFF, GROUPS, SONGS, barsOf, songChart, arityOf, FILLS, fillsToward, spanSubs, simplifySpan };
+return { pdCutoff, PD_CUTOFF, GROUPS, SONGS, barsOf, songChart, formChart, arityOf, FILLS, fillsToward, spanSubs, simplifySpan, REHARM_LEVELS, reharmBars, ABOUT };
 })();
 
 /* ===== engine/etude-block.mjs ===== */
@@ -13190,7 +13416,7 @@ const { gripsThrough, voiceLead, cagedForms, chordShape, shapeText, buildOn, pla
 const { STRINGS } = __m_engine_field_mjs;
 const { keysHolding, readAgainst, readIn, nameStack, scalesHolding } = __m_engine_key_finder_mjs;
 const { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, substitutionsFor, searchBehind, standInKey, guessKeys, asEtude, etudeChords } = __m_engine_chart_link_mjs;
-const { SONGS, GROUPS, songChart, arityOf, fillsToward, spanSubs, simplifySpan } = __m_engine_song_forms_mjs;
+const { SONGS, GROUPS, songChart, formChart, arityOf, fillsToward, spanSubs, simplifySpan, REHARM_LEVELS, ABOUT } = __m_engine_song_forms_mjs;
 const { etudeBlockBody, readEtudeBlock, checkEtude, ETUDE_V, ETUDE_FENCE } = __m_engine_etude_block_mjs;
 const { fromFragment } = __m_engine_etude_link_mjs;
 const { parseAtchart, serializeAtchart, writeApp, readApp } = __m_engine_atchart_mjs;
@@ -13307,7 +13533,7 @@ const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
+    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxHear", "tchPxReplace", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
   markup: `
@@ -13333,18 +13559,45 @@ const teacherBoard = {
   </div>
   <div id="tchRegripBox" class="tchRow"><label for="tchRegrip" id="tchRegripLab" class="tchGripsLab">Grips for the whole chart</label><select id="tchRegrip" data-control="tchRegrip"></select>
     <button id="tchRegripGo" data-control="tchRegripGo" class="tchChip" type="button">Place the chart again</button><span id="tchRegripSay" class="tchGripsLab" aria-live="polite"></span></div>
+  <!-- THE PRESET EXPLORER (v1.18, the mockup Daniel approved 2026-12-20): Presets… opens it over the page. Search and the
+       category chips narrow the list; a pick shows its details (usual key, form, where it comes from) and its chart line;
+       Advanced adds the reharmonizing slider (engine/song-forms.mjs reharmBars), every added chord dashed and named. -->
   <div id="tchPreset">
-    <div class="tchRow">
-      <div><label for="tchForm">Form</label><select id="tchForm" data-control="tchForm"></select></div>
-      <div><label for="tchPKey">Key</label><select id="tchPKey" data-control="tchPKey"></select></div>
-      <div><label for="tchPSet">Strings</label><select id="tchPSet" data-control="tchPSet"></select></div>
+   <div class="tchPxBox" role="dialog" aria-modal="true" aria-labelledby="tchPxTitle">
+    <div class="tchPxHd"><b id="tchPxTitle">Preset explorer</b>
+      <span id="tchPxMode" data-control="tchPxMode" class="tchPxTog" role="group" aria-label="Mode"><button type="button" data-pxmode="basic">Basic</button><button type="button" data-pxmode="adv">Advanced</button></span>
+      <button id="tchPxClose" data-control="tchPxClose" class="tchChip" type="button" aria-label="Close the explorer">✕</button></div>
+    <div class="tchPxBody">
+     <div class="tchPxLeft">
+      <input id="tchPxFind" data-control="tchPxFind" type="search" placeholder="Search the presets" aria-label="Search the presets" autocomplete="off">
+      <div id="tchPxCats" data-control="tchPxCats" role="group" aria-label="Category"></div>
+      <div id="tchPxList" data-control="tchPxList" role="listbox" aria-label="Presets"></div>
+     </div>
+     <div class="tchPxRight">
+      <div id="tchPxName"></div><div id="tchPxSub"></div>
+      <dl id="tchPxFacts"></dl>
+      <p id="tchPxAbout"></p>
+      <div id="tchPxAdv">
+        <div class="tchPxH">Reharmonize it</div>
+        <input id="tchPxLevel" data-control="tchPxLevel" type="range" min="0" max="4" step="1" value="0" aria-label="How much to reharmonize">
+        <div id="tchPxTicks"></div>
+        <div id="tchPxSay"></div>
+      </div>
+      <div id="tchPxLine" aria-label="The preset's chords"></div>
+      <div class="tchRow">
+        <div style="display:none"><label for="tchForm">Form</label><select id="tchForm" data-control="tchForm"></select></div>
+        <div><label for="tchPKey">Key</label><select id="tchPKey" data-control="tchPKey"></select></div>
+        <div><label for="tchPSet">Strings</label><select id="tchPSet" data-control="tchPSet"></select></div>
+      </div>
+      <div class="tchRow">
+        <div id="tchPChords" data-control="tchPChords" role="group" aria-label="Chords"><button type="button" data-pc="triads">Triads</button><button type="button" data-pc="sevenths">Sevenths</button><button type="button" data-pc="shells">Shells</button></div>
+        <div id="tchPPlace" data-control="tchPPlace" role="group" aria-label="Placement"><button type="button" data-pp="led">Voice-led on one string set</button><button type="button" data-pp="swing">Swing grips</button><button type="button" data-pp="neo">Neo-soul grips</button><button type="button" data-pp="rock">Rock and pop barres</button><button type="button" data-pp="fire">Campfire Chords</button><button type="button" data-pp="each">I'll place each one</button></div>
+      </div>
+      <div id="tchPPrev"></div>
+      <div class="tchRow"><button id="tchPxHear" data-control="tchPxHear" class="tchChip" type="button">▶ Hear it</button><button id="tchPUse" data-control="tchPUse" class="primary" type="button">Add to the chart</button><button id="tchPxReplace" data-control="tchPxReplace" class="tchChip" type="button">Replace the chart</button></div>
+     </div>
     </div>
-    <div class="tchRow">
-      <div id="tchPChords" data-control="tchPChords" role="group" aria-label="Chords"><button type="button" data-pc="triads">Triads</button><button type="button" data-pc="sevenths">Sevenths</button><button type="button" data-pc="shells">Shells</button></div>
-      <div id="tchPPlace" data-control="tchPPlace" role="group" aria-label="Placement"><button type="button" data-pp="led">Voice-led on one string set</button><button type="button" data-pp="swing">Swing grips</button><button type="button" data-pp="neo">Neo-soul grips</button><button type="button" data-pp="rock">Rock and pop barres</button><button type="button" data-pp="fire">Campfire Chords</button><button type="button" data-pp="each">I'll place each one</button></div>
-    </div>
-    <div id="tchPPrev"></div>
-    <button id="tchPUse" data-control="tchPUse" class="primary" type="button">Add to the chart</button>
+   </div>
   </div>
   <div id="tchImport">
     <label for="tchImpText">A chart line (| Fmaj7 Dm7 | Gm7 C7 |), chord names, an étude link or an étude block</label>
@@ -13467,7 +13720,48 @@ const teacherBoard = {
 #tchView,#tchLook,#tchOrient,#tchTabs,#tchPChords,#tchPPlace{display:flex;gap:4px;flex-wrap:wrap}
 #tchPresetBtn,#tchPChords button,#tchPPlace button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchPresetBtn[aria-expanded="true"],#tchPChords button[aria-pressed="true"],#tchPPlace button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
-#tchPreset,#tchImport,#tchEtude{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+#tchImport,#tchEtude{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+/* THE PRESET EXPLORER (v1.18): over the page, a scrim behind it */
+#tchPreset{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);overflow:auto;padding:40px 12px;-webkit-overflow-scrolling:touch}
+.tchPxBox{max-width:1060px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);color:var(--ink)}
+.tchPxHd{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--edge)}
+.tchPxHd b{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+#tchPxClose{margin-left:auto}
+.tchPxTog{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tchPxTog button{font:inherit;font-size:13px;padding:4px 11px;border:0;background:transparent;color:var(--gray);cursor:pointer}
+.tchPxTog button[aria-pressed="true"]{background:var(--ink);color:var(--card);font-weight:bold}
+.tchPxBody{display:grid;grid-template-columns:290px minmax(0,1fr)}
+.tchPxLeft{border-right:1px solid var(--edge);padding:12px}
+#tchPxFind{width:100%;box-sizing:border-box;font:inherit;font-size:14px;background:var(--field,#fff);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+#tchPxCats{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+#tchPxCats button{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:transparent;color:var(--gray);cursor:pointer}
+#tchPxCats button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#tchPxList{max-height:470px;overflow:auto}
+#tchPxList button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;text-align:left;font:inherit;font-size:13.5px;padding:7px 9px;border:0;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+#tchPxList button[aria-selected="true"]{background:var(--field,#fff);box-shadow:inset 0 0 0 1.4px var(--ink)}
+#tchPxList small{color:var(--gray);font-size:11.5px;white-space:nowrap}
+#tchPxList .tchPxGrp{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);margin:10px 9px 3px}
+.tchPxRight{padding:14px 18px;min-width:0}
+#tchPxName{font-size:22px;font-weight:bold}
+#tchPxSub{color:var(--gray);font-size:13px;margin:2px 0 8px}
+#tchPxFacts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;margin:8px 0}
+#tchPxFacts dt{color:var(--gray)}
+#tchPxFacts dd{margin:0}
+#tchPxAbout{font-size:13.5px;line-height:1.5;max-width:64ch;margin:0 0 10px}
+#tchPxAdv{border:1px solid var(--edge);border-radius:10px;padding:10px 12px;margin:6px 0 4px}
+.tchPxH{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);margin-bottom:4px}
+#tchPxLevel{width:100%;accent-color:var(--ink)}
+#tchPxTicks{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--gray)}
+#tchPxSay{font-size:12.5px;color:var(--gray);margin-top:6px}
+#tchPxLine{display:flex;overflow-x:auto;padding:12px 0 4px;margin:6px 0 10px}
+#tchPxLine .tchPxBar{display:flex;flex:1 0 auto;gap:2px;border-left:2px solid var(--line);padding:2px 6px;position:relative;min-width:56px}
+#tchPxLine .tchPxBar:last-child{border-right:2px solid var(--line)}
+#tchPxLine .tchPxBar>i{position:absolute;top:-11px;left:4px;font-style:normal;font-size:9.5px;color:var(--gray)}
+#tchPxLine b{display:inline-flex;flex-direction:column;align-items:center;flex:1;padding:3px 6px;border:1.4px solid transparent;border-radius:999px;font-size:12.5px;font-weight:normal;line-height:1.15;white-space:nowrap}
+#tchPxLine b em{font-style:italic;font-size:9.5px;color:var(--gray)}
+#tchPxLine .tchDot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-bottom:1px}
+#tchPxHear,#tchPxReplace{font-size:13px}
+@media (max-width:600px){#tchPreset{padding:8px}.tchPxBody{grid-template-columns:1fr}.tchPxLeft{border-right:0;border-bottom:1px solid var(--edge)}#tchPxList{max-height:210px}}
 #tchImportBtn,#tchEtudeBtn,#tchEtudeCopy,#tchEtudeSave{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchImportBtn[aria-expanded="true"],#tchEtudeBtn[aria-expanded="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 #tchImport label{display:block;font-size:12.5px;color:var(--gray);margin-bottom:4px}
@@ -13596,7 +13890,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     let ask = null;   // the quiet bar after a root or character change: { i, field, was, d, fresh }
     const YOURS = "Your stand-in";   // the family name of a stand-in the player made by changing a chord
     let page = "neck", look = "chart", orient = "v", tab = "key", preview = null;
-    let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing" };   // the preset panel's choices; set null = the top strings
+    let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing", adv: false, level: 0, cat: "all", find: "" };   // the preset panel's choices; set null = the top strings
     let note = "";   // a line about the last open, when something in a file was not applied
     let behind = 2;   // search behind: how many chords (or ii–V pairs) back
     let impOpen = false, impSays = "", etOpen = false, etSays = "";   // the import and étude panels
@@ -13943,7 +14237,11 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     /* THE SONG-FORM CATALOG (engine/song-forms.mjs, Daniel 2026-12-20): a catalog entry is offered beside the short forms;
      * it comes in bar by bar (several chords to a bar) and, written in triads, places as triads whatever is chosen */
     const songOf = () => SONGS.find((x) => x.id === pre.form) || null;
-    const presetList = () => (songOf() ? songChart(pre.form, pre.tonic, pre.chords) : resolvePreset(pre.form, pre.tonic, pre.chords).map((x) => ({ ...x, join: false })));
+    /** the explorer's reharmonizing level, in Advanced only (Basic is the form as written) */
+    const preLevel = () => (pre.adv ? pre.level : 0);
+    const presetList = () => (songOf() ? songChart(pre.form, pre.tonic, pre.chords, preLevel())
+      : preLevel() ? formChart(FORMS.find((f) => f.id === pre.form), pre.tonic, pre.chords, preLevel())
+      : resolvePreset(pre.form, pre.tonic, pre.chords).map((x) => ({ ...x, join: false })));
     const presetArity = () => (pre.chords === "triads" || (songOf() && arityOf(pre.form) === 3) ? 3 : 4);
     const presetSets = () => (pre.chords === "shells" ? [SHELL_SETS] : setsFor(presetArity()).map((x) => [x]));
     /** the set the preset places on: the one chosen, else the top strings (4-3-2-1 for sevenths, 3-2-1 for triads) */
@@ -14141,12 +14439,83 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       regripSay = `${selRange() ? "These chords are" : "The chart is"} on ${name.toLowerCase().replace("campfire chords", "Campfire Chords")} now${back ? `, each ninth played as its seventh` : ""}. Undo takes it back.`;
       preview = null; update(); regripAt = stateKey(); update(); soundChord();
     };
-    const usePreset = () => {
+    const usePreset = (replace = false) => {
       let made;
       try { made = presetChords(); } catch (err) { byId("tchPPrev").textContent = `Not placed: ${err.message.replace(/^grips: /, "")}.`; return; }
       const blank = chart.length === 1 && !placed(chart[0]) && !chart[0].anchor;
-      if (blank) { chart = made; cur = 0; } else { chart.splice(cur + 1, 0, ...made); cur += 1; }
-      pre.open = false; preview = null; note = ""; regripSay = ""; update(); soundChord();
+      if (blank || replace) { chart = made; cur = 0; sel = null; } else { chart.splice(cur + 1, 0, ...made); cur += 1; }
+      pre.open = false; hearStop(); preview = null; note = ""; regripSay = ""; update(); soundChord();
+    };
+    /* ▶ Hear it in the explorer: the preset's chords as they would be placed, two beats each at the clock's tempo */
+    let hearT = null;
+    const hearStop = () => { if (hearT) { view.clearTimeout(hearT); hearT = null; } };
+    const hearPreset = () => {
+      hearStop();
+      let made;
+      try { made = presetChords(); } catch (err) { byId("tchPPrev").textContent = `Not placed: ${err.message.replace(/^grips: /, "")}.`; return; }
+      announce(d, MIXER, { on: true });
+      const beat = 60 / bpm, step = (k) => {
+        if (k >= made.length || !pre.open) { hearT = null; return; }
+        for (const n of notesOf(made[k])) announce(d, NOTE, { midi: n.midi, dur: beat * 2 * 0.95 });
+        hearT = view.setTimeout(() => step(k + 1), beat * 2000);
+      };
+      step(0);
+    };
+    /* THE EXPLORER'S LIST AND DETAILS (v1.18): every short form and catalog entry, by category, narrowed by the search */
+    const ENTRIES = [...FORMS.map((f) => ({ id: f.id, name: f.name, group: "short", n: f.romans.length, unit: "chords", tonic: null, scale: f.scale })),
+      ...SONGS.map((x) => ({ id: x.id, name: x.name + (x.year ? ` (${x.year})` : ""), group: x.group, n: x.length, unit: "bars", tonic: x.tonic, scale: x.scale }))];
+    const CATS = [{ id: "all", name: "All" }, { id: "short", name: "Short forms" }, ...GROUPS.map((g) => ({ id: g.id, name: g.name.replace(/ \(public domain\)$/, "").replace(/^Cadences and turnarounds$/, "Cadences") }))];
+    const catName = (id) => (id === "short" ? "Short forms" : (GROUPS.find((g) => g.id === id) || {}).name || "");
+    const keyLabel = (e) => (e.tonic ? glyph(e.tonic) + (e.scale === "major" ? "" : " minor") : "any key");
+    const romanText = (r) => (r || "").replace(/^b/, "\u266d").replace(/^#/, "\u266f");
+    const pickForm = (id) => {
+      pre.form = id; const sg = songOf();
+      if (sg) { pre.tonic = sg.tonic; if (arityOf(sg.id) === 3) pre.chords = "triads"; }   // a song opens in its own key
+      pre.set = null; update();
+    };
+    const renderExplorer = () => {
+      pressed("tchPxMode", "pxmode", pre.adv ? "adv" : "basic");
+      pressed("tchPxCats", "cat", pre.cat);
+      const q = pre.find.trim().toLowerCase();
+      const hit = (e) => (pre.cat === "all" || e.group === pre.cat) && (!q || [e.name, ABOUT[e.id].from, ABOUT[e.id].text].join(" ").toLowerCase().includes(q));
+      const list = byId("tchPxList"); list.textContent = "";
+      for (const g of ["short", ...GROUPS.map((x) => x.id)]) {
+        const es = ENTRIES.filter((e) => e.group === g && hit(e));
+        if (!es.length) continue;
+        list.appendChild(h("div", "tchPxGrp", `${catName(g)} · ${es.length}`));
+        for (const e of es) {
+          const b = button("", () => pickForm(e.id));
+          b.setAttribute("role", "option"); b.setAttribute("aria-selected", String(e.id === pre.form)); b.dataset.form = e.id;
+          b.appendChild(h("span", null, e.name)); b.appendChild(h("small", null, `${e.n} ${e.unit} · ${keyLabel(e)}`));
+          list.appendChild(b);
+        }
+      }
+      if (!list.firstChild) list.appendChild(h("div", "tchPxGrp", "Nothing matches"));
+      const e = ENTRIES.find((x) => x.id === pre.form), ab = ABOUT[pre.form], sg = songOf();
+      byId("tchPxName").textContent = e.name;
+      byId("tchPxSub").textContent = `${catName(e.group)} · ${e.n} ${e.unit}` + (sg && sg.order ? ` · ${sg.order.map((x) => x[0]).join("")}` : "");
+      const facts = byId("tchPxFacts"); facts.textContent = "";
+      for (const [k, v] of [["Usual key", ab.key], ["Comes from", ab.from], ...(sg && sg.source ? [["Source", sg.source]] : [])]) { facts.appendChild(h("dt", null, k)); facts.appendChild(h("dd", null, v)); }
+      byId("tchPxAbout").textContent = ab.text;
+      byId("tchPxAdv").style.display = pre.adv ? "" : "none";
+      byId("tchPxLevel").value = String(pre.level);
+      const tk = byId("tchPxTicks"); tk.textContent = "";
+      for (const L of REHARM_LEVELS) { const t = h("span", null, L.name); if (L.level === pre.level) { t.style.color = "var(--ink)"; t.style.fontWeight = "bold"; } tk.appendChild(t); }
+      byId("tchPxSay").textContent = `Level ${pre.level} of ${REHARM_LEVELS.length - 1}: ${REHARM_LEVELS[pre.level].say}.` + (pre.level ? " Dashed chords are the ones it added or changed; hover one for its rule." : "");
+      // the chart line of the preset: a chip per chord, the root's degree dot in its key, the numeral under it
+      const ln = byId("tchPxLine"); ln.textContent = "";
+      let L = [];
+      try { L = presetList(); } catch (err) { L = []; }
+      let bar = null;
+      L.forEach((x, i) => {
+        if (!x.join || !bar) { bar = h("div", "tchPxBar"); bar.appendChild(h("i", null, String((x.bar ?? i) + 1))); ln.appendChild(bar); }
+        const chip = h("b"), k = x.key;
+        if (k && k.pcs) { const f = readIn(k, k.pcs[k.degree], "key").fam, dt = h("span", "tchDot"); dt.style.background = FAM_COLOR[f]; if (f === "5") dt.style.boxShadow = "0 0 0 1.5px var(--ink)"; chip.appendChild(dt); }
+        chip.appendChild(d.createTextNode(glyph(x.symbol)));
+        chip.appendChild(h("em", null, romanText(x.roman)));
+        if (x.why) { chip.style.borderColor = "var(--gray)"; chip.style.borderStyle = "dashed"; chip.title = x.why; chip.dataset.why = x.why; }
+        bar.appendChild(chip);
+      });
     };
 
     /* ---------------- in (§8): a chart line, chord names, an étude link or block ---------------- */
@@ -14668,6 +15037,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const renderPreset = () => {
       renderInOut();
       byId("tchPreset").style.display = pre.open ? "" : "none";
+      renderExplorer();
       byId("tchPresetBtn").setAttribute("aria-expanded", String(pre.open));
       const sf = byId("tchForm"); sf.textContent = "";
       { const g0 = d.createElement("optgroup"); g0.label = "Short forms"; sf.appendChild(g0);
@@ -14711,7 +15081,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      * only when it changes; a message equal to the last said is this board's own echo. */
     let said = "";
     /* the preset panel's choices ride the note too (the whole bench comes back, hub/etude-record.mjs): not the file's */
-    const presetOf = () => ({ form: pre.form, tonic: pre.tonic, chords: pre.chords, place: pre.place, set: pre.set, regrip: pre.regrip });
+    const presetOf = () => ({ form: pre.form, tonic: pre.tonic, chords: pre.chords, place: pre.place, set: pre.set, regrip: pre.regrip, adv: pre.adv, level: pre.level });
     const sayChart = () => {
       const s = JSON.stringify({ ...appBlock(), preset: presetOf() });
       if (s !== said) { said = s; announce(d, CONFIG_CHANGED, { teacher: JSON.parse(s) }); }
@@ -14974,6 +15344,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     byId("tchUndo").addEventListener("click", undo);
     byId("tchRedo").addEventListener("click", redo);
     d.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && pre.open) { pre.open = false; hearStop(); update(); return; }
       if (ev.key === "Escape" && (sel || selMode) && !(ev.target && ev.target.closest && ev.target.closest("input, textarea, select"))) { sel = null; selPending = false; spanPanel = null; update(); return; }
       if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
       const k = (ev.key || "").toLowerCase(), t = ev.target;
@@ -15032,11 +15403,17 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     for (const b of byId("tchBehind").querySelectorAll("button")) b.addEventListener("click", () => { behind = Number(b.dataset.behind); update(); });
     byId("tchByChord").addEventListener("click", () => { C().colour = "chord"; update(); });
     byId("tchByKey").addEventListener("click", () => { C().colour = "key"; update(); });
-    byId("tchPresetBtn").addEventListener("click", () => { pre.open = !pre.open; update(); });
-    byId("tchForm").addEventListener("change", (ev) => {
-      pre.form = ev.target.value; const sg = songOf();
-      if (sg) { pre.tonic = sg.tonic; if (arityOf(sg.id) === 3) pre.chords = "triads"; }   // a song opens in its own key
-      pre.set = null; update(); });
+    byId("tchPresetBtn").addEventListener("click", () => { pre.open = !pre.open; if (!pre.open) hearStop(); update(); if (pre.open) byId("tchPxFind").focus({ preventScroll: true }); });
+    byId("tchForm").addEventListener("change", (ev) => pickForm(ev.target.value));
+    byId("tchPxClose").addEventListener("click", () => { pre.open = false; hearStop(); update(); byId("tchPresetBtn").focus({ preventScroll: true }); });
+    byId("tchPreset").addEventListener("click", (ev) => { if (ev.target === byId("tchPreset")) { pre.open = false; hearStop(); update(); } });   // the scrim closes it
+    for (const b of byId("tchPxMode").querySelectorAll("button")) b.addEventListener("click", () => { pre.adv = b.dataset.pxmode === "adv"; update(); });
+    { const cats = byId("tchPxCats");
+      for (const c of CATS) { const b = button(c.name, () => { pre.cat = c.id; update(); }); b.dataset.cat = c.id; cats.appendChild(b); } }
+    byId("tchPxFind").addEventListener("input", (ev) => { pre.find = ev.target.value; render(); });
+    byId("tchPxLevel").addEventListener("input", (ev) => { pre.level = Number(ev.target.value); update(); });
+    byId("tchPxHear").addEventListener("click", hearPreset);
+    byId("tchPxReplace").addEventListener("click", () => usePreset(true));
     byId("tchPKey").addEventListener("change", (ev) => { pre.tonic = ev.target.value; update(); });
     byId("tchPSet").addEventListener("change", (ev) => { pre.set = Number(ev.target.value); update(); });
     for (const b of byId("tchPChords").querySelectorAll("button")) b.addEventListener("click", () => {
@@ -15049,7 +15426,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       update(); });
     byId("tchRegrip").addEventListener("change", (ev) => { pre.regrip = ev.target.value; regripSay = ""; update(); });
     byId("tchRegripGo").addEventListener("click", regrip);
-    byId("tchPUse").addEventListener("click", usePreset);
+    byId("tchPUse").addEventListener("click", () => usePreset(false));
     byId("tchImportBtn").addEventListener("click", () => { impOpen = !impOpen; impSays = ""; update(); });
     byId("tchImpGo").addEventListener("click", bringIn);
     byId("tchEtudeBtn").addEventListener("click", () => { etOpen = !etOpen; etSays = ""; update(); });
@@ -15212,6 +15589,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         if (["triads", "sevenths", "shells"].includes(ps.chords)) pre.chords = ps.chords;
         if (["led", "each", "fire", "swing", "neo", "rock"].includes(ps.place)) pre.place = ps.place;
         if (["swing", "shells", "neo", "top", "rock", "fire"].includes(ps.regrip)) pre.regrip = ps.regrip;
+        pre.adv = ps.adv === true; pre.level = Number.isInteger(ps.level) && ps.level >= 0 && ps.level < REHARM_LEVELS.length ? ps.level : 0;
         pre.set = Number.isInteger(ps.set) && ps.set >= 0 && ps.set < presetSets().length ? ps.set : null;
       }
       const dropped = [], next = fromApp(m.teacher, dropped);
@@ -15763,7 +16141,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_teacher_board_mjs.teacherBoard, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.17.0","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
+const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.18.0","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>

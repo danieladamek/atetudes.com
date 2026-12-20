@@ -39,7 +39,7 @@ import { gripsThrough, voiceLead, cagedForms, chordShape, shapeText, buildOn, pl
 import { STRINGS } from "../../engine/field.mjs";
 import { keysHolding, readAgainst, readIn, nameStack, scalesHolding } from "../../engine/key-finder.mjs";
 import { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, substitutionsFor, searchBehind, standInKey, guessKeys, asEtude, etudeChords } from "../../engine/chart-link.mjs";
-import { SONGS, GROUPS, songChart, arityOf, fillsToward, spanSubs, simplifySpan } from "../../engine/song-forms.mjs";
+import { SONGS, GROUPS, songChart, formChart, arityOf, fillsToward, spanSubs, simplifySpan, REHARM_LEVELS, ABOUT } from "../../engine/song-forms.mjs";
 import { etudeBlockBody, readEtudeBlock, checkEtude, ETUDE_V, ETUDE_FENCE } from "../../engine/etude-block.mjs";
 import { fromFragment } from "../../engine/etude-link.mjs";
 import { parseAtchart, serializeAtchart, writeApp, readApp } from "../../engine/atchart.mjs";
@@ -103,7 +103,7 @@ export const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
+    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxHear", "tchPxReplace", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
   markup: `
@@ -129,18 +129,45 @@ export const teacherBoard = {
   </div>
   <div id="tchRegripBox" class="tchRow"><label for="tchRegrip" id="tchRegripLab" class="tchGripsLab">Grips for the whole chart</label><select id="tchRegrip" data-control="tchRegrip"></select>
     <button id="tchRegripGo" data-control="tchRegripGo" class="tchChip" type="button">Place the chart again</button><span id="tchRegripSay" class="tchGripsLab" aria-live="polite"></span></div>
+  <!-- THE PRESET EXPLORER (v1.18, the mockup Daniel approved 2026-12-20): Presets… opens it over the page. Search and the
+       category chips narrow the list; a pick shows its details (usual key, form, where it comes from) and its chart line;
+       Advanced adds the reharmonizing slider (engine/song-forms.mjs reharmBars), every added chord dashed and named. -->
   <div id="tchPreset">
-    <div class="tchRow">
-      <div><label for="tchForm">Form</label><select id="tchForm" data-control="tchForm"></select></div>
-      <div><label for="tchPKey">Key</label><select id="tchPKey" data-control="tchPKey"></select></div>
-      <div><label for="tchPSet">Strings</label><select id="tchPSet" data-control="tchPSet"></select></div>
+   <div class="tchPxBox" role="dialog" aria-modal="true" aria-labelledby="tchPxTitle">
+    <div class="tchPxHd"><b id="tchPxTitle">Preset explorer</b>
+      <span id="tchPxMode" data-control="tchPxMode" class="tchPxTog" role="group" aria-label="Mode"><button type="button" data-pxmode="basic">Basic</button><button type="button" data-pxmode="adv">Advanced</button></span>
+      <button id="tchPxClose" data-control="tchPxClose" class="tchChip" type="button" aria-label="Close the explorer">✕</button></div>
+    <div class="tchPxBody">
+     <div class="tchPxLeft">
+      <input id="tchPxFind" data-control="tchPxFind" type="search" placeholder="Search the presets" aria-label="Search the presets" autocomplete="off">
+      <div id="tchPxCats" data-control="tchPxCats" role="group" aria-label="Category"></div>
+      <div id="tchPxList" data-control="tchPxList" role="listbox" aria-label="Presets"></div>
+     </div>
+     <div class="tchPxRight">
+      <div id="tchPxName"></div><div id="tchPxSub"></div>
+      <dl id="tchPxFacts"></dl>
+      <p id="tchPxAbout"></p>
+      <div id="tchPxAdv">
+        <div class="tchPxH">Reharmonize it</div>
+        <input id="tchPxLevel" data-control="tchPxLevel" type="range" min="0" max="4" step="1" value="0" aria-label="How much to reharmonize">
+        <div id="tchPxTicks"></div>
+        <div id="tchPxSay"></div>
+      </div>
+      <div id="tchPxLine" aria-label="The preset's chords"></div>
+      <div class="tchRow">
+        <div style="display:none"><label for="tchForm">Form</label><select id="tchForm" data-control="tchForm"></select></div>
+        <div><label for="tchPKey">Key</label><select id="tchPKey" data-control="tchPKey"></select></div>
+        <div><label for="tchPSet">Strings</label><select id="tchPSet" data-control="tchPSet"></select></div>
+      </div>
+      <div class="tchRow">
+        <div id="tchPChords" data-control="tchPChords" role="group" aria-label="Chords"><button type="button" data-pc="triads">Triads</button><button type="button" data-pc="sevenths">Sevenths</button><button type="button" data-pc="shells">Shells</button></div>
+        <div id="tchPPlace" data-control="tchPPlace" role="group" aria-label="Placement"><button type="button" data-pp="led">Voice-led on one string set</button><button type="button" data-pp="swing">Swing grips</button><button type="button" data-pp="neo">Neo-soul grips</button><button type="button" data-pp="rock">Rock and pop barres</button><button type="button" data-pp="fire">Campfire Chords</button><button type="button" data-pp="each">I'll place each one</button></div>
+      </div>
+      <div id="tchPPrev"></div>
+      <div class="tchRow"><button id="tchPxHear" data-control="tchPxHear" class="tchChip" type="button">▶ Hear it</button><button id="tchPUse" data-control="tchPUse" class="primary" type="button">Add to the chart</button><button id="tchPxReplace" data-control="tchPxReplace" class="tchChip" type="button">Replace the chart</button></div>
+     </div>
     </div>
-    <div class="tchRow">
-      <div id="tchPChords" data-control="tchPChords" role="group" aria-label="Chords"><button type="button" data-pc="triads">Triads</button><button type="button" data-pc="sevenths">Sevenths</button><button type="button" data-pc="shells">Shells</button></div>
-      <div id="tchPPlace" data-control="tchPPlace" role="group" aria-label="Placement"><button type="button" data-pp="led">Voice-led on one string set</button><button type="button" data-pp="swing">Swing grips</button><button type="button" data-pp="neo">Neo-soul grips</button><button type="button" data-pp="rock">Rock and pop barres</button><button type="button" data-pp="fire">Campfire Chords</button><button type="button" data-pp="each">I'll place each one</button></div>
-    </div>
-    <div id="tchPPrev"></div>
-    <button id="tchPUse" data-control="tchPUse" class="primary" type="button">Add to the chart</button>
+   </div>
   </div>
   <div id="tchImport">
     <label for="tchImpText">A chart line (| Fmaj7 Dm7 | Gm7 C7 |), chord names, an étude link or an étude block</label>
@@ -263,7 +290,48 @@ export const teacherBoard = {
 #tchView,#tchLook,#tchOrient,#tchTabs,#tchPChords,#tchPPlace{display:flex;gap:4px;flex-wrap:wrap}
 #tchPresetBtn,#tchPChords button,#tchPPlace button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchPresetBtn[aria-expanded="true"],#tchPChords button[aria-pressed="true"],#tchPPlace button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
-#tchPreset,#tchImport,#tchEtude{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+#tchImport,#tchEtude{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+/* THE PRESET EXPLORER (v1.18): over the page, a scrim behind it */
+#tchPreset{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);overflow:auto;padding:40px 12px;-webkit-overflow-scrolling:touch}
+.tchPxBox{max-width:1060px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);color:var(--ink)}
+.tchPxHd{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--edge)}
+.tchPxHd b{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+#tchPxClose{margin-left:auto}
+.tchPxTog{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tchPxTog button{font:inherit;font-size:13px;padding:4px 11px;border:0;background:transparent;color:var(--gray);cursor:pointer}
+.tchPxTog button[aria-pressed="true"]{background:var(--ink);color:var(--card);font-weight:bold}
+.tchPxBody{display:grid;grid-template-columns:290px minmax(0,1fr)}
+.tchPxLeft{border-right:1px solid var(--edge);padding:12px}
+#tchPxFind{width:100%;box-sizing:border-box;font:inherit;font-size:14px;background:var(--field,#fff);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+#tchPxCats{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+#tchPxCats button{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:transparent;color:var(--gray);cursor:pointer}
+#tchPxCats button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#tchPxList{max-height:470px;overflow:auto}
+#tchPxList button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;text-align:left;font:inherit;font-size:13.5px;padding:7px 9px;border:0;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+#tchPxList button[aria-selected="true"]{background:var(--field,#fff);box-shadow:inset 0 0 0 1.4px var(--ink)}
+#tchPxList small{color:var(--gray);font-size:11.5px;white-space:nowrap}
+#tchPxList .tchPxGrp{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);margin:10px 9px 3px}
+.tchPxRight{padding:14px 18px;min-width:0}
+#tchPxName{font-size:22px;font-weight:bold}
+#tchPxSub{color:var(--gray);font-size:13px;margin:2px 0 8px}
+#tchPxFacts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;margin:8px 0}
+#tchPxFacts dt{color:var(--gray)}
+#tchPxFacts dd{margin:0}
+#tchPxAbout{font-size:13.5px;line-height:1.5;max-width:64ch;margin:0 0 10px}
+#tchPxAdv{border:1px solid var(--edge);border-radius:10px;padding:10px 12px;margin:6px 0 4px}
+.tchPxH{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);margin-bottom:4px}
+#tchPxLevel{width:100%;accent-color:var(--ink)}
+#tchPxTicks{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--gray)}
+#tchPxSay{font-size:12.5px;color:var(--gray);margin-top:6px}
+#tchPxLine{display:flex;overflow-x:auto;padding:12px 0 4px;margin:6px 0 10px}
+#tchPxLine .tchPxBar{display:flex;flex:1 0 auto;gap:2px;border-left:2px solid var(--line);padding:2px 6px;position:relative;min-width:56px}
+#tchPxLine .tchPxBar:last-child{border-right:2px solid var(--line)}
+#tchPxLine .tchPxBar>i{position:absolute;top:-11px;left:4px;font-style:normal;font-size:9.5px;color:var(--gray)}
+#tchPxLine b{display:inline-flex;flex-direction:column;align-items:center;flex:1;padding:3px 6px;border:1.4px solid transparent;border-radius:999px;font-size:12.5px;font-weight:normal;line-height:1.15;white-space:nowrap}
+#tchPxLine b em{font-style:italic;font-size:9.5px;color:var(--gray)}
+#tchPxLine .tchDot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-bottom:1px}
+#tchPxHear,#tchPxReplace{font-size:13px}
+@media (max-width:600px){#tchPreset{padding:8px}.tchPxBody{grid-template-columns:1fr}.tchPxLeft{border-right:0;border-bottom:1px solid var(--edge)}#tchPxList{max-height:210px}}
 #tchImportBtn,#tchEtudeBtn,#tchEtudeCopy,#tchEtudeSave{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchImportBtn[aria-expanded="true"],#tchEtudeBtn[aria-expanded="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 #tchImport label{display:block;font-size:12.5px;color:var(--gray);margin-bottom:4px}
@@ -392,7 +460,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     let ask = null;   // the quiet bar after a root or character change: { i, field, was, d, fresh }
     const YOURS = "Your stand-in";   // the family name of a stand-in the player made by changing a chord
     let page = "neck", look = "chart", orient = "v", tab = "key", preview = null;
-    let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing" };   // the preset panel's choices; set null = the top strings
+    let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing", adv: false, level: 0, cat: "all", find: "" };   // the preset panel's choices; set null = the top strings
     let note = "";   // a line about the last open, when something in a file was not applied
     let behind = 2;   // search behind: how many chords (or ii–V pairs) back
     let impOpen = false, impSays = "", etOpen = false, etSays = "";   // the import and étude panels
@@ -739,7 +807,11 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     /* THE SONG-FORM CATALOG (engine/song-forms.mjs, Daniel 2026-12-20): a catalog entry is offered beside the short forms;
      * it comes in bar by bar (several chords to a bar) and, written in triads, places as triads whatever is chosen */
     const songOf = () => SONGS.find((x) => x.id === pre.form) || null;
-    const presetList = () => (songOf() ? songChart(pre.form, pre.tonic, pre.chords) : resolvePreset(pre.form, pre.tonic, pre.chords).map((x) => ({ ...x, join: false })));
+    /** the explorer's reharmonizing level, in Advanced only (Basic is the form as written) */
+    const preLevel = () => (pre.adv ? pre.level : 0);
+    const presetList = () => (songOf() ? songChart(pre.form, pre.tonic, pre.chords, preLevel())
+      : preLevel() ? formChart(FORMS.find((f) => f.id === pre.form), pre.tonic, pre.chords, preLevel())
+      : resolvePreset(pre.form, pre.tonic, pre.chords).map((x) => ({ ...x, join: false })));
     const presetArity = () => (pre.chords === "triads" || (songOf() && arityOf(pre.form) === 3) ? 3 : 4);
     const presetSets = () => (pre.chords === "shells" ? [SHELL_SETS] : setsFor(presetArity()).map((x) => [x]));
     /** the set the preset places on: the one chosen, else the top strings (4-3-2-1 for sevenths, 3-2-1 for triads) */
@@ -937,12 +1009,83 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       regripSay = `${selRange() ? "These chords are" : "The chart is"} on ${name.toLowerCase().replace("campfire chords", "Campfire Chords")} now${back ? `, each ninth played as its seventh` : ""}. Undo takes it back.`;
       preview = null; update(); regripAt = stateKey(); update(); soundChord();
     };
-    const usePreset = () => {
+    const usePreset = (replace = false) => {
       let made;
       try { made = presetChords(); } catch (err) { byId("tchPPrev").textContent = `Not placed: ${err.message.replace(/^grips: /, "")}.`; return; }
       const blank = chart.length === 1 && !placed(chart[0]) && !chart[0].anchor;
-      if (blank) { chart = made; cur = 0; } else { chart.splice(cur + 1, 0, ...made); cur += 1; }
-      pre.open = false; preview = null; note = ""; regripSay = ""; update(); soundChord();
+      if (blank || replace) { chart = made; cur = 0; sel = null; } else { chart.splice(cur + 1, 0, ...made); cur += 1; }
+      pre.open = false; hearStop(); preview = null; note = ""; regripSay = ""; update(); soundChord();
+    };
+    /* ▶ Hear it in the explorer: the preset's chords as they would be placed, two beats each at the clock's tempo */
+    let hearT = null;
+    const hearStop = () => { if (hearT) { view.clearTimeout(hearT); hearT = null; } };
+    const hearPreset = () => {
+      hearStop();
+      let made;
+      try { made = presetChords(); } catch (err) { byId("tchPPrev").textContent = `Not placed: ${err.message.replace(/^grips: /, "")}.`; return; }
+      announce(d, MIXER, { on: true });
+      const beat = 60 / bpm, step = (k) => {
+        if (k >= made.length || !pre.open) { hearT = null; return; }
+        for (const n of notesOf(made[k])) announce(d, NOTE, { midi: n.midi, dur: beat * 2 * 0.95 });
+        hearT = view.setTimeout(() => step(k + 1), beat * 2000);
+      };
+      step(0);
+    };
+    /* THE EXPLORER'S LIST AND DETAILS (v1.18): every short form and catalog entry, by category, narrowed by the search */
+    const ENTRIES = [...FORMS.map((f) => ({ id: f.id, name: f.name, group: "short", n: f.romans.length, unit: "chords", tonic: null, scale: f.scale })),
+      ...SONGS.map((x) => ({ id: x.id, name: x.name + (x.year ? ` (${x.year})` : ""), group: x.group, n: x.length, unit: "bars", tonic: x.tonic, scale: x.scale }))];
+    const CATS = [{ id: "all", name: "All" }, { id: "short", name: "Short forms" }, ...GROUPS.map((g) => ({ id: g.id, name: g.name.replace(/ \(public domain\)$/, "").replace(/^Cadences and turnarounds$/, "Cadences") }))];
+    const catName = (id) => (id === "short" ? "Short forms" : (GROUPS.find((g) => g.id === id) || {}).name || "");
+    const keyLabel = (e) => (e.tonic ? glyph(e.tonic) + (e.scale === "major" ? "" : " minor") : "any key");
+    const romanText = (r) => (r || "").replace(/^b/, "\u266d").replace(/^#/, "\u266f");
+    const pickForm = (id) => {
+      pre.form = id; const sg = songOf();
+      if (sg) { pre.tonic = sg.tonic; if (arityOf(sg.id) === 3) pre.chords = "triads"; }   // a song opens in its own key
+      pre.set = null; update();
+    };
+    const renderExplorer = () => {
+      pressed("tchPxMode", "pxmode", pre.adv ? "adv" : "basic");
+      pressed("tchPxCats", "cat", pre.cat);
+      const q = pre.find.trim().toLowerCase();
+      const hit = (e) => (pre.cat === "all" || e.group === pre.cat) && (!q || [e.name, ABOUT[e.id].from, ABOUT[e.id].text].join(" ").toLowerCase().includes(q));
+      const list = byId("tchPxList"); list.textContent = "";
+      for (const g of ["short", ...GROUPS.map((x) => x.id)]) {
+        const es = ENTRIES.filter((e) => e.group === g && hit(e));
+        if (!es.length) continue;
+        list.appendChild(h("div", "tchPxGrp", `${catName(g)} · ${es.length}`));
+        for (const e of es) {
+          const b = button("", () => pickForm(e.id));
+          b.setAttribute("role", "option"); b.setAttribute("aria-selected", String(e.id === pre.form)); b.dataset.form = e.id;
+          b.appendChild(h("span", null, e.name)); b.appendChild(h("small", null, `${e.n} ${e.unit} · ${keyLabel(e)}`));
+          list.appendChild(b);
+        }
+      }
+      if (!list.firstChild) list.appendChild(h("div", "tchPxGrp", "Nothing matches"));
+      const e = ENTRIES.find((x) => x.id === pre.form), ab = ABOUT[pre.form], sg = songOf();
+      byId("tchPxName").textContent = e.name;
+      byId("tchPxSub").textContent = `${catName(e.group)} · ${e.n} ${e.unit}` + (sg && sg.order ? ` · ${sg.order.map((x) => x[0]).join("")}` : "");
+      const facts = byId("tchPxFacts"); facts.textContent = "";
+      for (const [k, v] of [["Usual key", ab.key], ["Comes from", ab.from], ...(sg && sg.source ? [["Source", sg.source]] : [])]) { facts.appendChild(h("dt", null, k)); facts.appendChild(h("dd", null, v)); }
+      byId("tchPxAbout").textContent = ab.text;
+      byId("tchPxAdv").style.display = pre.adv ? "" : "none";
+      byId("tchPxLevel").value = String(pre.level);
+      const tk = byId("tchPxTicks"); tk.textContent = "";
+      for (const L of REHARM_LEVELS) { const t = h("span", null, L.name); if (L.level === pre.level) { t.style.color = "var(--ink)"; t.style.fontWeight = "bold"; } tk.appendChild(t); }
+      byId("tchPxSay").textContent = `Level ${pre.level} of ${REHARM_LEVELS.length - 1}: ${REHARM_LEVELS[pre.level].say}.` + (pre.level ? " Dashed chords are the ones it added or changed; hover one for its rule." : "");
+      // the chart line of the preset: a chip per chord, the root's degree dot in its key, the numeral under it
+      const ln = byId("tchPxLine"); ln.textContent = "";
+      let L = [];
+      try { L = presetList(); } catch (err) { L = []; }
+      let bar = null;
+      L.forEach((x, i) => {
+        if (!x.join || !bar) { bar = h("div", "tchPxBar"); bar.appendChild(h("i", null, String((x.bar ?? i) + 1))); ln.appendChild(bar); }
+        const chip = h("b"), k = x.key;
+        if (k && k.pcs) { const f = readIn(k, k.pcs[k.degree], "key").fam, dt = h("span", "tchDot"); dt.style.background = FAM_COLOR[f]; if (f === "5") dt.style.boxShadow = "0 0 0 1.5px var(--ink)"; chip.appendChild(dt); }
+        chip.appendChild(d.createTextNode(glyph(x.symbol)));
+        chip.appendChild(h("em", null, romanText(x.roman)));
+        if (x.why) { chip.style.borderColor = "var(--gray)"; chip.style.borderStyle = "dashed"; chip.title = x.why; chip.dataset.why = x.why; }
+        bar.appendChild(chip);
+      });
     };
 
     /* ---------------- in (§8): a chart line, chord names, an étude link or block ---------------- */
@@ -1464,6 +1607,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const renderPreset = () => {
       renderInOut();
       byId("tchPreset").style.display = pre.open ? "" : "none";
+      renderExplorer();
       byId("tchPresetBtn").setAttribute("aria-expanded", String(pre.open));
       const sf = byId("tchForm"); sf.textContent = "";
       { const g0 = d.createElement("optgroup"); g0.label = "Short forms"; sf.appendChild(g0);
@@ -1507,7 +1651,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      * only when it changes; a message equal to the last said is this board's own echo. */
     let said = "";
     /* the preset panel's choices ride the note too (the whole bench comes back, hub/etude-record.mjs): not the file's */
-    const presetOf = () => ({ form: pre.form, tonic: pre.tonic, chords: pre.chords, place: pre.place, set: pre.set, regrip: pre.regrip });
+    const presetOf = () => ({ form: pre.form, tonic: pre.tonic, chords: pre.chords, place: pre.place, set: pre.set, regrip: pre.regrip, adv: pre.adv, level: pre.level });
     const sayChart = () => {
       const s = JSON.stringify({ ...appBlock(), preset: presetOf() });
       if (s !== said) { said = s; announce(d, CONFIG_CHANGED, { teacher: JSON.parse(s) }); }
@@ -1770,6 +1914,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     byId("tchUndo").addEventListener("click", undo);
     byId("tchRedo").addEventListener("click", redo);
     d.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && pre.open) { pre.open = false; hearStop(); update(); return; }
       if (ev.key === "Escape" && (sel || selMode) && !(ev.target && ev.target.closest && ev.target.closest("input, textarea, select"))) { sel = null; selPending = false; spanPanel = null; update(); return; }
       if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
       const k = (ev.key || "").toLowerCase(), t = ev.target;
@@ -1828,11 +1973,17 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     for (const b of byId("tchBehind").querySelectorAll("button")) b.addEventListener("click", () => { behind = Number(b.dataset.behind); update(); });
     byId("tchByChord").addEventListener("click", () => { C().colour = "chord"; update(); });
     byId("tchByKey").addEventListener("click", () => { C().colour = "key"; update(); });
-    byId("tchPresetBtn").addEventListener("click", () => { pre.open = !pre.open; update(); });
-    byId("tchForm").addEventListener("change", (ev) => {
-      pre.form = ev.target.value; const sg = songOf();
-      if (sg) { pre.tonic = sg.tonic; if (arityOf(sg.id) === 3) pre.chords = "triads"; }   // a song opens in its own key
-      pre.set = null; update(); });
+    byId("tchPresetBtn").addEventListener("click", () => { pre.open = !pre.open; if (!pre.open) hearStop(); update(); if (pre.open) byId("tchPxFind").focus({ preventScroll: true }); });
+    byId("tchForm").addEventListener("change", (ev) => pickForm(ev.target.value));
+    byId("tchPxClose").addEventListener("click", () => { pre.open = false; hearStop(); update(); byId("tchPresetBtn").focus({ preventScroll: true }); });
+    byId("tchPreset").addEventListener("click", (ev) => { if (ev.target === byId("tchPreset")) { pre.open = false; hearStop(); update(); } });   // the scrim closes it
+    for (const b of byId("tchPxMode").querySelectorAll("button")) b.addEventListener("click", () => { pre.adv = b.dataset.pxmode === "adv"; update(); });
+    { const cats = byId("tchPxCats");
+      for (const c of CATS) { const b = button(c.name, () => { pre.cat = c.id; update(); }); b.dataset.cat = c.id; cats.appendChild(b); } }
+    byId("tchPxFind").addEventListener("input", (ev) => { pre.find = ev.target.value; render(); });
+    byId("tchPxLevel").addEventListener("input", (ev) => { pre.level = Number(ev.target.value); update(); });
+    byId("tchPxHear").addEventListener("click", hearPreset);
+    byId("tchPxReplace").addEventListener("click", () => usePreset(true));
     byId("tchPKey").addEventListener("change", (ev) => { pre.tonic = ev.target.value; update(); });
     byId("tchPSet").addEventListener("change", (ev) => { pre.set = Number(ev.target.value); update(); });
     for (const b of byId("tchPChords").querySelectorAll("button")) b.addEventListener("click", () => {
@@ -1845,7 +1996,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       update(); });
     byId("tchRegrip").addEventListener("change", (ev) => { pre.regrip = ev.target.value; regripSay = ""; update(); });
     byId("tchRegripGo").addEventListener("click", regrip);
-    byId("tchPUse").addEventListener("click", usePreset);
+    byId("tchPUse").addEventListener("click", () => usePreset(false));
     byId("tchImportBtn").addEventListener("click", () => { impOpen = !impOpen; impSays = ""; update(); });
     byId("tchImpGo").addEventListener("click", bringIn);
     byId("tchEtudeBtn").addEventListener("click", () => { etOpen = !etOpen; etSays = ""; update(); });
@@ -2008,6 +2159,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         if (["triads", "sevenths", "shells"].includes(ps.chords)) pre.chords = ps.chords;
         if (["led", "each", "fire", "swing", "neo", "rock"].includes(ps.place)) pre.place = ps.place;
         if (["swing", "shells", "neo", "top", "rock", "fire"].includes(ps.regrip)) pre.regrip = ps.regrip;
+        pre.adv = ps.adv === true; pre.level = Number.isInteger(ps.level) && ps.level >= 0 && ps.level < REHARM_LEVELS.length ? ps.level : 0;
         pre.set = Number.isInteger(ps.set) && ps.set >= 0 && ps.set < presetSets().length ? ps.set : null;
       }
       const dropped = [], next = fromApp(m.teacher, dropped);

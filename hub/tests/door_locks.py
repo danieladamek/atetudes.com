@@ -6321,6 +6321,36 @@ console.log(JSON.stringify(out));
         check(m17 == "96" and page.input_value("#bpmVal") == b17 and nx17 == at17 + 1 and pv17 == at17,
               f"{tag} v1.17: the header's bpm is the Metronome card's tempo, and the Chart view's \u23ee \u23ed step the chart: {m17} {nx17} {pv17} (from {at17})")
         click("#tchUndo")
+        # v1.18 (Daniel 2026-12-20, the preset-explorer mockup, "Let's get this one moving"): Presets… opens the explorer over
+        # the page; search and categories narrow the list, a pick shows its details and chart line; Advanced reharmonizes it
+        # (engine/song-forms.mjs reharmBars, asserted there), the added chords dashed and named; Replace the chart; Esc closes
+        n18 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        click("#tchPresetBtn")
+        page.fill("#tchPxFind", "blues"); page.dispatch_event("#tchPxFind", "input")
+        found18 = page.eval_on_selector_all("#tchPxList button", "bs => bs.map(b => b.dataset.form)")
+        click('#tchPxList button[data-form="blues-jazz"]')
+        det18 = [page.text_content("#tchPxName"), page.input_value("#tchForm"), page.text_content("#tchPxFacts")]
+        line18 = lambda: page.eval_on_selector_all("#tchPxLine b", "bs => bs.map(b => [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('') + (b.dataset.why ? '*' : ''))")
+        basic18 = line18(); adv0 = page.evaluate("() => document.getElementById('tchPxAdv').style.display")
+        click('#tchPxMode button[data-pxmode="adv"]')
+        page.evaluate("() => { const r = document.getElementById('tchPxLevel'); r.value = '2'; r.dispatchEvent(new Event('input', { bubbles: true })); }")
+        adv18 = line18(); prev18 = page.text_content("#tchPPrev")
+        check("blues-jazz" in found18 and "rising-sun" not in found18 and det18[0] == "Jazz blues" and det18[1] == "blues-jazz" and "Usual key" in det18[2] and adv0 == "none",
+              f"{tag} v1.18: the explorer's search finds the blues and not the rest; a pick shows its details: {found18} {det18}")
+        check(basic18 == ["F7", "B\u266d7", "F7", "Cm7", "F7", "B\u266d7", "Bdim7", "F7", "D7", "Gm7", "C7", "F7", "D7", "Gm7", "C7"]
+              and adv18 == ["F7", "B\u266d7", "F7", "Cm7", "B7*", "B\u266d7", "Bdim7", "F7", "Am7\u266d5*", "A\u266d7*", "Gm7", "G\u266d7*", "F7", "D7", "Gm7", "G\u266d7*"]
+              and "Cm7 B7" in prev18,
+              f"{tag} v1.18: as written, then + ii–Vs + tritone subs, the added chords dashed: {basic18} / {adv18}")
+        click("#tchPxReplace")
+        rep18 = [len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")), on_at(), page.evaluate("() => document.getElementById('tchPreset').style.display")]
+        click("#tchUndo")
+        click("#tchPresetBtn")
+        page.evaluate("() => { const r = document.getElementById('tchPxLevel'); r.value = '0'; r.dispatchEvent(new Event('input', { bubbles: true })); }")
+        click('#tchPxMode button[data-pxmode="basic"]'); page.fill("#tchPxFind", ""); page.dispatch_event("#tchPxFind", "input")
+        page.keyboard.press("Escape")
+        esc18 = page.evaluate("() => document.getElementById('tchPreset').style.display")
+        check(rep18 == [16, 0, "none"] and len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n18 and esc18 == "none",
+              f"{tag} v1.18: Replace the chart puts the 16 chords in its place and closes; Undo brings the chart back; Esc closes: {rep18} {esc18}")
         # v1.7 (Daniel 2026-12-20, "Do we have a way to play the chart"): Play the chart runs the metronome and moves a chord
         # a bar, the card following; Stop stops the click too
         page.evaluate("() => { window.__tn = []; }")
@@ -6565,7 +6595,9 @@ console.log(JSON.stringify(out));
     # re-expand the panels collapsed only for the orphan check, so the gate
     # screenshots show the whole page rather than two shut panels — and only
     # THEN unmute the slider muted for the check: in a door where the metronome
-    # is the collapsed card, its icon is display:none until the card reopens
+    # is the collapsed card, its icon is display:none until the card reopens. The Substitute Teacher's preset explorer
+    # (v1.18), opened for the sweep, sits over the page, so it is shut first
+    page.evaluate("() => { const b = document.getElementById('tchPresetBtn'); if (b && b.getAttribute('aria-expanded') === 'true') b.click(); }")
     for p in collapsed_for_check:
         btn = p.query_selector(".clpsBtn")
         if btn:
@@ -9112,7 +9144,7 @@ def main():
                     # a bare "Timeout 30000ms exceeded" had no path and no selector, and cost a run to locate
                     import traceback as _tb
                     frames = [f for f in _tb.extract_tb(e.__traceback__) if f.filename.endswith("door_locks.py")]
-                    where = f" at door_locks.py:{frames[-1].lineno}" if frames else ""
+                    where = f" at door_locks.py:{frames[-1].lineno}" + (f" (from {frames[-2].lineno})" if len(frames) > 1 else "") if frames else ""
                     loc = next((ln.strip() for ln in str(e).splitlines() if "waiting for" in ln or "locator(" in ln), "")
                     check(False, f"[{d}] the suite could not finish this door{where}: "
                                  f"{type(e).__name__}: {str(e).splitlines()[0]}" + (f" — {loc}" if loc else ""))
