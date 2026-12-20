@@ -101,7 +101,7 @@ export const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
+    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
   markup: `
@@ -172,6 +172,8 @@ export const teacherBoard = {
         <button id="tchPlay" data-control="tchPlay" class="primary" type="button">Play</button>
         <label class="chk" title="Untick to play only the chord"><input type="checkbox" id="tchThenScale" data-control="tchThenScale"> then its scale</label>
         <button id="tchPlayMore" data-control="tchPlayMore" class="tchChip" type="button" aria-expanded="false" aria-controls="tchPlayOpts" aria-label="What Play plays">▾</button>
+        <button id="tchPrevC" data-control="tchPrevC" class="tchChip" type="button" title="Go to the chord before this one">‹ Previous</button>
+        <button id="tchNextC" data-control="tchNextC" class="tchChip" type="button" title="Go to the next chord, or add one after the last">Next chord ›</button>
         <button id="tchReset" data-control="tchReset" type="button" title="Clear this chord and place it again on the neck">Place again</button>
         <button id="tchRemove" data-control="tchRemove" type="button" title="Take this chord out of the chart (Undo brings it back)">Remove chord</button>
       </span>
@@ -1068,6 +1070,17 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
           if (j === 0) { const sb = h("small", null, barText(i)); sb.className = "tchBarN"; b.appendChild(sb); }
           if (j === 0 && posOf(i).k === 0) { b.style.borderLeft = "2px solid var(--gray)"; b.style.borderRadius = "0"; }   // the bar line, before each bar's first chord
           b.setAttribute("aria-label", `Chord ${i + 1}${L ? ` (${L.family}, ${j + 1} of ${list.length})` : ""}, ${symbolOf(c)}: open it on the neck`);
+          /* THE CHART VIEW FOLLOWS (Daniel 2026-12-20: "animate the chart view", "open a chord to edit from there"): the chord
+           * you are on is ringed and says a tap edits it; while the chart plays, the sounding chord is ringed and a bar under
+           * it fills beat by beat, and the view keeps it in sight */
+          const snd = running ? runList()[step % Math.max(1, runList().length)] : null, sounding = !!(snd && snd.i === i && snd.x === c);
+          if (sounding || (!running && i === cur && j === 0)) { b.style.borderColor = "var(--ink)"; b.dataset.on = "true"; }
+          if (sounding) {
+            const track = h("span"); track.style.cssText = "display:block;width:100%;height:3px;background:var(--line);border-radius:2px;overflow:hidden";
+            const fill = h("span"); fill.id = "tchBeatBar"; fill.style.cssText = `display:block;height:100%;background:var(--ink);width:${Math.round((100 * Math.max(1, spent)) / Math.max(1, snd.beats))}%;transition:width .12s linear`;
+            track.appendChild(fill); b.appendChild(track);
+            if (sounding && lastShown !== `${i}/${j}`) { lastShown = `${i}/${j}`; view.requestAnimationFrame(() => { if (b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest" }); }); }
+          } else if (!running && i === cur && j === 0) { const ed = h("small", null, "tap to edit on the neck ›"); ed.style.color = "var(--ink)"; b.appendChild(ed); }
           sheet.appendChild(b);
         }); });
         return;
@@ -1268,6 +1281,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchPlayMore").disabled = !base.length;
       for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pscale]")) b.setAttribute("aria-pressed", String(String(playScale) === b.dataset.pscale));
       byId("tchThenScale").checked = playScale;   // in plain sight beside Play (Daniel: "how to play a chord without the scale")
+      byId("tchPrevC").disabled = cur === 0;
+      byId("tchNextC").textContent = cur < chart.length - 1 ? "Next chord ›" : "+ Next chord";
+      byId("tchNextC").disabled = cur >= chart.length - 1 && !placed(C());   // past the last chord: + Next chord (Daniel: "next chord from the build view")
       for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pfrom]")) { b.setAttribute("aria-pressed", String(scaleFrom === b.dataset.pfrom)); b.disabled = !playScale || !e; }
       byId("tchPlayOpts").querySelector('[data-pfrom="key"]').textContent = e ? `the key's root (${glyph(e.tonic)})` : "the key's root";
       byId("tchPlayOpts").querySelector('[data-pfrom="chord"]').textContent = `the chord's root (${glyph(c.root)})`;
@@ -1483,7 +1499,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      * family's clock — Play asks the metronome to run (CLOCK, owner "transport") and each bar of BEATs moves one chord,
      * as Collections' walk does. A stand-in that is on plays in place of its chord, a bar for each of its chords. The card
      * and the neck follow; the chart loops until Stop, and a stop from the metronome stops it too. */
-    let running = false, spent = 0, step = 0, meter = 4, bpm = 120;
+    let running = false, spent = 0, step = 0, meter = 4, bpm = 120, lastShown = null;
     const runList = () => chart.flatMap((c, i) => {
       if (!placed(c)) return [];
       const { k, n } = posOf(i), mine = share(k, n, meter), list = shownAt(i).list;
@@ -1494,30 +1510,30 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const L = runList(); if (!L.length) { stopRun(); return; }
       step = step % L.length;
       const { i, x } = L[step];
-      if (cur !== i) { cur = i; preview = null; update(); }
+      if (cur !== i) { cur = i; preview = null; update(); } else if (page === "chart") render();   // the sheet follows a stand-in's chords too
       for (const n of notesOf(x)) announce(d, NOTE, { midi: n.midi, dur: L[step].beats * 60 / bpm * 0.95 });
     };
     const showRun = () => { const b = byId("tchRun"); b.textContent = running ? "■ Stop the chart" : "▶ Play the chart"; b.setAttribute("aria-pressed", String(running)); };
     const startRun = () => {
       if (!runList().length) return;
-      hush(); running = true; spent = 0; step = 0; showRun();
+      hush(); running = true; spent = 0; step = 0; lastShown = null; showRun();
       announce(d, MIXER, { on: true });
       soundBar();   // the first chord sounds NOW, seated before the clock (the family's 260902 lesson)
       announce(d, CLOCK, { run: true, owner: "transport" });
     };
-    const stopRun = () => { if (!running) return; running = false; showRun(); announce(d, CLOCK, { run: false, owner: "transport" }); };
+    const stopRun = () => { if (!running) return; running = false; lastShown = null; showRun(); render(); announce(d, CLOCK, { run: false, owner: "transport" }); };
     listen(d, BEAT, (ev) => {
       if (!running || !ev || ev.sub) return;
       spent += 1;
       const L = runList(), now = L.length ? L[step % L.length].beats : meter;
-      if (spent <= now) return;
+      if (spent <= now) { const bb = byId("tchBeatBar"); if (bb) bb.style.width = `${Math.round((100 * spent) / now)}%`; return; }
       spent = 1; step += 1; soundBar();
     });
     listen(d, CLOCK_STATE, (m) => {
       if (!m) return;
       if (typeof m.meter === "number") meter = m.meter;
       if (typeof m.bpm === "number") bpm = m.bpm;
-      if (m.running === false && running) { running = false; showRun(); }
+      if (m.running === false && running) { running = false; lastShown = null; showRun(); render(); }
     });
 
     /* ---------------- taps ---------------- */
@@ -1709,6 +1725,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       chart.splice(cur, 1); if (chart[0]) delete chart[0].join;
       note = `Removed ${gone}. Undo (Ctrl+Z) brings it back.`; cur = Math.min(cur, chart.length - 1); preview = null; update(); });
     byId("tchPlay").addEventListener("click", playAll);
+    byId("tchPrevC").addEventListener("click", () => { if (cur > 0) { cur -= 1; sel = null; preview = null; update(); soundChord(); } });
+    byId("tchNextC").addEventListener("click", () => {
+      if (cur < chart.length - 1) { cur += 1; sel = null; preview = null; update(); soundChord(); } else addNext();   // past the last: a blank chord to place
+    });
     byId("tchPlayMore").addEventListener("click", () => { playOpen = !playOpen; render(); });
     byId("tchFileBtn").addEventListener("click", () => { fileOpen = !fileOpen; render(); });
     byId("tchRun").addEventListener("click", () => (running ? stopRun() : startRun()));

@@ -6264,6 +6264,29 @@ console.log(JSON.stringify(out));
         page.evaluate("() => document.querySelector('#tchThenScale').click()"); both15 = heard()
         check(not off15 and len(only15) == nn15 and len(both15) > nn15 and page.is_checked("#tchThenScale"),
               f"{tag} v1.15: unticked, Play is the chord alone ({len(only15)} of {nn15} notes); ticked, the scale follows ({len(both15)})")
+        # v1.16 (Daniel: "next chord from the build view", "animate the chart view", "open a chord to edit from there"):
+        # Next chord › and ‹ Previous walk the chart from the build area, the last chord's Next adds one; the Chart view rings
+        # the chord you are on, a tap there opens it on the neck, and while the chart plays a beat bar fills under the chord
+        page.evaluate("() => document.querySelector('#tchCards button:nth-child(1)').click()")
+        prev16 = page.is_disabled("#tchPrevC")
+        page.evaluate("() => document.querySelector('#tchNextC').click()"); at16 = on_at()
+        page.evaluate("() => document.querySelector('#tchPrevC').click()"); back16 = on_at()
+        n16 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({n16})').click()")
+        lab16 = page.text_content("#tchNextC")
+        check(prev16 and at16 == 1 and back16 == 0 and lab16 == "+ Next chord", f"{tag} v1.16: Next chord and Previous walk the chart; the last chord's Next adds one: {prev16} {at16} {back16} {lab16!r}")
+        page.evaluate("() => document.querySelector('#tchCards button:nth-child(2)').click()")
+        click('#tchView button[data-view="chart"]')
+        on16 = page.eval_on_selector_all("#tchSheet > button", "bs => bs.map((b, i) => b.dataset.on === 'true' ? i : -1).filter(i => i >= 0)")
+        ed16 = page.eval_on_selector_all("#tchSheet > button small", "ss => ss.filter(x => x.textContent === 'tap to edit on the neck \u203a').length")
+        page.evaluate("() => document.querySelectorAll('#tchSheet > button')[3].click()")
+        neck16 = page.evaluate("() => getComputedStyle(document.getElementById('tchNeckView')).display") != "none"
+        check(len(on16) == 1 and ed16 == 1 and neck16 and on_at() >= 2, f"{tag} v1.16: the Chart view rings the chord you are on and a tap opens one on the neck: {on16} {ed16} {neck16} {on_at()}")
+        click('#tchView button[data-view="chart"]'); click("#tchRun"); page.wait_for_timeout(700)
+        bar16 = page.evaluate("() => { const x = document.getElementById('tchBeatBar'); return x ? x.style.width : null; }")
+        ring16 = page.eval_on_selector_all("#tchSheet > button", "bs => bs.filter(b => b.dataset.on === 'true').length")
+        click("#tchRun"); click('#tchView button[data-view="neck"]')
+        check(bool(bar16) and bar16.endswith("%") and ring16 == 1, f"{tag} v1.16: while the chart plays, the sounding chord is ringed with its beat bar: {bar16} {ring16}")
         # v1.7 (Daniel 2026-12-20, "Do we have a way to play the chart"): Play the chart runs the metronome and moves a chord
         # a bar, the card following; Stop stops the click too
         page.evaluate("() => { window.__tn = []; }")
