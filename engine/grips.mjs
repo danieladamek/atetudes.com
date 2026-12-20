@@ -216,6 +216,8 @@ function placements(ch, sets, kind, stretch, nfrets, opens) {
   for (const set of sets) {
     const cands = kind === "shell"
       ? shellCandidates(ch.symbol, { set: set.map((s) => opens[s]), strings: set, nfrets })
+      : kind === "swing" ? candidatesOn(ch, set, nfrets, opens).filter((c) => c.family === (set[0] === 6 ? "drop3" : "drop2") && mod12(c.notes[0].midi) === ch.root.pc)
+      : kind === "neo" ? stackCandidates(ch, set, nfrets, opens)
       : candidatesOn(ch, set, nfrets, opens);
     for (const c of cands) {
       if (c.notes.some((n) => n.fret > nfrets)) continue;
@@ -236,7 +238,9 @@ function placements(ch, sets, kind, stretch, nfrets, opens) {
  * Refuses by name when a chord has no placement in reach.
  */
 export function placeChain(symbols, { sets, kind = "grip", stretch = false, nfrets = NFRETS, opens = OPEN_MIDI } = {}) {
-  const chs = symbols.map(parsed);
+  const chs = symbols.map((x) => parsed(kind === "neo" ? neoOf(x) : x));
+  if (kind === "swing" || kind === "neo") for (const ch of chs) if (distinct(ch).length < 4)
+    throw new Error(`grips: ${ch.symbol} is a triad; ${kind === "swing" ? "swing" : "neo-soul"} grips are four-note chords`);
   const layers = chs.map((ch) => {
     const ps = placements(ch, sets, kind, stretch, nfrets, opens);
     if (!ps.length) throw new Error(`grips: ${ch.symbol} has no ${kind} in reach on strings ${sets.map((s) => s.join("-")).join(" or ")}`);
@@ -269,6 +273,91 @@ export function placeChain(symbols, { sets, kind = "grip", stretch = false, nfre
     j = back[i][j].from;
   }
   out.forEach((c, i) => { c.travel = i ? travel(out[i - 1], c) : 0; });
+  return out;
+}
+
+/* ---------------- THE GENRE GRIPS (plan "Grips by genre", Daniel 2026-12-20) ---------------- */
+
+/** Swing grips (the Mickey Baker book's four-note grips): the root in the bass on string 6 as a drop-3, or on string 5 as
+ * a drop-2, the hand moving between the two by the least travel */
+export const SWING_SETS = [[6, 4, 3, 2], [5, 4, 3, 2]];
+/** Neo-soul grips: the root in the bass on string 5 or 4, the 5 giving way to the 9 */
+export const NEO_SETS = [[5, 4, 3, 2], [4, 3, 2, 1]];
+
+/** THE NEO-SOUL RULE: a major, minor or dominant seventh takes its 9 in place of its 5 (maj7 → maj9, m7 → m9, 7 → 9);
+ * every other chord keeps its own four tones */
+export function neoOf(symbol) {
+  const ch = parsed(symbol), m = /^([A-G](?:bb|##|b|#)?)(maj7|m7|7)$/.exec(ch.symbol);
+  return m ? m[1] + { maj7: "maj9", m7: "m9", "7": "9" }[m[2]] : ch.symbol;
+}
+
+/** the neo-soul stack on a set: the root on the set's lowest string, the other tones (the 5 left out when a 9 is there)
+ * one to each string above it in any order, every voice above the one under it */
+function stackCandidates(ch, set, nfrets, opens) {
+  const iv = (p) => mod12(p - ch.root.pc);
+  let tones = distinct(ch);
+  if (tones.length === 5 && tones.some((p) => iv(p) === 2)) tones = tones.filter((p) => iv(p) !== 7);
+  if (tones.length !== 4) throw new Error(`grips: ${ch.symbol} does not make a four-note neo-soul grip`);
+  const upper = tones.filter((p) => p !== ch.root.pc), out = [];
+  const perms = (xs) => (xs.length < 2 ? [xs] : xs.flatMap((x, i) => perms([...xs.slice(0, i), ...xs.slice(i + 1)]).map((r) => [x, ...r])));
+  for (let f0 = 1; f0 <= nfrets; f0++) {   // a moving grip: every voice fretted, no open string
+    if (mod12(opens[set[0]] + f0) !== ch.root.pc) continue;
+    for (const order of perms(upper)) {
+      const notes = [{ string: set[0], fret: f0, midi: opens[set[0]] + f0 }];
+      for (let i = 0; i < 3; i++) {
+        const s = set[i + 1], prev = notes[notes.length - 1].midi;
+        let f = mod12(order[i] - opens[s]) || 12;
+        while (opens[s] + f <= prev) f += 12;
+        if (f > nfrets) break;
+        notes.push({ string: s, fret: f, midi: opens[s] + f });
+      }
+      if (notes.length === 4) out.push({ notes, family: "neo" });
+    }
+  }
+  return out;
+}
+
+/** a rock and pop barre: the open E-form and A-form shapes of the same quality (THE SHAPE rule at the nut), moved up the
+ * neck by the frets from E or A to this chord's root (the nut becomes the barre) — the CAGED rule's two barre forms,
+ * for any quality that has an open E or A shape */
+export function barreForms(chord, { opens = OPEN_MIDI } = {}) {
+  const ch = parsed(chord), q = ch.symbol.slice(ch.root.name.length), out = [];
+  for (const f of ["E", "A"]) {
+    const key = f + q + "|" + STRINGS.map((s) => opens[s]).join();
+    if (!openForms.has(key)) { let o = null; try { o = chordShape(f + q, { maxLo: 0, opens }); } catch (err) { o = null; } openForms.set(key, o); }
+    const o = openForms.get(key);
+    if (!o) continue;
+    const k = mod12(ch.root.pc - parseChord(f).root.pc);
+    const notes = o.notes.map((n) => ({ string: n.string, fret: n.fret + k, midi: n.midi + k }));
+    if (notes.some((n) => n.fret > NFRETS)) continue;
+    if (mod12(notes[0].midi) !== ch.root.pc || distinct(ch).some((p) => !notes.some((n) => mod12(n.midi) === p)) || notes.some((n) => !distinct(ch).includes(mod12(n.midi))))
+      throw new Error(`grips: the ${f} form of ${ch.symbol} left the chord`);
+    out.push({ form: f, frets: o.frets.map((x) => (x == null ? null : x + k)), notes, lo: k });
+  }
+  return out;
+}
+
+/**
+ * rockChain(symbols, { opens }) → [{ symbol, notes, form, lo, move }]
+ * Rock and pop barres for a whole form: each chord's E-form or A-form barre, chosen so the hand moves the fewest frets over
+ * the whole chain (ties to the lower first chord), by the same dynamic programming as placeChain. Refuses by name.
+ */
+export function rockChain(symbols, { opens = OPEN_MIDI } = {}) {
+  const chs = symbols.map(parsed);
+  const layers = chs.map((ch) => { const fs = barreForms(ch, { opens }); if (!fs.length) throw new Error(`grips: ${ch.symbol} has no E-form or A-form barre`); return fs; });
+  let back = [layers[0].map((p) => ({ score: [0, p.lo], from: -1 }))];
+  for (let i = 1; i < layers.length; i++)
+    back.push(layers[i].map((p) => {
+      let win = null;
+      layers[i - 1].forEach((q, k) => { const pr = back[i - 1][k].score, sc = [pr[0] + Math.abs(p.lo - q.lo), pr[1]]; if (!win || sc[0] < win.score[0] || (sc[0] === win.score[0] && sc[1] < win.score[1])) win = { score: sc, from: k }; });
+      return win;
+    }));
+  const last = back[back.length - 1];
+  let j = 0;
+  last.forEach((b, k) => { if (b.score[0] < last[j].score[0] || (b.score[0] === last[j].score[0] && b.score[1] < last[j].score[1])) j = k; });
+  const out = [];
+  for (let i = layers.length - 1; i >= 0; i--) { const p = layers[i][j]; out.unshift({ symbol: chs[i].symbol, notes: p.notes, form: p.form, lo: p.lo }); j = back[i][j].from; }
+  out.forEach((c, i) => { c.move = i ? Math.abs(c.lo - out[i - 1].lo) : 0; });
   return out;
 }
 
@@ -347,6 +436,26 @@ export function cagedForms(chord, { opens = OPEN_MIDI } = {}) {
     if (c.notes.map((n) => n.string).join() !== "4,3,2,1" || c.span > REACH) fail(`${c.symbol}: on 4-3-2-1, in reach`);
     for (const n of c.notes) if (!parseChord(c.symbol).pcs.map(mod12).includes(mod12(n.midi))) fail(`${c.symbol}: a voice left the chord`);
   }
+  // the genre grips. Swing: F's ii–V–I as the book draws it, Gm7 on string 6 (drop-3), C7 on string 5 (drop-2), Fmaj7
+  // back on string 6, every grip with its root in the bass
+  const sw = placeChain(["Gm7", "C7", "Fmaj7"], { sets: SWING_SETS, kind: "swing" });
+  if (sw.map((c) => c.set[0]).join() !== "6,5,6" || sw.some((c, i) => mod12(c.notes[0].midi) !== parseChord(c.symbol).root.pc || c.span > REACH))
+    fail(`swing grips: Gm7 C7 Fmaj7 go 6, 5, 6, root in the bass, found ${sw.map((c) => c.set[0]).join()}`);
+  if (shapeText({ frets: STRINGS.map((s) => (sw[0].notes.find((n) => n.string === s) || { fret: null }).fret) }) !== "3x333x") fail(`swing Gm7 should be 3x333x`);
+  // neo-soul: the 5 gives way to the 9; Cmaj9 x3243x, Cm9 x3133x and C9 x3233x on string 5 are the familiar grips
+  if (["Cmaj7", "Cm7", "C7", "Cm7b5", "C6"].map(neoOf).join() !== "Cmaj9,Cm9,C9,Cm7b5,C6") fail("the neo-soul rule: maj7 → maj9, m7 → m9, 7 → 9, the rest stay");
+  for (const [sym, txt] of [["Cmaj9", "x3243x"], ["Cm9", "x3133x"], ["C9", "x3233x"]]) {
+    const got = stackCandidates(parseChord(sym), [5, 4, 3, 2], NFRETS, OPEN_MIDI).map((c) => STRINGS.map((s) => { const n = c.notes.find((m) => m.string === s); return n ? n.fret : "x"; }).join(""));
+    if (!got.includes(txt)) fail(`neo-soul ${sym} should include ${txt}`);
+  }
+  const neo = placeChain(["Dm7", "G7", "Cmaj7"], { sets: NEO_SETS, kind: "neo" });
+  for (const c of neo) { const t = distinct(parseChord(c.symbol)); if (c.notes.some((n) => !t.includes(mod12(n.midi))) || c.notes.some((n) => mod12(n.midi - parseChord(c.symbol).root.pc) === 7)) fail(`${c.symbol}: the 9 in place of the 5`); }
+  if (neo.map((c) => c.symbol).join() !== "Dm9,G9,Cmaj9") fail("neo-soul ii–V–I is Dm9 G9 Cmaj9");
+  // rock and pop: the E and A barres are the familiar ones; G C D walk the least frets
+  const bf = (x) => barreForms(x).map((f) => f.form + ":" + f.frets.map((v) => (v == null ? "x" : v)).join(".")).join(" ");
+  if (bf("F") !== "E:1.3.3.2.1.1 A:x.8.10.10.10.8" || bf("Bm") !== "E:7.9.9.7.7.7 A:x.2.4.4.3.2") fail(`barres: F is 133211 / x8.10.10.10.8 and Bm 799777 / x24432, found ${bf("F")} · ${bf("Bm")}`);
+  const rk = rockChain(["G", "C", "D", "G"]);
+  if (rk.map((c) => c.form + c.lo).join() !== "E3,A3,A5,E3") fail(`rock G C D G is E3 A3 A5 E3, found ${rk.map((c) => c.form + c.lo).join()}`);
   // Campfire Chords: G, C, D in open position (F too, as the first-fret barre); A♭ has none there and goes up the neck
   if (["G", "C", "D"].some((x) => !campfire(x).open) || campfire("Ab").open) fail("G, C and D are open chords; A♭ is not");
 }

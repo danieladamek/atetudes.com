@@ -134,6 +134,44 @@ function heardToward(list, homeScale) {
 /** the number of tones in each chord of an entry, as written: 3 for a chart of triads, 4 for sevenths */
 export const arityOf = (id, tonic = null) => Math.max(...songChart(id, tonic).map((x) => new Set(parseChord(x.symbol).pcs.map((p) => ((p % 12) + 12) % 12)).size));
 
+/* ---------------- THE BAR FILLS (v1.14, plan "Fill this bar") ---------------- */
+/**
+ * A bar filled with two or four chords leading into its TARGET, the chord after it. Each fill is a named cadence written
+ * once as numerals against the target as I (its major ladder; a minor target takes the minor ii–V, iiø7 and iiiø7, and no backdoor),
+ * resolved by resolveRomans and heard toward the target by the tonicization rule above. A root spelled F♭, C♭, E♯ or B♯
+ * (a tritone sub in a flat key) is written as players write it: E, B, F, C.
+ */
+export const FILLS = [
+  { id: "ii-V", n: 2, name: "the ii–V into it", romans: ["ii7", "V7"] },
+  { id: "ii-subV", n: 2, name: "ii, then the tritone sub", romans: ["ii7", "bII7"] },
+  { id: "sub-ii-V", n: 2, name: "the tritone sub's own ii–V", romans: ["bvi7", "bII7"] },
+  { id: "backdoor", n: 2, name: "the backdoor ii–V", romans: ["iv7", "bVII7"], major: true },
+  { id: "ii-V-of-ii", n: 4, name: "the ii–V of ii, then the ii–V", romans: ["iii7", "VI7", "ii7", "V7"] },
+  { id: "half-step", n: 4, name: "ii–Vs falling a half step", romans: ["biii7", "bVI7", "ii7", "V7"] },
+  { id: "subs-falling", n: 4, name: "each V as its tritone sub, falling by half steps", romans: ["iii7", "bIII7", "ii7", "bII7"] },
+];
+const PLAIN = { Fb: "E", Cb: "B", "E#": "F", "B#": "C" };
+const plainRoot = (sym) => sym.replace(/^([A-G](?:bb|##|b|#)?)/, (r) => PLAIN[r] || r);
+/** fillsToward({ symbol, key }, n) → [{ id, name, romans, chords: [{ symbol, key }] }] for the fills of n chords */
+export function fillsToward(target, n) {
+  const t = parseChord(target.symbol), q = t.symbol.slice(t.root.name.length), minor = /^m(?!aj)/.test(q);
+  const out = [];
+  for (const f of FILLS) {
+    if (f.n !== n || (minor && f.major)) continue;
+    const romans = f.romans.map((r) => (minor && (r === "ii7" || r === "iii7") ? r.replace("7", "ø7") : r));
+    const read = resolveRomans({ scale: "major", read: "major", romans }, t.root.name, "sevenths");
+    // a chord the target's key holds is heard there (its home key, or the target's own major or harmonic minor when it
+    // has none) unless the tonicization rule hears it toward a chord of its own; else resolveRomans' reading stands
+    const home = target.key || { tonic: t.root.name, scale: minor ? "harm" : "major" };
+    const homeOf = (sym) => keysHolding(sym).find((k) => k.kind === "seven" && mod12(parseChord(k.tonic).root.pc) === mod12(parseChord(home.tonic).root.pc) && k.scale === home.scale) || null;
+    const list = read.map((x) => { const sym = plainRoot(x.symbol); return { symbol: sym, key: homeOf(sym) || (sym === x.symbol ? x.key : null) }; })
+      .concat([{ symbol: t.symbol, key: homeOf(t.symbol) || target.key || null }]);
+    heardToward(list);
+    out.push({ id: f.id, name: f.name, romans, chords: list.slice(0, -1) });
+  }
+  return out;
+}
+
 /* ---------------- load-time assertions (golden rule 1) ---------------- */
 {
   const fail = (m) => { throw new Error("song-forms: " + m); };
@@ -169,4 +207,16 @@ export const arityOf = (id, tonic = null) => Math.max(...songChart(id, tonic).ma
     fail(`rhythm changes' A section heard toward its targets: ${rk}`);
   const co = songChart("cad-coltrane").map((x) => x.symbol).join(" ");
   if (co !== "Dm7 Eb7 Abmaj7 B7 Emaj7 G7 Cmaj7") fail(`Coltrane changes into C: Dm7 E♭7 A♭maj7 B7 Emaj7 G7 Cmaj7, found ${co}`);
+  // the bar fills: into Cmaj7 in C major, and into a minor target
+  const fl = (t, k, n) => fillsToward({ symbol: t, key: k }, n).map((f) => f.id + ":" + f.chords.map((c) => c.symbol + (c.key ? "/" + c.key.tonic + (c.key.scale === "major" ? "" : c.key.scale) : "")).join(" ")).join(" · ");
+  const CM = keysHolding("Cmaj7").find((k) => k.tonic === "C" && k.scale === "major");
+  const f2 = fl("Cmaj7", CM, 2), f4 = fl("Cmaj7", CM, 4);
+  if (f2 !== "ii-V:Dm7/C G7/C · ii-subV:Dm7/C Db7/Gb · sub-ii-V:Abm7/Gb Db7/Gb · backdoor:Fm7/Eb Bb7/Eb") fail(`the two-chord fills into Cmaj7: ${f2}`);
+  if (f4 !== "ii-V-of-ii:Em7/C A7/Dharm Dm7/C G7/C · half-step:Ebm7/Db Ab7/Db Dm7/C G7/C · subs-falling:Em7/C Eb7/Ab Dm7/C Db7/Gb") fail(`the four-chord fills into Cmaj7: ${f4}`);
+  const fm = fl("Cm7", null, 2);
+  if (fm !== "ii-V:Dm7b5/Charm G7/Charm · ii-subV:Dm7b5/Charm Db7/Gb · sub-ii-V:Abm7/Gb Db7/Gb") fail(`the fills into Cm7: ${fm}`);
+  const fm4 = fillsToward({ symbol: "Cm7", key: null }, 4)[0].chords.map((c) => c.symbol).join(" ");
+  if (fm4 !== "Em7b5 A7 Dm7b5 G7") fail(`the ii–V of ii into Cm7 is minor all the way: ${fm4}`);
+  const eb = fillsToward({ symbol: "Ebmaj7", key: null }, 2).find((f) => f.id === "ii-subV").chords.map((c) => c.symbol).join(" ");
+  if (eb !== "Fm7 E7") fail(`the tritone sub into E♭ is written E7, not F♭7: ${eb}`);
 }

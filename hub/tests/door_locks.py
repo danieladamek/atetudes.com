@@ -6143,6 +6143,75 @@ console.log(JSON.stringify(out));
         check(pc12 == ["triads*", "sevenths-off", "shells-off"] and page.input_value("#tchPKey") == "A", f"{tag} v1.12: a chart of triads in its own key, as triads: {pc12}")
         choose("#tchForm", "I-vi-ii-V"); choose("#tchPKey", "F"); click('#tchPChords button[data-pc="sevenths"]'); click("#tchPresetBtn")
         check(len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n12, f"{tag} v1.12: Undo took the song back out")
+        # v1.13 (the genre grips, plan "Grips by genre"): the preset's swing grips put each root in the bass on string 6
+        # (drop-3) or 5 (drop-2), neo-soul gives each seventh its 9 for its 5, rock and pop takes the E or A barre; the
+        # whole chart goes onto one kind of grip in one Undo step
+        n13 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        def grips13(place):
+            click("#tchPresetBtn"); preset("I-vi-ii-V", "F", "sevenths", place)
+            pv = page.text_content("#tchPPrev")
+            click("#tchPUse")
+            at = on_at(); got = placed(at, 4)
+            names = []
+            for i in range(4):
+                page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({at + i + 1})').click()")
+                names.append(page.text_content("#tchName"))
+            click("#tchUndo")
+            return pv, got, names
+        pv_s, sw13, nm_s = grips13("swing")
+        check(sw13 == [sorted(x.split(",")) for x in ["5/8,4/10,3/9,2/10", "6/10,4/10,3/10,2/10", "5/10,4/12,3/10,2/11", "6/8,4/8,3/9,2/8"]]
+              and nm_s == ["Fmaj7", "Dm7", "Gm7", "C7"] and "Swing grips: the root on string 6 (drop-3) or 5 (drop-2)" in pv_s,
+              f"{tag} v1.13: swing grips, the root in the bass on 5, 6, 5, 6: {sw13} {nm_s}")
+        pv_n, ne13, nm_n = grips13("neo")
+        check(ne13 == [sorted(x.split(",")) for x in ["4/3,3/2,2/5,1/3", "5/5,4/3,3/5,2/5", "5/10,4/8,3/10,2/10", "4/10,3/9,2/11,1/10"]]
+              and nm_n == ["Fmaj9", "Dm9", "Gm9", "C9"], f"{tag} v1.13: neo-soul grips, the 9 for the 5, named as players write them: {ne13} {nm_n}")
+        pv_r, rk13, nm_r = grips13("rock")
+        check([min(int(n.split("/")[1]) for n in g) for g in rk13] == [8, 10, 10, 8] and [max(int(n.split("/")[0]) for n in g) for g in rk13] == [5, 6, 5, 6],
+              f"{tag} v1.13: rock and pop barres, A-form at 8, E-form at 10, A at 10, E at 8: {rk13}")
+        click("#tchPresetBtn"); preset("rising-sun", "A", "triads", "led")
+        off13 = page.eval_on_selector_all("#tchPPlace button", "bs => bs.filter(b => b.disabled).map(b => b.dataset.pp)")
+        choose("#tchForm", "I-vi-ii-V"); choose("#tchPKey", "F"); click('#tchPChords button[data-pc="sevenths"]'); click("#tchPresetBtn")
+        check(off13 == ["swing", "neo"] and len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n13,
+              f"{tag} v1.13: a chart of triads cannot take four-note grips: {off13}")
+        names13 = lambda: [page.evaluate(f"() => {{ document.querySelector('#tchCards button:nth-child({i + 1})').click(); return document.querySelector('#tchName').textContent; }}") for i in range(n13)]
+        before13 = names13()
+        choose("#tchRegrip", "rock"); click("#tchRegripGo")
+        say13 = page.text_content("#tchRegripSay")
+        after13 = names13(); notes13 = placed(0, n13)
+        lows13 = [max(int(n.split("/")[0]) for n in g) for g in notes13]
+        bare13 = [re.sub(r"no5$", "", x.split("/")[0]) for x in before13]
+        check(say13.startswith("The chart is on rock and pop barres now") and after13 == bare13 and all(l in (5, 6) for l in lows13),
+              f"{tag} v1.13: the whole chart on rock and pop barres, each chord kept, each root on string 6 or 5: {say13!r} {before13} -> {after13} {lows13}")
+        if say13.startswith("The chart is on"): click("#tchUndo")   # a refusal changed nothing, and leaves no step
+        check(names13() == before13 and page.text_content("#tchRegripSay") == "", f"{tag} v1.13: Undo takes the whole chart back, and the line about it goes")
+        # v1.14 (Fill this bar): the bar of chord 2 filled with two chords into the chord after it, heard first (▶), put in
+        # as one bar (beats 1 and 3), the target untouched; Undo takes the bar back
+        page.evaluate("() => document.querySelector('#tchCards button:nth-child(2)').click()")
+        click('#tchTabs button[data-tab="fill"]')
+        f14 = page.eval_on_selector_all("#tchOpts > button:not([data-fillplay])", "bs => bs.map(b => [b.querySelector('b').textContent, b.querySelector('small').textContent])")
+        n14 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        bars14 = page.eval_on_selector_all("#tchCards > button:not(#tchMore) .tchBarN", "ss => ss.map(s => s.textContent)")
+        bar2 = bars14[1].split(",")[0]
+        in_bar = sum(1 for b in bars14 if b.split(",")[0] == bar2)
+        s14 = next(i for i, b in enumerate(bars14) if b.split(",")[0] == bar2)
+        t14 = next(i for i, b in enumerate(bars14) if int(b.split(",")[0].split()[1]) > int(bar2.split()[1]))
+        tname = page.evaluate(f"() => {{ document.querySelector('#tchCards button:nth-child({t14 + 1})').click(); return document.querySelector('#tchName').textContent; }}")
+        page.evaluate("() => document.querySelector('#tchCards button:nth-child(2)').click()")
+        click('#tchTabs button[data-tab="fill"]')
+        page.evaluate("() => { window.__tn = []; document.querySelector('#tchOpts [data-fillplay]').click(); }"); page.wait_for_timeout(300)
+        heard14 = page.evaluate("() => window.__tn.length")
+        page.evaluate("() => document.querySelector('#tchOpts > button:not([data-fillplay])').click()")
+        bare = lambda x: x.split("/")[0]
+        got14 = [page.evaluate(f"() => {{ document.querySelector('#tchCards button:nth-child({i + 1})').click(); return document.querySelector('#tchName').textContent; }}") for i in (s14, s14 + 1, s14 + 2)]
+        bars14b = page.eval_on_selector_all("#tchCards > button:not(#tchMore) .tchBarN", "ss => ss.map(s => s.textContent)")
+        n14b = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        check(len(f14) >= 5 and f14[0][1].startswith("the ii\u2013V into ") and heard14 > 0 and n14b == n14 - in_bar + 2
+              and [bare(x) for x in got14[:2]] == f14[0][0].split(" ") and bars14b[s14] == f"{bar2}, beat 1" and bars14b[s14 + 1] == f"{bar2}, beat 3" and got14[2] == tname,
+              f"{tag} v1.14: Fill this bar offers the fills into {tname!r}, plays one, and puts it in bar {bar2}: {f14[:2]} heard {heard14}, {got14} {bars14b[s14:s14 + 2]} cards {n14}->{n14b}")
+        click("#tchUndo")
+        check(len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n14 and page.eval_on_selector_all("#tchCards > button:not(#tchMore) .tchBarN", "ss => ss.map(s => s.textContent)") == bars14,
+              f"{tag} v1.14: Undo takes the bar back as it was")
+        click('#tchTabs button[data-tab="key"]')
         # v1.7 (Daniel 2026-12-20, "Do we have a way to play the chart"): Play the chart runs the metronome and moves a chord
         # a bar, the card following; Stop stops the click too
         page.evaluate("() => { window.__tn = []; }")

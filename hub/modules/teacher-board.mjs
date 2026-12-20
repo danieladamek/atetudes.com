@@ -35,11 +35,11 @@
  */
 import { parseChord, pcOf } from "../../engine/chord.mjs";
 import { OPEN_MIDI } from "../../engine/field.mjs";
-import { gripsThrough, voiceLead, cagedForms, chordShape, shapeText, buildOn, placeChain, campfire, setsFor, SHELL_SETS, NFRETS, REACH } from "../../engine/grips.mjs";
+import { gripsThrough, voiceLead, cagedForms, chordShape, shapeText, buildOn, placeChain, rockChain, campfire, setsFor, SHELL_SETS, SWING_SETS, NEO_SETS, NFRETS, REACH } from "../../engine/grips.mjs";
 import { STRINGS } from "../../engine/field.mjs";
 import { keysHolding, readAgainst, readIn, nameStack } from "../../engine/key-finder.mjs";
 import { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, substitutionsFor, searchBehind, standInKey, guessKeys, asEtude, etudeChords } from "../../engine/chart-link.mjs";
-import { SONGS, GROUPS, songChart, arityOf } from "../../engine/song-forms.mjs";
+import { SONGS, GROUPS, songChart, arityOf, fillsToward } from "../../engine/song-forms.mjs";
 import { etudeBlockBody, readEtudeBlock, checkEtude, ETUDE_V, ETUDE_FENCE } from "../../engine/etude-block.mjs";
 import { fromFragment } from "../../engine/etude-link.mjs";
 import { parseAtchart, serializeAtchart, writeApp, readApp } from "../../engine/atchart.mjs";
@@ -70,8 +70,10 @@ export const CHARACTERS = [
 export const LIBRARY = ["", "m", "7", "maj7", "m7"];
 const INV = ["root position", "1st inversion", "2nd inversion", "3rd inversion"];
 
-/** a spelled name in the family's glyphs: Bb → B♭, F# → F♯ */
-export const glyph = (name) => name[0] + name.slice(1).replace(/bb/g, "𝄫").replace(/##/g, "𝄪").replace(/b/g, "♭").replace(/#/g, "♯");
+/** a spelled name in the family's glyphs: Bb → B♭, F# → F♯. A ninth chord without its 5 is written as the ninth chord, as
+ * players write it (the 5 is the first tone a grip leaves out; the neo-soul grips leave it for the 9): the name the
+ * engine gives (Fmaj9no5, exact to the notes) is what the file keeps */
+export const glyph = (name) => name[0] + name.slice(1).replace(/9no5(?=$|\/)/, "9").replace(/bb/g, "𝄫").replace(/##/g, "𝄪").replace(/b/g, "♭").replace(/#/g, "♯");
 
 /**
  * roleLabel(rootPc, pc, pcs, entry) → the number a dot wears: its role in the chord. Read on the mode's ladder when a
@@ -99,7 +101,7 @@ export const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
+    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
   markup: `
@@ -123,6 +125,8 @@ export const teacherBoard = {
       <input id="tchFileIn" type="file" hidden>
     </div>
   </div>
+  <div id="tchRegripBox" class="tchRow"><label for="tchRegrip" class="tchGripsLab">Grips for the whole chart</label><select id="tchRegrip" data-control="tchRegrip"></select>
+    <button id="tchRegripGo" data-control="tchRegripGo" class="tchChip" type="button">Place the chart again</button><span id="tchRegripSay" class="tchGripsLab" aria-live="polite"></span></div>
   <div id="tchPreset">
     <div class="tchRow">
       <div><label for="tchForm">Form</label><select id="tchForm" data-control="tchForm"></select></div>
@@ -131,7 +135,7 @@ export const teacherBoard = {
     </div>
     <div class="tchRow">
       <div id="tchPChords" data-control="tchPChords" role="group" aria-label="Chords"><button type="button" data-pc="triads">Triads</button><button type="button" data-pc="sevenths">Sevenths</button><button type="button" data-pc="shells">Shells</button></div>
-      <div id="tchPPlace" data-control="tchPPlace" role="group" aria-label="Placement"><button type="button" data-pp="led">Voice-led on one string set</button><button type="button" data-pp="each">I'll place each one</button><button type="button" data-pp="fire">Campfire Chords</button></div>
+      <div id="tchPPlace" data-control="tchPPlace" role="group" aria-label="Placement"><button type="button" data-pp="led">Voice-led on one string set</button><button type="button" data-pp="swing">Swing grips</button><button type="button" data-pp="neo">Neo-soul grips</button><button type="button" data-pp="rock">Rock and pop barres</button><button type="button" data-pp="fire">Campfire Chords</button><button type="button" data-pp="each">I'll place each one</button></div>
     </div>
     <div id="tchPPrev"></div>
     <button id="tchPUse" data-control="tchPUse" class="primary" type="button">Add to the chart</button>
@@ -217,7 +221,7 @@ export const teacherBoard = {
     <div id="tchLibDo" data-control="tchLibDo" role="group" aria-label="A tap on a chord"><span class="tchGripsLab">A tap on a chord</span><button type="button" class="tchChip" data-libdo="next">adds it after this chord</button><button type="button" class="tchChip" data-libdo="replace">replaces this chord</button><button type="button" class="tchChip" data-libdo="sub">lays it over this chord as a stand-in</button><span id="tchLibSay" class="tchGripsLab"></span></div>
     <div id="tchLib"></div>
   </div>
-  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode. Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement, left for you to place, or as Campfire Chords (open position, where the rule finds a shape). Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. File holds Save, Open, Import chords and As an étude. Save writes the chart to a chart file (the family's atchart format); Open reads one back. Import chords (in File) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
+  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode. Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. Fill this bar fills the bar the chord is in with two or four chords leading into the next bar's chord (the last bar leads back to the top): the ii–V, the tritone sub, its own ii–V, the backdoor, the ii–V of ii, ii–Vs falling a half step, or each V as its tritone sub; ▶ plays one into its target before you tap it in. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement; as swing grips (the four-note grips of Mickey Baker's jazz guitar book: the root on string 6 as a drop-3, or on string 5 as a drop-2); as neo-soul grips (each seventh takes its 9 in place of its 5); as rock and pop barres (the E-form or A-form barre); as Campfire Chords (open position, where the rule finds a shape); or left for you to place. Grips for the whole chart places every chord on the chart again the same way, as one chain with the least movement, keeping each chord's key and bar. Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. File holds Save, Open, Import chords and As an étude. Save writes the chart to a chart file (the family's atchart format); Open reads one back. Import chords (in File) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
 
   styles: `
 .tchRow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;margin-bottom:8px}
@@ -348,7 +352,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     let ask = null;   // the quiet bar after a root or character change: { i, field, was, d, fresh }
     const YOURS = "Your stand-in";   // the family name of a stand-in the player made by changing a chord
     let page = "neck", look = "chart", orient = "v", tab = "key", preview = null;
-    let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null };   // the preset panel's choices; set null = the top strings
+    let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing" };   // the preset panel's choices; set null = the top strings
     let note = "";   // a line about the last open, when something in a file was not applied
     let behind = 2;   // search behind: how many chords (or ii–V pairs) back
     let impOpen = false, impSays = "", etOpen = false, etSays = "";   // the import and étude panels
@@ -507,6 +511,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const c = C(), e = entryOf(c), from = notesOf(c), out = [];
       if (tab === "fresh") return [{ label: "Start fresh", sub: "a new chord, placed by hand", make: () => fresh(c.root, "key") }];
       if (tab === "build") return buildOptions(c);
+      if (tab === "fill") return fillOptions();
       if (!e) return { why: "Choose a key for this chord first: the next chord is found in it." };
       if (tab === "pivot") {
         for (const k of keysOf(c)) {
@@ -543,6 +548,43 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
           movers: vl.movers,
           make: () => ({ root: ch.root.name, character: characterOf(x.symbol), anchor: null, set: null,
             notes: vl.notes.map((m) => ({ string: m.string, fret: m.fret })), added: [], key: { tonic: x.key.tonic, scale: x.key.scale }, colour: "key", aim: null, built: false, sub: null, subOn: true }) });
+      }
+      return out;
+    };
+    /* FILL THIS BAR (v1.14, plan "Fill this bar"): the bar this chord is in, filled with two or four chords leading into
+     * its target, the first chord of the next bar (the last bar leads back to the top). The fills are the engine's named
+     * cadences (song-forms fillsToward), each heard in its key; they are voice-led backward from the target's grip when it
+     * is a four-note grip (each chord the nearest grip on the same strings to the one after it), else placed as one chain
+     * on the top strings. ▶ plays the fill into the target first; a tap puts it in the bar, one Undo step. */
+    const fillTarget = () => {
+      const bs = barsOf(), bar = bs.findIndex((b) => b.includes(cur)), wrap = bar + 1 >= bs.length, t = wrap ? 0 : bs[bar + 1][0];
+      return { bars: bs, bar, wrap, t, own: bs[bar].includes(t) };
+    };
+    const placeFill = (chords, T) => {
+      const tn = notesOf(T), four = tn.length === 4 && new Set(tn.map((n) => mod12(n.midi))).size === 4 && !twoOnAString(T);
+      let notes = [];
+      if (four) { let nx = tn; for (let i = chords.length - 1; i >= 0; i--) { const vl = voiceLead(nx, chords[i].symbol, { stretch, opens }); notes[i] = vl.notes; nx = vl.notes; } }
+      else notes = placeChain(chords.map((x) => x.symbol), { sets: [[4, 3, 2, 1]], stretch, opens }).map((p) => p.notes);
+      return chords.map((x, i) => {
+        const ch = parseChord(x.symbol);
+        return { ...fresh(ch.root.name), character: characterOf(x.symbol), notes: notes[i].map((m) => ({ string: m.string, fret: m.fret })), key: x.key ? { tonic: x.key.tonic, scale: x.key.scale } : null };
+      });
+    };
+    const fillOptions = () => {
+      const { bars, bar, wrap, t, own } = fillTarget(), T = chart[t];
+      if (own) return { why: "A bar is filled toward the chord after it: add the chord this bar leads to first." };
+      if (!placed(T)) return { why: `Place chord ${t + 1}, the chord this bar leads to, first.` };
+      const sym = symbolAt(T).replace(/\/.*$/, "").replace(/no5$/, ""), out = [];
+      for (const n of [2, 4]) for (const f of fillsToward({ symbol: sym, key: T.key ? { tonic: T.key.tonic, scale: T.key.scale } : null }, n)) {
+        let made;
+        try { made = placeFill(f.chords, T); } catch (err) { continue; }   // no grip in reach on these strings: not offered
+        out.push({ label: f.chords.map((x) => glyph(x.symbol)).join(" "), sub: `${f.name} · into ${glyph(sym)}${wrap ? ", back at the top" : ""}`,
+          play: () => playChain([...made, T]), act: () => {
+            made.forEach((m, i) => { if (i) m.join = true; });
+            chart.splice(bars[bar][0], bars[bar].length, ...made); cur = bars[bar][0];
+            preview = null; note = `Bar ${bar + 1} is ${f.chords.map((x) => glyph(x.symbol)).join(" ")} now, ${f.name} into ${glyph(sym)}. Undo takes it back.`;
+            update(); playChain(made);
+          } });
       }
       return out;
     };
@@ -676,18 +718,63 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         if (!f) throw new Error(`${x.symbol} has no shape`);
         return { ...fresh(ch.root.name), character: characterOf(x.symbol), notes: f.shape.notes.map((n) => ({ string: n.string, fret: n.fret })), key: keyOf(x) };
       });
-      const sets = presetSets()[presetSet()];
-      return placeChain(list.map((x) => x.symbol), { sets, kind: pre.chords === "shells" && presetArity() === 4 ? "shell" : "grip", stretch, opens }).map((p, i) => {
+      if (pre.place === "rock") return rockChain(list.map((x) => x.symbol), { opens }).map((p, i) => {
         const ch = parseChord(p.symbol);
         return { ...fresh(ch.root.name), character: characterOf(p.symbol), notes: p.notes.map((n) => ({ string: n.string, fret: n.fret })), key: keyOf(list[i]) };
       });
+      const genre = pre.place === "swing" || pre.place === "neo";
+      const sets = pre.place === "swing" ? SWING_SETS : pre.place === "neo" ? NEO_SETS : presetSets()[presetSet()];
+      return placeChain(list.map((x) => x.symbol), { sets, kind: genre ? pre.place : pre.chords === "shells" && presetArity() === 4 ? "shell" : "grip", stretch, opens }).map((p, i) => {
+        const ch = parseChord(p.symbol);
+        return { ...fresh(ch.root.name), character: characterOf(p.symbol), notes: p.notes.map((n) => ({ string: n.string, fret: n.fret })), key: keyOf(list[i]) };
+      });
+    };
+    /* GRIPS FOR THE WHOLE CHART (v1.13, plan "Grips by genre"): every chord of the chart placed again on one kind of grip,
+     * as one chain (the least travel over the whole chart, placeChain / rockChain), keeping each chord's key, bar and
+     * stand-in; neo-soul renames a seventh by its rule (maj7 → maj9). One Undo step. */
+    const REGRIPS = [
+      { id: "swing", label: "Swing grips (root on string 6 or 5)" },
+      { id: "shells", label: "Shells (R-3-7 on 6-4-3 or 5-4-3)" },
+      { id: "neo", label: "Neo-soul grips (the 9 for the 5)" },
+      { id: "top", label: "Voice-led on the top strings" },
+      { id: "rock", label: "Rock and pop barres" },
+      { id: "fire", label: "Campfire Chords" },
+    ];
+    let regripSay = "", regripAt = null;
+    const symbolAt = (c) => (placed(c) ? nameOf(c) : c.aim || triad(c).symbol);
+    const regrip = () => {
+      // each chord placed as itself: its inversion (the bass after the slash) and a left-out 5 (a shell's) belong to the
+      // grip it had, and the new grip decides them again
+      const kind = pre.regrip, named = chart.map(symbolAt).map((x) => x && x.replace(/\/.*$/, "").replace(/no5$/, ""));
+      // the neo-soul rule run backward for every other grip: a maj9, m9 or 9 is played as its seventh
+      const syms = named.map((x) => (kind === "neo" || !x ? x : x.replace(/^([A-G](?:b|#)?)(maj9|m9|9)(?:no5)?$/, (m, r, q) => r + { maj9: "maj7", m9: "m7", "9": "7" }[q])));
+      const back = named.filter((x, i) => x !== syms[i]).length;
+      if (syms.some((x) => !x)) { regripSay = "A chord on the chart has no name yet; finish placing it first."; regripAt = stateKey(); update(); return; }
+      let made;
+      try {
+        if (kind === "rock") made = rockChain(syms, { opens });
+        else if (kind === "fire") made = syms.map((x) => { const f = campfire(x, { opens }); if (!f) throw new Error(`${x} has no shape`); return { symbol: x, notes: f.shape.notes }; });
+        else {
+          const n = new Set(syms.map((x) => new Set(parseChord(x).pcs.map(mod12)).size));
+          if (kind === "top" && n.size > 1) throw new Error("the chart mixes triads and four-note chords; voice-for-voice needs one count");
+          const top = [...n][0] === 3 ? [[3, 2, 1]] : [[4, 3, 2, 1]];
+          made = placeChain(syms, { sets: kind === "swing" ? SWING_SETS : kind === "neo" ? NEO_SETS : kind === "shells" ? SHELL_SETS : top, kind: kind === "top" ? "grip" : kind === "shells" ? "shell" : kind, stretch, opens });
+        }
+      } catch (err) { regripSay = `Not placed: ${err.message.replace(/^grips: /, "")}.`; regripAt = stateKey(); update(); return; }
+      made.forEach((p, i) => {
+        const c = chart[i], ch = parseChord(p.symbol);
+        Object.assign(c, { root: ch.root.name, character: characterOf(p.symbol), notes: p.notes.map((n) => ({ string: n.string, fret: n.fret })), anchor: null, set: null, added: [], out: [], built: false, aim: null });
+      });
+      const name = REGRIPS.find((x) => x.id === kind).label.replace(/ \(.*$/, "");
+      regripSay = `The chart is on ${name.toLowerCase().replace("campfire chords", "Campfire Chords")} now${back ? `, each ninth played as its seventh` : ""}. Undo takes it back.`;
+      preview = null; update(); regripAt = stateKey(); update(); soundChord();
     };
     const usePreset = () => {
       let made;
       try { made = presetChords(); } catch (err) { byId("tchPPrev").textContent = `Not placed: ${err.message.replace(/^grips: /, "")}.`; return; }
       const blank = chart.length === 1 && !placed(chart[0]) && !chart[0].anchor;
       if (blank) { chart = made; cur = 0; } else { chart.splice(cur + 1, 0, ...made); cur += 1; }
-      pre.open = false; preview = null; note = ""; update(); soundChord();
+      pre.open = false; preview = null; note = ""; regripSay = ""; update(); soundChord();
     };
 
     /* ---------------- in (§8): a chart line, chord names, an étude link or block ---------------- */
@@ -1063,7 +1150,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       // the next chord (§2)
       byId("tchNext").style.display = base.length ? "" : "none";
       const tabs = byId("tchTabs"); tabs.textContent = "";
-      for (const [id, label] of [["key", "In the key"], ["borrowed", "Borrowed"], ["pivot", "Change key"], ["build", "Build on"], ["fresh", "Start fresh"]]) {
+      for (const [id, label] of [["key", "In the key"], ["borrowed", "Borrowed"], ["pivot", "Change key"], ["build", "Build on"], ["fill", "Fill this bar"], ["fresh", "Start fresh"]]) {
         const b = button(label, () => { tab = id; preview = null; update(); });
         b.dataset.tab = id; b.setAttribute("aria-pressed", String(tab === id));
         tabs.appendChild(b);
@@ -1074,8 +1161,12 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         if (!Array.isArray(opts)) why.textContent = opts.why;
         else if (!opts.length) why.textContent = tab === "pivot" ? "This chord lives in no other key." : "Nothing here is in reach on these strings.";
         else for (const o of opts) {
-          const b = button("", () => insert(o.make()));
+          const b = button("", () => (o.act ? o.act() : insert(o.make())));
           b.appendChild(h("b", null, o.label)); b.appendChild(h("small", null, o.sub));
+          if (o.play) {   // a fill is heard before it goes in: ▶ beside it plays it into its target
+            const pb = button("▶", o.play); pb.className = "tchChip"; pb.dataset.fillplay = "1"; pb.style.cssText = "min-width:0;width:auto;flex:0 0 auto;padding:5px 12px;align-self:center;margin-left:-4px"; pb.setAttribute("aria-label", `Play ${o.label} into the next chord`);
+            ob.appendChild(b); ob.appendChild(pb); continue;
+          }
           if (o.movers) {
             const show = () => { preview = o.movers; drawNeck(); }, hide = () => { preview = null; drawNeck(); };
             b.addEventListener("mouseenter", show); b.addEventListener("focus", show);
@@ -1167,7 +1258,15 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         b.setAttribute("aria-pressed", String(b.dataset.pc === pre.chords));
         b.disabled = !!songOf() && arityOf(pre.form) === 3 && b.dataset.pc !== "triads";   // a chart of triads places as triads
       }
-      for (const b of byId("tchPPlace").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.pp === pre.place));
+      const triadsOnly = pre.chords === "triads" || (!!songOf() && arityOf(pre.form) === 3);
+      for (const b of byId("tchPPlace").querySelectorAll("button")) {
+        b.setAttribute("aria-pressed", String(b.dataset.pp === pre.place));
+        b.disabled = triadsOnly && (b.dataset.pp === "swing" || b.dataset.pp === "neo");   // four-note grips
+      }
+      { const rg = byId("tchRegrip"); rg.textContent = "";
+        for (const x of REGRIPS) opt(rg, x.id, x.label, x.id === pre.regrip);
+        byId("tchRegripSay").textContent = regripAt === stateKey() ? regripSay : "";   // said only while the chart is as it left it
+      }
       let prev;
       try {
         const L = presetList();
@@ -1175,14 +1274,16 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
           : L.map((x) => `${glyph(x.symbol)} ${x.key ? (x.key.roman || x.key.degreeName) + " in " + glyph(x.key.keyName) : ""}`).join(" · ");
       }
       catch (err) { prev = err.message; }
-      byId("tchPPrev").textContent = prev + (pre.place === "fire" ? ". Each in open position where the rule finds one, else up the neck." : pre.place === "each" ? ". Each one left for you to place." : ".");
+      byId("tchPPrev").textContent = prev + ({ fire: ". Each in open position where the rule finds one, else up the neck.", each: ". Each one left for you to place.",
+        swing: ". Swing grips: the root on string 6 (drop-3) or 5 (drop-2), the hand moving the least.", neo: ". Neo-soul grips: each seventh takes its 9 in place of its 5 (maj7 → maj9).",
+        rock: ". Rock and pop barres: the E-form or A-form barre, the hand moving the fewest frets." }[pre.place] || ".");
     };
     /* THE NOTEPAD (2026-12-19, Daniel: "in line with the rest"): the chart is announced as this board's configuration, so a
      * saved note keeps it (hub/etude-record.mjs absorbs CONFIG_CHANGED whole), and Restore étude announces it back. Said
      * only when it changes; a message equal to the last said is this board's own echo. */
     let said = "";
     /* the preset panel's choices ride the note too (the whole bench comes back, hub/etude-record.mjs): not the file's */
-    const presetOf = () => ({ form: pre.form, tonic: pre.tonic, chords: pre.chords, place: pre.place, set: pre.set });
+    const presetOf = () => ({ form: pre.form, tonic: pre.tonic, chords: pre.chords, place: pre.place, set: pre.set, regrip: pre.regrip });
     const sayChart = () => {
       const s = JSON.stringify({ ...appBlock(), preset: presetOf() });
       if (s !== said) { said = s; announce(d, CONFIG_CHANGED, { teacher: JSON.parse(s) }); }
@@ -1477,8 +1578,16 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       pre.set = null; update(); });
     byId("tchPKey").addEventListener("change", (ev) => { pre.tonic = ev.target.value; update(); });
     byId("tchPSet").addEventListener("change", (ev) => { pre.set = Number(ev.target.value); update(); });
-    for (const b of byId("tchPChords").querySelectorAll("button")) b.addEventListener("click", () => { pre.chords = b.dataset.pc; pre.set = null; update(); });
-    for (const b of byId("tchPPlace").querySelectorAll("button")) b.addEventListener("click", () => { pre.place = b.dataset.pp; update(); });
+    for (const b of byId("tchPChords").querySelectorAll("button")) b.addEventListener("click", () => {
+      pre.chords = b.dataset.pc; pre.set = null;
+      if (pre.chords !== "sevenths" && (pre.place === "swing" || pre.place === "neo")) pre.place = "led";   // their own four-note grips
+      update(); });
+    for (const b of byId("tchPPlace").querySelectorAll("button")) b.addEventListener("click", () => {
+      pre.place = b.dataset.pp;
+      if (pre.place === "swing" || pre.place === "neo") pre.chords = "sevenths";
+      update(); });
+    byId("tchRegrip").addEventListener("change", (ev) => { pre.regrip = ev.target.value; regripSay = ""; update(); });
+    byId("tchRegripGo").addEventListener("click", regrip);
     byId("tchPUse").addEventListener("click", usePreset);
     byId("tchImportBtn").addEventListener("click", () => { impOpen = !impOpen; impSays = ""; update(); });
     byId("tchImpGo").addEventListener("click", bringIn);
@@ -1640,7 +1749,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         if (FORMS.some((f) => f.id === ps.form) || SONGS.some((f) => f.id === ps.form)) pre.form = ps.form;
         if (typeof ps.tonic === "string" && ROOTS.includes(ps.tonic)) pre.tonic = ps.tonic;
         if (["triads", "sevenths", "shells"].includes(ps.chords)) pre.chords = ps.chords;
-        if (["led", "each", "fire"].includes(ps.place)) pre.place = ps.place;
+        if (["led", "each", "fire", "swing", "neo", "rock"].includes(ps.place)) pre.place = ps.place;
+        if (["swing", "shells", "neo", "top", "rock", "fire"].includes(ps.regrip)) pre.regrip = ps.regrip;
         pre.set = Number.isInteger(ps.set) && ps.set >= 0 && ps.set < presetSets().length ? ps.set : null;
       }
       const dropped = [], next = fromApp(m.teacher, dropped);

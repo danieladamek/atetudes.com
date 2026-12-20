@@ -119,12 +119,14 @@ engine/
 │                        degree; readAgainst (chord root or tonic); nameStack — a stack named by read-back (pure)
 ├── grips.mjs            WHERE A CHORD GOES (261218): grips through a tapped note inside the four-fret reach (a stretch
 │                        on request), the voice-led move on the same strings, and the library/Campfire Chords shape found by
-│                        rule (C x32010, F 133211 are its output) with one-finger build-on (pure)
+│                        rule (C x32010, F 133211 are its output) with one-finger build-on, the CAGED forms, and the genre
+│                        grips: swing (drop-3 on 6, drop-2 on 5), neo-soul (the 9 for the 5), rock and pop barres (pure)
 ├── chart-link.mjs       HOW ONE CHORD RELATES TO THE NEXT (261218): diatonic · secondary · borrowed · pivot · new key,
 │                        the root motion, and the substitution catalog — every sentence read off the chords (pure)
 ├── song-forms.mjs       THE SONG-FORM CATALOG (261220): cadences, jazz, rock, soul forms and public-domain songs as
 │                        numerals in bars, resolved in any key; the title rule (a real title only in the US public
-│                        domain, asserted against the year) and the key each chord is heard toward (pure)
+│                        domain, asserted against the year), the key each chord is heard toward, and the bar fills
+│                        (two or four chords into a target: ii–V, tritone sub, backdoor, falling ii–Vs) (pure)
 ├── transport.mjs        THE ÉTUDE'S WALK along a beat grid: bar splits (drill's
 │                        own table, consumed), the beat→step attack, count-in
 │                        and the loop counter. Owns NO clock — beats are
