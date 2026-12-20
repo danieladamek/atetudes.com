@@ -98,7 +98,7 @@ export const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind",
+    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
   markup: `
@@ -167,6 +167,10 @@ export const teacherBoard = {
       <button type="button" data-colour="key" id="tchByKey">the key</button>
     </div>
     <div id="tchGrips" data-control="tchGrips"></div>
+    <div id="tchPlayOpts" data-control="tchPlayOpts" role="group" aria-label="What Play plays">
+      <span>Play</span><button type="button" data-pscale="false">the chord</button><button type="button" data-pscale="true">the chord, then its scale</button>
+      <span class="tchFrom">the scale from</span><button type="button" data-pfrom="chord">the chord's root</button><button type="button" data-pfrom="key">the key's root</button>
+    </div>
     <div id="tchKeys" data-control="tchKeys"></div>
     <div id="tchNext" data-control="tchNext">
       <div class="tchSub">Or choose the next chord from this one</div>
@@ -247,10 +251,11 @@ export const teacherBoard = {
 #tchWhy{font-size:12.5px;color:var(--gray);margin-top:6px}
 #tchSays{font-size:12.5px;color:var(--gray);margin-top:6px;line-height:1.45}
 #tchSubs{margin:12px 0 4px;padding-top:8px;border-top:1px solid var(--edge)}
-#tchSubOn,#tchBehind{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-#tchSubOn{font-size:12.5px;color:var(--gray);margin:0 0 6px;gap:6px}
-#tchSubOn button,#tchBehind button,#tchSubList button,#tchBehindList button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-#tchSubOn button[aria-pressed="true"],#tchBehind button[aria-pressed="true"],#tchSubList>div>button[aria-pressed="true"],#tchBehindList>div>button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+#tchSubOn,#tchBehind,#tchPlayOpts{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#tchSubOn,#tchPlayOpts{font-size:12.5px;color:var(--gray);margin:0 0 6px;gap:6px}
+#tchPlayOpts{margin:8px 0}#tchPlayOpts .tchFrom{margin-left:10px}
+#tchSubOn button,#tchPlayOpts button,#tchBehind button,#tchSubList button,#tchBehindList button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#tchSubOn button[aria-pressed="true"],#tchPlayOpts button[aria-pressed="true"],#tchBehind button[aria-pressed="true"],#tchSubList>div>button[aria-pressed="true"],#tchBehindList>div>button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 #tchSubList,#tchBehindList{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
 #tchSubList>div,#tchBehindList>div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:stretch}
 #tchSubList>div>button:first-child,#tchBehindList>div>button:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
@@ -290,6 +295,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      * the tapped note and the strings) OR notes (a voice-led or library chord: [{string, fret}]). */
     const fresh = (root = "Bb", colour = "key") => ({ root, character: "maj", anchor: null, set: null, notes: null, added: [], key: null, colour, aim: null, built: false, sub: null, subOn: true, guess: false });
     let chart = [fresh()], cur = 0, stretch = false;
+    /* WHAT PLAY PLAYS (Daniel 2026-12-20): the chord alone, or the chord then its scale; the scale from the chord's root
+     * (its mode: D Dorian on Dm7 in C) or from the key's root (the key's own scale, tonic to tonic, over the chord) */
+    let playScale = true, scaleFrom = "chord";
     let page = "neck", look = "chart", orient = "v", tab = "key", preview = null;
     let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null };   // the preset panel's choices; set null = the top strings
     let note = "";   // a line about the last open, when something in a file was not applied
@@ -845,6 +853,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         }
       }
 
+      // what Play plays
+      byId("tchPlayOpts").style.display = base.length ? "" : "none";
+      for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pscale]")) b.setAttribute("aria-pressed", String(String(playScale) === b.dataset.pscale));
+      for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pfrom]")) { b.setAttribute("aria-pressed", String(scaleFrom === b.dataset.pfrom)); b.disabled = !playScale || !e; }
+      byId("tchPlayOpts").querySelector('[data-pfrom="key"]').textContent = e ? `the key's root (${glyph(e.tonic)})` : "the key's root";
+      byId("tchPlayOpts").querySelector('[data-pfrom="chord"]').textContent = `the chord's root (${glyph(c.root)})`;
+
       // keys (steps 3–4)
       const kb = byId("tchKeys"); kb.textContent = "";
       if (base.length) for (const k of keysOf(c)) {
@@ -857,7 +872,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         row.appendChild(h("span", null, glyph(k.mode)));
         row.appendChild(chipRow(k));
         const play = button("▶", () => { chooseKey(k); playAll(); });
-        play.setAttribute("aria-label", `Play the chord, then ${glyph(k.mode)}`);
+        play.setAttribute("aria-label", !playScale ? "Play the chord" : scaleFrom === "key" ? `Play the chord, then ${glyph(k.keyName)} from ${glyph(k.tonic)}` : `Play the chord, then ${glyph(k.mode)}`);
         row.appendChild(play);
         kb.appendChild(row);
       }
@@ -892,6 +907,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const L = c.sub ? layerOf(cur) : null;
       byId("tchSubOn").style.display = L ? "" : "none";
       for (const b of byId("tchSubOn").querySelectorAll("button")) b.setAttribute("aria-pressed", String(String(c.subOn) === b.dataset.subon));
+      if (L) {   // the switch names both sides (Daniel 2026-12-20: which one plays was not clear)
+        byId("tchSubOn").querySelector('[data-subon="false"]').textContent = `${glyph(plainOf(c))} (the original)`;
+        byId("tchSubOn").querySelector('[data-subon="true"]').textContent = `${L.chords.map((x) => glyph(plainOf(x))).join(" ")} (the stand-in)`;
+      }
       pressed("tchBehind", "behind", String(behind));
       const sl = byId("tchSubList"), bl = byId("tchBehindList"), sw = byId("tchSubWhy"); sl.textContent = ""; bl.textContent = ""; sw.textContent = "";
       if (base.length) {
@@ -906,8 +925,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
             pick.appendChild(h("b", null, x.chords.map((y) => glyph(plainOf(y))).join(" ") + (nx ? `  →  ${glyph(nx)}` : "")));
             const into = intoNext(cur, x.last), moved = x.cost + (into || 0);
             pick.appendChild(h("small", null, `${glyphText(x.why)} · ${x.depth ? `${x.chords.length - 1} in front` : `${x.shared} shared`} · ${moved} half step${moved === 1 ? "" : "s"} moved${nx && into != null ? ` through to ${glyph(nx)}` : ""}`));
-            const play = button("▶", () => playChain(x.chords));
-            play.setAttribute("aria-label", `Play ${x.chords.map(plainOf).join(" ")}`);
+            const after = cur + 1 < chart.length && placed(chart[cur + 1]) ? [chart[cur + 1]] : [];   // heard as it would run: on into the next chord
+            const play = button("▶", () => playChain([...x.chords, ...after]));
+            play.setAttribute("aria-label", `Play ${[...x.chords, ...after].map(plainOf).join(" ")}`);
             r.appendChild(pick); r.appendChild(play); box.appendChild(r);
           };
           si.catalog.forEach((x) => row(sl, x));
@@ -921,7 +941,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (base.length && !nm) says.push("These notes have no chord symbol the family's vocabulary can read back; they are drawn as they are.");
       if (base.length) { const n = keysOf(c).length; says.push(`${n} key${n === 1 ? "" : "s"} hold${n === 1 ? "s" : ""} ${glyph(nm || triad(c).symbol)}: ` +
         ns.map((x) => `${labelIn(c, mod12(x.midi))} on string ${x.string}`).join(" · ") + "."); }
-      if (L && c.subOn) says.push(`The chart plays the stand-in, ${L.chords.map((x) => glyph(plainOf(x))).join(" ")}; the neck shows the chord it stands in for.`);
+      if (L) { const sn = L.chords.map((x) => glyph(plainOf(x))).join(" "), on = glyph(plainOf(c));
+        says.push(c.subOn ? `${sn} plays in place of ${on}; the neck still shows ${on}. Tap “${on} (the original)” to hear it again.`
+          : `${on} plays; its stand-in ${sn} is set aside. Tap “${sn} (the stand-in)” to hear it.`); }
       if (note) says.push(note);
       byId("tchSays").textContent = says.join(" ");
       drawNeck();
@@ -1012,8 +1034,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       hush();
       const c = C(), t = soundChord(0), e = entryOf(c), ns = notesOf(c);
       if (!e || !ns.length) return;
-      const low = ns[0].midi, r0 = low - mod12(low - pcOf(c.root));
-      [...e.modeIvs, 12].forEach((iv, i) => later(t + i * 230, () => announce(d, NOTE, { midi: r0 + iv, dur: 0.5 })));
+      if (!playScale) return;
+      const from = scaleFrom === "key" ? e.pcs[0] : pcOf(c.root), low = ns[0].midi, r0 = low - mod12(low - from);
+      const ivs = scaleFrom === "key" ? e.keyIvs : e.modeIvs;   // the key-finder's own steps, from the tonic or from the chord root
+      [...ivs, 12].forEach((iv, i) => later(t + i * 230, () => announce(d, NOTE, { midi: r0 + iv, dur: 0.5 })));
     };
 
     /* ---------------- taps ---------------- */
@@ -1116,6 +1140,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       note = `Removed ${gone}. Undo (Ctrl+Z) brings it back.`; cur = Math.min(cur, chart.length - 1); preview = null; update(); });
     byId("tchPlay").addEventListener("click", playAll);
     byId("tchAdd").addEventListener("click", addNext);
+    for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pscale]")) b.addEventListener("click", () => { playScale = b.dataset.pscale === "true"; update(); });
+    for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pfrom]")) b.addEventListener("click", () => { scaleFrom = b.dataset.pfrom; update(); });
     for (const b of byId("tchSubOn").querySelectorAll("button")) b.addEventListener("click", () => { C().subOn = b.dataset.subon === "true"; update(); });
     for (const b of byId("tchBehind").querySelectorAll("button")) b.addEventListener("click", () => { behind = Number(b.dataset.behind); update(); });
     byId("tchByChord").addEventListener("click", () => { C().colour = "chord"; update(); });
@@ -1166,7 +1192,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         ...(c.built ? { built: true } : {}),
         ...(c.guess && c.key ? { guess: true } : {}),
         ...(c.sub ? { sub: { family: c.sub.family, ...(c.sub.depth ? { depth: c.sub.depth } : {}), on: c.subOn } } : {}),
-      })) });
+      })), ...(playScale && scaleFrom === "chord" ? {} : { play: { scale: playScale, from: scaleFrom } }) });
     const download = (name, text) => {
       const blob = new view.Blob([text], { type: "text/markdown" });
       const a = d.createElement("a");
@@ -1221,6 +1247,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const fromApp = (app, dropped) => {
       if (!app || !Array.isArray(app.chords) || !app.chords.length) return [];
       stretch = app.stretch === true;
+      const pl = app.play && typeof app.play === "object" ? app.play : {};
+      playScale = pl.scale !== false; scaleFrom = pl.from === "key" ? "key" : "chord";
       const read = app.chords.map((x, i) => [x, readChord(x, i, dropped)]).filter(([, c]) => c);
       const next = read.map(([, c]) => c);
       // a stand-in is checked once its neighbours are in: its family must still derive from the chord and them

@@ -5957,6 +5957,32 @@ console.log(JSON.stringify(out));
         card4(0); f_cat = heads(); card4(1); d_cat = heads()
         check(page.text_content("#tchName").startswith("Dm7") and f_cat and "Dm7" not in f_cat and d_cat and "Fmaj7" not in d_cat and "Dm7" not in d_cat,
               f"{tag} v1.3: no stand-in is the chord itself or the chord beside it (Daniel's \u201cDm7 shares the same 3 tones as Dm7\u201d): Fmaj7 {f_cat}, Dm7 {d_cat}")
+        # v1.4 (Daniel 2026-12-20): Play plays the chord alone, or the chord then its scale, from the chord's root or the key's;
+        # heard as the NOTEs Play sends. Dm7, vi in F: from its root, D Aeolian; from the key's root, F major
+        page.evaluate("() => { window.__tn = []; if (!window.__tnOn) { window.__tnOn = true; document.addEventListener('atetudes:note', (e) => window.__tn.push(e.detail.midi)); } }")
+        heard = lambda: (page.evaluate("() => { window.__tn = []; document.querySelector('#tchPlay').click(); }"), page.wait_for_timeout(3600), page.evaluate("() => window.__tn"))[2]
+        n_dm = len(neck_notes())
+        click('#tchPlayOpts button[data-pscale="false"]'); alone = heard()
+        click('#tchPlayOpts button[data-pscale="true"]'); click('#tchPlayOpts button[data-pfrom="chord"]'); by_root = heard()
+        click('#tchPlayOpts button[data-pfrom="key"]'); by_key = heard()
+        pcs = lambda ms: [m % 12 for m in ms]
+        check(len(alone) == n_dm, f"{tag} v1.4: \u201cthe chord\u201d plays the chord's {n_dm} notes and nothing after: {alone}")
+        check(len(by_root) == n_dm + 8 and pcs(by_root[n_dm:]) == [2, 4, 5, 7, 9, 10, 0, 2],
+              f"{tag} v1.4: from the chord's root, Dm7 (vi in F) is followed by D Aeolian, D to D: {by_root[n_dm:]}")
+        check(len(by_key) == n_dm + 8 and pcs(by_key[n_dm:]) == [5, 7, 9, 10, 0, 2, 4, 5] and "(F)" in page.text_content('#tchPlayOpts button[data-pfrom="key"]'),
+              f"{tag} v1.4: from the key's root, Dm7 is followed by F major, F to F: {by_key[n_dm:]}")
+        click('#tchPlayOpts button[data-pscale="false"]')
+        check(page.is_disabled('#tchPlayOpts button[data-pfrom="key"]'), f"{tag} v1.4: with the chord alone, where the scale starts is greyed")
+        click('#tchPlayOpts button[data-pscale="true"]'); click('#tchPlayOpts button[data-pfrom="chord"]')
+        # v1.4: the stand-in flow names both sides of the switch, says which plays, and its \u25b6 runs on into the next chord
+        lab0 = page.get_attribute("#tchSubList > div:first-child > button:last-child", "aria-label")
+        page.evaluate("() => document.querySelector('#tchSubList > div > button:first-child').click()")
+        sides = page.eval_on_selector_all("#tchSubOn button", "bs => bs.map(b => b.textContent)")
+        check(lab0.endswith(" Gm7") and sides[0] == "Dm7 (the original)" and sides[1].endswith("(the stand-in)") and " plays in place of Dm7" in page.text_content("#tchSays"),
+              f"{tag} v1.4: the stand-in switch names both chords and the page says which plays; its \u25b6 runs on into Gm7: {lab0!r} {sides} {page.text_content('#tchSays')[-120:]!r}")
+        click('#tchSubOn button[data-subon="false"]')
+        check("Dm7 plays; its stand-in " in page.text_content("#tchSays"), f"{tag} v1.4: the original chosen again, the page says so")
+        page.evaluate("() => document.querySelector('#tchSubList > div > button:first-child').click()")
         card4(0)
         n_v = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
         f_notes, f_roman = neck_notes(), page.text_content("#tchRoman")
@@ -6026,7 +6052,7 @@ console.log(JSON.stringify(out));
         card = page.eval_on_selector_all(f"#tchCards button:nth-child({at3 + 3})", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))")[0]
         check(card.startswith("G\u266d7 Tritone substitution for C7") and len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n_before,
               f"{tag} the card plays G\u266d7 and names the chord it stands in for; no chord is added: {card!r}")
-        check(page.text_content("#tchName") == "C7/E" and "The chart plays the stand-in, G\u266d7" in page.text_content("#tchSays"),
+        check(page.text_content("#tchName") == "C7/E" and "G\u266d7 plays in place of C7" in page.text_content("#tchSays"),
               f"{tag} the neck keeps the original: {page.text_content('#tchName')!r}")
         click('#tchSubOn button[data-subon="false"]')
         card_o = page.eval_on_selector_all(f"#tchCards button:nth-child({at3 + 3})", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))")[0]
