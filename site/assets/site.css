@@ -236,3 +236,20 @@ code { font: .9em ui-monospace, Menlo, monospace; background: var(--panel-up); p
   .study-bar .actions { gap: 18px; }   /* phones: the whole title on its own line, the links under it */
   .find input { font-size: 17px; } .find li a { grid-template-columns: 76px 1fr; gap: 12px; padding: 10px 6px; } .find .thumb { height: 56px; }
 }
+
+/* ---- the Song Library (/songs/, 2026-12-20): chord symbols as the engine parsed them, four bars to a row; no note colour here */
+.song-find { display: flex; flex-direction: column; gap: 6px; max-width: 420px; margin-top: 26px; font-size: 13px; font-weight: bold; color: var(--soft); }
+.song-find input { font: inherit; font-size: 16px; font-weight: normal; color: var(--light); background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: 10px 12px; }
+.song-find input:focus { outline: 2px solid var(--light); outline-offset: 1px; }
+
+.song-chart { margin: 18px 0 4px; border-top: 1px solid var(--edge); }
+.song-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--edge); }
+.song-bar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 52px; padding: 18px 12px 8px; border-left: 1px solid var(--edge); font-size: 17px; }
+.song-bar:last-child { border-right: 1px solid var(--edge); }
+.song-bar b { white-space: nowrap; }
+.song-bar i { position: absolute; top: 3px; left: 8px; font-size: 11px; font-style: normal; font-weight: bold; color: var(--soft); }
+@media (max-width: 760px) {
+  .song-bar { font-size: 14px; padding: 16px 6px 6px; gap: 2px 8px; min-height: 46px; }
+  .song-bar i { left: 5px; }
+}
+.tile.song .tile-body { display: block; padding-top: 26px; } .tile.song[hidden] { display: none; }

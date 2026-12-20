@@ -64,6 +64,86 @@
 "b": ""
 },
 {
+"u": "/songs/#amazing-grace",
+"k": "Song",
+"a": "substitute-teacher",
+"t": "Amazing Grace",
+"d": "Sixteen-bar song · G major · 4/4 · 16 bars",
+"b": ""
+},
+{
+"u": "/songs/#bebop-blues",
+"k": "Song",
+"a": "substitute-teacher",
+"t": "Bebop blues",
+"d": "Twelve-bar blues · F major · 4/4 · 12 bars",
+"b": ""
+},
+{
+"u": "/songs/#house-of-the-rising-sun",
+"k": "Song",
+"a": "substitute-teacher",
+"t": "House of the Rising Sun",
+"d": "Eight-bar song · A minor · 4/4 · 8 bars",
+"b": ""
+},
+{
+"u": "/songs/#i-got-rhythm",
+"k": "Song",
+"a": "substitute-teacher",
+"t": "I Got Rhythm",
+"d": "32-bar AABA · B♭ major · 4/4 · 32 bars",
+"b": ""
+},
+{
+"u": "/songs/#jazz-blues",
+"k": "Song",
+"a": "substitute-teacher",
+"t": "Jazz blues",
+"d": "Twelve-bar blues · F major · 4/4 · 12 bars",
+"b": ""
+},
+{
+"u": "/songs/#minor-blues",
+"k": "Song",
+"a": "substitute-teacher",
+"t": "Minor blues",
+"d": "Twelve-bar blues · C minor · 4/4 · 12 bars",
+"b": ""
+},
+{
+"u": "/songs/#rhythm-changes",
+"k": "Song",
+"a": "substitute-teacher",
+"t": "Rhythm changes",
+"d": "32-bar AABA · B♭ major · 4/4 · 32 bars",
+"b": ""
+},
+{
+"u": "/songs/#twelve-bar-blues",
+"k": "Song",
+"a": "substitute-teacher",
+"t": "Twelve-bar blues",
+"d": "Twelve-bar blues · F major · 4/4 · 12 bars",
+"b": ""
+},
+{
+"u": "/songs/#twelve-bar-rock-and-roll",
+"k": "Song",
+"a": "substitute-teacher",
+"t": "Twelve-bar rock and roll",
+"d": "Twelve-bar blues · A major · 4/4 · 12 bars",
+"b": ""
+},
+{
+"u": "/songs/#when-the-saints",
+"k": "Song",
+"a": "substitute-teacher",
+"t": "When the Saints Go Marching In",
+"d": "Sixteen-bar song · F major · 4/4 · 16 bars",
+"b": ""
+},
+{
 "u": "/blog/c-major-cycle-of-4ths-on-3rds-and-7ths/",
 "k": "Slog",
 "a": "slog",

@@ -89,7 +89,14 @@ def search_index(site, ps):
         if at:
             rows.append({"u": at, "k": "Tool", "a": at.strip("/").split("/")[-1], "t": text_of(one(r"<h2[^>]*>(.*?)</h2>", card)),
                          "d": " ".join(text_of(x) for x in re.findall(r"<p\b[^>]*>(.*?)</p>", card, re.S)), "b": ""})
-    rows.sort(key=lambda r: ["Study", "Tool", "Slog"].index(r["k"]))
+    # the Song Library: each song's card on /songs/ is its entry (written by tools/song_library.mjs)
+    songs = site / "songs" / "index.html"
+    for card in re.findall(r"<article\b.*?</article>", songs.read_text(encoding="utf-8") if songs.exists() else "", re.S):
+        at = one(r'<article[^>]*\bid="([^"]+)"', card)
+        if at:
+            rows.append({"u": f"/songs/#{at}", "k": "Song", "a": "substitute-teacher", "t": text_of(one(r"<h2[^>]*>(.*?)</h2>", card)),
+                         "d": text_of(one(r'<p class="sub">(.*?)</p>', card)), "b": ""})
+    rows.sort(key=lambda r: ["Study", "Tool", "Song", "Slog"].index(r["k"]))
     return json.dumps(rows, ensure_ascii=False, indent=0) + "\n"
 
 

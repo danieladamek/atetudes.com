@@ -60,3 +60,14 @@ file /studies/index.xml
 file /tags/index.xml
 file /tools/index.xml
 file /tools/riffraft/PIN
+page /songs/
+file /songs/amazing-grace.atchart.md
+file /songs/bebop-blues.atchart.md
+file /songs/house-of-the-rising-sun.atchart.md
+file /songs/i-got-rhythm.atchart.md
+file /songs/jazz-blues.atchart.md
+file /songs/minor-blues.atchart.md
+file /songs/rhythm-changes.atchart.md
+file /songs/twelve-bar-blues.atchart.md
+file /songs/twelve-bar-rock-and-roll.atchart.md
+file /songs/when-the-saints.atchart.md
