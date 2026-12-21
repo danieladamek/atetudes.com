@@ -102,7 +102,7 @@
   "version": "build 2085c43d5c33"
  },
  "substitute-teacher": {
-  "app_sha": "eaa68b7d83f4012c8e5142706d5fbd1754d6b855a0dd79dd70ca7fb6c944fcb7",
+  "app_sha": "78d468c5ed88cdac0e13b8cbc5e98c17efa535b087d7369225fbe5ef38def896",
   "shots": {
    "change-position": "e12364103239a7cd455d5762c28c6ca1e3b57e9ac136c2cb500c6a9bce93dab9",
    "change-position-light": "efe685ecf14a94baeef4a3c6b496a01f023856744677843aa41f40e126084e62",
@@ -110,8 +110,8 @@
    "chart-view-light": "0750e4145f2da8983d2a3dbddf3988a7a7dd5d296ecc8002e3c8a09dcf1184f2",
    "example": "db2601e3f4890ede94aeb94b92a4fd5c1a8ec8961a98e1e0ea046cd45fde700f",
    "example-light": "e30dd69a3ef5e48e5881a3c40af149f9bad51b220ba2f22d20a78355f3ccb00b",
-   "file-menu": "882fb650ce01b54e8f8b494f93257016549f2e7acfed6bd8b7b287445f223699",
-   "file-menu-light": "19f62c1295c17624010a3b815b11ff539aaaa7afb9858761dc8b23fe23e208de",
+   "file-menu": "f027b328c963dd15b9a8b3277f1cd64cadb0587ee806fea7fce91e81c3be764e",
+   "file-menu-light": "aa0d7a7a42f7c90defa2c012352953493172f7f13264514af65e57db965628ec",
    "journal": "37840f361cca179e3577a500ed11c30f3895f62406e8c0f0755a92522bc67a52",
    "journal-light": "d9d867f3ac06ebbaaa4f8232386d23fddbd266f60bde9484547ca143effdb6e5",
    "keys": "818e77c112bdfc305653eee6819cf7e32f135ce2f1d2e74d3fce2d503388331a",
@@ -126,8 +126,8 @@
    "on-the-neck-light": "ca85c222a80ce366662b621195d36220bfd690eab010fa03c9ab71b5b65ede14",
    "phone": "6e9fa5408aee74471a67fa13759bec967f0de94ba8fbcbb11b8a696623d57f28",
    "phone-light": "9477b5cc6671fe0b6f327985b470df63849aaf523578d8f91ad805bb4bd7f919",
-   "practice-log": "2a283d97dfe5d5ab80c38ea1c69d0480f21cc610334061c04c6f97a9acbf0230",
-   "practice-log-light": "6fbb4c4444e64d381991cf2520d4dbb7b0b07e30f7628fbbd367a03742c8d8ac",
+   "practice-log": "8799f4a30571dcd540c28ce0618c76586b2f6e34ba173b610d6514bd81beb92a",
+   "practice-log-light": "a84fda169387fd5379e4664c8af067f909b30ba2d1f9c61f7d91148ce8719ebd",
    "presets": "6b0a9ece8131abea179a4a81fcd28f964b60d8154b0473e77b63df79ef503f04",
    "presets-advanced": "09a0fa302b5b38dc88d50c76b5e719e135c555abf425e64c7f3e4009e574e9ea",
    "presets-advanced-light": "5ede9058a1af882d92ed2a1f4f90c4d057e445e268eb6b1605a125d8bbfc4298",
