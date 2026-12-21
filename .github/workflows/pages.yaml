@@ -96,7 +96,7 @@ jobs:
       always() && needs.classify.result == 'success' &&
       (needs.app-gate.result == 'success' ||
        (needs.app-gate.result == 'skipped' && needs.classify.outputs.app == 'false'))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # 261221: the guide gate runs Playwright 1.55, which cannot install Chromium on ubuntu-latest (26.04), as app-gate found
     steps:
       - uses: actions/checkout@v4
         with:
@@ -135,6 +135,12 @@ jobs:
         # a throwaway post in a temp copy of the site; the browser half (two players playing, stopping each other) is
         # tools/check.py's, and the player's own behaviour is the app gate's player_door.py
         run: python3 tools/etude_fence.py --no-browser
+      - name: User guides — every app has one beside Open and Download, and it keeps up with its app (tools/user_guides.py)
+        # 261221: the recipes run in the published apps, the example pages open, the guides print. Same pinned Playwright.
+        run: |
+          pip install playwright==1.55.0
+          playwright install --with-deps chromium
+          python3 tools/user_guides.py --check
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

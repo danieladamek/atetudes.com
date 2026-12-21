@@ -1,0 +1,268 @@
+{
+  "title": "The Substitute Teacher",
+  "example": {
+    "about": "The twelve-bar blues in F from the preset explorer, every chord a swing grip",
+    "steps": [
+      [
+        "click",
+        "#tchPresetBtn"
+      ],
+      [
+        "click",
+        "#tchPxList [data-form=\"blues\"]"
+      ],
+      [
+        "select",
+        "#tchPKey",
+        "F"
+      ],
+      [
+        "click",
+        "#tchPPlace [data-pp=\"swing\"]"
+      ],
+      [
+        "click",
+        "#tchPxReplace"
+      ],
+      [
+        "wait",
+        600
+      ]
+    ],
+    "poster": ".board:has(#tchView)",
+    "max": 1150
+  },
+  "live": [
+    {
+      "name": "try-chart",
+      "start": "example",
+      "cards": "chords,neck",
+      "poster": "#tchNeckWrap"
+    },
+    {
+      "name": "try-first-chord",
+      "start": "default",
+      "steps": [
+        [
+          "select",
+          "#tchRoot",
+          "C"
+        ],
+        [
+          "select",
+          "#tchChar",
+          "maj"
+        ]
+      ],
+      "cards": "neck",
+      "poster": "#tchNeckWrap"
+    }
+  ],
+  "shots": [
+    {
+      "name": "top-row",
+      "start": "example",
+      "target": ".cardrow"
+    },
+    {
+      "name": "progression",
+      "start": "example",
+      "target": "#tchAreaChart"
+    },
+    {
+      "name": "on-the-neck",
+      "start": "example",
+      "target": "#tchAreaBuild"
+    },
+    {
+      "name": "keys",
+      "start": "example",
+      "target": "#tchAreaKey"
+    },
+    {
+      "name": "what-next",
+      "start": "example",
+      "target": "#tchNext"
+    },
+    {
+      "name": "stand-ins",
+      "start": "example",
+      "target": "#tchSubs"
+    },
+    {
+      "name": "change-position",
+      "start": "example",
+      "steps": [
+        [
+          "click",
+          "#tchPosBtn"
+        ]
+      ],
+      "target": "#tchPos",
+      "max": 900
+    },
+    {
+      "name": "presets",
+      "start": "default",
+      "steps": [
+        [
+          "click",
+          "#tchPresetBtn"
+        ],
+        [
+          "click",
+          "#tchPxList [data-form=\"blues\"]"
+        ],
+        [
+          "select",
+          "#tchPKey",
+          "F"
+        ],
+        [
+          "click",
+          "#tchPPlace [data-pp=\"swing\"]"
+        ]
+      ],
+      "target": ".tchPxBox"
+    },
+    {
+      "name": "presets-advanced",
+      "start": "default",
+      "steps": [
+        [
+          "click",
+          "#tchPresetBtn"
+        ],
+        [
+          "click",
+          "#tchPxList [data-form=\"blues\"]"
+        ],
+        [
+          "select",
+          "#tchPKey",
+          "F"
+        ],
+        [
+          "click",
+          "#tchPxMode [data-pxmode=\"adv\"]"
+        ],
+        [
+          "range",
+          "#tchPxLevel",
+          "2"
+        ]
+      ],
+      "target": ".tchPxBox"
+    },
+    {
+      "name": "file-menu",
+      "start": "example",
+      "steps": [
+        [
+          "click",
+          "#tchFileBtn"
+        ]
+      ],
+      "target": "#tchAreaChart"
+    },
+    {
+      "name": "chart-view",
+      "start": "example",
+      "steps": [
+        [
+          "click",
+          "#tchView [data-view=\"chart\"]"
+        ]
+      ],
+      "target": ".board:has(#tchView)"
+    },
+    {
+      "name": "quick-editor",
+      "start": "example",
+      "steps": [
+        [
+          "click",
+          "#tchView [data-view=\"chart\"]"
+        ],
+        [
+          "click",
+          "#tchSheet button:nth-of-type(2)"
+        ]
+      ],
+      "target": ".tchQBox",
+      "max": 1100
+    },
+    {
+      "name": "library",
+      "start": "example",
+      "steps": [
+        [
+          "click",
+          "#tchView [data-view=\"library\"]"
+        ]
+      ],
+      "target": ".board:has(#tchView)",
+      "max": 900
+    },
+    {
+      "name": "phone",
+      "start": "example",
+      "width": 390,
+      "target": ".board:has(#tchView)",
+      "max": 1000
+    },
+    {
+      "name": "notepad",
+      "start": "example",
+      "steps": [
+        [
+          "fill",
+          "#journalIn",
+          "Clean at this tempo. Next time: a little faster."
+        ],
+        [
+          "click",
+          "#saveEntry"
+        ],
+        [
+          "fill",
+          "#journalIn",
+          "Tomorrow: the same, from memory."
+        ]
+      ],
+      "target": "div:has(> #noteCol)"
+    },
+    {
+      "name": "practice-log",
+      "start": "example",
+      "steps": [
+        [
+          "fill",
+          "#journalIn",
+          "Clean at this tempo. Next time: a little faster."
+        ],
+        [
+          "click",
+          "#saveEntry"
+        ],
+        [
+          "fill",
+          "#journalIn",
+          "Tomorrow: the same, from memory."
+        ]
+      ],
+      "target": ".board:has(#histList)"
+    },
+    {
+      "name": "journal",
+      "start": "example",
+      "direct": true,
+      "steps": [
+        [
+          "journal"
+        ]
+      ],
+      "target": "viewport"
+    }
+  ]
+}

@@ -48,7 +48,8 @@ def main():
         ("search", ["python3", "tools/search_words.py", "--check"]), # search has read every study as it is published now
         ("feeds", ["python3", "tools/feeds.py", "--check"]),         # the feeds, the sitemap and the search index say what the pages say
         ("check_site", ["python3", "tools/check_site.py"]),          # the site: links, CNAME, .nojekyll, deploy records
-        ("fence", ["python3", "tools/etude_fence.py"]),              # 261120: an étude block becomes a player; bad/custom fails
+        ("fence", ["python3", "tools/etude_fence.py"]),
+        ("guides", ["python3", "tools/user_guides.py", "--check"]),  # 261221: every app has a user guide, and it keeps up with its app              # 261120: an étude block becomes a player; bad/custom fails
         ("slog", ["python3", "tools/slog_post.py", "--selftest"]),   # 261218: the Slog desk's one writer: Markdown to a post, refusals by line
         ("check_studies", ["python3", "tools/check_studies.py"]),    # the locks: every study, player and étude as published
         ("check_tools", ["python3", "tools/check_tools.py", "--offline"]),  # the pinned tools, and each one offline from file://
