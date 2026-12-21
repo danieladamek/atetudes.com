@@ -6341,9 +6341,17 @@ console.log(JSON.stringify(out));
               and adv18 == ["F7", "B\u266d7", "F7", "Cm7", "B7*", "B\u266d7", "Bdim7", "F7", "Am7\u266d5*", "A\u266d7*", "Gm7", "G\u266d7*", "F7", "D7", "Gm7", "G\u266d7*"]
               and "Cm7 B7" in prev18,
               f"{tag} v1.18: as written, then + ii–Vs + tritone subs, the added chords dashed: {basic18} / {adv18}")
+        from18 = page.text_content("#tchFrom")
         click("#tchPxReplace")
         rep18 = [len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")), on_at(), page.evaluate("() => document.getElementById('tchPreset').style.display")]
+        # v1.19.2 (Daniel 2026-12-21, "I can't tell if there's any indication that I started with a preset"): each chord keeps
+        # where it came from, shown in the progression's label and the neck header, and saved with the chart
+        from19 = [page.text_content("#tchFrom"), page.text_content("#tchWhich")]
+        check(from19[0].startswith("from Jazz blues in ") and from19[0].endswith(" major, + tritone subs") and from19[0] != from18
+              and from19[1] == "chord 1 of 16 \u00b7 " + from19[0],
+              f"{tag} v1.19.2: the chart names the preset it came from, with its key and level: {from19}")
         click("#tchUndo")
+        check(page.text_content("#tchFrom") == from18, f"{tag} v1.19.2: Undo brings back the chart's own sources with its chords: {page.text_content('#tchFrom')!r} vs {from18!r}")
         click("#tchPresetBtn")
         page.evaluate("() => { const r = document.getElementById('tchPxLevel'); r.value = '0'; r.dispatchEvent(new Event('input', { bubbles: true })); }")
         click('#tchPxMode button[data-pxmode="basic"]'); page.fill("#tchPxFind", ""); page.dispatch_event("#tchPxFind", "input")

@@ -109,7 +109,7 @@ export const teacherBoard = {
   markup: `
   <div class="bh"><span>The chart</span></div>
   <section class="tchArea" id="tchAreaChart" aria-label="The chart">
-  <div class="tchAreaLab"><b>The progression</b><span>every chord, in order</span></div>
+  <div class="tchAreaLab"><b>The progression</b><span id="tchFrom">every chord, in order</span></div>
   <div class="tchRow">
     <div id="tchView" data-control="tchView" role="group" aria-label="View"><button type="button" data-view="neck">Neck</button><button type="button" data-view="chart">Chart</button><button type="button" data-view="library">Library</button></div>
     <button id="tchUndo" data-control="tchUndo" class="tchChip" type="button" aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
@@ -829,9 +829,15 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const presetSet = () => { const ss = presetSets(); return pre.set != null && pre.set < ss.length ? pre.set : Math.max(0, ss.findIndex((x) => x[0][x[0].length - 1] === 1 && x[0][0] - 1 === x[0].length - 1)); };
     const presetForm = () => FORMS.find((f) => f.id === pre.form) || songOf();
     /** the preset made whole: its chords, each with notes (voice-led or Campfire Chords) or left to be placed by hand */
+    /** where a preset's chords came from, kept on each chord (Daniel 2026-12-21: "I can't tell if there's any indication that
+     *  I started with a preset much less what it was"): the form, its key, and the style or level it was dressed in */
+    const presetLabel = (list) => {
+      const e = ENTRIES.find((x) => x.id === pre.form), home = list.length && list[list.length - 1].key, st = STYLES.find((x) => x.id === preStyle());
+      return `${e ? e.name : pre.form}${home && home.keyName ? ` in ${glyph(home.keyName)}` : ""}${st ? `, ${st.name}'s style` : preLevel() ? `, ${REHARM_LEVELS[preLevel()].name}` : ""}`;
+    };
     const presetChords = () => {
-      const list = presetList();
-      return presetMade(list).map((c, i) => { if (list[i].join) c.join = true; return c; });
+      const list = presetList(), from = presetLabel(list);
+      return presetMade(list).map((c, i) => { if (list[i].join) c.join = true; c.from = from; return c; });
     };
     const presetMade = (list) => {
       const keyOf = (x) => (x.key ? { tonic: x.key.tonic, scale: x.key.scale } : null);
@@ -1414,7 +1420,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         q("run").disabled = byId("tchRun").disabled; q("prev").disabled = cur === 0; q("next").disabled = cur >= chart.length - 1; }
       byId("tchFileMenu").style.display = fileOpen ? "" : "none";
       byId("tchFileBtn").setAttribute("aria-expanded", String(fileOpen));
-      byId("tchWhich").textContent = `chord ${cur + 1} of ${chart.length}`;
+      byId("tchWhich").textContent = `chord ${cur + 1} of ${chart.length}` + (c.from ? ` · from ${c.from}` : "");
+      { const fr = [...new Set(chart.map((x) => x.from).filter(Boolean))];
+        byId("tchFrom").textContent = fr.length ? `from ${fr.join(" + ")}` : "every chord, in order"; }
       if (page === "chart") { drawSheet(); return; }
       const sr = byId("tchRoot"); sr.textContent = "";
       for (const r of ROOTS) opt(sr, r, glyph(r), pcOf(r) === pcOf(c.root));
@@ -2060,6 +2068,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         ...(c.aim ? { aim: c.aim } : {}),
         ...(c.written ? { written: c.written } : {}),
         ...(c.built ? { built: true } : {}),
+        ...(c.from ? { from: c.from } : {}),
         ...(c.join && k > 0 ? { join: true } : {}),
         ...(c.guess && c.key ? { guess: true } : {}),
         ...(c.sub ? { sub: { family: c.sub.family, ...(c.sub.depth ? { depth: c.sub.depth } : {}), ...(c.sub.chord ? { chord: c.sub.chord } : {}), on: c.subOn } } : {}),
@@ -2086,6 +2095,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const c = fresh(x.root); c.character = x.character;
       if (typeof x.aim === "string") { try { c.aim = parseChord(x.aim).symbol; } catch (err) { dropped.push(`${tag}'s aim (${x.aim} is not a chord)`); } }
       c.built = x.built === true;
+      if (typeof x.from === "string" && x.from.length <= 120) c.from = x.from;
       if (x.join === true && i > 0) c.join = true;
       if (typeof x.written === "string") { try { c.written = parseChord(bare(x.written)).symbol + (x.written.includes("/") ? x.written.slice(x.written.indexOf("/")) : ""); } catch (err) { dropped.push(`${tag}'s written name (${x.written} is not a chord)`); } }
       if (Array.isArray(x.notes)) {
