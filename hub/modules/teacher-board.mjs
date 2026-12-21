@@ -108,10 +108,12 @@ export const teacherBoard = {
 
   markup: `
   <div class="bh"><span>The chart</span></div>
+  <!-- v1.20 (Daniel picked "Tabs atop The Chart", 2026-12-21): the view switch heads the whole card, apart from the
+       progression's editing commands -->
+  <div id="tchView" data-control="tchView" role="group" aria-label="View"><button type="button" data-view="neck">Neck</button><button type="button" data-view="chart">Chart</button><button type="button" data-view="library">Library</button></div>
   <section class="tchArea" id="tchAreaChart" aria-label="The chart">
   <div class="tchAreaLab"><b>The progression</b><span id="tchFrom">every chord, in order</span></div>
   <div class="tchRow">
-    <div id="tchView" data-control="tchView" role="group" aria-label="View"><button type="button" data-view="neck">Neck</button><button type="button" data-view="chart">Chart</button><button type="button" data-view="library">Library</button></div>
     <button id="tchUndo" data-control="tchUndo" class="tchChip" type="button" aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
     <button id="tchRedo" data-control="tchRedo" class="tchChip" type="button" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">Redo</button>
     <button id="tchSelect" data-control="tchSelect" class="tchChip" type="button" aria-pressed="false" title="Select a run of chords: tap the first, then the last (with a mouse, Shift+click or drag across)">Select chords</button>
@@ -292,8 +294,12 @@ export const teacherBoard = {
 .tchFile{margin-left:auto;display:flex;gap:6px}
 .tchFile button,#tchColour button,#tchGrips button,#tchKeys button,#tchView button,#tchLook button,#tchOrient button,#tchTabs button,#tchOpts button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchView,#tchLook,#tchOrient,#tchTabs,#tchPChords,#tchPPlace{display:flex;gap:4px;flex-wrap:wrap}
+#tchView{gap:0;flex-wrap:nowrap;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#tchView button{flex:1;border:0;border-radius:0;padding:10px 0;font-size:15px;letter-spacing:.04em;background:transparent}
+#tchView button+button{border-left:1px solid var(--line)}
 #tchPresetBtn,#tchPChords button,#tchPPlace button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchPresetBtn[aria-expanded="true"],#tchPChords button[aria-pressed="true"],#tchPPlace button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+#tchView button[aria-pressed="true"]{background:var(--ink);color:var(--card);font-weight:bold}
 #tchImport,#tchEtude{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
 /* THE PRESET EXPLORER (v1.18): over the page, a scrim behind it */
 #tchPreset{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);overflow:auto;padding:40px 12px;-webkit-overflow-scrolling:touch}
@@ -347,7 +353,7 @@ export const teacherBoard = {
 #tchImpSays,#tchEtudeSays{font-size:12.5px;color:var(--gray);margin:6px 0;line-height:1.45}
 #tchPPrev{font-size:13px;color:var(--ink);margin:4px 0 8px;line-height:1.5}
 #tchPUse{font:inherit;font-size:13px;padding:6px 14px;border-radius:7px;border:1px solid var(--ink);background:var(--ink);color:var(--ground);cursor:pointer}
-#tchView button[aria-pressed="true"],#tchLook button[aria-pressed="true"],#tchOrient button[aria-pressed="true"],#tchTabs button[aria-pressed="true"],#tchColour button[aria-pressed="true"],#tchGrips button[aria-pressed="true"],#tchKeys>div[data-on="true"]>button:first-child{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+#tchLook button[aria-pressed="true"],#tchOrient button[aria-pressed="true"],#tchTabs button[aria-pressed="true"],#tchColour button[aria-pressed="true"],#tchGrips button[aria-pressed="true"],#tchKeys>div[data-on="true"]>button:first-child{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 /* THE CHART LINE (v1.17): the cards became Multetudes' chips (engine/chart-line.mjs's look — bars of chips, a barline at
  * each bar's first chord, the current chip ringed and its bar shaded, the root's degree dot, the numeral under the
  * symbol). Each chip stays one button in #tchCards (the selection, the drag, the bar number and the gate address them so);
