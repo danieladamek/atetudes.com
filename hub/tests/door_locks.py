@@ -6160,8 +6160,14 @@ console.log(JSON.stringify(out));
               f"{tag} v1.10: grown, the box holds C Ionian, the whole key: {faint_pcs()} {page.text_content('#tchCagedSay')!r}")
         click("#tchGrow")
         page.evaluate("() => document.querySelector('#tchNeck [data-tap=\"drop\"][data-str=\"1\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))")
-        with absent_ok("a note taken out of the form: no form is pressed any more, the absence is the assertion"):
-          check(not page.eval_on_selector_all('#tchCaged button[aria-pressed="true"]', "bs => bs"), f"{tag} v1.10: a note out, the chord is no longer the E form")
+        # v1.24 (Daniel 2026-12-21: "Sometimes when selecting notes from within a selected scale the scale will disappear"): a
+        # note taken out, or one tapped in from the box, leaves the form pressed and its pentatonic box where it was — this
+        # check said the opposite until v1.24 (doctrine rule 3)
+        out24 = [page.eval_on_selector_all('#tchCaged button[aria-pressed="true"]', "bs => bs.map(b => b.dataset.form)"), faint_pcs()]
+        page.evaluate("() => document.querySelector('#tchNeck [data-tap=\"add\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))")
+        in24 = [page.eval_on_selector_all('#tchCaged button[aria-pressed="true"]', "bs => bs.map(b => b.dataset.form)"), len(page.eval_on_selector_all('#tchNeck [data-tap="add"]', "gs => gs"))]
+        check(out24[0] == ["E"] and set(out24[1]) <= {0, 2, 4, 7, 9} and len(out24[1]) >= 3 and in24[0] == ["E"] and in24[1] >= 1,
+              f"{tag} v1.24: a note out, then one tapped in from the box: still the E form, its pentatonic box still there: {out24} {in24}")
         click("#tchRemove")
         # v1.11 (Daniel 2026-12-20, the song-forms plan): bars — a chord can share the bar of the chord before; the cards say
         # which bar and beat, the file writes the bar, and Undo takes it back
@@ -6320,15 +6326,18 @@ console.log(JSON.stringify(out));
         # Next chord › and ‹ Previous walk the chart from the build area, the last chord's Next adds one; the Chart view rings
         # the chord you are on, a tap there opens it on the neck, and while the chart plays a beat bar fills under the chord
         page.evaluate("() => document.querySelector('#tchCards button:nth-child(1)').click()")
-        prev16 = page.is_disabled("#tchPrevC")
+        page.evaluate("() => document.querySelector('#tchPrevC').click()"); prev16 = on_at()   # v1.24: ⏮ ⏭ wrap round the chart, as Multetudes' do
+        page.evaluate("() => document.querySelector('#tchNextC').click()")
+        page.evaluate("() => document.querySelector('#tchCards button:nth-child(1)').click()")
         page.evaluate("() => document.querySelector('#tchNextC').click()"); at16 = on_at()
         page.evaluate("() => document.querySelector('#tchPrevC').click()"); back16 = on_at()
         n16 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
         page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({n16})').click()")
-        last16 = page.is_disabled("#tchNextC")
+        page.evaluate("() => document.querySelector('#tchNextC').click()"); last16 = on_at()
+        page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({n16})').click()")
         page.evaluate("() => document.querySelector('#tchAddC').click()"); add16 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
         click("#tchUndo")
-        check(prev16 and at16 == 1 and back16 == 0 and last16 and add16 == n16 + 1, f"{tag} v1.16/v1.17: ⏭ and ⏮ walk the chart, ⏭ stops at the last chord, + Add chord adds one: {prev16} {at16} {back16} {last16} {n16}->{add16}")
+        check(prev16 == n16 - 1 and at16 == 1 and back16 == 0 and last16 == 0 and add16 == n16 + 1, f"{tag} v1.16/v1.24: ⏭ and ⏮ walk the chart and wrap round it (⏮ on the first goes to the last, ⏭ on the last to the first), + Add chord adds one: {prev16} {at16} {back16} {last16} {n16}->{add16}")
         page.evaluate("() => document.querySelector('#tchCards button:nth-child(2)').click()")
         click('#tchView button[data-view="chart"]')
         on16 = page.eval_on_selector_all("#tchSheet > button", "bs => bs.map((b, i) => b.dataset.on === 'true' ? i : -1).filter(i => i >= 0)")
@@ -6519,6 +6528,55 @@ console.log(JSON.stringify(out));
               and pick23["which"] == f"chord {pick23['i'] + 1} of {st23['chips']}" and pick23["on"] == pick23["i"]
               and pick23["keys"] == pick23["heard"] and len(pick23["keys"]) >= 3 and fold23 == [True, True, True, True],
               f"{tag} v1.23: the staff shows every chord and the one you are on; a tap opens a chord, sounds it, and the keys show what sounds; both cards collapse: {st23} {pick23} {fold23}")
+        # v1.24 (Daniel 2026-12-21, eight observations measured against Multetudes, and "Look for other inconsistencies and
+        # standardize those too"): a chord tapped while the chart plays is where it plays from, at once and heard; 🔁 holds the
+        # bar; the staff and keys carry the same transport; the header keeps its two lines; the chart outlives a reload; New
+        # and Clear ask first in the page; a preset says what it will do to the chart
+        page.evaluate("() => { window.__tn = []; if (!window.__tnOn) { window.__tnOn = true; document.addEventListener('atetudes:note', (e) => window.__tn.push(e.detail.midi)); } }")
+        n24 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        page.evaluate("() => { if (!window.__tvOn) { window.__tvOn = true; document.addEventListener('atetudes:teacher-view', (e) => { window.__tv = e.detail; }); } }")
+        click("#tchRun"); page.wait_for_timeout(500)
+        page.evaluate("() => { window.__tn = []; document.querySelectorAll('#tchCards button:not(#tchMore)')[3].click(); }")
+        page.wait_for_timeout(120)
+        jump24 = [on_at(), len(page.evaluate("() => window.__tn")), page.get_attribute("#tchRun", "aria-pressed")]
+        page.evaluate("() => document.querySelector('#tsTr [data-tr=\"repeat\"]').click()")
+        rep24 = [page.get_attribute("#tchRepeat", "aria-pressed"), page.evaluate("() => document.querySelector('#tkTr [data-tr=\"repeat\"]').getAttribute('aria-pressed')")]
+        seen24 = set()
+        for _ in range(7):
+            page.wait_for_timeout(500); seen24.add(on_at())
+        bar24 = set(page.evaluate("() => (window.__tv.bars.find((b) => b.includes(3)) || [])"))
+        page.evaluate("() => document.querySelector('#tkTr [data-tr=\"repeat\"]').click()")
+        page.evaluate("() => document.querySelector('#tkTr [data-tr=\"stop\"]').click()"); page.wait_for_timeout(150)
+        check(jump24[0] == 3 and jump24[1] >= 3 and jump24[2] == "true" and rep24 == ["true", "true"] and bar24 and seen24 <= bar24 and 3 in seen24
+              and page.get_attribute("#tchRun", "aria-pressed") == "false",
+              f"{tag} v1.24: a tap while the chart plays jumps there and sounds it; 🔁 (from the staff) holds the bar, pressed on every card; ⏹ from the keys stops: {jump24} {rep24} {sorted(seen24)} in bar {sorted(bar24)}")
+        def head24():
+            return page.evaluate("() => [document.querySelector('.tchNeckHead').getBoundingClientRect().height, document.querySelector('.tchNeckSub').contains(document.getElementById('tchAlso')), document.querySelector('.tchNeckSub').contains(document.getElementById('tchWhich'))]")
+        click('#tchView button[data-view="neck"]')
+        hs24 = []
+        for k in range(min(n24, 8)):
+            page.evaluate(f"() => document.querySelectorAll('#tchCards button:not(#tchMore)')[{k}].click()"); hs24.append(head24())
+        check(len({round(h[0]) for h in hs24}) == 1 and all(h[1] and h[2] for h in hs24),
+              f"{tag} v1.24: the neck's header keeps one height from chord to chord, the chord's place and other names on the line under it: {hs24}")
+        click("#tchPresetBtn")
+        pv24 = page.evaluate("() => [document.getElementById('tchPxInto').textContent, document.getElementById('tchPUse').textContent, getComputedStyle(document.getElementById('tchPxReplace')).display]")
+        page.evaluate("() => document.getElementById('tchPxClose').click()")
+        check(pv24[0] == f"Your chart has {n24} chords:" and pv24[1].startswith("Add after") and pv24[2] != "none",
+              f"{tag} v1.24: the preset explorer says what the chart holds and offers to add or replace: {pv24}")
+        p24 = page.context.new_page(); p24.goto(page.url); p24.wait_for_timeout(900)   # the same browser opening the app again: a second tab, so this page's handles live on
+        kept24 = [len(p24.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")), "from last time" in p24.text_content("#tchSays")]
+        p24.close()
+        click("#tchClear")
+        sure24 = [page.evaluate("() => document.getElementById('tchSure').style.display"), page.text_content("#tchSureSay")]
+        click("#tchSureNo")
+        click("#tchNew")
+        with page.expect_download() as dl24:
+            click("#tchSureSave")
+        new24 = [dl24.value.suggested_filename.endswith(".atchart.md"), len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")), page.evaluate("() => document.getElementById('tchSure').style.display")]
+        page.keyboard.press("Control+z")
+        und24 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        check(kept24 == [n24, True] and sure24[0] == "" and f"{n24} chords" in sure24[1] and new24 == [True, 1, "none"] and und24 == n24,
+              f"{tag} v1.24: the chart comes back when the app opens again; Clear and New ask in the page, Save it first downloads the chart, and Undo brings it back: {kept24} {sure24} {new24} {und24}")
         # v1.19.3 (Daniel 2026-12-21, "Is there any reason we don't have these sounding when clicked like in multetudes?"): a tap
         # on a chord in the chart line sounds that chord, its notes as the neck shows them, and only them
         page.evaluate("() => { window.__tn = []; if (!window.__tnOn) { window.__tnOn = true; document.addEventListener('atetudes:note', (e) => window.__tn.push(e.detail.midi)); } }")

@@ -11,7 +11,7 @@
  * this card only places them on the lines. Colors read from the page's own --ink and --gray, so the card is right on the
  * dark stage and in the light theme without a stage rule.
  */
-import { TEACHER_VIEW, TEACHER_PICK } from "../teacher-view.mjs";
+import { TEACHER_VIEW, TEACHER_PICK, trButtons, wireTr } from "../teacher-view.mjs";
 import { announce, listen } from "../bus.mjs";
 import { FAM_COLOR, FAM_TEXT } from "../palette.mjs";
 import { legendHTML } from "../legend.mjs";
@@ -29,12 +29,16 @@ export const teacherStaff = {
   controls: ["tsSvg"],
 
   markup: `
-  <div class="bh"><span>The chart on the staff</span><span id="tsMode"><i id="tsDot"></i><span id="tsName"></span></span></div>
+  <div class="bh"><span>The chart on the staff</span><span id="tsMode"><i id="tsDot"></i><span id="tsName"></span></span><span id="tsTr" role="group" aria-label="the chart's transport">${trButtons()}</span></div>
   <div class="hint info">Every chord of the chart on the staff, four bars to a row, the chord you are on shaded. Guitar is written an octave above where it sounds (the 8 under the clef). Each chord can be in its own key, so there is no key signature: every note carries its own accidental, spelled by its role in the chord, and wears its degree color in the chord's key. Tap a chord to open it.</div>
   <svg id="tsSvg" data-control="tsSvg" role="group" aria-label="the chart on the staff"></svg>
   <div class="legend" id="tsLegend"></div>`,
 
-  styles: `#tsSvg{width:100%;height:auto;display:block}
+  styles: `#tsTr{display:inline-flex;gap:4px;margin-left:auto;flex:none}
+#tsTr button{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink);line-height:1.5;letter-spacing:0}
+#tsTr button:hover{border-color:var(--ink)}
+#tsTr button:disabled{opacity:.45;cursor:default}
+#tsSvg{width:100%;height:auto;display:block}
 #tsDot{display:inline-block;width:11px;height:11px;border-radius:50%;align-self:center;flex:0 0 11px}
 @media (max-width:640px){#tsMode{font-size:12px;padding:2px 8px}}
 #tsMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}`,
@@ -116,7 +120,8 @@ export const teacherStaff = {
       byId("tsName").textContent = it ? `${it.name}${it.mode ? " \u2014 " + it.mode : ""}` : "";
       const dt = byId("tsDot"); dt.style.background = it && it.dot ? FAM_COLOR[it.dot] : "transparent"; dt.style.boxShadow = it && it.dot === "5" ? "0 0 0 1.5px var(--ink)" : "";
     };
-    listen(d, TEACHER_VIEW, (m) => { v = m; render(); });
+    const paintTr = wireTr(d, byId("tsTr"), announce);
+    listen(d, TEACHER_VIEW, (m) => { v = m; render(); paintTr(m); });
     let narrow = d.defaultView.innerWidth < 640;   // a phone takes two bars to a row
     d.defaultView.addEventListener("resize", () => { const n = d.defaultView.innerWidth < 640; if (n !== narrow) { narrow = n; render(); } });
   },

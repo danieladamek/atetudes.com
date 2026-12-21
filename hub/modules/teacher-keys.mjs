@@ -8,7 +8,7 @@
  *
  * Nothing here derives music: the notes, colors and roles are the board's (hub/teacher-view.mjs TEACHER_VIEW).
  */
-import { TEACHER_VIEW } from "../teacher-view.mjs";
+import { TEACHER_VIEW, trButtons, wireTr } from "../teacher-view.mjs";
 import { NOTE, MIXER, announce, listen } from "../bus.mjs";
 import { FAM_COLOR, FAM_TEXT } from "../palette.mjs";
 import { legendHTML } from "../legend.mjs";
@@ -27,12 +27,16 @@ export const teacherKeys = {
   controls: ["tkSvg"],
 
   markup: `
-  <div class="bh"><span>On the keys</span><span id="tkMode"><i id="tkDot"></i><span id="tkName"></span></span></div>
+  <div class="bh"><span>On the keys</span><span id="tkMode"><i id="tkDot"></i><span id="tkName"></span></span><span id="tkTr" role="group" aria-label="the chart's transport">${trButtons()}</span></div>
   <div class="hint info">The chord you are on, on a piano from C2 to C6, at the pitch the guitar sounds: each note in its degree color in the chord's key, wearing its role in the chord. While the chart plays, the keys follow the chord that is sounding. A key rings as its note sounds; click any key to hear it.</div>
   <div id="tkWrap" tabindex="0" role="region" aria-label="the keyboard, scrolls sideways"><svg id="tkSvg" data-control="tkSvg" viewBox="0 0 1290 132" role="group" aria-label="the chord on the keys"></svg></div>
   <div class="legend" id="tkLegend"></div>`,
 
-  styles: `#tkSvg{width:100%;height:auto;display:block}
+  styles: `#tkTr{display:inline-flex;gap:4px;margin-left:auto;flex:none}
+#tkTr button{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink);line-height:1.5;letter-spacing:0}
+#tkTr button:hover{border-color:var(--ink)}
+#tkTr button:disabled{opacity:.45;cursor:default}
+#tkSvg{width:100%;height:auto;display:block}
 #tkWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media (max-width:640px){#tkSvg{width:860px;max-width:none}}
 #tkSvg rect{cursor:pointer}
@@ -95,7 +99,8 @@ export const teacherKeys = {
       const ring = el("circle", { cx, cy, r: 13, fill: "none", stroke: "#73737A", "stroke-width": 2.4, "pointer-events": "none", "data-tkring": m.midi }, g);
       d.defaultView.setTimeout(() => ring.remove(), 320);
     });
-    listen(d, TEACHER_VIEW, (m) => { v = m; render(); });
+    const paintTr = wireTr(d, byId("tkTr"), announce);
+    listen(d, TEACHER_VIEW, (m) => { v = m; render(); paintTr(m); });
     render();
   },
 };

@@ -47,7 +47,7 @@ import { parseAtchart, serializeAtchart, writeApp, readApp } from "../../engine/
 import { chartKeysFrom } from "../../engine/progression.mjs";
 import { NOTE, MIXER, CONFIG_CHANGED, CLOCK, CLOCK_STATE, BEAT, announce, listen } from "../bus.mjs";
 import { focusSeam } from "../focus-seam.mjs";
-import { TEACHER_VIEW, TEACHER_PICK, spellByRole } from "../teacher-view.mjs";
+import { TEACHER_VIEW, TEACHER_PICK, TEACHER_TR, spellByRole } from "../teacher-view.mjs";
 import { etudeRecord } from "../etude-record.mjs";
 import { notesOf as notesRecord } from "../notes-record.mjs";
 import { FAM_COLOR, FAM_TEXT } from "../palette.mjs";
@@ -106,7 +106,7 @@ export const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchBack", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
+    "tchPresetBtn", "tchBack", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchPxEnd", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchRepeat", "tchNew", "tchClear", "tchSure", "tchSureSave", "tchSureGo", "tchSureNo", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave",
     "tchPosBtn", "tchPos", "tchPosCats", "tchPosSort", "tchPosList", "tchPosBack", "tchQuick", "tchQPrev", "tchQNext", "tchQClose", "tchQHear", "tchQNeck", "tchQRoot", "tchQChar", "tchQDone"],
 
@@ -121,6 +121,8 @@ export const teacherBoard = {
     <button id="tchUndo" data-control="tchUndo" class="tchChip" type="button" aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
     <button id="tchRedo" data-control="tchRedo" class="tchChip" type="button" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">Redo</button>
     <button id="tchSelect" data-control="tchSelect" class="tchChip" type="button" aria-pressed="false" title="Select a run of chords: tap the first, then the last (with a mouse, Shift+click or drag across)">Select chords</button>
+    <button id="tchNew" data-control="tchNew" class="tchChip" type="button" title="Start a new chart: the chords go, and the grips and the preset explorer go back to how the app opens">New chart</button>
+    <button id="tchClear" data-control="tchClear" class="tchChip" type="button" title="Take every chord out of the chart, keeping your choices of grips and preset">Clear chart</button>
     <div class="tchFile">
       <button id="tchPresetBtn" data-control="tchPresetBtn" type="button" aria-expanded="false">Presets…</button>
       <button id="tchFileBtn" data-control="tchFileBtn" class="tchChip" type="button" aria-expanded="false" aria-controls="tchFileMenu">File ▾</button>
@@ -133,6 +135,10 @@ export const teacherBoard = {
       <input id="tchFileIn" type="file" hidden>
     </div>
   </div>
+  <!-- NEW AND CLEAR (v1.24, Daniel 2026-12-21: "clear chart and new chart buttons with warning and save options built in"):
+       never a browser dialog; this panel says what goes, offers Save first, and Undo still brings the chart back -->
+  <div id="tchSure" data-control="tchSure" role="alertdialog" aria-labelledby="tchSureSay" style="display:none"><span id="tchSureSay"></span>
+    <button id="tchSureSave" data-control="tchSureSave" class="tchChip" type="button">Save it first</button><button id="tchSureGo" data-control="tchSureGo" class="tchChip" type="button"></button><button id="tchSureNo" data-control="tchSureNo" class="tchChip" type="button">Cancel</button></div>
   <div id="tchRegripBox" class="tchRow"><label for="tchRegrip" id="tchRegripLab" class="tchGripsLab">Grips for the whole chart</label><select id="tchRegrip" data-control="tchRegrip"></select>
     <button id="tchRegripGo" data-control="tchRegripGo" class="tchChip" type="button">Place the chart again</button><span id="tchRegripSay" class="tchGripsLab" aria-live="polite"></span></div>
   <!-- THE PRESET EXPLORER (v1.18, the mockup Daniel approved 2026-12-20): Presets… opens it over the page. Search and the
@@ -174,7 +180,7 @@ export const teacherBoard = {
         <div id="tchPPlace" data-control="tchPPlace" role="group" aria-label="Placement"><button type="button" data-pp="led">Voice-led on one string set</button><button type="button" data-pp="swing">Swing grips</button><button type="button" data-pp="neo">Neo-soul grips</button><button type="button" data-pp="rock">Rock and pop barres</button><button type="button" data-pp="fire">Campfire Chords</button><button type="button" data-pp="each">I'll place each one</button></div>
       </div>
       <div id="tchPPrev"></div>
-      <div class="tchRow"><button id="tchPxHear" data-control="tchPxHear" class="tchChip" type="button">▶ Hear it</button><button id="tchPUse" data-control="tchPUse" class="primary" type="button">Add to the chart</button><button id="tchPxReplace" data-control="tchPxReplace" class="tchChip" type="button">Replace the chart</button></div>
+      <div class="tchRow"><button id="tchPxHear" data-control="tchPxHear" class="tchChip" type="button">▶ Hear it</button><span id="tchPxInto" class="tchGripsLab"></span><button id="tchPUse" data-control="tchPUse" class="primary" type="button">Add to the chart</button><button id="tchPxEnd" data-control="tchPxEnd" class="tchChip" type="button">Add at the end</button><button id="tchPxReplace" data-control="tchPxReplace" class="tchChip" type="button">Replace the chart</button></div>
      </div>
     </div>
    </div>
@@ -222,16 +228,19 @@ export const teacherBoard = {
          second views (bpm, the click) and the family's transport glyphs. ⏮ ⏭ step through the chart, ▶ plays it, ⏹ stops. -->
     <div class="tchAreaLab tchNeckHead"><button id="tchBack" data-control="tchBack" class="tchChip" type="button" style="display:none">‹ Back to the chart</button><i class="tchNum">1</i><b>On the neck</b>
       <span class="tchBox" title="this chord, and the mode it makes in its key"><i id="tchDot"></i><span id="tchName"></span> <span id="tchRoman"></span><span id="tchSep">—</span><span id="tchMode"></span></span>
-      <span id="tchAlso" data-control="tchAlso" aria-live="polite" title="other names for these notes: tap one to hear them from that root"></span>
-      <span id="tchWhich"></span>
-      <span class="tchClock"><span class="clkLab">bpm</span>${bpmField({ id: "tchBpm" })}<label class="chk" title="the click — one state, two views; the Metronome card's Sound is the other"><input type="checkbox" id="tchClick" data-control="tchClick"> metronome</label></span>
+      <span class="tchClock"><span class="clkLab">bpm</span>${bpmField({ id: "tchBpm" })}<label class="chk" title="the click — one state, two views; the Metronome card's Sound is the other"><input type="checkbox" id="tchClick" data-control="tchClick"> metronome</label><span id="tchPulse" aria-hidden="true"></span></span>
       <span class="tchMini" role="group" aria-label="The chart's transport">
         <button id="tchPrevC" data-control="tchPrevC" type="button" title="previous chord" aria-label="previous chord">⏮</button>
         <button id="tchRun" data-control="tchRun" type="button" title="play the chart" aria-label="play the chart" aria-pressed="false">▶</button>
         <button id="tchStop" data-control="tchStop" type="button" title="stop" aria-label="stop">⏹</button>
         <button id="tchNextC" data-control="tchNextC" type="button" title="next chord" aria-label="next chord">⏭</button>
+        <button id="tchRepeat" data-control="tchRepeat" data-tr="repeat" type="button" title="repeat the current bar" aria-label="repeat the current bar" aria-pressed="false">\u{1F501}</button>
       </span>
     </div>
+    <!-- THE SECOND LINE (v1.24, Daniel 2026-12-21: "a stable two lines at the top to keep from adding a new line when longer
+         chords or alternatives appear"): where the chord sits in the chart, and its other names, on one line that scrolls
+         sideways rather than wrapping; the header above it never wraps on a desktop -->
+    <div class="tchNeckSub"><span id="tchWhich"></span><span id="tchAlso" data-control="tchAlso" aria-live="polite" title="other names for these notes: tap one to hear them from that root"></span></div>
     <div class="tchHead">
       <span class="transport tchTr">
         <button id="tchPlay" data-control="tchPlay" class="primary" type="button" title="Hear this chord (and its scale, if ticked)">Hear it</button>
@@ -301,13 +310,13 @@ export const teacherBoard = {
     <div class="tchRow">
       <div id="tchLook" data-control="tchLook" role="group" aria-label="Show" style="display:none"><button type="button" data-look="chart">Chart</button><button type="button" data-look="library">Library</button></div>
       <div id="tchOrient" data-control="tchOrient" role="group" aria-label="The neck"><button type="button" data-orient="v">Vertical</button><button type="button" data-orient="h">Horizontal</button></div>
-      <span id="tchChartMini" data-control="tchChartMini" class="tchMini" role="group" aria-label="The chart's transport"><button type="button" data-tr="prev" title="previous chord" aria-label="previous chord">⏮</button><button type="button" data-tr="run" title="play the chart" aria-label="play the chart">▶</button><button type="button" data-tr="stop" title="stop" aria-label="stop">⏹</button><button type="button" data-tr="next" title="next chord" aria-label="next chord">⏭</button></span>
+      <span id="tchChartMini" data-control="tchChartMini" class="tchMini" role="group" aria-label="The chart's transport"><button type="button" data-tr="prev" title="previous chord" aria-label="previous chord">⏮</button><button type="button" data-tr="run" title="play the chart" aria-label="play the chart">▶</button><button type="button" data-tr="stop" title="stop" aria-label="stop">⏹</button><button type="button" data-tr="next" title="next chord" aria-label="next chord">⏭</button><button type="button" data-tr="repeat" title="repeat the current bar" aria-label="repeat the current bar" aria-pressed="false">\u{1F501}</button></span>
     </div>
     <div id="tchSheet" data-control="tchSheet"></div>
     <div id="tchLibDo" data-control="tchLibDo" role="group" aria-label="A tap on a chord"><span class="tchGripsLab">A tap on a chord</span><button type="button" class="tchChip" data-libdo="next">adds it after this chord</button><button type="button" class="tchChip" data-libdo="replace">replaces this chord</button><button type="button" class="tchChip" data-libdo="sub">lays it over this chord as a stand-in</button><span id="tchLibSay" class="tchGripsLab"></span></div>
     <div id="tchLib"></div>
   </div>
-  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode (untick "then its scale" beside Play for the chord alone). Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. Fill this bar fills the bar the chord is in with two or four chords leading into the next bar's chord (the last bar leads back to the top): the ii–V, the tritone sub, its own ii–V, the backdoor, the ii–V of ii, ii–Vs falling a half step, or each V as its tritone sub; ▶ plays one into its target before you tap it in. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement; as swing grips (the four-note grips of Mickey Baker's jazz guitar book: the root on string 6 as a drop-3, or on string 5 as a drop-2); as neo-soul grips (each seventh takes its 9 in place of its 5); as rock and pop barres (the E-form or A-form barre); as Campfire Chords (open position, where the rule finds a shape); or left for you to place. Grips for the whole chart places every chord on the chart again the same way, as one chain with the least movement, keeping each chord's key and bar. Select a span of chords (click one, then Shift+click another or drag across; click a bar number for its bar; on a phone, Select chords, then tap the first and the last): Substitute… offers runs that start and land where the span does, Simplify… takes it back to the chords it resolves to, Voice-lead them moves it the fewest half steps, and Save these and To the Focus journal take just the span. The scales that hold every note the span sounds are listed; tap one to hear every chord of the span in it. Esc lets the span go. Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. File holds Save, Open, Import chords and As an étude. Save writes the chart to a chart file (the family's atchart format); Open reads one back. Multetudes opens the same file (its notepad's Import) and plays each chord in the key you gave it, in that key's mode. Import chords (in File) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
+  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode (untick "then its scale" beside Play for the chord alone). Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. Fill this bar fills the bar the chord is in with two or four chords leading into the next bar's chord (the last bar leads back to the top): the ii–V, the tritone sub, its own ii–V, the backdoor, the ii–V of ii, ii–Vs falling a half step, or each V as its tritone sub; ▶ plays one into its target before you tap it in. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement; as swing grips (the four-note grips of Mickey Baker's jazz guitar book: the root on string 6 as a drop-3, or on string 5 as a drop-2); as neo-soul grips (each seventh takes its 9 in place of its 5); as rock and pop barres (the E-form or A-form barre); as Campfire Chords (open position, where the rule finds a shape); or left for you to place. Grips for the whole chart places every chord on the chart again the same way, as one chain with the least movement, keeping each chord's key and bar. Select a span of chords (click one, then Shift+click another or drag across; click a bar number for its bar; on a phone, Select chords, then tap the first and the last): Substitute… offers runs that start and land where the span does, Simplify… takes it back to the chords it resolves to, Voice-lead them moves it the fewest half steps, and Save these and To the Focus journal take just the span. The scales that hold every note the span sounds are listed; tap one to hear every chord of the span in it. Esc lets the span go. Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. The chart is kept in this browser as you work, so a reload brings it back; New chart and Clear chart start over, asking first and offering to save. File holds Save, Open, Import chords and As an étude. Save writes the chart to a chart file (the family's atchart format); Open reads one back. Multetudes opens the same file (its notepad's Import) and plays each chord in the key you gave it, in that key's mode. Import chords (in File) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
 
   styles: `
 .tchRow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;margin-bottom:8px}
@@ -396,7 +405,7 @@ export const teacherBoard = {
 #tchPxLine b{display:inline-flex;flex-direction:column;align-items:center;flex:1;padding:3px 6px;border:1.4px solid transparent;border-radius:999px;font-size:12.5px;font-weight:normal;line-height:1.15;white-space:nowrap}
 #tchPxLine b em{font-style:italic;font-size:9.5px;color:var(--gray)}
 #tchPxLine .tchDot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-bottom:1px}
-#tchPxHear,#tchPxReplace{font-size:13px}
+#tchPxHear,#tchPxReplace,#tchPxEnd{font-size:13px}
 @media (max-width:600px){#tchPreset{padding:8px}.tchPxBody{grid-template-columns:1fr}.tchPxLeft{border-right:0;border-bottom:1px solid var(--edge)}#tchPxList{max-height:210px}}
 #tchImportBtn,#tchEtudeBtn,#tchEtudeCopy,#tchEtudeSave{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchImportBtn[aria-expanded="true"],#tchEtudeBtn[aria-expanded="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
@@ -424,17 +433,21 @@ export const teacherBoard = {
 #tchCards #tchMore b{font-size:13px}
 #tchCards #tchMore small{font-size:12px}
 /* the neck's header: the title, the chord box, the clock's second views and the transport, as Multetudes' neck */
-.tchNeckHead{gap:10px}
+.tchNeckHead{gap:10px;flex-wrap:nowrap;min-width:0;margin-bottom:4px}
+.tchNeckHead .tchBox{flex:0 1 auto;min-width:0;text-overflow:ellipsis}
+.tchNeckHead .tchClock,.tchNeckHead .tchMini{flex:none}
+.tchNeckSub{display:flex;align-items:center;gap:6px 14px;min-height:28px;margin:0 0 6px;white-space:nowrap;overflow-x:auto;font-size:12px;color:var(--gray)}
 .tchBox{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:15px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;line-height:1.3}
 #tchDot{display:inline-block;width:11px;height:11px;border-radius:50%;align-self:center}
 .tchClock{margin-left:auto;display:inline-flex;align-items:center;gap:9px;letter-spacing:0;text-transform:none;font-size:12px;color:var(--gray)}
 .clkLab{font-size:12px;color:var(--gray)}
+#tchPulse{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--line)}
 .tchMini{display:inline-flex;gap:4px}
 .tchMini button{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink);line-height:1.5;letter-spacing:0}
 .tchMini button:hover{border-color:var(--ink)}
 .tchMini button:disabled{opacity:.45;cursor:default}
 #tchChartMini{margin-left:auto}
-@media (max-width:480px){.tchBox{flex:1 1 100%}.tchClock{margin-left:0}.tchMini{margin-left:auto}}
+@media (max-width:760px){.tchNeckHead{flex-wrap:wrap}.tchNeckHead .tchBox{flex:1 1 100%;order:5}.tchClock{margin-left:0}.tchMini{margin-left:auto}}
 .tchHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:10px 0 2px}
 #tchName{color:var(--ink)}
 #tchName.tchPulse{animation:tchPulse .6s ease-out}
@@ -445,11 +458,11 @@ export const teacherBoard = {
 #tchCagedBox{align-items:center;gap:6px;margin:4px 0 2px}#tchCaged{display:flex;gap:4px;flex-wrap:wrap}
 #tchLibDo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
 .tchChip[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
-#tchAlso{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;font-weight:normal;letter-spacing:normal;text-transform:none;color:var(--gray)}
+#tchAlso{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;font-size:12.5px;font-weight:normal;letter-spacing:normal;text-transform:none;color:var(--gray)}
 #tchRoman{font-weight:600;color:var(--ink)}
 #tchMode{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
 .tchTr{margin-left:0}
-#tchStep{font-size:13px;color:var(--gray);margin:2px 0 6px}
+#tchStep{font-size:13px;color:var(--gray);margin:2px 0 6px;min-height:2.9em;line-height:1.45}
 #tchNeckWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 #tchNeck{width:100%;min-width:720px;height:auto;display:block}
 #tchNeck [data-tap]{cursor:pointer}
@@ -468,6 +481,7 @@ export const teacherBoard = {
 #tchOpts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:112px}
 #tchOpts small{color:var(--gray);font-size:11.5px}
 #tchWhy{font-size:12.5px;color:var(--gray);margin-top:6px}
+#tchSure{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 10px;padding:8px 12px;border:1px solid var(--ink);border-radius:8px;font-size:13px;color:var(--ink)}
 #tchSays{font-size:12.5px;color:var(--gray);margin-top:6px;line-height:1.45}
 #tchSubs{margin:12px 0 4px;padding-top:8px;border-top:1px solid var(--edge)}
 #tchSubOn,#tchBehind,#tchPlayOpts,#tchAsk{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
@@ -558,13 +572,15 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      *  out to the key's scale, the mode the chord's root makes there. A form is read from the notes, never stored. */
     const formsOf = (c) => {   // a plain major or minor triad (or one not placed yet): a seventh or a colour is not a CAGED form
       if (c.character !== "maj" && c.character !== "min") return [];
-      const t = triad(c), tp = [...new Set(t.pcs.map(mod12))].sort().join(), cp = [...new Set(notesOf(c).map((n) => mod12(n.midi)))].sort().join();
+      const t = triad(c), tp = [...new Set(t.pcs.map(mod12))].sort().join(), cp = [...new Set([...(placed(c) ? baseOf(c) : []), ...outOf(c).map((n) => at(n.string, n.fret, "out"))].map((n) => mod12(n.midi)))].sort().join();   // the placed shape, before notes tapped in or out (v1.24)
       return placed(c) && cp !== tp ? [] : cagedForms(t, { opens });
     };
+    /* the CAGED form the chord was placed as. Notes tapped in from its box, or taken out and kept faint, leave the form
+     * (and so its box) where it is (Daniel 2026-12-21: picking notes inside the scale made the scale disappear) */
     const formOf = (c) => {
-      if (c.added.length || outOf(c).length || !placed(c)) return null;
-      const here = baseOf(c).map((n) => `${n.string}/${n.fret}`).sort().join();
-      const f = formsOf(c).find((x) => x.notes.map((n) => `${n.string}/${n.fret}`).sort().join() === here);
+      if (!placed(c) || (c.character !== "maj" && c.character !== "min")) return null;
+      const here = [...baseOf(c), ...outOf(c)].map((n) => `${n.string}/${n.fret}`).sort().join();
+      const f = cagedForms(triad(c), { opens }).find((x) => x.notes.map((n) => `${n.string}/${n.fret}`).sort().join() === here);
       return f ? f.form : null;
     };
     const pentOf = (c) => { const r = pcOf(c.root); return (c.character === "maj" ? [0, 2, 4, 7, 9] : [0, 3, 5, 7, 10]).map((x) => mod12(r + x)); };
@@ -948,8 +964,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         else sel = i < r[0] ? { a: i, b: r[1] } : { a: r[0], b: i };   // outside stretches it; inside ends it there
         update(); return;
       }
-      sel = null; cur = i; update();
-      if (!running) soundChord();   // a tap sounds the chord, as Multetudes' chord chips do (Daniel 2026-12-21)
+      sel = null;
+      jumpTo(i);   // a tap sounds the chord, as Multetudes' chord chips do (Daniel 2026-12-21); while the chart plays it jumps there
     };
     /** a run of chords put in place of chords lo…hi: over whole bars, the new chords are laid evenly over the same bars (a
      * bar left empty holds the chord before it); inside a bar, they share it */
@@ -1094,7 +1110,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       let made;
       try { made = presetChords(); } catch (err) { byId("tchPPrev").textContent = `Not placed: ${err.message.replace(/^grips: /, "")}.`; return; }
       const blank = chart.length === 1 && !placed(chart[0]) && !chart[0].anchor;
-      if (blank || replace) { chart = made; cur = 0; sel = null; } else { chart.splice(cur + 1, 0, ...made); cur += 1; }
+      if (blank || replace === true) { chart = made; cur = 0; sel = null; }
+      else if (replace === "end") { cur = chart.length; chart.push(...made); }
+      else { chart.splice(cur + 1, 0, ...made); cur += 1; }
       pre.open = false; hearStop(); preview = null; note = ""; regripSay = ""; update(); soundChord();
     };
     /* ▶ Hear it in the explorer: the preset's chords as they would be placed, two beats each at the clock's tempo */
@@ -1482,7 +1500,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       drawCards(); renderSpan();
       byId("tchRun").disabled = !running && !chart.some(placed);
       { const m = byId("tchChartMini"), q = (r) => m.querySelector(`[data-tr="${r}"]`);
-        q("run").disabled = byId("tchRun").disabled; q("prev").disabled = cur === 0; q("next").disabled = cur >= chart.length - 1; }
+        q("run").disabled = byId("tchRun").disabled; q("prev").disabled = chart.length < 2; q("next").disabled = chart.length < 2; }
       byId("tchFileMenu").style.display = fileOpen ? "" : "none";
       byId("tchFileBtn").setAttribute("aria-expanded", String(fileOpen));
       byId("tchWhich").textContent = `chord ${cur + 1} of ${chart.length}` + (c.from ? ` · from ${c.from}` : "");
@@ -1527,7 +1545,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchUndo").disabled = !past.length;
       byId("tchRedo").disabled = !future.length;
       const chosen = c.anchor && c.set && !c.notes && grips(c).length > 1 ? `Strings ${c.set.join("-")} chosen: tap another set under the neck to change. ` : "";
-      byId("tchStep").textContent = base.length ? (!e ? `3 · ${chosen}Choose a key: every key that holds the chord is listed.` : "4 · Tap the key's faint notes to bring them in, and a chord note to take it out. This chord is kept in the chart line above: press + Add chord to place another by hand, or choose one below.")
+      byId("tchStep").textContent = base.length ? (!e ? `3 · ${chosen}Choose a key: every key that holds the chord is listed.` : "4 · Tap the key's faint notes to bring them in, a chord note to take it out. The chord is kept in the chart line: + Add chord places the next by hand, or choose one below.")
         : !c.anchor ? `1 · Tap any lit note to build ${glyph(triad(c).symbol)} there.` : `2 · Choose a grip through string ${c.anchor.string}, fret ${c.anchor.fret}.`;
       if (c.aim && nm !== c.aim) byId("tchStep").textContent += ` The preset asks for ${glyph(c.aim)}: ${base.length ? "bring in the rest from the key" : "place the triad, then bring in the rest from the key"}.`;
       // the flag: when "the chord" is chosen over a known key, it says so
@@ -1584,8 +1602,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchPlayMore").disabled = !base.length;
       for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pscale]")) b.setAttribute("aria-pressed", String(String(playScale) === b.dataset.pscale));
       byId("tchThenScale").checked = playScale;   // in plain sight beside Play (Daniel: "how to play a chord without the scale")
-      byId("tchPrevC").disabled = cur === 0;
-      byId("tchNextC").disabled = cur >= chart.length - 1;
+      byId("tchPrevC").disabled = chart.length < 2;   // ⏮ ⏭ wrap round the chart (v1.24, as Multetudes' do)
+      byId("tchNextC").disabled = chart.length < 2;
       byId("tchAddC").disabled = !placed(C());   // a blank chord after this one (Daniel: "next chord from the build view")
       for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pfrom]")) { b.setAttribute("aria-pressed", String(scaleFrom === b.dataset.pfrom)); b.disabled = !playScale || !e; }
       byId("tchPlayOpts").querySelector('[data-pfrom="key"]').textContent = e ? `the key's root (${glyph(e.tonic)})` : "the key's root";
@@ -1700,6 +1718,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     };
     const renderPreset = () => {
       renderInOut();
+      /* ADD OR REPLACE, SAID OUT LOUD (v1.24, Daniel 2026-12-21: "User should be offered choice to add or replace"): with
+       * chords in the chart, three equal choices under a line that says what the chart holds; with none, one */
+      { const blank = chart.length === 1 && !placed(chart[0]) && !chart[0].anchor, n = chart.length;
+        byId("tchPxInto").textContent = blank ? "" : `Your chart has ${n === 1 ? "one chord" : `${n} chords`}:`;
+        byId("tchPUse").textContent = blank ? "Put it in the chart" : cur === n - 1 ? "Add after the last chord" : `Add after chord ${cur + 1}`;
+        byId("tchPxEnd").style.display = blank || cur === n - 1 ? "none" : "";
+        byId("tchPxReplace").style.display = blank ? "none" : ""; }
       byId("tchPreset").style.display = pre.open ? "" : "none";
       renderExplorer();
       byId("tchPresetBtn").setAttribute("aria-expanded", String(pre.open));
@@ -1903,13 +1928,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
             }) };
         }) };
       });
-      const msg = { cur, running, sounding: snd ? { i: snd.i, j: Math.max(0, shownAt(snd.i).list.indexOf(snd.x)) } : null, bars: barsOf(), chords };
+      const msg = { cur, running, repeat, sounding: snd ? { i: snd.i, j: Math.max(0, shownAt(snd.i).list.indexOf(snd.x)) } : null, bars: barsOf(), chords };
       const k = JSON.stringify(msg);
       if (k !== saidView) { saidView = k; announce(d, TEACHER_VIEW, msg); }
     };
     listen(d, TEACHER_PICK, (m) => {
       if (!m || !Number.isInteger(m.i) || m.i < 0 || m.i >= chart.length) return;
-      sel = null; cur = m.i; preview = null; update(); if (!running) soundChord();
+      sel = null; jumpTo(m.i);
     });
     view.queueMicrotask(() => { saidView = ""; sayView(); });   // the cards mount after this board: tell them the chart once they listen
     const update = () => {
@@ -1918,12 +1943,12 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const k = stateKey();
       if (lastKey !== null && k !== lastKey) { past.push(lastSnap); if (past.length > 50) past.shift(); future = []; }
       lastKey = k; lastSnap = snap();
-      render(); sayChart();
+      render(); sayChart(); keepChart();
     };
     const restoreSnap = (x) => {
       chart = x.chart; cur = Math.min(x.cur, chart.length - 1); stretch = x.stretch; grow = !!x.grow;
       lastKey = stateKey(); lastSnap = snap(); preview = null; note = ""; ask = null;
-      hush(); render(); sayChart();
+      hush(); render(); sayChart(); keepChart();
     };
     const undo = () => { if (!past.length) return; future.push(lastSnap); restoreSnap(past.pop()); };
     const redo = () => { if (!future.length) return; past.push(lastSnap); restoreSnap(future.pop()); };
@@ -1985,13 +2010,35 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       soundBar();   // the first chord sounds NOW, seated before the clock (the family's 260902 lesson)
       announce(d, CLOCK, { run: true, owner: "transport" });
     };
+    /** THE ONE WAY TO GO TO A CHORD (v1.24, Daniel 2026-12-21: "In Multi clicking a chord even when playing the loop moves to
+     *  that chord and sound that chord"): stopped, it shows and sounds the chord; running, the chart jumps there and plays on */
+    const jumpTo = (i) => {
+      preview = null;
+      const L = running ? runList() : [], at = L.findIndex((r) => r.i === i);
+      if (running && at >= 0) { hush(); step = at; spent = 0; cur = i; soundBar(); update(); return; }
+      cur = i; update(); soundChord();
+    };
+    /* 🔁 REPEAT THE CURRENT BAR (v1.24, as Multetudes' transport has it): the run goes back to the bar's first chord */
+    let repeat = false;
+    const showRepeat = () => { for (const b of d.querySelectorAll('[data-tr="repeat"]')) { b.setAttribute("aria-pressed", String(repeat)); b.style.background = repeat ? "var(--ink)" : ""; b.style.color = repeat ? "var(--card)" : ""; b.style.borderColor = repeat ? "var(--ink)" : ""; } };
+    const toggleRepeat = () => { repeat = !repeat; showRepeat(); sayView(); };
     const stopRun = () => { if (!running) return; running = false; lastShown = null; showRun(); render(); announce(d, CLOCK, { run: false, owner: "transport" }); };
+    let pulseT = null;
     listen(d, BEAT, (ev) => {
+      if (ev && !ev.sub) {   // the click's pulse beside "metronome", as Multetudes' clock view flashes it (ink, never a degree color)
+        const p = byId("tchPulse"); p.style.background = "var(--ink)";
+        if (pulseT) view.clearTimeout(pulseT); pulseT = view.setTimeout(() => { p.style.background = ""; }, 70);
+      }
       if (!running || !ev || ev.sub) return;
       spent += 1;
       const L = runList(), now = L.length ? L[step % L.length].beats : meter;
       if (spent <= now) { const bb = byId("tchBeatBar"); if (bb) bb.style.width = `${Math.round((100 * spent) / now)}%`; return; }
-      spent = 1; step += 1; soundBar();
+      spent = 1;
+      if (repeat && L.length) {
+        const { bar } = posOf(L[step % L.length].i), nx = L[(step + 1) % L.length];
+        if (posOf(nx.i).bar !== bar || (step + 1) % L.length === 0) { step = L.findIndex((r) => posOf(r.i).bar === bar); soundBar(); return; }
+      }
+      step += 1; soundBar();
     });
     listen(d, CLOCK_STATE, (m) => {
       if (!m) return;
@@ -2192,16 +2239,22 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       chart.splice(cur, 1); if (chart[0]) delete chart[0].join;
       note = `Removed ${gone}. Undo (Ctrl+Z) brings it back.`; cur = Math.min(cur, chart.length - 1); preview = null; update(); });
     byId("tchPlay").addEventListener("click", playAll);
-    const stepBy = (k) => { const j = cur + k; if (j < 0 || j > chart.length - 1) return; cur = j; sel = null; preview = null; update(); soundChord(); };
+    /* ⏮ ⏭ wrap round the chart, as Multetudes' do (v1.24) */
+    const stepBy = (k) => { const n = chart.length; sel = null; jumpTo((((cur + k) % n) + n) % n); };
     byId("tchPrevC").addEventListener("click", () => stepBy(-1));
     /* the Chart view's transport: the same four, so the sheet plays and steps without the neck (v1.17) */
     byId("tchChartMini").addEventListener("click", (ev) => {
       const t = ev.target.closest && ev.target.closest("[data-tr]"); if (!t) return;
       const r = t.dataset.tr;
-      if (r === "prev") stepBy(-1); else if (r === "next") stepBy(1); else if (r === "stop") stopRun(); else if (r === "run") (running ? stopRun() : startRun());
+      if (r === "prev") stepBy(-1); else if (r === "next") stepBy(1); else if (r === "stop") stopRun(); else if (r === "run") (running ? stopRun() : startRun()); else if (r === "repeat") toggleRepeat();
     });
     byId("tchAddC").addEventListener("click", addNext);
     byId("tchStop").addEventListener("click", () => stopRun());
+    byId("tchRepeat").addEventListener("click", toggleRepeat);
+    listen(d, TEACHER_TR, (m) => {   // the staff's and keys' transport (v1.24): the same five, answered here
+      const r = m && m.do;
+      if (r === "prev") stepBy(-1); else if (r === "next") stepBy(1); else if (r === "stop") stopRun(); else if (r === "run") (running ? stopRun() : startRun()); else if (r === "repeat") toggleRepeat();
+    });
     byId("tchBpm").addEventListener("change", (ev) => { const v = ev.target.value === "" ? NaN : +ev.target.value; if (Number.isFinite(v)) announce(d, CLOCK, { bpm: v }); else ev.target.value = bpm; });
     byId("tchClick").addEventListener("change", (ev) => announce(d, CLOCK, { click: ev.target.checked }));
     byId("tchNextC").addEventListener("click", () => {
@@ -2236,6 +2289,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     byId("tchPxLevel").addEventListener("input", (ev) => { pre.level = Number(ev.target.value); update(); });
     byId("tchPxHear").addEventListener("click", hearPreset);
     byId("tchPxReplace").addEventListener("click", () => usePreset(true));
+    byId("tchPxEnd").addEventListener("click", () => usePreset("end"));
     byId("tchPKey").addEventListener("change", (ev) => { pre.tonic = ev.target.value; update(); });
     byId("tchPSet").addEventListener("change", (ev) => { pre.set = Number(ev.target.value); update(); });
     for (const b of byId("tchPChords").querySelectorAll("button")) b.addEventListener("click", () => {
@@ -2448,6 +2502,55 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       note = dropped.length ? `Restored. Not applied: ${dropped.join("; ")}.` : "Restored from the practice log.";
       update();
     });
+    /* NEW CHART AND CLEAR CHART (v1.24): a chart with chords asks first, in the page — Save it first writes the chart file,
+     * then the chart goes; one Undo brings it back. New also puts every choice back as the app opens; Clear keeps them. */
+    let sure = null;
+    const hasChords = () => chart.some((c) => placed(c) || c.anchor);
+    const showSure = () => {
+      const box = byId("tchSure"); box.style.display = sure ? "" : "none"; if (!sure) return;
+      const n = chart.filter(placed).length;
+      byId("tchSureSay").textContent = `${sure === "new" ? "Start a new chart?" : "Clear the chart?"} This one has ${n === 1 ? "one chord" : `${n} chords`}, and it goes (Undo brings it back).`;
+      byId("tchSureGo").textContent = sure === "new" ? "New chart without saving" : "Clear without saving";
+    };
+    const wipe = (kind) => {
+      stopRun(); hush(); sel = null; preview = null; spanPanel = null; posState.had = null;
+      chart = [fresh()]; cur = 0;
+      if (kind === "new") { stretch = false; grow = false; pre = { ...pre, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing", adv: false, level: 0, style: "none", cat: "all", find: "" }; }
+      note = kind === "new" ? "A new chart. Undo brings the last one back." : "The chart is clear. Undo brings it back.";
+      sure = null; showSure(); update();
+    };
+    const askWipe = (kind) => { if (!hasChords()) { wipe(kind); return; } sure = kind; showSure(); byId("tchSureSave").focus(); };
+    byId("tchNew").addEventListener("click", () => askWipe("new"));
+    byId("tchClear").addEventListener("click", () => askWipe("clear"));
+    byId("tchSureNo").addEventListener("click", () => { sure = null; showSure(); });
+    byId("tchSureGo").addEventListener("click", () => wipe(sure));
+    byId("tchSureSave").addEventListener("click", () => { const k = sure; sel = null; byId("tchSave").click(); wipe(k); });
+    byId("tchSure").addEventListener("keydown", (ev) => { if (ev.key === "Escape") { sure = null; showSure(); } });
+    /* THE CHART STAYS (v1.24, Daniel 2026-12-21: "On screen refresh all changes get lost"): the whole chart is kept in this
+     * browser's storage as it changes, and comes back when the page opens again. Nothing leaves the computer (charter §6).
+     * A guest of the Focus journal or of a user guide neither reads nor writes it, nor does an étude opened from a link. */
+    const KEEP = "atetudes:substitute-teacher:chart";
+    const keeping = !d.getElementById("focusGuest") && !/^#etude=/.test(view.location.hash || "");
+    let kept = "";
+    const keepChart = () => {
+      if (!keeping) return;
+      const s0 = sel; sel = null; const block = appBlock(); sel = s0;
+      const str = JSON.stringify({ v: 1, cur, teacher: block });
+      if (str === kept) return;
+      kept = str; try { view.localStorage.setItem(KEEP, str); } catch (err) { /* no storage: the chart lives as long as the page */ }
+    };
+    if (keeping) {
+      try {
+        const raw = view.localStorage.getItem(KEEP), back = raw ? JSON.parse(raw) : null;
+        if (back && back.teacher && typeof back.teacher === "object") {
+          const dropped = [], next = fromApp(back.teacher, dropped);
+          if (next.length && next.some((c) => placed(c) || c.anchor)) {
+            chart = next; cur = Number.isInteger(back.cur) && back.cur >= 0 && back.cur < next.length ? back.cur : 0;
+            note = "Your chart from last time is back. New chart starts over."; kept = raw;
+          }
+        }
+      } catch (err) { /* a chart that will not read starts the page fresh */ }
+    }
     /* THE FOCUS JOURNAL (2026-12-19, Daniel: "Don't see a Focus journal in there yet"): the family's seam (hub/focus-seam.mjs),
      * as Tetradetudes carries it — a Focus journal button at the end of the Notepad's row; the journal is Multetudes', and
      * this board says what its chart is, in its own words, from a saved chart's choices (never the live one by accident). */
