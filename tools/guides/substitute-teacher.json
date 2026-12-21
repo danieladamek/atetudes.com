@@ -205,6 +205,19 @@
       "max": 900
     },
     {
+      "name": "staff",
+      "start": "example",
+      "steps": [],
+      "target": ".board:has(#tsSvg)",
+      "max": 1000
+    },
+    {
+      "name": "keys-card",
+      "start": "example",
+      "steps": [],
+      "target": ".board:has(#tkSvg)"
+    },
+    {
       "name": "phone",
       "start": "example",
       "width": 390,

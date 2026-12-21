@@ -6496,6 +6496,29 @@ console.log(JSON.stringify(out));
         shut21 = page.evaluate("() => document.getElementById('tchPos').style.display")
         check(nk21 == ["", "tchPosHome", 1, "true"] and shut21 == "none",
               f"{tag} v1.21: the neck's Change position opens the same panel under Hear it, and shuts: {nk21} {shut21}")
+        # v1.23 (Daniel 2026-12-21, "add the staff and keys views to substitute teacher collapsable of course"): the chart on the
+        # staff (every chord a column, its notes the neck's, the chord you are on shaded once) and the chord on the keys (the
+        # same notes, at sounding pitch); a tap on a staff column opens that chord and the keys follow; each card collapses
+        st23 = page.evaluate("""() => {
+          const cols = [...document.querySelectorAll('#tsSvg rect[data-tsi]')], on = document.querySelectorAll('#tsSvg [data-tson]');
+          return { cols: cols.length, on: on.length, onI: on.length ? +on[0].dataset.tsi : -1, dots: document.querySelectorAll('#tsSvg circle[data-tsmidi]').length,
+            keys: [...document.querySelectorAll('#tkSvg [data-tksel]')].map((c) => +c.dataset.tksel).sort((a, b) => a - b),
+            chips: document.querySelectorAll('#tchCards button:not(#tchMore)').length, which: document.getElementById('tchWhich').textContent }; }""")
+        page.evaluate("() => { window.__tn = []; document.querySelectorAll('#tsSvg rect[data-tsi]')[2].dispatchEvent(new MouseEvent('click', { bubbles: true })); }")
+        page.wait_for_timeout(1400)
+        pick23 = page.evaluate("""() => {
+          const i = +document.querySelectorAll('#tsSvg rect[data-tsi]')[2].dataset.tsi;
+          const col = [...document.querySelectorAll('#tsSvg circle[data-tsmidi]')].filter((c) => { const r = c.getBBox(), h = document.querySelectorAll('#tsSvg rect[data-tsi]')[2].getBBox(); return r.x + r.width / 2 >= h.x && r.x + r.width / 2 <= h.x + h.width + 18; });
+          return { i, which: document.getElementById('tchWhich').textContent.split(' \u00b7 ')[0], on: +(document.querySelector('#tsSvg [data-tson]') || { dataset: { tsi: -1 } }).dataset.tsi,
+            heard: [...new Set(window.__tn)].sort((a, b) => a - b), keys: [...document.querySelectorAll('#tkSvg [data-tksel]')].map((c) => +c.dataset.tksel).sort((a, b) => a - b) }; }""")
+        fold23 = page.evaluate("""() => { const out = [];
+          for (const id of ['tsSvg', 'tkSvg']) { const p = document.getElementById(id).closest('.board'), b = p.querySelector(':scope > .clpsBtn');
+            b.click(); out.push(p.classList.contains('clpsd') && document.getElementById(id).getClientRects().length === 0); b.click(); out.push(!p.classList.contains('clpsd')); }
+          return out; }""")
+        check(st23["cols"] >= st23["chips"] and st23["on"] == 1 and st23["dots"] >= 3 * st23["cols"] and len(st23["keys"]) >= 3
+              and pick23["which"] == f"chord {pick23['i'] + 1} of {st23['chips']}" and pick23["on"] == pick23["i"]
+              and pick23["keys"] == pick23["heard"] and len(pick23["keys"]) >= 3 and fold23 == [True, True, True, True],
+              f"{tag} v1.23: the staff shows every chord and the one you are on; a tap opens a chord, sounds it, and the keys show what sounds; both cards collapse: {st23} {pick23} {fold23}")
         # v1.19.3 (Daniel 2026-12-21, "Is there any reason we don't have these sounding when clicked like in multetudes?"): a tap
         # on a chord in the chart line sounds that chord, its notes as the neck shows them, and only them
         page.evaluate("() => { window.__tn = []; if (!window.__tnOn) { window.__tnOn = true; document.addEventListener('atetudes:note', (e) => window.__tn.push(e.detail.midi)); } }")

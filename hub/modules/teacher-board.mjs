@@ -47,6 +47,7 @@ import { parseAtchart, serializeAtchart, writeApp, readApp } from "../../engine/
 import { chartKeysFrom } from "../../engine/progression.mjs";
 import { NOTE, MIXER, CONFIG_CHANGED, CLOCK, CLOCK_STATE, BEAT, announce, listen } from "../bus.mjs";
 import { focusSeam } from "../focus-seam.mjs";
+import { TEACHER_VIEW, TEACHER_PICK, spellByRole } from "../teacher-view.mjs";
 import { etudeRecord } from "../etude-record.mjs";
 import { notesOf as notesRecord } from "../notes-record.mjs";
 import { FAM_COLOR, FAM_TEXT } from "../palette.mjs";
@@ -1474,7 +1475,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
 
     const render = () => {
       const c = C(), base = baseOf(c), e = entryOf(c), ns = notesOf(c);
-      renderPreset(); renderPos();
+      renderPreset(); renderPos(); sayView();
       byId("tchNeckView").style.display = page === "neck" ? "" : "none";
       byId("tchChartView").style.display = page === "chart" ? "" : "none";
       pressed("tchView", "view", page === "chart" && look === "library" ? "library" : page); pressed("tchLook", "look", look); pressed("tchOrient", "orient", orient);
@@ -1885,6 +1886,32 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const quickShut = () => { posState.quick = false; posState.had = null; hush(); update();
       view.requestAnimationFrame(() => { const on = d.querySelector('#tchSheet [data-on="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", behavior: "smooth" }); }); };
 
+    /* THE STAFF AND KEYS CARDS (v1.23, Daniel 2026-12-21): after each render the chart is told to them (hub/teacher-view.mjs),
+     * every note with the color and role the neck gives it and its name spelled by that role; said only when it changed */
+    let saidView = "";
+    const sayView = () => {
+      const L = running ? runList() : null, snd = L && L.length ? L[step % L.length] : null;
+      const chords = chart.map((orig, i) => {
+        const { L: lay, list } = shownAt(i);
+        return { i, items: list.map((c) => {
+          const e = entryOf(c);
+          return { name: glyph(lay ? plainOf(c) : symbolOf(c)), key: e ? glyph(e.keyName) : null, mode: e ? `${glyph(e.mode)} · in ${glyph(e.keyName)}` : null, dot: dotOf(c),
+            notes: notesOf(c).map((n) => {
+              const pc = mod12(n.midi), label = labelIn(c, pc);
+              let spelled; try { spelled = spellByRole(c.root, label, n.midi); } catch (err) { spelled = spellByRole(spell(pc), "R", n.midi); }   // past two accidentals: the note's own plain name
+              return { midi: n.midi, fam: famIn(c, pc), label, spelled };
+            }) };
+        }) };
+      });
+      const msg = { cur, running, sounding: snd ? { i: snd.i, j: Math.max(0, shownAt(snd.i).list.indexOf(snd.x)) } : null, bars: barsOf(), chords };
+      const k = JSON.stringify(msg);
+      if (k !== saidView) { saidView = k; announce(d, TEACHER_VIEW, msg); }
+    };
+    listen(d, TEACHER_PICK, (m) => {
+      if (!m || !Number.isInteger(m.i) || m.i < 0 || m.i >= chart.length) return;
+      sel = null; cur = m.i; preview = null; update(); if (!running) soundChord();
+    });
+    view.queueMicrotask(() => { saidView = ""; sayView(); });   // the cards mount after this board: tell them the chart once they listen
     const update = () => {
       if (ask) { if (ask.fresh) ask.fresh = false; else ask = null; }
       settle();
@@ -1943,7 +1970,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const L = runList(); if (!L.length) { stopRun(); return; }
       step = step % L.length;
       const { i, x } = L[step];
-      if (cur !== i) { cur = i; preview = null; update(); } else if (page === "chart") render();   // the sheet follows a stand-in's chords too
+      if (cur !== i) { cur = i; preview = null; update(); } else if (page === "chart") render(); else sayView();   // the sheet follows a stand-in's chords too; so do the staff and keys
       for (const n of notesOf(x)) announce(d, NOTE, { midi: n.midi, dur: L[step].beats * 60 / bpm * 0.95 });
     };
     /* ▶ grays while the chart runs, as the family's mini does; ⏹ stops it (v1.17) */

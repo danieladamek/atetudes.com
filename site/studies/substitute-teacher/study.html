@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Substitute Teacher · At-Etudes</title>
 <!-- BUILT FILE. Door "substitute-teacher", lock {"surface":"substitute-teacher","notepad":true,"audio":true}.
-     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/metronome.mjs, hub/bpm-field.mjs, engine/degree-palette.mjs, hub/stage.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, engine/atchart.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/tunings.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/modules/notepad-card.mjs, engine/triad-voicings.mjs, engine/grips.mjs, engine/positions.mjs, engine/role.mjs, engine/reference.mjs, engine/collection.mjs, engine/numeral.mjs, engine/key-finder.mjs, engine/position.mjs, engine/selection.mjs, engine/progression.mjs, engine/chart-link.mjs, engine/song-forms.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/focus-seam.mjs, hub/palette.mjs, hub/field-dimmer.mjs, hub/legend.mjs, hub/modules/teacher-board.mjs, hub/modules/theme-switch.mjs, hub/card-shell.mjs, hub/shell.mjs
+     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/metronome.mjs, hub/bpm-field.mjs, engine/degree-palette.mjs, hub/stage.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, engine/atchart.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/tunings.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/modules/notepad-card.mjs, engine/triad-voicings.mjs, engine/grips.mjs, engine/positions.mjs, engine/role.mjs, engine/reference.mjs, engine/collection.mjs, engine/numeral.mjs, engine/key-finder.mjs, engine/position.mjs, engine/selection.mjs, engine/progression.mjs, engine/chart-link.mjs, engine/song-forms.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/focus-seam.mjs, hub/teacher-view.mjs, hub/palette.mjs, hub/field-dimmer.mjs, hub/legend.mjs, hub/modules/teacher-board.mjs, hub/modules/teacher-keys.mjs, hub/modules/teacher-staff.mjs, hub/modules/theme-switch.mjs, hub/card-shell.mjs, hub/shell.mjs
      Regenerate: node hub/tools/build.mjs substitute-teacher
      (What the lock does NOT reach is deliberately unnamed here — a file that
       names its pruned modules still contains their names.) -->
@@ -409,6 +409,17 @@ html:not([data-theme="light"]) #tchQDia text[fill="#73737A"]:not([class*="lab"])
 html:not([data-theme="light"]) #tchQDia line[stroke="#B9B9BF"]{stroke:#55555F}
 html:not([data-theme="light"]) #tchQDia circle[fill="#212126"]{stroke:#FFFFFF;stroke-width:1.5px}
 
+#tkSvg{width:100%;height:auto;display:block}
+#tkWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:640px){#tkSvg{width:860px;max-width:none}}
+#tkSvg rect{cursor:pointer}
+#tkDot{display:inline-block;width:11px;height:11px;border-radius:50%;align-self:center;flex:0 0 11px}
+@media (max-width:640px){#tkMode{font-size:12px;padding:2px 8px}}
+#tkMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}
+#tsSvg{width:100%;height:auto;display:block}
+#tsDot{display:inline-block;width:11px;height:11px;border-radius:50%;align-self:center;flex:0 0 11px}
+@media (max-width:640px){#tsMode{font-size:12px;padding:2px 8px}}
+#tsMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}
 
 #themeBtn{float:right;display:grid;place-items:center;width:34px;height:34px;padding:0;margin:2px 0 0 12px;cursor:pointer;
   border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--ink)}
@@ -700,6 +711,16 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
     <div id="tchLib"></div>
   </div>
   <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode (untick "then its scale" beside Play for the chord alone). Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. Fill this bar fills the bar the chord is in with two or four chords leading into the next bar's chord (the last bar leads back to the top): the ii–V, the tritone sub, its own ii–V, the backdoor, the ii–V of ii, ii–Vs falling a half step, or each V as its tritone sub; ▶ plays one into its target before you tap it in. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement; as swing grips (the four-note grips of Mickey Baker's jazz guitar book: the root on string 6 as a drop-3, or on string 5 as a drop-2); as neo-soul grips (each seventh takes its 9 in place of its 5); as rock and pop barres (the E-form or A-form barre); as Campfire Chords (open position, where the rule finds a shape); or left for you to place. Grips for the whole chart places every chord on the chart again the same way, as one chain with the least movement, keeping each chord's key and bar. Select a span of chords (click one, then Shift+click another or drag across; click a bar number for its bar; on a phone, Select chords, then tap the first and the last): Substitute… offers runs that start and land where the span does, Simplify… takes it back to the chords it resolves to, Voice-lead them moves it the fewest half steps, and Save these and To the Focus journal take just the span. The scales that hold every note the span sounds are listed; tap one to hear every chord of the span in it. Esc lets the span go. Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. File holds Save, Open, Import chords and As an étude. Save writes the chart to a chart file (the family's atchart format); Open reads one back. Multetudes opens the same file (its notepad's Import) and plays each chord in the key you gave it, in that key's mode. Import chords (in File) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div></div>
+<div class="board">
+  <div class="bh"><span>The chart on the staff</span><span id="tsMode"><i id="tsDot"></i><span id="tsName"></span></span></div>
+  <div class="hint info">Every chord of the chart on the staff, four bars to a row, the chord you are on shaded. Guitar is written an octave above where it sounds (the 8 under the clef). Each chord can be in its own key, so there is no key signature: every note carries its own accidental, spelled by its role in the chord, and wears its degree color in the chord's key. Tap a chord to open it.</div>
+  <svg id="tsSvg" data-control="tsSvg" role="group" aria-label="the chart on the staff"></svg>
+  <div class="legend" id="tsLegend"></div></div>
+<div class="board">
+  <div class="bh"><span>On the keys</span><span id="tkMode"><i id="tkDot"></i><span id="tkName"></span></span></div>
+  <div class="hint info">The chord you are on, on a piano from C2 to C6, at the pitch the guitar sounds: each note in its degree color in the chord's key, wearing its role in the chord. While the chart plays, the keys follow the chord that is sounding. A key rings as its note sounds; click any key to hear it.</div>
+  <div id="tkWrap" tabindex="0" role="region" aria-label="the keyboard, scrolls sideways"><svg id="tkSvg" data-control="tkSvg" viewBox="0 0 1290 132" role="group" aria-label="the chord on the keys"></svg></div>
+  <div class="legend" id="tkLegend"></div></div>
 <div class="board">
   <div class="bh"><span>Practice log — <span id="histCount" data-control="histCount">0</span> saved</span>
     <span id="storeNote" data-control="storeNote" class="storenote"></span></div>
@@ -13742,6 +13763,63 @@ function focusSeam(host) {
 return { focusSeam };
 })();
 
+/* ===== hub/teacher-view.mjs ===== */
+const __m_hub_teacher_view_mjs = (() => {
+/* teacher-view.mjs — what Substitute Teacher's board tells its staff and keys cards (v1.23, Daniel 2026-12-21: "add the
+ * staff and keys views to substitute teacher collapsable of course").
+ *
+ * The board (hub/modules/teacher-board.mjs) owns the chart. After each render it announces TEACHER_VIEW: every chord as the
+ * chart shows it, each note with its sounding midi, its degree family in the chord's key, its role in the chord and its
+ * spelled name, all derived there by the same functions that color and label the neck. The cards only draw what they are
+ * told; a card asks for a chord with TEACHER_PICK { i }, and the board answers as a tap on that chord's card would.
+ *
+ *   TEACHER_VIEW  { cur, sounding: { i, j } | null, running, bars: [[i…]…], chords: [{ i, items: [{ name, key, mode, dot,
+ *                   notes: [{ midi, fam, label, spelled }] }] }] }
+ *   TEACHER_PICK  { i }
+ *
+ * Names here, not in bus.mjs: the family's contract file is carried byte for byte by every other door.
+ */
+const TEACHER_VIEW = "atetudes:teacher-view";
+const TEACHER_PICK = "atetudes:teacher-pick";
+
+const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
+const NATURAL = [0, 2, 4, 5, 7, 9, 11];
+const mod12 = (x) => ((x % 12) + 12) % 12;
+
+/**
+ * spellByRole(rootName, label, midi) → { letter, acc, oct, name }
+ * A chord tone spelled by its ROLE: the letter is the root's letter plus the role's degree (the 3rd of B♭ is a D, its ♭7 an
+ * A♭, its ♯11 an E), the accidental is whatever brings that letter to the sounding pitch, and the octave is the letter's.
+ * Asserted: the spelled pitch is the midi, and no note takes more than two accidentals.
+ */
+function spellByRole(rootName, label, midi) {
+  const deg = label === "R" ? 1 : +((/(\d+)/.exec(label) || [])[1]);
+  if (!Number.isInteger(deg) || deg < 1) throw new Error(`teacher-view: the role "${label}" names no degree`);
+  const li = (LETTERS.indexOf(rootName[0]) + deg - 1) % 7;
+  if (LETTERS.indexOf(rootName[0]) < 0) throw new Error(`teacher-view: "${rootName}" is not a spelled root`);
+  let acc = mod12(midi - NATURAL[li]);
+  if (acc > 6) acc -= 12;
+  if (Math.abs(acc) > 2) throw new Error(`teacher-view: ${label} of ${rootName} at midi ${midi} would need ${Math.abs(acc)} accidentals`);
+  const oct = Math.floor((midi - acc) / 12) - 1;   // the letter's own octave: a C♭ sounds below its C, a B♯ above its B
+  if ((oct + 1) * 12 + NATURAL[li] + acc !== midi) throw new Error(`teacher-view: ${LETTERS[li]} spelled at the wrong pitch`);
+  return { letter: LETTERS[li], acc, oct, name: LETTERS[li] + (acc > 0 ? "#".repeat(acc) : "b".repeat(-acc)) };
+}
+
+/* load-time assertions (golden rule 1) */
+{
+  const eq = (a, b, m) => { if (a !== b) throw new Error(`teacher-view self-test: ${m}: ${a} ≠ ${b}`); };
+  eq(spellByRole("Bb", "3", 62).name, "D", "the 3rd of B♭");
+  eq(spellByRole("Bb", "♭7", 68).name, "Ab", "the ♭7 of B♭");
+  eq(spellByRole("C", "♯11", 66).name, "F#", "the ♯11 of C");
+  eq(spellByRole("Db", "R", 61).name, "Db", "D♭ itself");
+  eq(spellByRole("B", "3", 63).name, "D#", "the 3rd of B");
+  eq(spellByRole("Ab", "♭3", 59).name, "Cb", "the ♭3 of A♭");
+  eq(spellByRole("Ab", "♭3", 59).oct, 4, "C♭4 sounds as B3");
+  eq(spellByRole("C#", "3", 65).name, "E#", "the 3rd of C♯");
+}
+return { TEACHER_VIEW, TEACHER_PICK, spellByRole };
+})();
+
 /* ===== hub/palette.mjs ===== */
 const __m_hub_palette_mjs = (() => {
 const { FAM: DEGREE_FAM, FAM_COLOR: DEGREE_COLOR } = __m_engine_degree_palette_mjs;
@@ -13918,6 +13996,7 @@ const { parseAtchart, serializeAtchart, writeApp, readApp } = __m_engine_atchart
 const { chartKeysFrom } = __m_engine_progression_mjs;
 const { NOTE, MIXER, CONFIG_CHANGED, CLOCK, CLOCK_STATE, BEAT, announce, listen } = __m_hub_bus_mjs;
 const { focusSeam } = __m_hub_focus_seam_mjs;
+const { TEACHER_VIEW, TEACHER_PICK, spellByRole } = __m_hub_teacher_view_mjs;
 const { etudeRecord } = __m_hub_etude_record_mjs;
 const { notesOf: notesRecord } = __m_hub_notes_record_mjs;
 const { FAM_COLOR, FAM_TEXT } = __m_hub_palette_mjs;
@@ -13960,6 +14039,7 @@ const { stageSvg, STAGE } = __m_hub_stage_mjs;
  *
  * Nothing here places a note: every note comes from the engine's grips and shapes, the key's pitch classes, or a tap.
  */
+
 
 
 
@@ -15400,7 +15480,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
 
     const render = () => {
       const c = C(), base = baseOf(c), e = entryOf(c), ns = notesOf(c);
-      renderPreset(); renderPos();
+      renderPreset(); renderPos(); sayView();
       byId("tchNeckView").style.display = page === "neck" ? "" : "none";
       byId("tchChartView").style.display = page === "chart" ? "" : "none";
       pressed("tchView", "view", page === "chart" && look === "library" ? "library" : page); pressed("tchLook", "look", look); pressed("tchOrient", "orient", orient);
@@ -15811,6 +15891,32 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const quickShut = () => { posState.quick = false; posState.had = null; hush(); update();
       view.requestAnimationFrame(() => { const on = d.querySelector('#tchSheet [data-on="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", behavior: "smooth" }); }); };
 
+    /* THE STAFF AND KEYS CARDS (v1.23, Daniel 2026-12-21): after each render the chart is told to them (hub/teacher-view.mjs),
+     * every note with the color and role the neck gives it and its name spelled by that role; said only when it changed */
+    let saidView = "";
+    const sayView = () => {
+      const L = running ? runList() : null, snd = L && L.length ? L[step % L.length] : null;
+      const chords = chart.map((orig, i) => {
+        const { L: lay, list } = shownAt(i);
+        return { i, items: list.map((c) => {
+          const e = entryOf(c);
+          return { name: glyph(lay ? plainOf(c) : symbolOf(c)), key: e ? glyph(e.keyName) : null, mode: e ? `${glyph(e.mode)} · in ${glyph(e.keyName)}` : null, dot: dotOf(c),
+            notes: notesOf(c).map((n) => {
+              const pc = mod12(n.midi), label = labelIn(c, pc);
+              let spelled; try { spelled = spellByRole(c.root, label, n.midi); } catch (err) { spelled = spellByRole(spell(pc), "R", n.midi); }   // past two accidentals: the note's own plain name
+              return { midi: n.midi, fam: famIn(c, pc), label, spelled };
+            }) };
+        }) };
+      });
+      const msg = { cur, running, sounding: snd ? { i: snd.i, j: Math.max(0, shownAt(snd.i).list.indexOf(snd.x)) } : null, bars: barsOf(), chords };
+      const k = JSON.stringify(msg);
+      if (k !== saidView) { saidView = k; announce(d, TEACHER_VIEW, msg); }
+    };
+    listen(d, TEACHER_PICK, (m) => {
+      if (!m || !Number.isInteger(m.i) || m.i < 0 || m.i >= chart.length) return;
+      sel = null; cur = m.i; preview = null; update(); if (!running) soundChord();
+    });
+    view.queueMicrotask(() => { saidView = ""; sayView(); });   // the cards mount after this board: tell them the chart once they listen
     const update = () => {
       if (ask) { if (ask.fresh) ask.fresh = false; else ask = null; }
       settle();
@@ -15869,7 +15975,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const L = runList(); if (!L.length) { stopRun(); return; }
       step = step % L.length;
       const { i, x } = L[step];
-      if (cur !== i) { cur = i; preview = null; update(); } else if (page === "chart") render();   // the sheet follows a stand-in's chords too
+      if (cur !== i) { cur = i; preview = null; update(); } else if (page === "chart") render(); else sayView();   // the sheet follows a stand-in's chords too; so do the staff and keys
       for (const n of notesOf(x)) announce(d, NOTE, { midi: n.midi, dur: L[step].beats * 60 / bpm * 0.95 });
     };
     /* ▶ grays while the chart runs, as the family's mini does; ⏹ stops it (v1.17) */
@@ -16385,6 +16491,246 @@ if (REACH !== 3) throw new Error("teacher-board: the plan's reach is four frets 
 return { ROOTS, CHARACTERS, LIBRARY, glyph, roleLabel, teacherBoard };
 })();
 
+/* ===== hub/modules/teacher-keys.mjs ===== */
+const __m_hub_modules_teacher_keys_mjs = (() => {
+const { TEACHER_VIEW } = __m_hub_teacher_view_mjs;
+const { NOTE, MIXER, announce, listen } = __m_hub_bus_mjs;
+const { FAM_COLOR, FAM_TEXT } = __m_hub_palette_mjs;
+const { legendHTML } = __m_hub_legend_mjs;
+/* teacher-keys.mjs — SUBSTITUTE TEACHER'S KEYS (v1.23, Daniel 2026-12-21: "add the staff and keys views to substitute
+ * teacher collapsable of course").
+ *
+ * The chord you are on (the one sounding, while the chart plays) on a piano, C2 to C6, at sounding pitch: a dot on each
+ * key it sounds, in its degree color in the chord's key, wearing its role. A key rings as its note sounds; a click on any
+ * key plays it. The geometry is Multetudes' keys card's (C2–C6 across the card's width), drawn here because that card
+ * reads Multetudes' own settings.
+ *
+ * Nothing here derives music: the notes, colors and roles are the board's (hub/teacher-view.mjs TEACHER_VIEW).
+ */
+
+
+
+
+const SVGNS = "http://www.w3.org/2000/svg";
+const BLACK = [1, 3, 6, 8, 10];
+const mod12 = (x) => ((x % 12) + 12) % 12;
+const LO = 36, HI = 84;   // C2–C6: every note the neck can sound in standard tuning (E2 … the 15th fret of string 1)
+
+const teacherKeys = {
+  id: "teacher-keys",
+  layer: "surface",
+  requires: { surface: "substitute-teacher" },
+  mount_point: "boards",
+  order: 22,
+  controls: ["tkSvg"],
+
+  markup: `
+  <div class="bh"><span>On the keys</span><span id="tkMode"><i id="tkDot"></i><span id="tkName"></span></span></div>
+  <div class="hint info">The chord you are on, on a piano from C2 to C6, at the pitch the guitar sounds: each note in its degree color in the chord's key, wearing its role in the chord. While the chart plays, the keys follow the chord that is sounding. A key rings as its note sounds; click any key to hear it.</div>
+  <div id="tkWrap" tabindex="0" role="region" aria-label="the keyboard, scrolls sideways"><svg id="tkSvg" data-control="tkSvg" viewBox="0 0 1290 132" role="group" aria-label="the chord on the keys"></svg></div>
+  <div class="legend" id="tkLegend"></div>`,
+
+  styles: `#tkSvg{width:100%;height:auto;display:block}
+#tkWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:640px){#tkSvg{width:860px;max-width:none}}
+#tkSvg rect{cursor:pointer}
+#tkDot{display:inline-block;width:11px;height:11px;border-radius:50%;align-self:center;flex:0 0 11px}
+@media (max-width:640px){#tkMode{font-size:12px;padding:2px 8px}}
+#tkMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}`,
+
+  mount(ctx) {
+    const d = ctx.doc, byId = ctx.byId;
+    let v = null;
+    const el = (t, a, p) => { const e = d.createElementNS(SVGNS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+    const W = 1290 - 40, X0 = 20, Y0 = 6, H = 118;
+    const whites = []; for (let m = LO; m <= HI; m++) if (!BLACK.includes(mod12(m))) whites.push(m);
+    const ww = W / whites.length;
+    const xOf = (m) => { const i = whites.indexOf(m); return i >= 0 ? X0 + i * ww : X0 + whites.filter((w) => w < m).length * ww - ww * 0.3; };
+    const spot = (m) => { const black = BLACK.includes(mod12(m)); return [xOf(m) + (black ? ww * 0.3 : ww / 2), black ? Y0 + H * 0.46 : Y0 + H - 24]; };
+    const play = (m) => { announce(d, MIXER, { on: true }); announce(d, NOTE, { midi: m, dur: 1.2 }); };
+
+    const shown = () => {   // the chord the keys show: the sounding one while the chart plays, else the one you are on
+      if (!v || !v.chords.length) return null;
+      const at = v.running && v.sounding ? v.sounding : { i: v.cur, j: 0 };
+      const c = v.chords[at.i]; return c ? c.items[at.j] || c.items[0] : null;
+    };
+    const render = () => {
+      const svg = byId("tkSvg"); svg.textContent = "";
+      for (const m of whites) {
+        const r = el("rect", { x: xOf(m), y: Y0, width: ww - 1.5, height: H, fill: "#FFFFFF", stroke: "#B9B9BF", "stroke-width": 1, rx: 2, "data-tkmidi": m }, svg);
+        r.addEventListener("click", () => play(m));
+        if (mod12(m) === 0) { const t = el("text", { x: xOf(m) + ww / 2, y: Y0 + H - 6, "text-anchor": "middle", "font-size": "9", fill: "#8A8A94", "pointer-events": "none" }, svg); t.textContent = "C" + (Math.floor(m / 12) - 1); }
+      }
+      for (let m = LO; m <= HI; m++) if (BLACK.includes(mod12(m))) {
+        const r = el("rect", { x: xOf(m), y: Y0, width: ww * 0.6, height: H * 0.62, fill: "#212126", rx: 2, "data-tkmidi": m }, svg);
+        r.addEventListener("click", () => play(m));
+      }
+      const it = shown();
+      if (it) for (const n of it.notes) {
+        if (n.midi < LO || n.midi > HI) continue;
+        const [cx, cy] = spot(n.midi);
+        el("circle", { cx, cy, r: 10, fill: FAM_COLOR[n.fam], stroke: "#FFFFFF", "stroke-width": 1.6, "pointer-events": "none", "data-tksel": n.midi, "data-fam": n.fam }, svg);
+        const t = el("text", { x: cx, y: cy + 3.4, "text-anchor": "middle", "font-size": n.label.length > 2 ? "7.6" : "9", "font-weight": "bold", fill: FAM_TEXT[n.fam], "pointer-events": "none" }, svg);
+        t.textContent = n.label;
+      }
+      el("g", { id: "tkRings" }, svg);
+      // on a phone the keyboard scrolls: bring the chord into view
+      const wrap = byId("tkWrap");
+      if (it && it.notes.length && wrap.scrollWidth > wrap.clientWidth + 4) {
+        const xs = it.notes.map((n) => spot(n.midi)[0]), mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+        wrap.scrollLeft = Math.max(0, mid * (wrap.scrollWidth / 1290) - wrap.clientWidth / 2);
+      }
+      byId("tkName").textContent = it ? `${it.name}${it.mode ? " \u2014 " + it.mode : ""}` : "";
+      const dt = byId("tkDot"); dt.style.background = it && it.dot ? FAM_COLOR[it.dot] : "transparent"; dt.style.boxShadow = it && it.dot === "5" ? "0 0 0 1.5px var(--ink)" : "";
+      byId("tkLegend").innerHTML = legendHTML();
+      const w = byId("tkLegend").querySelector(".legend-words"); if (w) w.textContent = "color = function against the chord's key";
+    };
+    // a key rings as its note sounds (the family's pulse: a ring at the drawn key, for a third of a second)
+    listen(d, NOTE, (m) => {
+      if (!m || !Number.isFinite(m.midi) || m.midi < LO || m.midi > HI) return;
+      const g = byId("tkSvg").querySelector("#tkRings"); if (!g) return;
+      const [cx, cy] = spot(m.midi);
+      const ring = el("circle", { cx, cy, r: 13, fill: "none", stroke: "#73737A", "stroke-width": 2.4, "pointer-events": "none", "data-tkring": m.midi }, g);
+      d.defaultView.setTimeout(() => ring.remove(), 320);
+    });
+    listen(d, TEACHER_VIEW, (m) => { v = m; render(); });
+    render();
+  },
+};
+return { teacherKeys };
+})();
+
+/* ===== hub/modules/teacher-staff.mjs ===== */
+const __m_hub_modules_teacher_staff_mjs = (() => {
+const { TEACHER_VIEW, TEACHER_PICK } = __m_hub_teacher_view_mjs;
+const { announce, listen } = __m_hub_bus_mjs;
+const { FAM_COLOR, FAM_TEXT } = __m_hub_palette_mjs;
+const { legendHTML } = __m_hub_legend_mjs;
+/* teacher-staff.mjs — SUBSTITUTE TEACHER'S STAFF (v1.23, Daniel 2026-12-21: "add the staff and keys views to substitute
+ * teacher collapsable of course").
+ *
+ * The whole chart on a staff, four bars to a row (two on a phone), each chord a stack of noteheads in its degree colors,
+ * each with its role, the chord you are on shaded and the one sounding ringed as the chart plays. Guitar is written an
+ * octave above where it sounds, the 8 under the clef (the family's rule, as Multetudes' staff writes it). Every chord can
+ * be in its own key, so there is no key signature: each note carries its own accidental, spelled by its role in the chord
+ * (hub/teacher-view.mjs spellByRole, asserted there). A tap on a chord opens it, as a tap on its card does.
+ *
+ * Nothing here derives music: the notes, colors, roles and spellings are the board's (hub/teacher-view.mjs TEACHER_VIEW);
+ * this card only places them on the lines. Colors read from the page's own --ink and --gray, so the card is right on the
+ * dark stage and in the light theme without a stage rule.
+ */
+
+
+
+
+const SVGNS = "http://www.w3.org/2000/svg";
+const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
+const ACC = { "-2": "\u{1D12B}", "-1": "\u266D", 1: "\u266F", 2: "\u{1D12A}" };
+
+const teacherStaff = {
+  id: "teacher-staff",
+  layer: "surface",
+  requires: { surface: "substitute-teacher" },
+  mount_point: "boards",
+  order: 20,
+  controls: ["tsSvg"],
+
+  markup: `
+  <div class="bh"><span>The chart on the staff</span><span id="tsMode"><i id="tsDot"></i><span id="tsName"></span></span></div>
+  <div class="hint info">Every chord of the chart on the staff, four bars to a row, the chord you are on shaded. Guitar is written an octave above where it sounds (the 8 under the clef). Each chord can be in its own key, so there is no key signature: every note carries its own accidental, spelled by its role in the chord, and wears its degree color in the chord's key. Tap a chord to open it.</div>
+  <svg id="tsSvg" data-control="tsSvg" role="group" aria-label="the chart on the staff"></svg>
+  <div class="legend" id="tsLegend"></div>`,
+
+  styles: `#tsSvg{width:100%;height:auto;display:block}
+#tsDot{display:inline-block;width:11px;height:11px;border-radius:50%;align-self:center;flex:0 0 11px}
+@media (max-width:640px){#tsMode{font-size:12px;padding:2px 8px}}
+#tsMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}`,
+
+  mount(ctx) {
+    const d = ctx.doc, byId = ctx.byId;
+    let v = null;
+    const el = (t, a, p) => { const e = d.createElementNS(SVGNS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+    const txt = (a, s, p) => { const t = el("text", a, p); t.textContent = s; return t; };
+
+    const render = () => {
+      const svg = byId("tsSvg"); svg.textContent = "";
+      byId("tsLegend").innerHTML = legendHTML();
+      const w = byId("tsLegend").querySelector(".legend-words"); if (w) w.textContent = "color = function against each chord's key";
+      if (!v || !v.chords.length) return;
+      const narrow = d.defaultView.innerWidth < 640, PER = narrow ? 2 : 4;
+      const W = narrow ? 440 : 1290, X0 = 62, BW = (W - X0 - 10) / PER, GAP = 9, R = 8.2;
+      const ink = "var(--ink)", gray = "var(--gray)";
+      const items = (i) => v.chords[i].items;
+      const stepOf = (n) => (n.spelled.oct + 1) * 7 + LETTERS.indexOf(n.spelled.letter);   // WRITTEN an octave above
+      const rows = [];
+      for (let r = 0; r * PER < v.bars.length; r++) rows.push(v.bars.slice(r * PER, r * PER + PER));
+      // each row is as tall as its notes: the names ride above its highest note, the low ledgers fit under the staff
+      let y = 6;
+      const geo = rows.map((bars) => {
+        const steps = bars.flatMap((bar) => bar.flatMap((i) => items(i).flatMap((it) => it.notes.map(stepOf))));
+        const hi = Math.max(38, ...steps), lo = Math.min(30, ...steps);
+        const above = (hi - 38) * GAP + 46, below = Math.max((30 - lo) * GAP, 34) + 30;
+        const TY = y + above; y = TY + GAP * 8 + below;
+        return { bars, TY, nameY: TY - (hi - 38) * GAP - 26, bottom: y };
+      });
+      svg.setAttribute("viewBox", `0 0 ${W} ${y + 4}`);
+      for (const { bars, TY, nameY, bottom } of geo) {
+        const yOf = (step) => TY + GAP * 8 - (step - (4 * 7 + 2)) * GAP;   // E4 (written) is the bottom line
+        const x1 = X0 + bars.length * BW, r0 = geo.indexOf(geo.find((g) => g.TY === TY));
+        for (let k = 0; k < 5; k++) el("line", { x1: X0 - 46, y1: TY + k * GAP * 2, x2: x1, y2: TY + k * GAP * 2, style: `stroke:${gray};opacity:.55`, "stroke-width": 1 }, svg);
+        txt({ x: X0 - 48, y: TY + GAP * 6.4, "font-size": "46", style: `fill:${ink}` }, "\u{1D11E}", svg);
+        txt({ x: X0 - 36, y: TY + GAP * 10.4, "text-anchor": "middle", "font-size": "11", style: `fill:${gray}` }, "8", svg);
+        bars.forEach((bar, b) => {
+          const bx = X0 + b * BW, barNo = r0 * PER + b + 1;
+          el("line", { x1: bx + BW, y1: TY, x2: bx + BW, y2: TY + GAP * 8, style: `stroke:${gray};opacity:.7`, "stroke-width": 1 }, svg);
+          if (b === 0) el("line", { x1: bx, y1: TY, x2: bx, y2: TY + GAP * 8, style: `stroke:${gray};opacity:.7`, "stroke-width": 1 }, svg);
+          txt({ x: bx + 3, y: nameY - 20, "font-size": "10", style: `fill:${gray}` }, String(barNo), svg);
+          const cols = bar.flatMap((i) => items(i).map((it, j) => ({ i, j, it })));
+          const CW = BW / cols.length;
+          cols.forEach(({ i, j, it }, c) => {
+            const cx = bx + CW * (c + 0.5);
+            const on = v.running ? v.sounding && v.sounding.i === i && v.sounding.j === j : i === v.cur && j === 0;
+            const hit = el("rect", { x: bx + CW * c + 2, y: nameY - 16, width: CW - 4, height: bottom - nameY - 14, rx: 6,
+              style: on ? `fill:${ink};opacity:.09;cursor:pointer` : "fill:transparent;cursor:pointer", "data-tsi": i, "data-tsj": j }, svg);
+            if (on) hit.setAttribute("data-tson", "true");
+            hit.setAttribute("role", "button"); hit.setAttribute("tabindex", "0");
+            hit.setAttribute("aria-label", `Chord ${i + 1}, ${it.name}: open it`);
+            hit.addEventListener("click", () => announce(d, TEACHER_PICK, { i }));
+            hit.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); announce(d, TEACHER_PICK, { i }); } });
+            txt({ x: cx, y: nameY, "text-anchor": "middle", "font-size": "15", "font-weight": "bold", style: `fill:${ink};pointer-events:none` }, it.name, svg);
+            if (it.key) txt({ x: cx, y: nameY + 13, "text-anchor": "middle", "font-size": "10", style: `fill:${gray};pointer-events:none` }, it.key, svg);
+            if (!it.notes.length) { txt({ x: cx, y: TY + GAP * 4.4, "text-anchor": "middle", "font-size": "10", style: `fill:${gray};pointer-events:none` }, "not placed", svg); return; }
+            const ns = it.notes.map((n) => ({ ...n, step: stepOf(n) })).sort((a, b) => a.step - b.step);
+            const lo = ns[0].step, hi = ns[ns.length - 1].step;
+            for (let s2 = 28; s2 >= lo; s2 -= 2) el("line", { x1: cx - 14, y1: yOf(s2), x2: cx + 14, y2: yOf(s2), style: `stroke:${gray};opacity:.7`, "stroke-width": 1, "pointer-events": "none" }, svg);
+            for (let s2 = 40; s2 <= hi; s2 += 2) el("line", { x1: cx - 14, y1: yOf(s2), x2: cx + 14, y2: yOf(s2), style: `stroke:${gray};opacity:.7`, "stroke-width": 1, "pointer-events": "none" }, svg);
+            // a second (two notes a step apart) sets the upper one to the right, as a chord is written
+            let prev = null, side = false;
+            for (const n of ns) {
+              side = prev && n.step - prev.step === 1 ? !side : false;
+              const x = cx + (side ? R * 2 + 1 : 0), yy = yOf(n.step);
+              const dot = el("circle", { cx: x, cy: yy, r: R, fill: FAM_COLOR[n.fam], "stroke-width": 1.4, "pointer-events": "none", "data-tsmidi": n.midi, "data-fam": n.fam,
+                style: n.fam === "5" ? `stroke:${ink}` : "stroke:none" }, svg);
+              dot.setAttribute("role", "img"); dot.setAttribute("aria-label", `${n.spelled.name}, the ${n.label}`);
+              txt({ x, y: yy + 3.2, "text-anchor": "middle", "font-size": n.label.length > 2 ? "6.6" : "8.2", "font-weight": "bold", fill: FAM_TEXT[n.fam], "pointer-events": "none" }, n.label, svg);
+              if (n.spelled.acc) txt({ x: cx - R - 7, y: yy + 5, "text-anchor": "middle", "font-size": "15", style: `fill:${ink};pointer-events:none`, "data-tsacc": n.spelled.acc }, ACC[n.spelled.acc], svg);
+              prev = n;
+            }
+          });
+        });
+      }
+      const c = v.chords[v.cur], it = c && c.items[0];
+      byId("tsName").textContent = it ? `${it.name}${it.mode ? " \u2014 " + it.mode : ""}` : "";
+      const dt = byId("tsDot"); dt.style.background = it && it.dot ? FAM_COLOR[it.dot] : "transparent"; dt.style.boxShadow = it && it.dot === "5" ? "0 0 0 1.5px var(--ink)" : "";
+    };
+    listen(d, TEACHER_VIEW, (m) => { v = m; render(); });
+    let narrow = d.defaultView.innerWidth < 640;   // a phone takes two bars to a row
+    d.defaultView.addEventListener("resize", () => { const n = d.defaultView.innerWidth < 640; if (n !== narrow) { narrow = n; render(); } });
+  },
+};
+return { teacherStaff };
+})();
+
 /* ===== hub/modules/theme-switch.mjs ===== */
 const __m_hub_modules_theme_switch_mjs = (() => {
 const { wireThemeToggle } = __m_hub_stage_mjs;
@@ -16889,8 +17235,8 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 })();
 
 /* ===== generated: the reach-set, derived from the lock ===== */
-const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_teacher_board_mjs.teacherBoard, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.22.0","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
+const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_teacher_board_mjs.teacherBoard, __m_hub_modules_teacher_keys_mjs.teacherKeys, __m_hub_modules_teacher_staff_mjs.teacherStaff, __m_hub_modules_theme_switch_mjs.themeSwitch];
+const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.23.0","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>
