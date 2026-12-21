@@ -1,0 +1,59 @@
+{
+ "title": "Modes from Pentatonic Boxes",
+ "example": {
+  "steps": [
+   [
+    "click",
+    "#keySeg button:text-is('G')"
+   ],
+   [
+    "click",
+    "#setSeg button:has-text('Mixolydian')"
+   ]
+  ],
+  "poster": "#boxes > .boxrow:nth-child(1)"
+ },
+ "live": [
+  {
+   "name": "try-box",
+   "start": "example",
+   "cards": "box-2",
+   "poster": "#boxes > .boxrow:nth-child(2)"
+  }
+ ],
+ "shots": [
+  {
+   "name": "top",
+   "start": "default",
+   "target": "#keySeg"
+  },
+  {
+   "name": "caption",
+   "start": "default",
+   "target": "#setSeg"
+  },
+  {
+   "name": "box",
+   "start": "default",
+   "target": "#boxes > .boxrow:nth-child(1)"
+  },
+  {
+   "name": "box-out",
+   "start": "default",
+   "steps": [
+    [
+     "click",
+     "#meltBtn"
+    ]
+   ],
+   "target": "#boxes > .boxrow:nth-child(1)"
+  },
+  {
+   "name": "phone",
+   "start": "example",
+   "width": 390,
+   "target": "#boxes > .boxrow:nth-child(1)",
+   "max": 1000
+  }
+ ]
+}

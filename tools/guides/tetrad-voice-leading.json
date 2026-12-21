@@ -1,0 +1,52 @@
+{
+ "title": "Tetrad Voice Leading",
+ "example": {
+  "steps": [
+   [
+    "click",
+    "#keyCell"
+   ],
+   [
+    "click",
+    "#keyPop button:text-is('F')"
+   ],
+   [
+    "click",
+    "#engSeg button:text-is('Cycling 4ths')"
+   ]
+  ],
+  "poster": "#stageCard"
+ },
+ "live": [
+  {
+   "name": "try-study",
+   "start": "example",
+   "cards": "study,play",
+   "poster": "#stageCard"
+  }
+ ],
+ "shots": [
+  {
+   "name": "top",
+   "start": "default",
+   "target": "#ibWrap"
+  },
+  {
+   "name": "cycles",
+   "start": "default",
+   "target": "#engSeg"
+  },
+  {
+   "name": "study",
+   "start": "default",
+   "target": "#stageCard"
+  },
+  {
+   "name": "phone",
+   "start": "example",
+   "width": 390,
+   "target": "#stageCard",
+   "max": 1000
+  }
+ ]
+}

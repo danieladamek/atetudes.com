@@ -4,6 +4,7 @@ One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
 
+- 2026-12-21 — User guides for every app (Daniel): /guides/ and a guide per app, linked as "User guide" beside Open and Download; pictures, live figures and a two-click complete example from recipes done in the published app; Save as PDF; the tools/user_guides.py gate fails when an app changes and its guide has not
 - 2026-12-21 — Substitute Teacher v1.20.0 (Daniel picked "Tabs atop The Chart"): the Neck / Chart / Library switch left the Progression's button row and became a full-width tab bar heading The Chart card
 - 2026-12-21 — Substitute Teacher v1.19.4 (Daniel: "no easy way to return"): a chord opened from the Chart or Library view puts ‹ Back to the chart (or library) in the neck's header; it returns to that view on the same chord, and the neck scrolls into sight when a chord is opened
 - 2026-12-21 — Substitute Teacher v1.19.3 (Daniel: "Is there any reason we don't have these sounding when clicked like in multetudes?"): a tap on a chord in the chart line sounds it, as Multetudes' chips do (not while the chart plays)

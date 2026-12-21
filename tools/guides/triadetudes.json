@@ -1,0 +1,70 @@
+{
+ "title": "Triadetudes",
+ "example": {
+  "steps": [
+   [
+    "select",
+    "#keySel",
+    "G"
+   ],
+   [
+    "select",
+    "#progSel",
+    "cycle6"
+   ],
+   [
+    "select",
+    "#extSel",
+    "third"
+   ]
+  ],
+  "poster": ".board:has(#fret)"
+ },
+ "live": [
+  {
+   "name": "try-neck",
+   "start": "example",
+   "cards": "chords,neck",
+   "poster": ".board:has(#fret)"
+  }
+ ],
+ "shots": [
+  {
+   "name": "controls",
+   "start": "default",
+   "target": ".card:has(#keySel)"
+  },
+  {
+   "name": "shape",
+   "start": "default",
+   "target": ".card:has(#setSeg)"
+  },
+  {
+   "name": "transport",
+   "start": "default",
+   "target": ".card:has(#playBtn)"
+  },
+  {
+   "name": "neck",
+   "start": "default",
+   "target": ".board:has(#fret)"
+  },
+  {
+   "name": "staff",
+   "start": "example",
+   "target": ".board:has(#score)"
+  },
+  {
+   "name": "keys",
+   "start": "example",
+   "target": ".board:has(#kbd)"
+  },
+  {
+   "name": "phone",
+   "start": "example",
+   "width": 390,
+   "target": ".board:has(#fret)",
+   "max": 1000
+  }
+ ]
+}

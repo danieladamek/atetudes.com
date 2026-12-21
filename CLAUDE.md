@@ -98,6 +98,14 @@ Old comments that cite `notes/specs/…`, `notes/Backlog/…` or `notes/canon/�
   `#0B0B0E`, panels `#17171C`, white type, Helvetica, and the notes as the only colour. Notes reach a page only as
   engine-drawn art (`tools/site_art.mjs`, checked by `--check`) or as the colour code itself; never as decoration. Slog
   posts read on white. Study pages keep their own look: they never load the site's CSS.
+- **Every app has a user guide** at `/guides/<app>/`, linked as "User guide" beside Open and Download (Daniel, 2026-12-21). Its
+  words are a site page; its pictures, live figures ("Try it here") and complete example are recipes in `tools/guides/<app>.json`,
+  done in the published app by `python3 tools/user_guides.py review <app>`, never drawn or typed by hand. **A change to an app
+  updates its guide in the same branch:** `tools/user_guides.py --check` (check.py and CI) fails while the published app differs
+  from the build its guide was reviewed against, or a recipe, a named control or the example no longer holds. Read the guide
+  against the change, fix what changed, set its "Written for" line to the new version, then run review. A new app gets its
+  guide before its tile. The example opens only after a second click, in its own page, where the app cannot touch the
+  visitor's storage.
 - **Published URLs are permanent**, listed in `tools/url_ledger.txt` and checked. A change needs Daniel's approval, a redirect and a changelog line.
 - Hosted on GitHub Pages by `.github/workflows/pages.yaml`.
 

@@ -1,0 +1,70 @@
+{
+ "title": "Tetradetudes",
+ "example": {
+  "steps": [
+   [
+    "select",
+    "#keySel",
+    "F"
+   ],
+   [
+    "select",
+    "#bottomSel",
+    "1"
+   ],
+   [
+    "select",
+    "#figSel",
+    "6-5-4-3"
+   ]
+  ],
+  "poster": ".board:has(#winSeg)"
+ },
+ "live": [
+  {
+   "name": "try-neck",
+   "start": "example",
+   "cards": "chords,neck",
+   "poster": ".board:has(#winSeg)"
+  }
+ ],
+ "shots": [
+  {
+   "name": "centricity",
+   "start": "default",
+   "target": ".card:has(#progSel)"
+  },
+  {
+   "name": "shape",
+   "start": "default",
+   "target": ".card:has(#famSeg)"
+  },
+  {
+   "name": "timeline",
+   "start": "default",
+   "target": ".card:has(#tlBars)"
+  },
+  {
+   "name": "neck",
+   "start": "default",
+   "target": ".board:has(#winSeg)"
+  },
+  {
+   "name": "staff",
+   "start": "example",
+   "target": ".board:has(#score)"
+  },
+  {
+   "name": "keys",
+   "start": "example",
+   "target": ".board:has(#kbd)"
+  },
+  {
+   "name": "phone",
+   "start": "example",
+   "width": 390,
+   "target": ".board:has(#winSeg)",
+   "max": 1000
+  }
+ ]
+}

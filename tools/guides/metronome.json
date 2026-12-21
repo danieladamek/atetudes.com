@@ -1,0 +1,50 @@
+{
+ "title": "Metronome",
+ "example": {
+  "steps": [
+   [
+    "range",
+    "#bpmRange",
+    "96"
+   ],
+   [
+    "select",
+    "#meterSel",
+    "3"
+   ],
+   [
+    "select",
+    "#subSel",
+    "3"
+   ],
+   [
+    "select",
+    "#voiceSel",
+    "wood"
+   ]
+  ],
+  "poster": ".card"
+ },
+ "live": [
+  {
+   "name": "try-click",
+   "start": "example",
+   "cards": "metronome",
+   "poster": ".card"
+  }
+ ],
+ "shots": [
+  {
+   "name": "metronome",
+   "start": "default",
+   "target": ".card"
+  },
+  {
+   "name": "phone",
+   "start": "example",
+   "width": 390,
+   "target": ".card",
+   "max": 1000
+  }
+ ]
+}

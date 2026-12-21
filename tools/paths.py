@@ -37,7 +37,7 @@ SETS = {
              "site/robots.txt", "site/site.webmanifest", "site/CNAME", "site/.nojekyll", "site/favicon.ico", "site/favicon.svg",
              "site/favicon-16x16.png", "site/favicon-32x32.png", "site/apple-touch-icon.png", "site/android-chrome-192x192.png",
              "site/android-chrome-512x512.png", "_editor/", "edit.command", "SITELOG.md",
-             "slog/", "obsidian/"],                                        # 261218: the Slog's Markdown sources, the Obsidian plugin
+             "slog/", "obsidian/", "site/guides/"],                      # 261221: the user guides (tools/user_guides.py)                                        # 261218: the Slog's Markdown sources, the Obsidian plugin
     "all":  [".github/", "tools/", ".gitignore"],
     "meta": ["CLAUDE.md", "CHANGELOG.md", "ROADMAP.md"],   # CHANGELOG.md: the one log from 261216 (SITELOG.md frozen)
 }

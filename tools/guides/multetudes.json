@@ -1,0 +1,129 @@
+{
+ "title": "Multetudes",
+ "example": {
+  "about": "The étude from the Slog post C Major — Cycle of 4ths on 3rds and 7ths, pasted as its étude block",
+  "steps": [
+   [
+    "paste",
+    "#psPasteBlock",
+    "```etude\napp: multetudes\nv: 2\nsplit: [4]\nstrings: [3, 2, 1]\nstartDeg: 0\nnearFret: 5\nnotesPer: 3\naddress: tones\nfigure: \"37\"\nmovement: arpeggiate\ntake: one\nrepeat: false\ntuning: null\nkey: C\nscale: major\nref: 0\nbass: root\ncentreSrc: fixed\ngamut: null\nsounded: none\npad: false\ntones: [1, 3, 5, 7]\nsource: cycle\ncycle: fourths\nform: ii-V-I\ncustom:\nstart: 0\nbpm: 120\nmeter: 4\nsub: 1\nclick: false\naccents: true\nclickLevel: 0\nclickVoice: beep\nmixer: {voice: tone, chord: 1, bass: 0.23, pad: 1}\n```"
+   ],
+   [
+    "wait",
+    600
+   ]
+  ],
+  "poster": ".board:has(#fieldSvg)"
+ },
+ "live": [
+  {
+   "name": "try-neck",
+   "start": "example",
+   "cards": "neck",
+   "poster": ".board:has(#fieldSvg)"
+  },
+  {
+   "name": "try-staff",
+   "start": "example",
+   "cards": "chords,staff",
+   "poster": ".board:has(#stSvg)"
+  }
+ ],
+ "shots": [
+  {
+   "name": "top-row",
+   "start": "example",
+   "target": ".cardrow"
+  },
+  {
+   "name": "setup-row",
+   "start": "example",
+   "target": ".cardrow:has(#hcKey)"
+  },
+  {
+   "name": "chart-line",
+   "start": "example",
+   "target": ".board:has(#tlScroll)"
+  },
+  {
+   "name": "neck",
+   "start": "default",
+   "target": ".board:has(#fieldSvg)"
+  },
+  {
+   "name": "neck-triads",
+   "start": "default",
+   "steps": [
+    [
+     "select",
+     "#hcObj",
+     "triad"
+    ],
+    [
+     "wait",
+     300
+    ]
+   ],
+   "target": ".board:has(#fieldSvg)"
+  },
+  {
+   "name": "neck-scale",
+   "start": "default",
+   "steps": [
+    [
+     "select",
+     "#hcObj",
+     "scale"
+    ],
+    [
+     "wait",
+     300
+    ]
+   ],
+   "target": ".board:has(#fieldSvg)"
+  },
+  {
+   "name": "preset",
+   "start": "default",
+   "steps": [
+    [
+     "select",
+     "#psSel",
+     "4"
+    ],
+    [
+     "wait",
+     300
+    ]
+   ],
+   "target": ".card:has(#psSel)"
+  },
+  {
+   "name": "readout",
+   "start": "example",
+   "target": ".board:has(#roLine)"
+  },
+  {
+   "name": "mixer",
+   "start": "example",
+   "target": ".board:has(#fdVoice)"
+  },
+  {
+   "name": "staff",
+   "start": "example",
+   "target": ".board:has(#stSvg)"
+  },
+  {
+   "name": "keys",
+   "start": "example",
+   "target": ".board:has(#kySvg)"
+  },
+  {
+   "name": "phone",
+   "start": "example",
+   "width": 390,
+   "target": ".board:has(#fieldSvg)",
+   "max": 1000
+  }
+ ]
+}

@@ -1,0 +1,119 @@
+{
+ "title": "RiffRaft",
+ "page": {
+  "url": "/tools/riffraft/index.html",
+  "open": "/tools/riffraft/",
+  "read": "#code",
+  "write": "#code",
+  "apply": "#applyBtn",
+  "key": "riff"
+ },
+ "example": {
+  "steps": [
+   [
+    "select",
+    "#quant",
+    "0.25"
+   ],
+   [
+    "tap",
+    "#stepBtn"
+   ],
+   [
+    "tap",
+    "#chordBtn"
+   ],
+   [
+    "select",
+    "#chKey",
+    "0"
+   ],
+   [
+    "select",
+    "#chType",
+    "maj"
+   ],
+   [
+    "tap",
+    "#keys [data-midi=\"60\"]"
+   ],
+   [
+    "tap",
+    "#keys [data-midi=\"60\"]"
+   ],
+   [
+    "select",
+    "#chKey",
+    "9"
+   ],
+   [
+    "select",
+    "#chType",
+    "min"
+   ],
+   [
+    "tap",
+    "#keys [data-midi=\"60\"]"
+   ],
+   [
+    "tap",
+    "#keys [data-midi=\"60\"]"
+   ],
+   [
+    "select",
+    "#chKey",
+    "5"
+   ],
+   [
+    "select",
+    "#chType",
+    "maj"
+   ],
+   [
+    "tap",
+    "#keys [data-midi=\"60\"]"
+   ],
+   [
+    "tap",
+    "#keys [data-midi=\"60\"]"
+   ],
+   [
+    "select",
+    "#chKey",
+    "7"
+   ],
+   [
+    "select",
+    "#chType",
+    "maj"
+   ],
+   [
+    "tap",
+    "#keys [data-midi=\"60\"]"
+   ],
+   [
+    "tap",
+    "#keys [data-midi=\"60\"]"
+   ]
+  ],
+  "poster": ".panel:has(#roll)"
+ },
+ "live": [],
+ "shots": [
+  {
+   "name": "settings",
+   "start": "default",
+   "target": ".panel:has(#tempo)"
+  },
+  {
+   "name": "roll",
+   "start": "example",
+   "target": ".panel:has(#roll)"
+  },
+  {
+   "name": "file",
+   "start": "example",
+   "target": ".panel:has(#code)"
+  }
+ ]
+}
