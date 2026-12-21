@@ -27,7 +27,8 @@ const degreesOf = (g) => (Array.isArray(g) ? g : String(g).split(",")).map((x) =
 export const DESCRIBED = ["bpm", "meter", "split", "key", "scale", "gamut", "ref", "centreSrc", "tones", "dyad",
   "source", "cycle", "form", "custom", "start", "chart", "strings", "startDeg", "nearFret", "notesPer", "take",
   "movement", "address", "figure", "repeat", "bass", "sounded", "pad", "tuning",
-  "sub", "click", "accents", "clickLevel", "clickVoice", "mixer"];   // night 83: the bench
+  "sub", "click", "accents", "clickLevel", "clickVoice", "mixer",   // night 83: the bench
+  "chartModes", "chartKeys"];   // 2026-12-21: modes from the chart
 
 /** [{ part, text }] — one line per part of the étude, in the order a player builds it */
 export function describe(s) {
@@ -60,6 +61,14 @@ export function describe(s) {
   say("progression", s.source === "custom" ? (String(s.custom || "").trim() ? `your own chart: ${s.custom.trim()}` : "your own chart — empty")
     : s.source === "form" ? `${FORM[s.form] || s.form}${start}`
     : `${CYCLE[s.cycle] || s.cycle || "a cycle"}${start}`);
+  /* MODES FROM THE CHART (2026-12-21): the keys the chart gave its chords, and whether they play — said only when the
+   * étude carries them (counted, never restated: the modes are derived on the neck) */
+  if (Array.isArray(s.chartKeys) && s.chartKeys.length) {
+    const n = s.chartKeys.filter(Boolean).length;
+    say("modes", s.chartModes
+      ? `modes from the chart — ${n} of ${s.chartKeys.length} chords each in the key the chart gave it`
+      : `the chart's keys kept (${n} of ${s.chartKeys.length} chords), Modes from the chart off — every chord in the home key`);
+  }
   // the window (position)
   if (Number.isInteger(s.startDeg) || Number.isInteger(s.nearFret))
     say("window", `the window framed from the ${ordinal((s.startDeg ?? 0) + 1)} of the key, near fret ${s.nearFret ?? "—"}`);

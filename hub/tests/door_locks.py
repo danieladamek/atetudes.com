@@ -3405,6 +3405,54 @@ console.log(JSON.stringify(out));
               and page.inner_text("#metroBtn") == "Start",
               f"{tag} Stop must halt the walk and the clock together")
 
+        # ---- 2026-12-21: MODES FROM THE CHART — a Substitute Teacher file opens as a chart to PLAY, each chord in the
+        # key the file gives it (progression.mjs keyAt). A fresh page of its own: the import sets the key, the
+        # progression and the pinned opens-as values, and none of that may leak into the pins after this block.
+        if door_id == "multetudes":
+            mctx = pw.new_context(viewport={"width": 1280, "height": 900})
+            mp = mctx.new_page()
+            m_err = []
+            mp.on("pageerror", lambda e: m_err.append(str(e)))
+            mp.on("console", lambda m: m_err.append(m.text) if m.type == "error" else None)
+            mp.goto(page_uri); mp.wait_for_selector("#cards", state="attached")
+            mfc = BUILD / "_modes_from_chart.atchart.md"
+            mfc.write_text("---\natchart: 1.1\ntitle: from Substitute Teacher\nkey: C\napps:\n  multetudes: {v: 1, chartKeys: "
+                           "[[Dm7, C, major], [G7, C, major], [Cmaj7, C, major], [A7, D, harm], [Bdim7, C, octatonic-hw]]}\n"
+                           "---\n\n```chart\n| Dm7 G7 | Cmaj7 | A7 | Bdim7 |\n```\n")
+            mp.set_input_files("#importFile", str(mfc)); mp.wait_for_timeout(700)
+            m_line = lambda: mp.get_attribute("#tlScroll", "data-tlline") or ""
+            check(m_line() == "Dm7 G7 Cmaj7 A7 Bdim7" and mp.is_checked("#pgModes") and mp.input_value("#hcKey") == "C",
+                  f"{tag} a chart file with keys opens as the progression, Modes from the chart on, in its first key: "
+                  f"{m_line()!r}, modes {mp.is_checked('#pgModes')}, key {mp.input_value('#hcKey')!r}")
+            m_note = mp.inner_text("#pgModesNote")
+            check("Each chord plays in the key the chart gave it: 4 of 5." in m_note
+                  and "Bdim7's key, C half–whole diminished, is not a seven-note key" in m_note,
+                  f"{tag} the card counts the keys it took and names the one it could not: {m_note!r}")
+            # the field each bar lights, read off the neck's own faint dots (pitch classes)
+            m_pcs = lambda: set(mp.eval_on_selector_all("#fieldSvg g.fd-dot", "gs => gs.map(g => (+g.dataset.midi) % 12)"))
+            mp.click('#tlScroll button >> nth=3'); mp.wait_for_timeout(250)
+            m_ro, m_a7 = mp.inner_text("#roLine"), m_pcs()
+            check("A Phrygian dominant" in m_ro and "from the chart: D harmonic minor" in m_ro and 1 in m_a7 and 0 not in m_a7
+                  and m_a7 == {2, 4, 5, 7, 9, 10, 1},
+                  f"{tag} A7 plays in D harmonic minor — A Phrygian dominant, C♯ on the neck and no C: {m_ro[:90]!r} {sorted(m_a7)}")
+            mp.click('#tlScroll button >> nth=0'); mp.wait_for_timeout(250)
+            check("D Dorian" in mp.inner_text("#roLine") and m_pcs() == {0, 2, 4, 5, 7, 9, 11},
+                  f"{tag} Dm7 plays in C major — D Dorian: {mp.inner_text('#roLine')[:80]!r} {sorted(m_pcs())}")
+            mp.click('#tlScroll button >> nth=4'); mp.wait_for_timeout(250)
+            check("the home key: Bdim7's key" in mp.inner_text("#roLine") and m_pcs() == {0, 2, 4, 5, 7, 9, 11},
+                  f"{tag} a key the field cannot hold falls back to the home key, said: {mp.inner_text('#roLine')[:120]!r}")
+            mp.click('#tlScroll button >> nth=3'); mp.wait_for_timeout(250)
+            m_fr = mp.inner_text("#roLine").split("frets ")[1][:5] if "frets " in mp.inner_text("#roLine") else ""
+            mp.click("#pgModes"); mp.wait_for_timeout(250)
+            m_off = m_pcs()
+            check(not mp.is_checked("#pgModes") and m_off == {0, 2, 4, 5, 7, 9, 11} and "Phrygian dominant" not in mp.inner_text("#roLine")
+                  and "off, every chord plays in C major" in mp.inner_text("#pgModesNote"),
+                  f"{tag} untick it and A7 plays in the home key: {sorted(m_off)} {mp.inner_text('#pgModesNote')!r}")
+            m_fr2 = mp.inner_text("#roLine").split("frets ")[1][:5] if "frets " in mp.inner_text("#roLine") else "?"
+            check(m_fr and m_fr == m_fr2, f"{tag} the position holds still while the key changes: frets {m_fr!r} then {m_fr2!r}")
+            check(not m_err, f"{tag} modes from the chart: page errors {m_err}")
+            mctx.close()
+
         # ---- 260902: THE FIGURE REACHES THE SOUND — order and TIMES, not counts ----
         # (a pin asserting "six NOTEs were announced" passes on the simultaneous
         # bug this block exists to catch; these pins read the schedule itself)
@@ -5828,6 +5876,10 @@ console.log(JSON.stringify(out));
         saved = Path(_dl.value.path()).read_text()
         check("substitute-teacher: {v: 1" in saved and "| Bbmaj7 | Gm7 | " in saved and "key: [F, major]" in saved and "notes: [[" in saved,
               f"{tag} Save writes an .atchart.md with the chart line and every chord's choices: {saved!r}")
+        # 2026-12-21: the same Save writes Multetudes' entry — each chord's key, in the chart's order (modes from the chart)
+        _mk = re.search(r"multetudes: \{v: 1, chartKeys: \[(.*)\]\}", saved)
+        check(_mk is not None and _mk.group(1).count("[") + _mk.group(1).count("null") == len(re.findall(r"\{root: ", saved)) and ", F, major]" in _mk.group(1),
+              f"{tag} Save writes each chord's key for Multetudes, one per chord: {_mk.group(0) if _mk else saved!r}")
         cards_before = page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs.map(b => b.innerText.replace(/\\s+/g, ' '))")
         tmp = BUILD / "_tch_roundtrip.atchart.md"
         tmp.write_text(saved)

@@ -31,7 +31,7 @@
  * back through onPick and is announced as the same request every board makes.
  */
 import { field } from "../../engine/field.mjs";
-import { progressionOf, chordAt, beatsOf } from "../../engine/progression.mjs";
+import { progressionOf, chordAt, beatsOf, keyAt } from "../../engine/progression.mjs";
 import { placeReference, compositeOver, REF_OFFSET } from "../../engine/reference.mjs";
 import { positionOf } from "../../engine/position.mjs";
 import { diatonicTones, objectOffsets } from "../../engine/selection.mjs";
@@ -70,18 +70,22 @@ export const timelineStrip = {
     let cfg = { key: "Bb", scale: "major", ref: 0, tuning: null,
       source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0,
       object: "tetrad", tones: [1, 3, 5, 7], bass: "root",
-      strings: [4, 3, 2, 1], startDeg: 4, nearFret: 3, split: null };
+      strings: [4, 3, 2, 1], startDeg: 4, nearFret: 3, split: null,
+      chartModes: false, chartKeys: null };   // 2026-12-21: modes from the chart — each chip reads against its own key
     let meter = 4;
     let index = 0;
 
     const render = () => {
       const host = byId("tlScroll");
-      const fld = field({ key: cfg.key, scale: cfg.scale, ref: cfg.ref, tuning: cfg.tuning });   // night 47
+      const home = field({ key: cfg.key, scale: cfg.scale, ref: cfg.ref, tuning: cfg.tuning });   // night 47
       const prog = progressionOf(cfg, cfg.key, cfg.scale);
+      /* MODES FROM THE CHART (2026-12-21): a chip's roman and dot read against the key the chart gives its chord */
+      const fieldAt = (ci) => { const k = keyAt(cfg, ci, prog); return k.chart ? field({ key: k.key, scale: k.scale, ref: cfg.ref, tuning: cfg.tuning }) : home; };
       const beats = beatsOf(prog.bars, meter, cfg.split);
       if (index >= prog.chords.length) index = 0;
       const flat = prog.bars.flat();   // the chord index at each chip position
       const bars = prog.bars.map((bar, bi) => bar.map((ci, k) => {
+        const fld = fieldAt(ci);
         const c = chordAt(prog, ci, fld, cfg.object, pickOf(cfg));
         /* BOTH LINES (260913, item 5 — the ruling): the roman ALWAYS —
          * it is the only thing on the chip naming function against the
@@ -96,7 +100,7 @@ export const timelineStrip = {
          * wears none, honestly. */
         const chip = { symbol: c.symbol, degree: c.degree, roman: c.roman, beats: beats[bi][k] };
         if (cfg.bass !== "none" && cfg.object !== "scale" && c.degree >= 0 && c.tones) {
-          const pos = positionOf({ field: fld, anchorString: Math.max(...cfg.strings),
+          const pos = positionOf({ field: home, anchorString: Math.max(...cfg.strings),
             startDegree: cfg.startDeg, nearFret: cfg.nearFret, strings: cfg.strings });
           const rp = placeReference(cfg.bass, c.degree, fld, cfg.strings, pos, pickOf(cfg));
           if (rp.note) {

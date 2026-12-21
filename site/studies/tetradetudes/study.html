@@ -10641,6 +10641,20 @@ const notepadCard = {
       for (const k of Object.keys(pin)) opens[k] = k in block ? block[k] : pin[k];
       if (!("bpm" in block) && typeof at.meta.tempo === "number") opens.bpm = at.meta.tempo;
       const { config, clock } = record.parts(opens);
+      /* MODES FROM THE CHART (2026-12-21 — Daniel: Substitute Teacher's charts open here BY FILE, each chord with its
+       * key). A file whose block for this door carries `chartKeys` (one [chord, tonic, scale] per chord, or null) is a
+       * chart to PLAY: its changes become the progression and each chord takes its own key (progression.mjs keyAt,
+       * which checks every entry against the chord it names and falls back by name). Only the keys are read; the modes
+       * are derived. A file without them opens as before: the chart waits in the pad for "From the note's chart". */
+      if (Array.isArray(block.chartKeys) && block.chartKeys.length) {
+        const bars = at.sections.flatMap((sec) => sec.bars).map((b) => b.chords.map((ch) => ch.symbol).join(" ")).filter(Boolean);
+        const keys = block.chartKeys.map((e) => (Array.isArray(e) ? e.map(String) : null));
+        Object.assign(config, { source: "custom", custom: "| " + bars.join(" | ") + " |", chartKeys: keys, chartModes: true });
+        /* the HOME key (the one a chord without a usable key plays in, and the window's): the chart's first seven-note
+         * key, so the chart opens in its own key rather than whatever the page last held */
+        const first = keys.find((e) => e && ["major", "harm", "mel"].includes(e[2]) && /^[A-G](b|#)?$/.test(e[1]));
+        if (first) Object.assign(config, { key: first[1], scale: first[2] });
+      }
       if (Object.keys(config).length) announce(d, CONFIG_CHANGED, config);
       if (Object.keys(clock).length) announce(d, CLOCK, clock);
     }, true);

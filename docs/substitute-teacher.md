@@ -169,7 +169,10 @@ catalog, the open-position finder, and grips through a tapped note.
   with the changes in the chart block), an étude link, a typed line (`| Fmaj7 Dm7 | Gm7 C7 |`), a Multetudes progression.
   Imported chords arrive with their keys guessed by the key finder, and you confirm or change them.
 - **Out:** `.atchart.md` with an app namespace holding each chord's key, seat, added tones and link (the config,
-  never the notes). **Open as étude:** a section becomes a Multetudes-style étude (arpeggios, lines, the figure
+  never the notes). Since 2026-12-21 the same file carries Multetudes' own entry, `chartKeys`: each chord's key as
+  `[chord, tonic, scale]` in the chart's order (null for a chord with no key). Multetudes' Import plays it with
+  **Modes from the chart**: each chord in its key, its mode derived (`engine/progression.mjs` keyAt); a whole-tone or
+  diminished key, or a chord edited away, falls back to the home key by name. **Open as étude:** a section becomes a Multetudes-style étude (arpeggios, lines, the figure
   chain) through the étude block. Print later.
 - Charter §5 holds: one offline file, a hub door built like the others. §6 holds: nothing leaves the browser except
   files you save.

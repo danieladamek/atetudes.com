@@ -48,7 +48,7 @@ import { diatonicTones, objectOffsets, oneOfEach, everyOccurrence, scaleTake, or
 import { placeReference, referenceChoicesFor, centreDegreeOf, centreMaterialRef, reRead, soundedBass, soundedChoicesFor, compositeOver } from "../../engine/reference.mjs";
 // 260917 item 5: the mode names, the one table
 import { MODES } from "../../engine/field.mjs";
-import { progressionOf, chordAt, movementWord } from "../../engine/progression.mjs";
+import { progressionOf, chordAt, movementWord, keyAt } from "../../engine/progression.mjs";
 import { STRING_SETS } from "../../engine/tetrad-sequence.mjs";
 import { NOTE_VOICE_NAMES } from "../../engine/voices.mjs";
 import { SPLITS } from "../../engine/drill.mjs";
@@ -395,6 +395,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
        * motion lives: block · arpeggio, his two words. A typed figure still
        * sequences regardless (the night-7 ruling, now in its proper home). */
       movement: "arpeggiate", repeat: false, centreSrc: "fixed",   // night 72: arpeggiate (a line is not held together)
+      chartModes: false, chartKeys: null,   // 2026-12-21: modes from the chart (progression.mjs keyAt)
       /* the figure (child 3b): the address vocabulary and the user's text,
        * verbatim — every consumer parses through selection.mjs's orderBy,
        * nothing pre-digested */
@@ -507,16 +508,22 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
     const build = () => {
       /* the centre's SOURCE (260914): material on centreMaterialRef — the
        * window never jumps per bar; the reading shifts per bar */
-      const fld = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning,   // the tuning is the field's fact (night 47)
-        ref: cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref });
+      const fRef = cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref;
+      const home = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning, ref: fRef });   // the tuning is the field's fact (night 47)
+      /* MODES FROM THE CHART (2026-12-21): the bar's own key, when the chart gives it one (keyAt). The WINDOW stays
+       * the home key's position — it never jumps per bar (the window law) — and only the notes in it change. */
+      const prog = progressionOf(cfg, cfg.key, cfg.scale);
+      if (index >= prog.chords.length) index = 0;
+      const kb = keyAt(cfg, index, prog);
+      const fld = kb.chart ? field({ key: kb.key, scale: kb.scale, tuning: cfg.tuning, ref: fRef }) : home;
       const dots = deriveField(fld);
       const run = makeRun(cfg.strings, fld.opens);   // the field's opens (night 44)
       const anchor = Math.max(...run.strings);
-      const pos = positionOf({ field: fld, anchorString: anchor,
+      const pos = positionOf({ field: home, anchorString: anchor,
         startDegree: cfg.startDeg, nearFret: cfg.nearFret, strings: run.strings });
       const region = regionOf(pos, run.strings);
-      const aNotes = notesOn(anchor, fld);
-      curB = { fld, run, pos, region, aNotes };
+      const aNotes = notesOn(anchor, home);
+      curB = { fld: home, run, pos, region, aNotes };   // the window's own field: drag, step and re-anchor read the home key
 
       const svg = byId("fieldSvg");
       svg.textContent = "";
@@ -562,8 +569,6 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
        * night-6 successor to the night-5 tonic rule, which the timeline now
        * owns as promised. THREE ABSENCES, each by name: the chord's own
        * missing slot, the key's missing tone, and the frame's. */
-      const prog = progressionOf(cfg, cfg.key, cfg.scale);
-      if (index >= prog.chords.length) index = 0;
       const cur = chordAt(prog, index, fld, cfg.object, pickOf(cfg));
       let sel = [], selMsg = "", lossMsg = "";   // lossMsg: the sentence that goes ON THE WINDOW when something is wrong with what was placed (260923)
       let absent = null;   // what the placement dropped, for the figure's refusal (injection 261011c)
@@ -617,7 +622,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
          * degree the speller derives (♭7, ♯4). "Not in the key — the field cannot carry it" was true
          * until tonight and is half-false now: the chord carries it. */
         if (cur.offKey.length) {
-          const alt = alteredDegree(cfg.key, cfg.scale);
+          const alt = alteredDegree(fld.key, fld.scale);
           const labels = cur.tones.filter((t) => t.offKey).map((t) => alt(t.pc + 60, t.name).label);
           parts.push(chordSuppliedSentence(labels, cur.symbol));
         }
@@ -753,7 +758,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
           d: `M${x1},${y1} Q${(x1 + x2) / 2},${Math.min(y1, y2) - bulge} ${x2},${y2}`,
           fill: "none", stroke: ANNOTATION_GRAY, "stroke-width": 1.2, "pointer-events": "none" }, svg);
       }
-      const alteredSel = alteredDegree(cfg.key, cfg.scale);
+      const alteredSel = alteredDegree(fld.key, fld.scale);
       for (const x of sel) {
         /* CR-1 §3, THE GUARD GETS STRONGER (night 46): an off-field note reaches the neck only
          * wearing a role — a chord-supplied MEMBER (role A) or an approach (drawn below); one that
@@ -814,7 +819,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
        * alteredDegree — the speller's answer, never a table); a diatonic one
        * stays a circle in its own degree colour. Weight is unchanged: 0.6 of
        * the host, hollow, no label. Violet is retired. */
-      const altered = alteredDegree(cfg.key, cfg.scale);
+      const altered = alteredDegree(fld.key, fld.scale);
       for (const ap of approaches) {
         const famOfAp = ap.chromatic ? FAM[altered(ap.midi).deg] : FAM[ap.deg];
         const stroke = FAM_COLOR[famOfAp];
@@ -1114,7 +1119,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
           : motifOf({ fig, sel, movement: cfg.movement });
         let html = "";
         if (motif) {
-          const nameOf = motifNamer(cfg.key, cfg.scale);
+          const nameOf = motifNamer(fld.key, fld.scale);
           const pair = (n) => `<span class="fd-mp" data-midi="${n.midi}" data-str="${n.string}"${n.role === "approach" ? ' data-approach="true"' : ""}>`
             + `<b${n.role === "approach" ? ' style="color:#73737A;font-weight:600"' : ""}>${nameOf(n)}</b><i>${n.string}</i></span>`;
           /* ONE together-mark, the same everywhere (Daniel's pick, 261014): a thin bracket over the names. Inline, because
@@ -1414,7 +1419,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
     listen(d, CONFIG_CHANGED, (m) => {
       if (!m || typeof m !== "object") return;
       let changed = false;
-      for (const k of ["key", "scale", "ref", "startDeg", "nearFret", "object", "take", "notesPer", "address", "figure", "movement", "bass", "sounded", "pad", "source", "cycle", "form", "custom", "start", "repeat", "centreSrc"])   // night 57: sounded, pad
+      for (const k of ["key", "scale", "ref", "startDeg", "nearFret", "object", "take", "notesPer", "address", "figure", "movement", "bass", "sounded", "pad", "source", "cycle", "form", "custom", "start", "repeat", "centreSrc", "chartModes"])   // night 57: sounded, pad
         if (k in m && m[k] !== cfg[k]) {
           /* a restored v0.1.0 étude says movement "block"/"arpeggio" — the
            * alias map is the one place the old words are known (260913) */
@@ -1429,6 +1434,9 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
       }
       if ("tuning" in m && JSON.stringify(totalOffsets(m.tuning)) !== JSON.stringify(totalOffsets(cfg.tuning))) {
         cfg = { ...cfg, tuning: m.tuning ? totalOffsets(m.tuning) : null }; changed = true;
+      }
+      if ("chartKeys" in m && JSON.stringify(m.chartKeys || null) !== JSON.stringify(cfg.chartKeys || null)) {
+        cfg = { ...cfg, chartKeys: Array.isArray(m.chartKeys) ? m.chartKeys.map((e) => (Array.isArray(e) ? [...e] : e)) : null }; changed = true;
       }
       if ("gamut" in m && JSON.stringify(m.gamut || null) !== JSON.stringify(cfg.gamut || null)) {
         cfg = { ...cfg, gamut: m.gamut ? [...m.gamut] : null }; changed = true;   // degrees, or null = the whole field (night 48)

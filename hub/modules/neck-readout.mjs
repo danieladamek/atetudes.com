@@ -20,7 +20,7 @@ import { field, notesOn } from "../../engine/field.mjs";
 import { positionOf, materialIn, regionOf, windowLo } from "../../engine/position.mjs";
 import { makeRun } from "../../engine/string-run.mjs";
 import { oneOfEach, everyOccurrence, scaleTake, gripFit, orderBy, groupClause, materialFor, chordSuppliedSentence, capOf } from "../../engine/selection.mjs";
-import { progressionOf, chordAt, beatsOf, AS_CHARTED } from "../../engine/progression.mjs";
+import { progressionOf, chordAt, beatsOf, AS_CHARTED, keyAt } from "../../engine/progression.mjs";
 import { placeReference, compositeOver, centreDegreeOf, centreMaterialRef, soundedBass } from "../../engine/reference.mjs";
 import { CONFIG_CHANGED, STEP_CHANGED, CLOCK_STATE, listen } from "../bus.mjs";
 // 260917 item 1: the pick, and the ONE alias site for saved études' `dyad`
@@ -85,7 +85,8 @@ export const neckReadout = {
       /* the figure (260919, item 3): mirrored so the readout can SAY it — the
        * one piece of state it never carried; the hint's clause moved here */
       address: "pattern", figure: "",
-      split: null };   // 261010: mirrored so the readout can say where sounding and barring part
+      split: null,   // 261010: mirrored so the readout can say where sounding and barring part
+      chartModes: false, chartKeys: null };   // 2026-12-21: modes from the chart — the readout names each bar's mode
     let index = 0;
     let meter = 4;     // adopted from CLOCK_STATE — the metronome owns it
 
@@ -99,11 +100,17 @@ export const neckReadout = {
       let bits = [];
       try {
         /* the centre's SOURCE (260914): material stable, reading per bar */
-        const fld = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning,   // night 47
-          ref: cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref });
+        const fRef = cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref;
+        const home = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning, ref: fRef });   // night 47
+        /* MODES FROM THE CHART (2026-12-21): each bar in the key the chart gives it (keyAt); the window is the home key's */
+        const prog = progressionOf(cfg, cfg.key, cfg.scale);
+        if (index >= prog.chords.length) index = 0;
+        const fieldAt = (i) => { const k = keyAt(cfg, i, prog); return k.chart ? field({ key: k.key, scale: k.scale, tuning: cfg.tuning, ref: fRef }) : home; };
+        const kb = keyAt(cfg, index, prog);
+        const fld = fieldAt(index);
         const run = makeRun(cfg.strings, fld.opens);   // the field's opens (night 44)
         const anchor = Math.max(...run.strings);
-        const pos = positionOf({ field: fld, anchorString: anchor,
+        const pos = positionOf({ field: home, anchorString: anchor,
           startDegree: cfg.startDeg, nearFret: cfg.nearFret, strings: run.strings });
         regionOf(pos, run.strings);
         const pool = materialIn(pos, run.strings, fld, cfg.gamut);   // the gamut narrows the offer (night 48)
@@ -112,8 +119,6 @@ export const neckReadout = {
          * (a dyad's 7 on a triad), a tone the KEY cannot carry (B♭7's own
          * 7th in B♭ major — the field IS the key), and a tone this FRAME
          * cannot reach (the window's report, unchanged). */
-        const prog = progressionOf(cfg, cfg.key, cfg.scale);
-        if (index >= prog.chords.length) index = 0;
         const cur = chordAt(prog, index, fld, cfg.object, pickOf(cfg));
         let sel = [], msg = "", absences = [], absent = null;   // absent: what the placement dropped (261011c)
         if (prog.err) absences.push(prog.err);
@@ -145,7 +150,7 @@ export const neckReadout = {
           if (cur.absent.length)
             absences.push(`${cur.symbol} has no ${cur.absent.join(" or ")} — the chord cannot fill that slot`);
           if (cur.offKey.length) {   // the chord's own tone, said by the one engine sentence (night 46)
-            const alt = alteredDegree(cfg.key, cfg.scale);
+            const alt = alteredDegree(fld.key, fld.scale);
             absences.push(chordSuppliedSentence(cur.tones.filter((x) => x.offKey).map((x) => alt(x.pc + 60, x.name).label), cur.symbol));
           }
           /* the GAMUT's absence (night 48): a fourth absence, named on its own */
@@ -184,9 +189,14 @@ export const neckReadout = {
          * count): derived here through the engine's notesOn over six strings —
          * the neck's own arithmetic-checked count, re-derived, never read */
         const fieldN = [1, 2, 3, 4, 5, 6].reduce((n, s) => n + notesOn(s, fld).length, 0);
-        bits.push((cfg.ref
+        bits.push((kb.chart
+          ? (kb.mode
+            ? `<b>${kb.mode}</b> <span class="ro-dim">(from the chart: ${kb.keyName})</span>`
+            : `<b>${kb.keyName}</b> <span class="ro-dim">(from the chart — ${cur.symbol}'s root is outside it)</span>`)
+          : cfg.ref
           ? `<b>${fld.refNote.name} ${fld.modeName}</b> <span class="ro-dim">(the ${cfg.key} ${SCALE_WORD[cfg.scale]} collection)</span>`
           : `<b>${cfg.key} ${SCALE_WORD[cfg.scale] || cfg.scale}</b>`)
+          + (kb.why ? ` <span class="ro-dim">(the home key: ${kb.why})</span>` : "")
           + ` <span class="ro-dim">— the whole field, ${fieldN} notes</span>`);
         bits.push(`bar <b>${index + 1}</b> of ${prog.chords.length}` +
           (cfg.object === "scale" ? "" :
@@ -206,7 +216,9 @@ export const neckReadout = {
          * strip/bass mismatch — a pedal under the moving chords, or a
          * centre that follows. Being explicit here IS the fix; no separate
          * mismatch sentence exists. */
-        if (cfg.object === "scale") {
+        if (cfg.object === "scale" && kb.chart) {
+          /* modes from the chart: the mode is already named, first — no pedal sentence for a key that moves */
+        } else if (cfg.object === "scale") {
           if (cfg.centreSrc === "follows")
             bits.push(roRefDeg != null
               ? `the centre <b>follows the changes</b> — this bar reads against <b>${fld.notes[roRefDeg].name}</b>`
@@ -220,11 +232,12 @@ export const neckReadout = {
          * guitar knowledge, one line. */
         let placeK = 0;
         for (let bi = 0; bi < prog.chords.length; bi++) {
-          const bc = chordAt(prog, bi, fld, cfg.object, pickOf(cfg));
+          const bf = fieldAt(bi);
+          const bc = chordAt(prog, bi, bf, cfg.object, pickOf(cfg));
           if (cfg.object === "scale") { placeK++; continue; }
           const br = cfg.take === "all"
             ? { notes: true }
-            : oneOfEach(bc.tones, pool, { n: capOf(cfg.notesPer), centre: pos.centre });
+            : oneOfEach(bc.tones, bf === fld ? pool : materialIn(pos, run.strings, bf, cfg.gamut), { n: capOf(cfg.notesPer), centre: pos.centre });
           if (br.notes) placeK++;
         }
         /* WHY THE WINDOW IS THIS WIDE (night 85, item 7 C — PO ruling 261053 §2): the engine widens a narrow set's

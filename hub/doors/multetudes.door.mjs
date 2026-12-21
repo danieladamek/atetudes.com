@@ -376,9 +376,15 @@ export default {
      * *"put the focus button in the same place on every application"*: it left Settings for the end of the Notepad's row. */
     /* v1.1.27 (2026-12-19, Daniel — *"Don't see a Focus journal in there yet"* in Substitute Teacher): the journal takes
      * Substitute Teacher's études as guests (hub/focus-guests.mjs GUESTS). */
-    blurb: "one tool that holds many études · v1.1.27",
+    /* v1.2.0 (2026-12-21, Daniel — "let's start the Moving Substitute Teacher changes into Multetudes"; the handoff ruled BY
+     * FILE 2026-12-20): MODES FROM THE CHART. A chart file whose Multetudes entry carries `chartKeys` (Substitute Teacher
+     * writes one on every Save) opens through the notepad's Import as the progression, in its first key, with Modes from
+     * the chart on (Progression card): each chord plays and lights the key the chart gave it — its field, its mode named
+     * in the readout, its chip's roman — through progression.mjs keyAt, in every board and the walk. The window stays the
+     * home key's position (the window law); a whole-tone or diminished key, or a chord edited away, falls back by name. */
+    blurb: "one tool that holds many études · v1.2.0",
     footer: "A hub door built from hub/doors/multetudes.door.mjs · At-Etudes. " +
-      "Color is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes. " +
+      "Color is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes; under Modes from the chart, against each chord's own key. " +
       "The bracket right of the string numbers is the figure's order (child 3b).",
   },
 };

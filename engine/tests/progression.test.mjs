@@ -284,3 +284,55 @@ test("261010 the 'does nothing' class: a two-chord bar under every split other t
     assert.notEqual(JSON.stringify(beatsOf([[0, 1]], 4, s)), twoTwo, `${s.join("+")} must not sound 2+2`);
   }
 });
+
+/* ---------------- MODES FROM THE CHART (2026-12-21): each chord in the key the chart gives it ---------------- */
+import { keyAt, chartKeysFrom } from "../progression.mjs";
+import { parseAtchart, serializeAtchart, writeApp, readApp } from "../atchart.mjs";
+import { barAt, ETUDE_DEFAULTS } from "../etude-timeline.mjs";
+
+const CHART = { ...ETUDE_DEFAULTS, key: "C", scale: "major", source: "custom", custom: "| Dm7 G7 | Cmaj7 | A7 | Bdim7 | E7 |",
+  chartModes: true, chartKeys: chartKeysFrom(["Dm7", "G7", "Cmaj7", "A7", "Bdim7", "E7"], [
+    { tonic: "C", scale: "major" }, { tonic: "C", scale: "major" }, { tonic: "C", scale: "major" },
+    { tonic: "D", scale: "harm" }, { tonic: "C", scale: "octatonic-hw" }, null]) };
+
+test("modes from the chart: each chord's mode is DERIVED from the key the file gives it", () => {
+  const said = [0, 1, 2, 3].map((i) => keyAt(CHART, i));
+  assert.deepEqual(said.map((k) => k.mode), ["D Dorian", "G Mixolydian", "C Ionian", "A Phrygian dominant"]);
+  assert.deepEqual(said.map((k) => k.keyName), ["C major", "C major", "C major", "D harmonic minor"]);
+  assert.ok(said.every((k) => k.chart && k.why === null));
+});
+
+test("modes from the chart: a chord the file's key cannot reach falls back to the home key BY NAME", () => {
+  const dim = keyAt(CHART, 4), bare = keyAt(CHART, 5);
+  assert.equal(dim.chart, false); assert.equal(dim.key, "C"); assert.match(dim.why, /^Bdim7's key, C half–whole diminished, is not a seven-note key/);
+  assert.equal(bare.chart, false); assert.equal(bare.why, "E7 came without a key");
+  // edited by hand: the chord the file named is gone, and that chord alone falls back, naming both
+  const edited = keyAt({ ...CHART, custom: "| Dm7 Db7 | Cmaj7 | A7 | Bdim7 | E7 |" }, 1);
+  assert.equal(edited.chart, false); assert.equal(edited.why, "chord 2 is Db7 now, not the G7 the file gave a key");
+  assert.equal(keyAt({ ...CHART, custom: "| Dm7 Db7 | Cmaj7 | A7 | Bdim7 | E7 |" }, 3).mode, "A Phrygian dominant");
+});
+
+test("modes from the chart: off, or another source, every chord plays in the home key (why null)", () => {
+  for (const cfg of [{ ...CHART, chartModes: false }, { ...CHART, source: "cycle" }, { ...CHART, chartKeys: null }]) {
+    const k = keyAt(cfg, 3);
+    assert.deepEqual([k.key, k.scale, k.chart, k.why], ["C", "major", false, null]);
+  }
+});
+
+test("modes from the chart: the keys travel through the file and back unchanged (format §2.6, an app's own entry)", () => {
+  const doc = parseAtchart("---\natchart: 1\n---\n\n```chart\n| Dm7 G7 | Cmaj7 | A7 | Bdim7 | E7 |\n```\n");
+  const text = serializeAtchart(writeApp(doc, "multetudes", { v: 1, chartKeys: CHART.chartKeys }));
+  assert.deepEqual(readApp(parseAtchart(text), "multetudes").chartKeys, CHART.chartKeys);
+  assert.equal(serializeAtchart(parseAtchart(text)), text, "a fixed point");
+});
+
+test("modes from the chart: the walk SOUNDS the chord's own key — A7 in D harmonic minor carries C#, never C", () => {
+  const cfg = { ...CHART, object: "scale", tones: null };
+  const pcs = (i) => new Set(barAt(cfg, i).events.map((e) => ((e.midi % 12) + 12) % 12));
+  const a7 = pcs(3), dm7 = pcs(0);
+  assert.ok(a7.has(1) && !a7.has(0), "A7's bar holds C# (pc 1) and no C");
+  assert.ok(a7.has(10), "D harmonic minor's 6th, B-flat, sounds");
+  assert.ok(dm7.has(0) && !dm7.has(1), "Dm7's bar is C major: C, no C#");
+  const off = new Set(barAt({ ...cfg, chartModes: false }, 3).events.map((e) => ((e.midi % 12) + 12) % 12));
+  assert.ok(off.has(0) && !off.has(1), "off, A7's bar is C major");
+});

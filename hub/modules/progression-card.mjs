@@ -22,7 +22,7 @@
  */
 import { CYCLES } from "../../engine/tetrad-sequence.mjs";
 import { STRUCTURES } from "../../engine/structures.mjs";
-import { progressionOf, chartBodyOf } from "../../engine/progression.mjs";
+import { progressionOf, chartBodyOf, keyAt } from "../../engine/progression.mjs";
 import { CONFIG_CHANGED, listen, announce, announceAfter } from "../bus.mjs";
 import { clockMarkup, mountClock } from "../clock.mjs";
 import { parseTones, degreeOfTone, renderPick, defaultPick, objectDegrees, pickOf, tonePick, objectOf } from "../../engine/selection.mjs";
@@ -55,7 +55,7 @@ export const progressionCard = {
   requires: { surface: "multetudes" },
   mount_point: "cards",
   order: 11,
-  controls: ["pgClock", "hcObj", "hcTones", "pgSrcSeg", "pgCycle", "pgForm", "pgCustom", "pgChartBtn", "pgStart"],   // hcObj, hcTones: night 64, their ids kept (every pin, message and saved étude addresses them)
+  controls: ["pgClock", "hcObj", "hcTones", "pgSrcSeg", "pgCycle", "pgForm", "pgCustom", "pgChartBtn", "pgModes", "pgStart"],   // hcObj, hcTones: night 64, their ids kept (every pin, message and saved étude addresses them)
 
   markup: `
   <h2>Progression</h2>
@@ -87,11 +87,16 @@ export const progressionCard = {
     placeholder="ii7 V7 Imaj7 · or · | Cm7 F7 | Bbmaj7 |">
   <button id="pgChartBtn" data-control="pgChartBtn" class="pg-cus pg-hid" disabled
     title="the pad holds no chart block yet">From the note's chart</button>
+  <!-- MODES FROM THE CHART (2026-12-21): shown only when the chart brought each chord's key (a Substitute Teacher file) -->
+  <div id="pgModesRow" class="pg-hid">
+    <label class="pg-modes"><input type="checkbox" id="pgModes" data-control="pgModes"> Modes from the chart</label>
+    <div class="hint" id="pgModesNote"></div>
+  </div>
   <label class="pg-cyc">Start on</label>
   <select id="pgStart" data-control="pgStart" class="pg-cyc"></select>
   <div class="hint" id="pgNote"></div>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">This card says what is played, over which chords. The object names the material — a scale or mode, a dyad, triad or tetrad, a 9th, 11th or 13th chord, or a shell — and the tones beneath list it by role (R, 3, 5, 7…): type fewer to narrow it, or others and the object renames itself to match. The chords come from a cycle (with the degree it starts on), a stock form, or your own: romans or chord symbols, one per bar, or chord symbols between | bar lines |; when your note holds a chart block, one click brings it in. The bar split, tempo and click along the top are the same clock as everywhere else on the page.</div>`,
+  <div class="hint info">This card says what is played, over which chords. The object names the material — a scale or mode, a dyad, triad or tetrad, a 9th, 11th or 13th chord, or a shell — and the tones beneath list it by role (R, 3, 5, 7…): type fewer to narrow it, or others and the object renames itself to match. The chords come from a cycle (with the degree it starts on), a stock form, or your own: romans or chord symbols, one per bar, or chord symbols between | bar lines |; when your note holds a chart block, one click brings it in. A chart saved by Substitute Teacher also carries each chord's key: open it with the notepad's Import and Modes from the chart plays every chord in its own key and mode (Dm7 in C as D Dorian, A7 in D minor as A Phrygian dominant), the neck's position holding still while its notes change; untick it and every chord plays in the key set in Centricity. The bar split, tempo and click along the top are the same clock as everywhere else on the page.</div>`,
 
   styles: `
 .pg-clock{margin:0 0 10px}
@@ -114,7 +119,10 @@ export const progressionCard = {
 #pgChartBtn{font:inherit;font-size:12px;margin-top:6px;padding:4px 10px;
   border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink)}
 #pgChartBtn:hover:not(:disabled){border-color:var(--ink)}
-#pgChartBtn:disabled{color:var(--gray);cursor:default}`,
+#pgChartBtn:disabled{color:var(--gray);cursor:default}
+#pgModesRow{margin-top:8px}
+.pg-modes{font-size:12.5px;font-weight:bold;cursor:pointer}
+#pgModesNote{margin-top:4px}`,
 
   mount(ctx) {
     mountClock(ctx, ctx.byId("pgClock"));   // night 69: a view of the one clock
@@ -122,7 +130,8 @@ export const progressionCard = {
     /* PRIVATE — the progression half. key/scale are MIRRORS (harmony owns
      * them) held only to validate and to phrase the note. */
     let cfg = { object: "tetrad", tones: [1, 3, 5, 7],   // night 64: the object (a derived label — only tones is stored) and its tones
-      source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0 };
+      source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0,
+      chartModes: false, chartKeys: null };   // 2026-12-21: modes from the chart — each chord's key, as the file gave it (progression.mjs keyAt)
     let key = "Bb", scale = "major", gamut = null;   // key/scale/gamut are MIRRORS (Centricity owns them) — the tones' letters under a scale
     let migrated = null;   // night 59: { saved, derived } when a restored entry's stored object is not what its tones make
     let tonesErr = null;   // the tones field's standing refusal, by name
@@ -201,6 +210,24 @@ export const progressionCard = {
       cb.disabled = !padChart;
       cb.title = padChart ? "copy the pad's chart block into the line" : "the pad holds no chart block yet";
 
+      /* MODES FROM THE CHART: what the chart's keys do, derived chord by chord through keyAt — never a count kept */
+      {
+        const row = byId("pgModesRow"), has = cfg.source === "custom" && Array.isArray(cfg.chartKeys) && cfg.chartKeys.length > 0;
+        row.classList.toggle("pg-hid", !has);
+        byId("pgModes").checked = !!cfg.chartModes;
+        const mn = byId("pgModesNote");
+        if (has) {
+          const probe = { ...cfg, key, scale, chartModes: true }, pp = progressionOf(probe, key, scale);
+          const ks = pp.chords.map((_, i) => keyAt(probe, i, pp)), got = ks.filter((k) => k.chart).length;
+          const home = `${key} ${SHARED.scale.values[scale] || scale}`;
+          const misses = ks.map((k) => k.why).filter(Boolean);
+          mn.textContent = cfg.chartModes
+            ? `Each chord plays in the key the chart gave it: ${got} of ${pp.chords.length}.`
+              + (misses.length ? ` In ${home}: ${misses.slice(0, 3).join("; ")}${misses.length > 3 ? `; and ${misses.length - 3} more` : ""}.` : "")
+            : `The chart gave ${got} of its ${pp.chords.length} chords a key; off, every chord plays in ${home}.`;
+        } else mn.textContent = "";
+      }
+
       /* the note: the DERIVED truth about what the boards will walk */
       const note = byId("pgNote");
       const p = progressionOf(cfg, key, scale);
@@ -219,9 +246,16 @@ export const progressionCard = {
           chartBodyOf(p.chords, p.bars);
     };
 
-    const push = () => { render(); announce(d, CONFIG_CHANGED, { ...cfg }); };
+    /* MODES FROM THE CHART (2026-12-21) are said only once a chart has brought keys: an étude without them announces
+     * exactly what it did before (an old entry opens as it did — the bench gate), and saves no switch it never had */
+    const push = () => {
+      render();
+      const out = { ...cfg };
+      if (!Array.isArray(cfg.chartKeys)) { delete out.chartModes; delete out.chartKeys; }
+      announce(d, CONFIG_CHANGED, out);
+    };
 
-    const MINE = ["object", "tones", "source", "cycle", "form", "custom", "start"];   // object, tones: night 64
+    const MINE = ["object", "tones", "source", "cycle", "form", "custom", "start", "chartModes", "chartKeys"];   // object, tones: night 64; chartModes, chartKeys: 2026-12-21
     const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     listen(d, CONFIG_CHANGED, (m) => {
       if (!m || typeof m !== "object") return;
@@ -290,6 +324,7 @@ export const progressionCard = {
     byId("pgForm").addEventListener("change", (e) => { cfg = { ...cfg, form: e.target.value }; push(); });
     byId("pgStart").addEventListener("change", (e) => { cfg = { ...cfg, start: +e.target.value }; push(); });
     byId("pgCustom").addEventListener("input", (e) => { cfg = { ...cfg, custom: e.target.value }; push(); });
+    byId("pgModes").addEventListener("change", (e) => { cfg = { ...cfg, chartModes: e.target.checked }; push(); });
     byId("pgChartBtn").addEventListener("click", () => {
       if (!padChart) return;
       cfg = { ...cfg, source: "custom", custom: padChart }; push();

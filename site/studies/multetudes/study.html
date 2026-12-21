@@ -594,6 +594,9 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
   border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink)}
 #pgChartBtn:hover:not(:disabled){border-color:var(--ink)}
 #pgChartBtn:disabled{color:var(--gray);cursor:default}
+#pgModesRow{margin-top:8px}
+.pg-modes{font-size:12.5px;font-weight:bold;cursor:pointer}
+#pgModesNote{margin-top:4px}
 html:not([data-theme="light"]) #stSvg rect[data-stcur]{fill:#FFFFFF}
 html:not([data-theme="light"]) #stSvg line[stroke="#212126"]{stroke:#C9C9D0}
 html:not([data-theme="light"]) #stSvg text[fill="#212126"]:not([class*="lab"]){fill:#FFFFFF}
@@ -895,11 +898,16 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
     placeholder="ii7 V7 Imaj7 · or · | Cm7 F7 | Bbmaj7 |">
   <button id="pgChartBtn" data-control="pgChartBtn" class="pg-cus pg-hid" disabled
     title="the pad holds no chart block yet">From the note's chart</button>
+  <!-- MODES FROM THE CHART (2026-12-21): shown only when the chart brought each chord's key (a Substitute Teacher file) -->
+  <div id="pgModesRow" class="pg-hid">
+    <label class="pg-modes"><input type="checkbox" id="pgModes" data-control="pgModes"> Modes from the chart</label>
+    <div class="hint" id="pgModesNote"></div>
+  </div>
   <label class="pg-cyc">Start on</label>
   <select id="pgStart" data-control="pgStart" class="pg-cyc"></select>
   <div class="hint" id="pgNote"></div>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">This card says what is played, over which chords. The object names the material — a scale or mode, a dyad, triad or tetrad, a 9th, 11th or 13th chord, or a shell — and the tones beneath list it by role (R, 3, 5, 7…): type fewer to narrow it, or others and the object renames itself to match. The chords come from a cycle (with the degree it starts on), a stock form, or your own: romans or chord symbols, one per bar, or chord symbols between | bar lines |; when your note holds a chart block, one click brings it in. The bar split, tempo and click along the top are the same clock as everywhere else on the page.</div></div>
+  <div class="hint info">This card says what is played, over which chords. The object names the material — a scale or mode, a dyad, triad or tetrad, a 9th, 11th or 13th chord, or a shell — and the tones beneath list it by role (R, 3, 5, 7…): type fewer to narrow it, or others and the object renames itself to match. The chords come from a cycle (with the degree it starts on), a stock form, or your own: romans or chord symbols, one per bar, or chord symbols between | bar lines |; when your note holds a chart block, one click brings it in. A chart saved by Substitute Teacher also carries each chord's key: open it with the notepad's Import and Modes from the chart plays every chord in its own key and mode (Dm7 in C as D Dorian, A7 in D minor as A Phrygian dominant), the neck's position holding still while its notes change; untick it and every chord plays in the key set in Centricity. The bar split, tempo and click along the top are the same clock as everywhere else on the page.</div></div>
 <div class="card">
   <h2>Settings</h2>
   <!-- A VIEW OF THE TRANSPORT (night 69 — ruling 261026, D5 approved): one more mini host (hub/mini.mjs). One press,
@@ -7844,6 +7852,7 @@ const { parseChord, resolveRoman, spellRole } = __m_engine_chord_mjs;
 const { parseAtchart, serializeAtchart } = __m_engine_atchart_mjs;
 const { diatonicTones, objectTones, fieldPartition, objectOffsets } = __m_engine_selection_mjs;
 const { compositeOver } = __m_engine_reference_mjs;
+const { field, MODES } = __m_engine_field_mjs;
 /* progression.mjs — THE PROGRESSION (Multetudes child 7): three sources —
  * cycle · form · custom — derived into one shape every board can walk.
  *
@@ -7884,6 +7893,7 @@ const { compositeOver } = __m_engine_reference_mjs;
  *
  * Pure: no DOM, no globals, load-time structural assertions.
  */
+
 
 
 
@@ -8175,6 +8185,62 @@ function chordAt(prog, index, fld, object, pick) {   // pick: tonePick(cfg) — 
       ...part.offKey.map((t) => ({ ...t, offKey: true, name: spellRole(c.parsed.root.name, t.role, t.pc) }))], absent: ot.absent, offKey: part.offKey.map((t) => t.role) };
 }
 
+/* MODES FROM THE CHART (2026-12-21 — Daniel: Substitute Teacher's charts open in Multetudes BY FILE, each chord
+ * carrying its key; ruled 2026-12-20). The file's `apps.multetudes.chartKeys` is a list, one entry per chord of the
+ * chart in order: [symbol, tonic, scale], or null for a chord that came without a key. ONLY THE KEY IS STORED: the
+ * mode is the degree the chord's root takes in that key, derived here every time (charter §7 — a stored mode name
+ * could disagree with its own key). The symbol rides along so a list that no longer lines up with the chart (the
+ * changes edited by hand) falls back BY NAME, chord by chord, never by guessing.
+ *
+ * keyAt(cfg, index, prog?) → the key bar `index` is played in:
+ *   { key, scale, chart: true,  degree, mode, keyName }   the chart's key for this chord (degree −1, mode null when
+ *                                                          the chord's root is outside its own key: a stand-in)
+ *   { key, scale, chart: false, why }                     the home key (cfg.key/scale); `why` says why the chart's
+ *                                                          key did not apply, or is null when modes are off
+ * Only a seven-note key reaches the field (major, harmonic and melodic minor): a whole-tone or diminished key is
+ * named and refused, and that chord stays in the home key. */
+const CHART_SCALES = Object.freeze(["major", "harm", "mel"]);
+const KEY_WORDS = Object.freeze({ major: "major", harm: "harmonic minor", mel: "melodic minor",
+  "whole-tone": "whole tone", "octatonic-hw": "half–whole diminished", "octatonic-wh": "whole–half diminished" });
+const sameChord = (a, b) => {
+  try { return parseChord(String(a)).symbol === parseChord(String(b)).symbol; } catch (_) { return false; }
+};
+function keyAt(cfg, index, prog = null) {
+  const home = { key: cfg.key, scale: cfg.scale || "major", chart: false, why: null };
+  if (!cfg.chartModes || !Array.isArray(cfg.chartKeys) || cfg.source !== "custom") return home;
+  const p = prog || progressionOf(cfg, cfg.key, cfg.scale);
+  if (!p.chords.length || p.err) return home;
+  const i = ((index % p.chords.length) + p.chords.length) % p.chords.length;
+  const c = p.chords[i], e = cfg.chartKeys[i];
+  const name = c.kind === "abs" ? c.symbol : `chord ${i + 1}`;
+  if (e == null) return { ...home, why: `${name} came without a key` };
+  if (!Array.isArray(e) || e.length !== 3 || e.some((x) => typeof x !== "string"))
+    return { ...home, why: `the key the file gives chord ${i + 1} is not a [chord, tonic, scale] entry` };
+  const [sym, tonic, scale] = e;
+  if (c.kind !== "abs" || !sameChord(sym, c.symbol))
+    return { ...home, why: `chord ${i + 1} is ${name} now, not the ${sym} the file gave a key` };
+  if (!CHART_SCALES.includes(scale))
+    return { ...home, why: `${name}'s key, ${tonic} ${KEY_WORDS[scale] || scale}, is not a seven-note key, which the neck's field needs` };
+  let f;
+  try { f = field({ key: tonic, scale }); } catch (err) { return { ...home, why: `${name}'s key (${tonic}) is not a key: ${err.message}` }; }
+  const degree = f.pcs.indexOf(mod12(c.parsed.root.pc));
+  return { key: tonic, scale, chart: true, degree, keyName: `${tonic} ${KEY_WORDS[scale]}`,
+    mode: degree >= 0 ? `${f.notes[degree].name} ${MODES[scale][degree]}` : null, why: null };
+}
+
+/** chartKeysFrom(symbols, keys) → the list the file carries: one [symbol, tonic, scale] per chord, null where a chord
+ * has no key (keys[i] is { tonic, scale } or null) — the writer's half of keyAt, so both halves share one shape */
+function chartKeysFrom(symbols, keys) {
+  if (!Array.isArray(symbols) || !Array.isArray(keys) || symbols.length !== keys.length)
+    throw new Error("chartKeysFrom: one key (or null) per chord");
+  return symbols.map((sym, i) => {
+    const k = keys[i];
+    if (k == null) return null;
+    if (typeof k.tonic !== "string" || typeof k.scale !== "string") throw new Error(`chartKeysFrom: chord ${i + 1}'s key is not { tonic, scale }`);
+    return [parseChord(String(sym)).symbol, k.tonic, k.scale];
+  });
+}
+
 /* ---------------- load-time structural assertions (golden rule 1) ---------------- */
 
 {
@@ -8197,8 +8263,16 @@ function chordAt(prog, index, fld, object, pick) {   // pick: tonePick(cfg) — 
   const bad = progressionOf({ source: "custom", custom: "Cm7 Qx7" }, "Bb");
   if (!bad.err || !bad.err.includes('"Qx7"') || bad.chords.length !== 1)
     throw new Error("progression: a bad token must refuse by name and fall back to the tonic bar");
+  // modes from the chart: A7 in D harmonic minor is A Phrygian dominant; a whole-tone key is refused by name
+  const mc = { key: "C", scale: "major", source: "custom", custom: "| Dm7 G7 | A7 | C7 |", chartModes: true,
+    chartKeys: chartKeysFrom(["Dm7", "G7", "A7", "C7"], [{ tonic: "C", scale: "major" }, { tonic: "C", scale: "major" },
+      { tonic: "D", scale: "harm" }, { tonic: "C", scale: "whole-tone" }]) };
+  const said = [0, 1, 2, 3].map((i) => keyAt(mc, i));
+  if (said[0].mode !== "D Dorian" || said[1].mode !== "G Mixolydian" || said[2].mode !== "A Phrygian dominant"
+      || said[3].chart || !/whole tone/.test(said[3].why))
+    throw new Error("progression: modes from the chart must read Dm7 G7 in C as D Dorian, G Mixolydian, A7 in D harmonic minor as A Phrygian dominant, and refuse a whole-tone key by name");
 }
-return { cycleDegreesWalk, progressionOf, AS_CHARTED, beatsOf, walkSchedule, movementWord, chartBodyOf, chordAt };
+return { cycleDegreesWalk, progressionOf, AS_CHARTED, beatsOf, walkSchedule, movementWord, chartBodyOf, chordAt, CHART_SCALES, KEY_WORDS, keyAt, chartKeysFrom };
 })();
 
 /* ===== engine/etude-timeline.mjs ===== */
@@ -8207,7 +8281,7 @@ const { field } = __m_engine_field_mjs;
 const { positionOf, materialIn } = __m_engine_position_mjs;
 const { makeRun } = __m_engine_string_run_mjs;
 const { oneOfEach, everyOccurrence, scaleTake, orderBy, gripFit, materialFor, capOf, pickOf, tonePick, objectOf } = __m_engine_selection_mjs;
-const { progressionOf, chordAt, beatsOf, walkSchedule, movementWord } = __m_engine_progression_mjs;
+const { progressionOf, chordAt, beatsOf, walkSchedule, movementWord, keyAt } = __m_engine_progression_mjs;
 const { bassSeat, padSeat } = __m_engine_voices_mjs;
 const { placeReference, centreDegreeOf, centreMaterialRef, reRead, soundedBass } = __m_engine_reference_mjs;
 /* etude-timeline.mjs — THE ÉTUDE'S TIMELINE: one pure function from a saved étude to timed notes (261014).
@@ -8245,7 +8319,8 @@ const { placeReference, centreDegreeOf, centreMaterialRef, reRead, soundedBass }
 const ETUDE_DEFAULTS = Object.freeze({ key: "Bb", scale: "major", ref: 0, tuning: null, gamut: null, strings: [4, 3, 2, 1],
   startDeg: 4, nearFret: 3, object: "tetrad", take: "one", notesPer: 3, sounded: "none", pad: false,
   tones: [1, 3, 5, 7], bass: "root", address: "pattern", figure: "", movement: "arpeggiate", repeat: false, centreSrc: "fixed",
-  source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0, split: null });
+  source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0, split: null,
+  chartModes: false, chartKeys: null });   // 2026-12-21: modes from the chart (progression.mjs keyAt) — off unless a chart brings keys
 const DEFAULT_METER = 4;
 
 /** a saved étude → the configuration the derivation reads, by RESTORE's rules (hub/etude-record.mjs restore and the
@@ -8287,12 +8362,15 @@ function beatsAt(cfg, index, meter = DEFAULT_METER) {
 
 /** one chord of the étude: { index, symbol, degree, roman, beats, events } — events in beats from the chord's downbeat */
 function barAt(cfg, index, meter = DEFAULT_METER) {
-  const fld = fieldOf(cfg);
+  const home = fieldOf(cfg);
   const prog = progressionOf(cfg, cfg.key, cfg.scale);
+  /* MODES FROM THE CHART (2026-12-21): the bar sounds in the key the chart gives it; the window is the home key's */
+  const kb = keyAt(cfg, index, prog);
+  const fld = kb.chart ? fieldOf({ ...cfg, key: kb.key, scale: kb.scale }) : home;
   const cur = chordAt(prog, index, fld, cfg.object, pickOf(cfg));
   const beats = beatsAt(cfg, index, meter);
   const run = makeRun(cfg.strings, fld.opens);   // the field's opens (night 44)
-  const pos = positionOf({ field: fld, anchorString: Math.max(...run.strings),
+  const pos = positionOf({ field: home, anchorString: Math.max(...run.strings),
     startDegree: cfg.startDeg, nearFret: cfg.nearFret, strings: run.strings });
   const pool = materialIn(pos, run.strings, fld, cfg.gamut);   // the gamut narrows the offer (night 48)
   let sel = [], walkAbsent = null;   // walkAbsent: what the placement dropped, for the figure's refusal (261011c)
@@ -9628,7 +9706,7 @@ return { motifOf, motifNamer };
 /* ===== hub/readout.mjs ===== */
 const __m_hub_readout_mjs = (() => {
 const { field, MODES } = __m_engine_field_mjs;
-const { progressionOf, chordAt } = __m_engine_progression_mjs;
+const { progressionOf, chordAt, keyAt } = __m_engine_progression_mjs;
 const { pickOf } = __m_engine_selection_mjs;
 const { FAM, FAM_COLOR } = __m_hub_palette_mjs;
 const { CONFIG_CHANGED, STEP_CHANGED, listen } = __m_hub_bus_mjs;
@@ -9669,14 +9747,16 @@ const { CONFIG_CHANGED, STEP_CHANGED, listen } = __m_hub_bus_mjs;
  * family's (harmony announces them; every mirror boots to the same) */
 const BOOT = () => ({ key: "Bb", scale: "major", ref: 0, object: "tetrad",
   take: "one", notesPer: 3, tones: [1, 3, 5, 7],   // night 72: the neck opens on Line
-  source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0 });
+  source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0,
+  chartModes: false, chartKeys: null });   // 2026-12-21: modes from the chart — each chord named in the mode its key gives it
 
 /** the chord at one position of one configuration — the ONE derivation chordNow and seatReadout both run; `n` is how
  * many chords the chart line holds (the positions a seat must hold) */
 function deriveAt(cfg, index) {
   try {
-    const fld = field({ key: cfg.key, scale: cfg.scale, ref: cfg.ref });
     const prog = progressionOf(cfg, cfg.key, cfg.scale);
+    const kb = keyAt(cfg, index, prog);
+    const fld = field(kb.chart ? { key: kb.key, scale: kb.scale, ref: cfg.ref } : { key: cfg.key, scale: cfg.scale, ref: cfg.ref });
     return { fld, cur: chordAt(prog, index, fld, cfg.object, pickOf(cfg)), cfg, index, n: prog.chords.length };
   } catch (e) { return { err: String(e && e.message || e), cfg, index }; }
 }
@@ -9696,7 +9776,7 @@ function paintText(d, text, now) {
   const ch = d.createElement("b"); ch.className = "readchord"; ch.textContent = cur.symbol;
   const md = d.createElement("span"); md.className = "readmode";
   md.textContent = cur.degree >= 0
-    ? ` — ${fld.notes[cur.degree].name} ${MODES[cfg.scale][cur.degree]}`
+    ? ` — ${fld.notes[cur.degree].name} ${MODES[fld.scale][cur.degree]}`
     : " — not in the key";
   text.appendChild(ch); text.appendChild(md);
 }
@@ -10010,7 +10090,7 @@ const { makeRun, fromSetIndex } = __m_engine_string_run_mjs;
 const { diatonicTones, objectOffsets, oneOfEach, everyOccurrence, scaleTake, orderBy, bracketOf, offersOn, gripFit, materialFor, chordSuppliedSentence, capOf, extensionSentence } = __m_engine_selection_mjs;
 const { placeReference, referenceChoicesFor, centreDegreeOf, centreMaterialRef, reRead, soundedBass, soundedChoicesFor, compositeOver } = __m_engine_reference_mjs;
 const { MODES } = __m_engine_field_mjs;
-const { progressionOf, chordAt, movementWord } = __m_engine_progression_mjs;
+const { progressionOf, chordAt, movementWord, keyAt } = __m_engine_progression_mjs;
 const { STRING_SETS } = __m_engine_tetrad_sequence_mjs;
 const { NOTE_VOICE_NAMES } = __m_engine_voices_mjs;
 const { SPLITS } = __m_engine_drill_mjs;
@@ -10423,6 +10503,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
        * motion lives: block · arpeggio, his two words. A typed figure still
        * sequences regardless (the night-7 ruling, now in its proper home). */
       movement: "arpeggiate", repeat: false, centreSrc: "fixed",   // night 72: arpeggiate (a line is not held together)
+      chartModes: false, chartKeys: null,   // 2026-12-21: modes from the chart (progression.mjs keyAt)
       /* the figure (child 3b): the address vocabulary and the user's text,
        * verbatim — every consumer parses through selection.mjs's orderBy,
        * nothing pre-digested */
@@ -10535,16 +10616,22 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
     const build = () => {
       /* the centre's SOURCE (260914): material on centreMaterialRef — the
        * window never jumps per bar; the reading shifts per bar */
-      const fld = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning,   // the tuning is the field's fact (night 47)
-        ref: cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref });
+      const fRef = cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref;
+      const home = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning, ref: fRef });   // the tuning is the field's fact (night 47)
+      /* MODES FROM THE CHART (2026-12-21): the bar's own key, when the chart gives it one (keyAt). The WINDOW stays
+       * the home key's position — it never jumps per bar (the window law) — and only the notes in it change. */
+      const prog = progressionOf(cfg, cfg.key, cfg.scale);
+      if (index >= prog.chords.length) index = 0;
+      const kb = keyAt(cfg, index, prog);
+      const fld = kb.chart ? field({ key: kb.key, scale: kb.scale, tuning: cfg.tuning, ref: fRef }) : home;
       const dots = deriveField(fld);
       const run = makeRun(cfg.strings, fld.opens);   // the field's opens (night 44)
       const anchor = Math.max(...run.strings);
-      const pos = positionOf({ field: fld, anchorString: anchor,
+      const pos = positionOf({ field: home, anchorString: anchor,
         startDegree: cfg.startDeg, nearFret: cfg.nearFret, strings: run.strings });
       const region = regionOf(pos, run.strings);
-      const aNotes = notesOn(anchor, fld);
-      curB = { fld, run, pos, region, aNotes };
+      const aNotes = notesOn(anchor, home);
+      curB = { fld: home, run, pos, region, aNotes };   // the window's own field: drag, step and re-anchor read the home key
 
       const svg = byId("fieldSvg");
       svg.textContent = "";
@@ -10590,8 +10677,6 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
        * night-6 successor to the night-5 tonic rule, which the timeline now
        * owns as promised. THREE ABSENCES, each by name: the chord's own
        * missing slot, the key's missing tone, and the frame's. */
-      const prog = progressionOf(cfg, cfg.key, cfg.scale);
-      if (index >= prog.chords.length) index = 0;
       const cur = chordAt(prog, index, fld, cfg.object, pickOf(cfg));
       let sel = [], selMsg = "", lossMsg = "";   // lossMsg: the sentence that goes ON THE WINDOW when something is wrong with what was placed (260923)
       let absent = null;   // what the placement dropped, for the figure's refusal (injection 261011c)
@@ -10645,7 +10730,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
          * degree the speller derives (♭7, ♯4). "Not in the key — the field cannot carry it" was true
          * until tonight and is half-false now: the chord carries it. */
         if (cur.offKey.length) {
-          const alt = alteredDegree(cfg.key, cfg.scale);
+          const alt = alteredDegree(fld.key, fld.scale);
           const labels = cur.tones.filter((t) => t.offKey).map((t) => alt(t.pc + 60, t.name).label);
           parts.push(chordSuppliedSentence(labels, cur.symbol));
         }
@@ -10781,7 +10866,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
           d: `M${x1},${y1} Q${(x1 + x2) / 2},${Math.min(y1, y2) - bulge} ${x2},${y2}`,
           fill: "none", stroke: ANNOTATION_GRAY, "stroke-width": 1.2, "pointer-events": "none" }, svg);
       }
-      const alteredSel = alteredDegree(cfg.key, cfg.scale);
+      const alteredSel = alteredDegree(fld.key, fld.scale);
       for (const x of sel) {
         /* CR-1 §3, THE GUARD GETS STRONGER (night 46): an off-field note reaches the neck only
          * wearing a role — a chord-supplied MEMBER (role A) or an approach (drawn below); one that
@@ -10842,7 +10927,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
        * alteredDegree — the speller's answer, never a table); a diatonic one
        * stays a circle in its own degree colour. Weight is unchanged: 0.6 of
        * the host, hollow, no label. Violet is retired. */
-      const altered = alteredDegree(cfg.key, cfg.scale);
+      const altered = alteredDegree(fld.key, fld.scale);
       for (const ap of approaches) {
         const famOfAp = ap.chromatic ? FAM[altered(ap.midi).deg] : FAM[ap.deg];
         const stroke = FAM_COLOR[famOfAp];
@@ -11142,7 +11227,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
           : motifOf({ fig, sel, movement: cfg.movement });
         let html = "";
         if (motif) {
-          const nameOf = motifNamer(cfg.key, cfg.scale);
+          const nameOf = motifNamer(fld.key, fld.scale);
           const pair = (n) => `<span class="fd-mp" data-midi="${n.midi}" data-str="${n.string}"${n.role === "approach" ? ' data-approach="true"' : ""}>`
             + `<b${n.role === "approach" ? ' style="color:#73737A;font-weight:600"' : ""}>${nameOf(n)}</b><i>${n.string}</i></span>`;
           /* ONE together-mark, the same everywhere (Daniel's pick, 261014): a thin bracket over the names. Inline, because
@@ -11442,7 +11527,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
     listen(d, CONFIG_CHANGED, (m) => {
       if (!m || typeof m !== "object") return;
       let changed = false;
-      for (const k of ["key", "scale", "ref", "startDeg", "nearFret", "object", "take", "notesPer", "address", "figure", "movement", "bass", "sounded", "pad", "source", "cycle", "form", "custom", "start", "repeat", "centreSrc"])   // night 57: sounded, pad
+      for (const k of ["key", "scale", "ref", "startDeg", "nearFret", "object", "take", "notesPer", "address", "figure", "movement", "bass", "sounded", "pad", "source", "cycle", "form", "custom", "start", "repeat", "centreSrc", "chartModes"])   // night 57: sounded, pad
         if (k in m && m[k] !== cfg[k]) {
           /* a restored v0.1.0 étude says movement "block"/"arpeggio" — the
            * alias map is the one place the old words are known (260913) */
@@ -11457,6 +11542,9 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
       }
       if ("tuning" in m && JSON.stringify(totalOffsets(m.tuning)) !== JSON.stringify(totalOffsets(cfg.tuning))) {
         cfg = { ...cfg, tuning: m.tuning ? totalOffsets(m.tuning) : null }; changed = true;
+      }
+      if ("chartKeys" in m && JSON.stringify(m.chartKeys || null) !== JSON.stringify(cfg.chartKeys || null)) {
+        cfg = { ...cfg, chartKeys: Array.isArray(m.chartKeys) ? m.chartKeys.map((e) => (Array.isArray(e) ? [...e] : e)) : null }; changed = true;
       }
       if ("gamut" in m && JSON.stringify(m.gamut || null) !== JSON.stringify(cfg.gamut || null)) {
         cfg = { ...cfg, gamut: m.gamut ? [...m.gamut] : null }; changed = true;   // degrees, or null = the whole field (night 48)
@@ -14820,7 +14908,7 @@ const { positionOf, materialIn } = __m_engine_position_mjs;
 const { makeRun } = __m_engine_string_run_mjs;
 const { oneOfEach, everyOccurrence, scaleTake, gripFit, materialFor, capOf } = __m_engine_selection_mjs;
 const { alteredDegree } = __m_engine_chord_mjs;
-const { progressionOf, chordAt } = __m_engine_progression_mjs;
+const { progressionOf, chordAt, keyAt } = __m_engine_progression_mjs;
 const { placeReference, centreDegreeOf, centreMaterialRef, reRead } = __m_engine_reference_mjs;
 const { CONFIG_CHANGED, STEP_CHANGED, NOTE, listen, announce } = __m_hub_bus_mjs;
 const { mountMini } = __m_hub_mini_mjs;
@@ -14896,7 +14984,8 @@ const keysBoard = {
     const d = ctx.doc, byId = ctx.byId;
     let cfg = { key: "Bb", scale: "major", ref: 0, tuning: null, gamut: null, strings: [4, 3, 2, 1],
       startDeg: 4, nearFret: 3, object: "tetrad", take: "one", notesPer: 3, tones: [1, 3, 5, 7], bass: "root",
-      source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0, centreSrc: "fixed" };
+      source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0, centreSrc: "fixed",
+      chartModes: false, chartKeys: null };   // 2026-12-21: modes from the chart
     let index = 0;
     let pulseTimers = [];       // the sounding-note pulse (260911, item 4 — field-board's idiom)
     /* livePulses EXTENDS the idiom under a measured defect of this board
@@ -14945,17 +15034,20 @@ const keysBoard = {
 
       /* the centre's SOURCE (260914): material on centreMaterialRef — the
        * window never jumps per bar; the reading shifts per bar */
-      const fld = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning,   // night 47
-        ref: cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref });
-      const run = makeRun(cfg.strings, fld.opens);   // the field's opens (night 44)
-      const anchor = Math.max(...run.strings);
-      const pos = positionOf({ field: fld, anchorString: anchor,
-        startDegree: cfg.startDeg, nearFret: cfg.nearFret, strings: run.strings });
-      const pool = materialIn(pos, run.strings, fld, cfg.gamut);   // the gamut narrows the offer (night 48)
+      const fRef = cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref;
+      const home = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning, ref: fRef });   // night 47
       /* THE CURRENT BAR'S CHORD through the one derivation (child 7): the
        * progression owns which chord; chordAt owns what its tones are */
       const prog = progressionOf(cfg, cfg.key, cfg.scale);
       if (index >= prog.chords.length) index = 0;
+      /* MODES FROM THE CHART (2026-12-21): the bar's own key (keyAt); the window stays the home key's */
+      const kb = keyAt(cfg, index, prog);
+      const fld = kb.chart ? field({ key: kb.key, scale: kb.scale, tuning: cfg.tuning, ref: fRef }) : home;
+      const run = makeRun(cfg.strings, fld.opens);   // the field's opens (night 44)
+      const anchor = Math.max(...run.strings);
+      const pos = positionOf({ field: home, anchorString: anchor,
+        startDegree: cfg.startDeg, nearFret: cfg.nearFret, strings: run.strings });
+      const pool = materialIn(pos, run.strings, fld, cfg.gamut);   // the gamut narrows the offer (night 48)
       const cur = chordAt(prog, index, fld, cfg.object, pickOf(cfg));
       let sel = [];
       const kyRefDeg = cfg.object === "scale"
@@ -14999,7 +15091,7 @@ const keysBoard = {
         const cy = black ? 14 + H * 0.48 : 14 + H - 24;
         /* a chord-supplied member (role A, night 46) wears the colour of the degree it alters and its
          * altered label — the keyboard's mark is the circle (§2.6's shape rule is drawn on the neck) */
-        const alt = nt.member && nt.chromatic ? alteredDegree(cfg.key, cfg.scale)(nt.midi, nt.name) : null;
+        const alt = nt.member && nt.chromatic ? alteredDegree(fld.key, fld.scale)(nt.midi, nt.name) : null;
         const fam = alt ? FAM[alt.deg] : FAM[nt.deg];
         el("circle", { cx, cy, r: 10, fill: FAM_COLOR[fam], stroke: "#fff",
           "stroke-width": 1.6, "pointer-events": "none", "data-kysel": nt.midi, ...(alt ? { "data-kyalters": alt.label } : {}) }, svg);
@@ -15772,7 +15864,7 @@ const { field, notesOn } = __m_engine_field_mjs;
 const { positionOf, materialIn, regionOf, windowLo } = __m_engine_position_mjs;
 const { makeRun } = __m_engine_string_run_mjs;
 const { oneOfEach, everyOccurrence, scaleTake, gripFit, orderBy, groupClause, materialFor, chordSuppliedSentence, capOf } = __m_engine_selection_mjs;
-const { progressionOf, chordAt, beatsOf, AS_CHARTED } = __m_engine_progression_mjs;
+const { progressionOf, chordAt, beatsOf, AS_CHARTED, keyAt } = __m_engine_progression_mjs;
 const { placeReference, compositeOver, centreDegreeOf, centreMaterialRef, soundedBass } = __m_engine_reference_mjs;
 const { CONFIG_CHANGED, STEP_CHANGED, CLOCK_STATE, listen } = __m_hub_bus_mjs;
 const { tonePick, pickOf } = __m_engine_selection_mjs;
@@ -15867,7 +15959,8 @@ const neckReadout = {
       /* the figure (260919, item 3): mirrored so the readout can SAY it — the
        * one piece of state it never carried; the hint's clause moved here */
       address: "pattern", figure: "",
-      split: null };   // 261010: mirrored so the readout can say where sounding and barring part
+      split: null,   // 261010: mirrored so the readout can say where sounding and barring part
+      chartModes: false, chartKeys: null };   // 2026-12-21: modes from the chart — the readout names each bar's mode
     let index = 0;
     let meter = 4;     // adopted from CLOCK_STATE — the metronome owns it
 
@@ -15881,11 +15974,17 @@ const neckReadout = {
       let bits = [];
       try {
         /* the centre's SOURCE (260914): material stable, reading per bar */
-        const fld = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning,   // night 47
-          ref: cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref });
+        const fRef = cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref;
+        const home = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning, ref: fRef });   // night 47
+        /* MODES FROM THE CHART (2026-12-21): each bar in the key the chart gives it (keyAt); the window is the home key's */
+        const prog = progressionOf(cfg, cfg.key, cfg.scale);
+        if (index >= prog.chords.length) index = 0;
+        const fieldAt = (i) => { const k = keyAt(cfg, i, prog); return k.chart ? field({ key: k.key, scale: k.scale, tuning: cfg.tuning, ref: fRef }) : home; };
+        const kb = keyAt(cfg, index, prog);
+        const fld = fieldAt(index);
         const run = makeRun(cfg.strings, fld.opens);   // the field's opens (night 44)
         const anchor = Math.max(...run.strings);
-        const pos = positionOf({ field: fld, anchorString: anchor,
+        const pos = positionOf({ field: home, anchorString: anchor,
           startDegree: cfg.startDeg, nearFret: cfg.nearFret, strings: run.strings });
         regionOf(pos, run.strings);
         const pool = materialIn(pos, run.strings, fld, cfg.gamut);   // the gamut narrows the offer (night 48)
@@ -15894,8 +15993,6 @@ const neckReadout = {
          * (a dyad's 7 on a triad), a tone the KEY cannot carry (B♭7's own
          * 7th in B♭ major — the field IS the key), and a tone this FRAME
          * cannot reach (the window's report, unchanged). */
-        const prog = progressionOf(cfg, cfg.key, cfg.scale);
-        if (index >= prog.chords.length) index = 0;
         const cur = chordAt(prog, index, fld, cfg.object, pickOf(cfg));
         let sel = [], msg = "", absences = [], absent = null;   // absent: what the placement dropped (261011c)
         if (prog.err) absences.push(prog.err);
@@ -15927,7 +16024,7 @@ const neckReadout = {
           if (cur.absent.length)
             absences.push(`${cur.symbol} has no ${cur.absent.join(" or ")} — the chord cannot fill that slot`);
           if (cur.offKey.length) {   // the chord's own tone, said by the one engine sentence (night 46)
-            const alt = alteredDegree(cfg.key, cfg.scale);
+            const alt = alteredDegree(fld.key, fld.scale);
             absences.push(chordSuppliedSentence(cur.tones.filter((x) => x.offKey).map((x) => alt(x.pc + 60, x.name).label), cur.symbol));
           }
           /* the GAMUT's absence (night 48): a fourth absence, named on its own */
@@ -15966,9 +16063,14 @@ const neckReadout = {
          * count): derived here through the engine's notesOn over six strings —
          * the neck's own arithmetic-checked count, re-derived, never read */
         const fieldN = [1, 2, 3, 4, 5, 6].reduce((n, s) => n + notesOn(s, fld).length, 0);
-        bits.push((cfg.ref
+        bits.push((kb.chart
+          ? (kb.mode
+            ? `<b>${kb.mode}</b> <span class="ro-dim">(from the chart: ${kb.keyName})</span>`
+            : `<b>${kb.keyName}</b> <span class="ro-dim">(from the chart — ${cur.symbol}'s root is outside it)</span>`)
+          : cfg.ref
           ? `<b>${fld.refNote.name} ${fld.modeName}</b> <span class="ro-dim">(the ${cfg.key} ${SCALE_WORD[cfg.scale]} collection)</span>`
           : `<b>${cfg.key} ${SCALE_WORD[cfg.scale] || cfg.scale}</b>`)
+          + (kb.why ? ` <span class="ro-dim">(the home key: ${kb.why})</span>` : "")
           + ` <span class="ro-dim">— the whole field, ${fieldN} notes</span>`);
         bits.push(`bar <b>${index + 1}</b> of ${prog.chords.length}` +
           (cfg.object === "scale" ? "" :
@@ -15988,7 +16090,9 @@ const neckReadout = {
          * strip/bass mismatch — a pedal under the moving chords, or a
          * centre that follows. Being explicit here IS the fix; no separate
          * mismatch sentence exists. */
-        if (cfg.object === "scale") {
+        if (cfg.object === "scale" && kb.chart) {
+          /* modes from the chart: the mode is already named, first — no pedal sentence for a key that moves */
+        } else if (cfg.object === "scale") {
           if (cfg.centreSrc === "follows")
             bits.push(roRefDeg != null
               ? `the centre <b>follows the changes</b> — this bar reads against <b>${fld.notes[roRefDeg].name}</b>`
@@ -16002,11 +16106,12 @@ const neckReadout = {
          * guitar knowledge, one line. */
         let placeK = 0;
         for (let bi = 0; bi < prog.chords.length; bi++) {
-          const bc = chordAt(prog, bi, fld, cfg.object, pickOf(cfg));
+          const bf = fieldAt(bi);
+          const bc = chordAt(prog, bi, bf, cfg.object, pickOf(cfg));
           if (cfg.object === "scale") { placeK++; continue; }
           const br = cfg.take === "all"
             ? { notes: true }
-            : oneOfEach(bc.tones, pool, { n: capOf(cfg.notesPer), centre: pos.centre });
+            : oneOfEach(bc.tones, bf === fld ? pool : materialIn(pos, run.strings, bf, cfg.gamut), { n: capOf(cfg.notesPer), centre: pos.centre });
           if (br.notes) placeK++;
         }
         /* WHY THE WINDOW IS THIS WIDE (night 85, item 7 C — PO ruling 261053 §2): the engine widens a narrow set's
@@ -17863,6 +17968,20 @@ const notepadCard = {
       for (const k of Object.keys(pin)) opens[k] = k in block ? block[k] : pin[k];
       if (!("bpm" in block) && typeof at.meta.tempo === "number") opens.bpm = at.meta.tempo;
       const { config, clock } = record.parts(opens);
+      /* MODES FROM THE CHART (2026-12-21 — Daniel: Substitute Teacher's charts open here BY FILE, each chord with its
+       * key). A file whose block for this door carries `chartKeys` (one [chord, tonic, scale] per chord, or null) is a
+       * chart to PLAY: its changes become the progression and each chord takes its own key (progression.mjs keyAt,
+       * which checks every entry against the chord it names and falls back by name). Only the keys are read; the modes
+       * are derived. A file without them opens as before: the chart waits in the pad for "From the note's chart". */
+      if (Array.isArray(block.chartKeys) && block.chartKeys.length) {
+        const bars = at.sections.flatMap((sec) => sec.bars).map((b) => b.chords.map((ch) => ch.symbol).join(" ")).filter(Boolean);
+        const keys = block.chartKeys.map((e) => (Array.isArray(e) ? e.map(String) : null));
+        Object.assign(config, { source: "custom", custom: "| " + bars.join(" | ") + " |", chartKeys: keys, chartModes: true });
+        /* the HOME key (the one a chord without a usable key plays in, and the window's): the chart's first seven-note
+         * key, so the chart opens in its own key rather than whatever the page last held */
+        const first = keys.find((e) => e && ["major", "harm", "mel"].includes(e[2]) && /^[A-G](b|#)?$/.test(e[1]));
+        if (first) Object.assign(config, { key: first[1], scale: first[2] });
+      }
       if (Object.keys(config).length) announce(d, CONFIG_CHANGED, config);
       if (Object.keys(clock).length) announce(d, CLOCK, clock);
     }, true);
@@ -17906,7 +18025,8 @@ const degreesOf = (g) => (Array.isArray(g) ? g : String(g).split(",")).map((x) =
 const DESCRIBED = ["bpm", "meter", "split", "key", "scale", "gamut", "ref", "centreSrc", "tones", "dyad",
   "source", "cycle", "form", "custom", "start", "chart", "strings", "startDeg", "nearFret", "notesPer", "take",
   "movement", "address", "figure", "repeat", "bass", "sounded", "pad", "tuning",
-  "sub", "click", "accents", "clickLevel", "clickVoice", "mixer"];   // night 83: the bench
+  "sub", "click", "accents", "clickLevel", "clickVoice", "mixer",   // night 83: the bench
+  "chartModes", "chartKeys"];   // 2026-12-21: modes from the chart
 
 /** [{ part, text }] — one line per part of the étude, in the order a player builds it */
 function describe(s) {
@@ -17939,6 +18059,14 @@ function describe(s) {
   say("progression", s.source === "custom" ? (String(s.custom || "").trim() ? `your own chart: ${s.custom.trim()}` : "your own chart — empty")
     : s.source === "form" ? `${FORM[s.form] || s.form}${start}`
     : `${CYCLE[s.cycle] || s.cycle || "a cycle"}${start}`);
+  /* MODES FROM THE CHART (2026-12-21): the keys the chart gave its chords, and whether they play — said only when the
+   * étude carries them (counted, never restated: the modes are derived on the neck) */
+  if (Array.isArray(s.chartKeys) && s.chartKeys.length) {
+    const n = s.chartKeys.filter(Boolean).length;
+    say("modes", s.chartModes
+      ? `modes from the chart — ${n} of ${s.chartKeys.length} chords each in the key the chart gave it`
+      : `the chart's keys kept (${n} of ${s.chartKeys.length} chords), Modes from the chart off — every chord in the home key`);
+  }
   // the window (position)
   if (Number.isInteger(s.startDeg) || Number.isInteger(s.nearFret))
     say("window", `the window framed from the ${ordinal((s.startDeg ?? 0) + 1)} of the key, near fret ${s.nearFret ?? "—"}`);
@@ -18278,7 +18406,7 @@ return { PRESETS, presetsCard };
 const __m_hub_modules_progression_card_mjs = (() => {
 const { CYCLES } = __m_engine_tetrad_sequence_mjs;
 const { STRUCTURES } = __m_engine_structures_mjs;
-const { progressionOf, chartBodyOf } = __m_engine_progression_mjs;
+const { progressionOf, chartBodyOf, keyAt } = __m_engine_progression_mjs;
 const { CONFIG_CHANGED, listen, announce, announceAfter } = __m_hub_bus_mjs;
 const { clockMarkup, mountClock } = __m_hub_clock_mjs;
 const { parseTones, degreeOfTone, renderPick, defaultPick, objectDegrees, pickOf, tonePick, objectOf } = __m_engine_selection_mjs;
@@ -18340,7 +18468,7 @@ const progressionCard = {
   requires: { surface: "multetudes" },
   mount_point: "cards",
   order: 11,
-  controls: ["pgClock", "hcObj", "hcTones", "pgSrcSeg", "pgCycle", "pgForm", "pgCustom", "pgChartBtn", "pgStart"],   // hcObj, hcTones: night 64, their ids kept (every pin, message and saved étude addresses them)
+  controls: ["pgClock", "hcObj", "hcTones", "pgSrcSeg", "pgCycle", "pgForm", "pgCustom", "pgChartBtn", "pgModes", "pgStart"],   // hcObj, hcTones: night 64, their ids kept (every pin, message and saved étude addresses them)
 
   markup: `
   <h2>Progression</h2>
@@ -18372,11 +18500,16 @@ const progressionCard = {
     placeholder="ii7 V7 Imaj7 · or · | Cm7 F7 | Bbmaj7 |">
   <button id="pgChartBtn" data-control="pgChartBtn" class="pg-cus pg-hid" disabled
     title="the pad holds no chart block yet">From the note's chart</button>
+  <!-- MODES FROM THE CHART (2026-12-21): shown only when the chart brought each chord's key (a Substitute Teacher file) -->
+  <div id="pgModesRow" class="pg-hid">
+    <label class="pg-modes"><input type="checkbox" id="pgModes" data-control="pgModes"> Modes from the chart</label>
+    <div class="hint" id="pgModesNote"></div>
+  </div>
   <label class="pg-cyc">Start on</label>
   <select id="pgStart" data-control="pgStart" class="pg-cyc"></select>
   <div class="hint" id="pgNote"></div>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">This card says what is played, over which chords. The object names the material — a scale or mode, a dyad, triad or tetrad, a 9th, 11th or 13th chord, or a shell — and the tones beneath list it by role (R, 3, 5, 7…): type fewer to narrow it, or others and the object renames itself to match. The chords come from a cycle (with the degree it starts on), a stock form, or your own: romans or chord symbols, one per bar, or chord symbols between | bar lines |; when your note holds a chart block, one click brings it in. The bar split, tempo and click along the top are the same clock as everywhere else on the page.</div>`,
+  <div class="hint info">This card says what is played, over which chords. The object names the material — a scale or mode, a dyad, triad or tetrad, a 9th, 11th or 13th chord, or a shell — and the tones beneath list it by role (R, 3, 5, 7…): type fewer to narrow it, or others and the object renames itself to match. The chords come from a cycle (with the degree it starts on), a stock form, or your own: romans or chord symbols, one per bar, or chord symbols between | bar lines |; when your note holds a chart block, one click brings it in. A chart saved by Substitute Teacher also carries each chord's key: open it with the notepad's Import and Modes from the chart plays every chord in its own key and mode (Dm7 in C as D Dorian, A7 in D minor as A Phrygian dominant), the neck's position holding still while its notes change; untick it and every chord plays in the key set in Centricity. The bar split, tempo and click along the top are the same clock as everywhere else on the page.</div>`,
 
   styles: `
 .pg-clock{margin:0 0 10px}
@@ -18399,7 +18532,10 @@ const progressionCard = {
 #pgChartBtn{font:inherit;font-size:12px;margin-top:6px;padding:4px 10px;
   border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink)}
 #pgChartBtn:hover:not(:disabled){border-color:var(--ink)}
-#pgChartBtn:disabled{color:var(--gray);cursor:default}`,
+#pgChartBtn:disabled{color:var(--gray);cursor:default}
+#pgModesRow{margin-top:8px}
+.pg-modes{font-size:12.5px;font-weight:bold;cursor:pointer}
+#pgModesNote{margin-top:4px}`,
 
   mount(ctx) {
     mountClock(ctx, ctx.byId("pgClock"));   // night 69: a view of the one clock
@@ -18407,7 +18543,8 @@ const progressionCard = {
     /* PRIVATE — the progression half. key/scale are MIRRORS (harmony owns
      * them) held only to validate and to phrase the note. */
     let cfg = { object: "tetrad", tones: [1, 3, 5, 7],   // night 64: the object (a derived label — only tones is stored) and its tones
-      source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0 };
+      source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0,
+      chartModes: false, chartKeys: null };   // 2026-12-21: modes from the chart — each chord's key, as the file gave it (progression.mjs keyAt)
     let key = "Bb", scale = "major", gamut = null;   // key/scale/gamut are MIRRORS (Centricity owns them) — the tones' letters under a scale
     let migrated = null;   // night 59: { saved, derived } when a restored entry's stored object is not what its tones make
     let tonesErr = null;   // the tones field's standing refusal, by name
@@ -18486,6 +18623,24 @@ const progressionCard = {
       cb.disabled = !padChart;
       cb.title = padChart ? "copy the pad's chart block into the line" : "the pad holds no chart block yet";
 
+      /* MODES FROM THE CHART: what the chart's keys do, derived chord by chord through keyAt — never a count kept */
+      {
+        const row = byId("pgModesRow"), has = cfg.source === "custom" && Array.isArray(cfg.chartKeys) && cfg.chartKeys.length > 0;
+        row.classList.toggle("pg-hid", !has);
+        byId("pgModes").checked = !!cfg.chartModes;
+        const mn = byId("pgModesNote");
+        if (has) {
+          const probe = { ...cfg, key, scale, chartModes: true }, pp = progressionOf(probe, key, scale);
+          const ks = pp.chords.map((_, i) => keyAt(probe, i, pp)), got = ks.filter((k) => k.chart).length;
+          const home = `${key} ${SHARED.scale.values[scale] || scale}`;
+          const misses = ks.map((k) => k.why).filter(Boolean);
+          mn.textContent = cfg.chartModes
+            ? `Each chord plays in the key the chart gave it: ${got} of ${pp.chords.length}.`
+              + (misses.length ? ` In ${home}: ${misses.slice(0, 3).join("; ")}${misses.length > 3 ? `; and ${misses.length - 3} more` : ""}.` : "")
+            : `The chart gave ${got} of its ${pp.chords.length} chords a key; off, every chord plays in ${home}.`;
+        } else mn.textContent = "";
+      }
+
       /* the note: the DERIVED truth about what the boards will walk */
       const note = byId("pgNote");
       const p = progressionOf(cfg, key, scale);
@@ -18504,9 +18659,16 @@ const progressionCard = {
           chartBodyOf(p.chords, p.bars);
     };
 
-    const push = () => { render(); announce(d, CONFIG_CHANGED, { ...cfg }); };
+    /* MODES FROM THE CHART (2026-12-21) are said only once a chart has brought keys: an étude without them announces
+     * exactly what it did before (an old entry opens as it did — the bench gate), and saves no switch it never had */
+    const push = () => {
+      render();
+      const out = { ...cfg };
+      if (!Array.isArray(cfg.chartKeys)) { delete out.chartModes; delete out.chartKeys; }
+      announce(d, CONFIG_CHANGED, out);
+    };
 
-    const MINE = ["object", "tones", "source", "cycle", "form", "custom", "start"];   // object, tones: night 64
+    const MINE = ["object", "tones", "source", "cycle", "form", "custom", "start", "chartModes", "chartKeys"];   // object, tones: night 64; chartModes, chartKeys: 2026-12-21
     const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     listen(d, CONFIG_CHANGED, (m) => {
       if (!m || typeof m !== "object") return;
@@ -18575,6 +18737,7 @@ const progressionCard = {
     byId("pgForm").addEventListener("change", (e) => { cfg = { ...cfg, form: e.target.value }; push(); });
     byId("pgStart").addEventListener("change", (e) => { cfg = { ...cfg, start: +e.target.value }; push(); });
     byId("pgCustom").addEventListener("input", (e) => { cfg = { ...cfg, custom: e.target.value }; push(); });
+    byId("pgModes").addEventListener("change", (e) => { cfg = { ...cfg, chartModes: e.target.checked }; push(); });
     byId("pgChartBtn").addEventListener("click", () => {
       if (!padChart) return;
       cfg = { ...cfg, source: "custom", custom: padChart }; push();
@@ -18595,7 +18758,7 @@ const { positionOf, materialIn } = __m_engine_position_mjs;
 const { makeRun } = __m_engine_string_run_mjs;
 const { diatonicTones, objectOffsets, oneOfEach, everyOccurrence, scaleTake, orderBy, gripFit, materialFor, capOf } = __m_engine_selection_mjs;
 const { placeReference, centreDegreeOf, centreMaterialRef, reRead } = __m_engine_reference_mjs;
-const { progressionOf, chordAt, beatsOf, walkSchedule, movementWord } = __m_engine_progression_mjs;
+const { progressionOf, chordAt, beatsOf, walkSchedule, movementWord, keyAt } = __m_engine_progression_mjs;
 const { writtenValue } = __m_engine_drill_mjs;
 const { CONFIG_CHANGED, CLOCK_STATE, STEP_CHANGED, NOTE, listen, announce } = __m_hub_bus_mjs;
 const { mountMini } = __m_hub_mini_mjs;
@@ -18681,7 +18844,7 @@ ${stageSvg("#stSvg", ["inkLine", "inkText", "grayText", "midLine", "midText", "i
       movement: "arpeggiate",   // night 72: the neck opens on Line, arpeggiated
       address: "pattern", figure: "",
       source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0, split: null,
-      centreSrc: "fixed" };
+      centreSrc: "fixed", chartModes: false, chartKeys: null };   // 2026-12-21: modes from the chart
     let meter = 4;
     let index = 0;
     let barsX = [];                 // per-chord x ranges, for click-to-jump
@@ -18700,13 +18863,12 @@ ${stageSvg("#stSvg", ["inkLine", "inkText", "grayText", "midLine", "midText", "i
 
       /* the centre's SOURCE (260914): material on centreMaterialRef — the
        * window never jumps per bar; the reading shifts per bar */
-      const fld = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning,   // night 47
-        ref: cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref });
-      const run = makeRun(cfg.strings, fld.opens);   // the field's opens (night 44)
+      const fRef = cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref;
+      const home = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning, ref: fRef });   // night 47
+      const run = makeRun(cfg.strings, home.opens);   // the field's opens (night 44)
       const anchor = Math.max(...run.strings);
-      const pos = positionOf({ field: fld, anchorString: anchor,
+      const pos = positionOf({ field: home, anchorString: anchor,
         startDegree: cfg.startDeg, nearFret: cfg.nearFret, strings: run.strings });
-      const pool = materialIn(pos, run.strings, fld, cfg.gamut);   // the gamut narrows the offer (night 48)
 
       /* THE PROGRESSION (child 7): every bar derived through the ONE
        * derivation; the per-bar selection through the same take the single
@@ -18715,7 +18877,19 @@ ${stageSvg("#stSvg", ["inkLine", "inkText", "grayText", "midLine", "midText", "i
       const prog = progressionOf(cfg, cfg.key, cfg.scale);
       if (index >= prog.chords.length) index = 0;
       const N = prog.chords.length;
-      const scaleSel = cfg.object === "scale" ? scaleTake(pool).notes : null;
+      /* MODES FROM THE CHART (2026-12-21): every bar in the key the chart gives it (keyAt) — its own field, material,
+       * speller and altered-degree reader; the window stays the home key's. useBar(ci) points the board's readers at
+       * bar ci, so every derivation below reads the bar it is drawing. Off, every bar is the home key, as before. */
+      const barCtx = prog.chords.map((_, ci) => {
+        const k = keyAt(cfg, ci, prog);
+        const f = k.chart ? field({ key: k.key, scale: k.scale, tuning: cfg.tuning, ref: fRef }) : home;
+        const pl = materialIn(pos, run.strings, f, cfg.gamut);   // the gamut narrows the offer (night 48)
+        return { fld: f, pool: pl, scaleSel: cfg.object === "scale" ? scaleTake(pl).notes : null,
+          spell: chromaticSpeller(f.key, f.scale), altered: alteredDegree(f.key, f.scale) };   // v1.4: the degree a chromatic note alters, from the same speller
+      });
+      let fld, pool, scaleSel, spell, altered;
+      const useBar = (ci) => ({ fld, pool, scaleSel, spell, altered } = barCtx[ci]);
+      useBar(index);
       /* THE LEGEND (night 85, item 2 C): the staff shows many bars, each re-centred on its own chord under "follows" */
       byId("stLegend").innerHTML = legendHTML({ follows: cfg.object === "scale" && cfg.centreSrc === "follows", perBar: true,
         keepsKey: "the readout's dot and the bass clef", ref: !!cfg.ref });
@@ -18772,8 +18946,6 @@ ${stageSvg("#stSvg", ["inkLine", "inkText", "grayText", "midLine", "midText", "i
        * lived here (letter + one accidental, `|| cfg.key === "F"`) drew a WRONG
        * PITCH whenever the neighbour already carried an accidental (Db major,
        * pc 2: "Eb"). One speller, the law resolveRoman's; the role test stays. */
-      const spell = chromaticSpeller(cfg.key, cfg.scale);
-      const altered = alteredDegree(cfg.key, cfg.scale);   // v1.4: the degree a chromatic note alters, from the same speller
       const stepOf = (m0, role, member, spelled) => {
         const m2 = m0 + WRITTEN, pc = mod(m2, 12);
         /* CR-1 §3: off the field is drawable only wearing a role — an approach, or (role A, night 46)
@@ -18793,19 +18965,20 @@ ${stageSvg("#stSvg", ["inkLine", "inkText", "grayText", "midLine", "midText", "i
 
       /* the label band above the HIGHEST note in the whole étude (v0.9's
        * register fix), so no bar's run collides with the names */
-      const chords = prog.chords.map((_, ci) => chordAt(prog, ci, fld, cfg.object, pickOf(cfg)));
-      const rs = chords.map((c) => selOf(c));
+      const chords = prog.chords.map((_, ci) => { useBar(ci); return chordAt(prog, ci, fld, cfg.object, pickOf(cfg)); });
+      const rs = chords.map((c, ci) => { useBar(ci); return selOf(c); });
       const sels = rs.map((r) => r.notes || r.partial || []);   // 260923: one-of-each's PARTIAL draws beside its refusal (ruling 260922b/3), the same in every view
       /* EVERY BAR WEARS THE FIGURE (260911, item 5 — Daniel's ruling,
        * superseding v0.9's current-bar-only display kept on 260910): the
        * figure resolves against EACH bar's own selection, exactly as the
        * walk will sound it when the bar arrives. A bar whose selection
        * cannot honour it prints the refusal in the bar. */
-      const figs = sels.map((sl, i) => orderBy(cfg.address, cfg.figure, sl, { fld, strings: cfg.strings, pos, absent: rs[i].absent || null, tones: cfg.object === "scale" ? null : chords[i].tones, chord: cfg.object === "scale" ? null : chords[i], gamut: cfg.gamut }));   // 260923: the window, for the approach reach; 261011c: what the placement dropped
+      const figs = sels.map((sl, i) => useBar(i) && orderBy(cfg.address, cfg.figure, sl, { fld, strings: cfg.strings, pos, absent: rs[i].absent || null, tones: cfg.object === "scale" ? null : chords[i].tones, chord: cfg.object === "scale" ? null : chords[i], gamut: cfg.gamut }));   // 260923: the window, for the approach reach; 261011c: what the placement dropped
       const fig = figs[index] || { order: null, err: null };
       const allSteps = [];
-      for (const sl of sels) for (const nt of sl) allSteps.push(stepOf(nt.midi, nt.role, nt.member, nt.name));
-      for (const fg of figs) if (fg.order) for (const nt of fg.order) allSteps.push(stepOf(nt.midi, nt.role));
+      sels.forEach((sl, i) => { useBar(i); for (const nt of sl) allSteps.push(stepOf(nt.midi, nt.role, nt.member, nt.name)); });
+      figs.forEach((fg, i) => { useBar(i); if (fg.order) for (const nt of fg.order) allSteps.push(stepOf(nt.midi, nt.role)); });
+      useBar(index);
       const topStep = allSteps.length ? Math.max(...allSteps) : (4 * 7 + 2) + 8;
       /* a sequenced bar's stems rise 24 above the top head and the tuplet
        * numeral 4 more (260910, item 3) — the label band clears the BEAM,
@@ -18816,6 +18989,7 @@ ${stageSvg("#stSvg", ["inkLine", "inkText", "grayText", "midLine", "midText", "i
 
       barsX = [];
       chords.forEach((c, ci) => {
+        useBar(ci);
         const x0 = X0 + ci * BW;
         barsX.push([x0, x0 + BW]);
         if (ci) el("line", { x1: x0, y1: TY, x2: x0, y2: TY + GAP * 8, stroke: "#D8D8DC", "stroke-width": 1 }, svg);
@@ -19244,7 +19418,7 @@ return { CHART_LINE_CSS, CHART_LINE_SUBLINE_CSS, chartLineStyles, renderChartLin
 /* ===== hub/modules/timeline-strip.mjs ===== */
 const __m_hub_modules_timeline_strip_mjs = (() => {
 const { field } = __m_engine_field_mjs;
-const { progressionOf, chordAt, beatsOf } = __m_engine_progression_mjs;
+const { progressionOf, chordAt, beatsOf, keyAt } = __m_engine_progression_mjs;
 const { placeReference, compositeOver, REF_OFFSET } = __m_engine_reference_mjs;
 const { positionOf } = __m_engine_position_mjs;
 const { diatonicTones, objectOffsets } = __m_engine_selection_mjs;
@@ -19323,18 +19497,22 @@ const timelineStrip = {
     let cfg = { key: "Bb", scale: "major", ref: 0, tuning: null,
       source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0,
       object: "tetrad", tones: [1, 3, 5, 7], bass: "root",
-      strings: [4, 3, 2, 1], startDeg: 4, nearFret: 3, split: null };
+      strings: [4, 3, 2, 1], startDeg: 4, nearFret: 3, split: null,
+      chartModes: false, chartKeys: null };   // 2026-12-21: modes from the chart — each chip reads against its own key
     let meter = 4;
     let index = 0;
 
     const render = () => {
       const host = byId("tlScroll");
-      const fld = field({ key: cfg.key, scale: cfg.scale, ref: cfg.ref, tuning: cfg.tuning });   // night 47
+      const home = field({ key: cfg.key, scale: cfg.scale, ref: cfg.ref, tuning: cfg.tuning });   // night 47
       const prog = progressionOf(cfg, cfg.key, cfg.scale);
+      /* MODES FROM THE CHART (2026-12-21): a chip's roman and dot read against the key the chart gives its chord */
+      const fieldAt = (ci) => { const k = keyAt(cfg, ci, prog); return k.chart ? field({ key: k.key, scale: k.scale, ref: cfg.ref, tuning: cfg.tuning }) : home; };
       const beats = beatsOf(prog.bars, meter, cfg.split);
       if (index >= prog.chords.length) index = 0;
       const flat = prog.bars.flat();   // the chord index at each chip position
       const bars = prog.bars.map((bar, bi) => bar.map((ci, k) => {
+        const fld = fieldAt(ci);
         const c = chordAt(prog, ci, fld, cfg.object, pickOf(cfg));
         /* BOTH LINES (260913, item 5 — the ruling): the roman ALWAYS —
          * it is the only thing on the chip naming function against the
@@ -19349,7 +19527,7 @@ const timelineStrip = {
          * wears none, honestly. */
         const chip = { symbol: c.symbol, degree: c.degree, roman: c.roman, beats: beats[bi][k] };
         if (cfg.bass !== "none" && cfg.object !== "scale" && c.degree >= 0 && c.tones) {
-          const pos = positionOf({ field: fld, anchorString: Math.max(...cfg.strings),
+          const pos = positionOf({ field: home, anchorString: Math.max(...cfg.strings),
             startDegree: cfg.startDeg, nearFret: cfg.nearFret, strings: cfg.strings });
           const rp = placeReference(cfg.bass, c.degree, fld, cfg.strings, pos, pickOf(cfg));
           if (rp.note) {
@@ -19997,7 +20175,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_etude_walk_mjs.etudeWalk, __m_hub_modules_field_board_mjs.fieldBoard, __m_hub_modules_focus_journal_mjs.focusJournal, __m_hub_modules_harmony_card_mjs.harmonyCard, __m_hub_modules_keys_board_mjs.keysBoard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_mixer_strip_mjs.mixerStrip, __m_hub_modules_neck_readout_mjs.neckReadout, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_presets_card_mjs.presetsCard, __m_hub_modules_progression_card_mjs.progressionCard, __m_hub_modules_staff_board_mjs.staffBoard, __m_hub_modules_theme_switch_mjs.themeSwitch, __m_hub_modules_timeline_strip_mjs.timelineStrip, __m_hub_modules_tuning_strip_mjs.tuningStrip];
-const DOOR = {"id":"multetudes","lock":{"field":true,"notepad":true,"audio":true,"surface":"multetudes"},"present":{"title":"Multetudes","blurb":"one tool that holds many études · v1.1.27","footer":"A hub door built from hub/doors/multetudes.door.mjs · At-Etudes. Color is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes. The bracket right of the string numbers is the figure's order (child 3b)."},"shared":{"carries":["key","scale","progression","startOn","stringSet","tuning","bpm","meter"],"stringSet":{"min":1}},"opensAs":{"notesPer":3,"movement":"arpeggiate","bpm":120},"embed":{"player":"https://atetudes.com/embed/multetudes/","open":"https://atetudes.com/studies/multetudes/study.html","height":760}};
+const DOOR = {"id":"multetudes","lock":{"field":true,"notepad":true,"audio":true,"surface":"multetudes"},"present":{"title":"Multetudes","blurb":"one tool that holds many études · v1.2.0","footer":"A hub door built from hub/doors/multetudes.door.mjs · At-Etudes. Color is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes; under Modes from the chart, against each chord's own key. The bracket right of the string numbers is the figure's order (child 3b)."},"shared":{"carries":["key","scale","progression","startOn","stringSet","tuning","bpm","meter"],"stringSet":{"min":1}},"opensAs":{"notesPer":3,"movement":"arpeggiate","bpm":120},"embed":{"player":"https://atetudes.com/embed/multetudes/","open":"https://atetudes.com/studies/multetudes/study.html","height":760}};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>
