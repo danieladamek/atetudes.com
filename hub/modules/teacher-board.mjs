@@ -200,6 +200,7 @@ export const teacherBoard = {
          second views (bpm, the click) and the family's transport glyphs. ⏮ ⏭ step through the chart, ▶ plays it, ⏹ stops. -->
     <div class="tchAreaLab tchNeckHead"><i class="tchNum">1</i><b>On the neck</b>
       <span class="tchBox" title="this chord, and the mode it makes in its key"><i id="tchDot"></i><span id="tchName"></span> <span id="tchRoman"></span><span id="tchSep">—</span><span id="tchMode"></span></span>
+      <span id="tchAlso" data-control="tchAlso" aria-live="polite" title="other names for these notes: tap one to hear them from that root"></span>
       <span id="tchWhich"></span>
       <span class="tchClock"><span class="clkLab">bpm</span>${bpmField({ id: "tchBpm" })}<label class="chk" title="the click — one state, two views; the Metronome card's Sound is the other"><input type="checkbox" id="tchClick" data-control="tchClick"> metronome</label></span>
       <span class="tchMini" role="group" aria-label="The chart's transport">
@@ -223,7 +224,6 @@ export const teacherBoard = {
       <span>Play</span><button type="button" data-pscale="false">the chord</button><button type="button" data-pscale="true">the chord, then its scale</button>
       <span class="tchFrom">the scale from</span><button type="button" data-pfrom="chord">the chord's root</button><button type="button" data-pfrom="key">the key's root</button>
     </div>
-    <div id="tchAlso" data-control="tchAlso" aria-live="polite"></div>
     <div class="tchRow tchBuildRow">
       <div><label for="tchRoot">Root</label><select id="tchRoot" data-control="tchRoot"></select></div>
       <div><label for="tchChar">Character</label><select id="tchChar" data-control="tchChar"></select></div>
@@ -386,7 +386,7 @@ export const teacherBoard = {
 #tchCagedBox{align-items:center;gap:6px;margin:4px 0 2px}#tchCaged{display:flex;gap:4px;flex-wrap:wrap}
 #tchLibDo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
 .tchChip[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
-#tchAlso{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--gray);margin:2px 0 6px}
+#tchAlso{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;font-weight:normal;letter-spacing:normal;text-transform:none;color:var(--gray)}
 #tchRoman{font-weight:600;color:var(--ink)}
 #tchMode{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
 .tchTr{margin-left:0}
@@ -1430,10 +1430,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (base.length) {
         const rd = readingsOf(c);
         if (c.written) also.appendChild(h("b", null, `${glyph(c.written)} without its root`));
-        if (rd.roots.length || rd.over.length) also.appendChild(h("span", null, "Also:"));
+        if (rd.roots.length || rd.over.length) also.appendChild(h("span", null, "also"));
         for (const r of rd.roots) {   // a tap hears the notes from that root
           const b = button(glyph(r.name), () => { const before = plainOf(c); c.written = c.written || before; c.root = r.root; c.character = characterOf(bare(r.name)); delete c.sym; c.aim = null; recentre(c, c.written); pulse = true; update(); });
-          b.className = "tchChip"; b.setAttribute("aria-label", `Hear these notes as ${r.name}`); also.appendChild(b);
+          b.className = "tchChip"; b.style.padding = "1px 8px"; b.style.fontSize = "12.5px"; b.style.minHeight = "0"; b.setAttribute("aria-label", `Hear these notes as ${r.name}`); also.appendChild(b);
         }
         for (const o of rd.over) also.appendChild(h("span", null, glyph(o)));
       }

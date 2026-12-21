@@ -27,7 +27,7 @@ export default {
   ],
   present: {
     title: "The Substitute Teacher",
-    blurb: "build a chord chart on the neck, one chord at a time, each in its own key · v1.19.0",
+    blurb: "build a chord chart on the neck, one chord at a time, each in its own key · v1.19.1",
     footer: "A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes.",
   },
 };
