@@ -37,6 +37,7 @@ import { parseChord, pcOf } from "../../engine/chord.mjs";
 import { OPEN_MIDI } from "../../engine/field.mjs";
 import { gripsThrough, voiceLead, cagedForms, chordShape, shapeText, buildOn, placeChain, rockChain, campfire, setsFor, SHELL_SETS, SWING_SETS, NEO_SETS, NFRETS, REACH } from "../../engine/grips.mjs";
 import { STRINGS } from "../../engine/field.mjs";
+import { positionsFor, CATEGORIES } from "../../engine/positions.mjs";
 import { keysHolding, readAgainst, readIn, nameStack, scalesHolding } from "../../engine/key-finder.mjs";
 import { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, substitutionsFor, searchBehind, standInKey, guessKeys, asEtude, etudeChords } from "../../engine/chart-link.mjs";
 import { SONGS, GROUPS, songChart, formChart, styleChart, STYLES, barsOf as songBars, arityOf, fillsToward, spanSubs, simplifySpan, REHARM_LEVELS, ABOUT } from "../../engine/song-forms.mjs";
@@ -104,7 +105,8 @@ export const teacherBoard = {
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
     "tchPresetBtn", "tchBack", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
-    "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
+    "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave",
+    "tchPosBtn", "tchPos", "tchPosCats", "tchPosSort", "tchPosList", "tchPosBack", "tchQuick", "tchQPrev", "tchQNext", "tchQClose", "tchQHear", "tchQNeck", "tchQRoot", "tchQChar", "tchQDone"],
 
   markup: `
   <div class="bh"><span>The chart</span></div>
@@ -175,6 +177,22 @@ export const teacherBoard = {
     </div>
    </div>
   </div>
+  <!-- THE QUICK EDITOR (v1.21, Daniel 2026-12-21: "a quick editor for chords in the chart view"): a chord tapped in the
+       Chart view opens here, over the page: its diagram, Hear it, its root and character, and Change position -->
+  <div id="tchQuick" data-control="tchQuick" style="display:none">
+   <div class="tchQBox" role="dialog" aria-modal="true" aria-labelledby="tchQWhich">
+    <div class="tchPxHd"><b id="tchQWhich">Chord 1 of 1</b><span class="tchBox"><i id="tchQDot"></i><span id="tchQName"></span> <span id="tchQMode"></span></span>
+      <span class="tchQNav"><button id="tchQPrev" data-control="tchQPrev" class="tchChip" type="button">‹ chord</button><button id="tchQNext" data-control="tchQNext" class="tchChip" type="button">chord ›</button><button id="tchQClose" data-control="tchQClose" class="tchChip" type="button" aria-label="Close">✕</button></span></div>
+    <div class="tchQBody">
+     <div class="tchQLeft"><div id="tchQDia"></div><div id="tchQTag"></div>
+      <span class="transport"><button id="tchQHear" data-control="tchQHear" class="primary" type="button">▶ Hear it</button></span>
+      <button id="tchQNeck" data-control="tchQNeck" class="tchChip" type="button">Open on the neck ›</button>
+      <div class="tchQPick"><label>Root <select id="tchQRoot" data-control="tchQRoot"></select></label><label>Character <select id="tchQChar" data-control="tchQChar"></select></label></div></div>
+     <div class="tchQRight" id="tchQPosHome"></div>
+    </div>
+    <div class="tchQFoot"><span class="transport"><button id="tchQDone" data-control="tchQDone" class="primary" type="button">Done</button></span></div>
+   </div>
+  </div>
   <div id="tchImport">
     <label for="tchImpText">A chart line (| Fmaj7 Dm7 | Gm7 C7 |), chord names, an étude link or an étude block</label>
     <textarea id="tchImpText" data-control="tchImpText" rows="3" spellcheck="false"></textarea>
@@ -217,11 +235,21 @@ export const teacherBoard = {
         <button id="tchPlay" data-control="tchPlay" class="primary" type="button" title="Hear this chord (and its scale, if ticked)">Hear it</button>
         <label class="chk" title="Untick to hear only the chord"><input type="checkbox" id="tchThenScale" data-control="tchThenScale"> then its scale</label>
         <button id="tchPlayMore" data-control="tchPlayMore" class="tchChip" type="button" aria-expanded="false" aria-controls="tchPlayOpts" aria-label="What Hear it plays">▾</button>
+        <button id="tchPosBtn" data-control="tchPosBtn" class="tchChip" type="button" aria-expanded="false" aria-pressed="false" aria-controls="tchPos" title="Other places on the neck for this chord">Change position ▾</button>
         <button id="tchAddC" data-control="tchAddC" class="tchChip" type="button" title="Add a blank chord after this one, to place by hand">+ Add chord</button>
         <button id="tchReset" data-control="tchReset" type="button" title="Clear this chord and place it again on the neck">Place again</button>
         <button id="tchRemove" data-control="tchRemove" type="button" title="Take this chord out of the chart (Undo brings it back)">Remove chord</button>
       </span>
     </div>
+  <!-- CHANGE POSITION (v1.21, the mockup Daniel approved 2026-12-21): every other place for this chord, from
+       engine/positions.mjs, in four kinds; a tap tries it in the chart (undoable), and the one you had stays marked -->
+  <div id="tchPosHome"><div id="tchPos" data-control="tchPos" role="region" aria-label="Change position" style="display:none">
+    <div class="tchPosHd"><b id="tchPosTitle">Change position</b>
+      <span id="tchPosSort" data-control="tchPosSort" class="tchPxTog" role="group" aria-label="Sort"><button type="button" data-psort="near">nearest</button><button type="button" data-psort="up">up the neck</button></span></div>
+    <div id="tchPosCats" data-control="tchPosCats" role="group" aria-label="Kinds of position"><button type="button" data-pcat="all">All<span></span></button><button type="button" data-pcat="Positions">Positions<span></span></button><button type="button" data-pcat="String sets">String sets<span></span></button><button type="button" data-pcat="Voicings">Voicings<span></span></button><button type="button" data-pcat="Fuller">Fuller<span></span></button></div>
+    <div id="tchPosList" data-control="tchPosList"></div>
+    <div id="tchPosFoot"><span id="tchPosSay">Tap one to hear it and try it in the chart; the one you had stays marked until you leave.</span> <button id="tchPosBack" data-control="tchPosBack" class="tchChip" type="button">↺ Back to the one you had</button></div>
+  </div></div>
     <div id="tchPlayOpts" data-control="tchPlayOpts" role="group" aria-label="What Play plays">
       <span>Play</span><button type="button" data-pscale="false">the chord</button><button type="button" data-pscale="true">the chord, then its scale</button>
       <span class="tchFrom">the scale from</span><button type="button" data-pfrom="chord">the chord's root</button><button type="button" data-pfrom="key">the key's root</button>
@@ -302,6 +330,29 @@ export const teacherBoard = {
 #tchView button[aria-pressed="true"]{background:var(--ink);color:var(--card);font-weight:bold}
 #tchImport,#tchEtude{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
 /* THE PRESET EXPLORER (v1.18): over the page, a scrim behind it */
+#tchPos{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.tchPosHd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
+.tchPosHd b{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+#tchPosSort{margin-left:auto}
+#tchPosCats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+#tchPosCats button{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:transparent;color:var(--ink);cursor:pointer}
+#tchPosCats button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1.4px var(--ink);font-weight:bold}
+#tchPosCats button span{margin-left:5px;color:var(--gray);font-weight:normal}
+#tchPosFoot{font-size:12.5px;color:var(--gray);margin-top:10px;line-height:1.5}
+#tchQuick{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);overflow:auto;padding:28px 12px;-webkit-overflow-scrolling:touch}
+.tchQBox{max-width:1100px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);color:var(--ink)}
+.tchQBox .tchPxHd{flex-wrap:wrap}
+.tchQNav{margin-left:auto;display:flex;gap:6px}
+.tchQBody{display:grid;grid-template-columns:230px minmax(0,1fr)}
+.tchQLeft{padding:14px 12px;border-right:1px solid var(--edge);display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
+#tchQDia{width:100%;max-width:190px}
+#tchQTag{font-size:13px;color:var(--ink)}
+.tchQPick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-size:12.5px;color:var(--gray)}
+.tchQRight{padding:4px 12px 8px;min-width:0}
+#tchQDot{display:inline-block;width:11px;height:11px;border-radius:50%;align-self:center}
+#tchQMode{font-weight:normal}
+.tchQFoot{display:flex;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--edge)}
+@media (max-width:640px){.tchQBody{grid-template-columns:1fr}.tchQLeft{border-right:0;border-bottom:1px solid var(--edge)}#tchQDia{max-width:150px}#tchQuick{padding:10px 6px}}
 #tchPreset{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);overflow:auto;padding:40px 12px;-webkit-overflow-scrolling:touch}
 .tchPxBox{max-width:1060px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);color:var(--ink)}
 .tchPxHd{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--edge)}
@@ -1244,6 +1295,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         }
         const [x, y] = pos(n.string, n.fret);
         el("circle", { cx: x, cy: y, r, fill: FAM_COLOR[fam], "data-fam": fam }, svg);
+        if (n.added === true) el("circle", { cx: x, cy: y, r: r + 2.6, fill: "none", stroke: "#FFFFFF", "stroke-width": "1.3", "stroke-dasharray": "2.4 1.8", "data-doubled": "" }, svg);   // a doubled note (Change position's Fuller)
         const t = el("text", { x, y: y + 3.1, "text-anchor": "middle", "font-size": lab.length > 2 ? "6.6" : "8", "font-weight": "bold", fill: FAM_TEXT[fam], class: "dot-lab" }, svg);
         t.textContent = lab;
       }
@@ -1266,7 +1318,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         sheet.textContent = "";
         let prevShown = null;
         chart.forEach((orig, i) => { const { L, list } = shownAt(i); list.forEach((c, j) => {
-          const b = button("", () => { cur = i; toNeck(); });
+          const b = button("", () => quickOpen(i));   // v1.21: a tap opens the quick editor (Open on the neck › is in it)
           const prev = prevShown, e = entryOf(c), pe = prev && entryOf(prev);
           prevShown = c;
           if (pe && e && !(pe.tonic === e.tonic && pe.scale === e.scale)) b.appendChild(h("em", null, `→ ${glyph(e.keyName)}`));
@@ -1281,7 +1333,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
           b.appendChild(h("small", null, e ? `${numeral(e)} · ${glyph(e.keyName)}` : "no key yet"));
           if (j === 0) { const sb = h("small", null, barText(i)); sb.className = "tchBarN"; b.appendChild(sb); }
           if (j === 0 && posOf(i).k === 0) { b.style.borderLeft = "2px solid var(--gray)"; b.style.borderRadius = "0"; }   // the bar line, before each bar's first chord
-          b.setAttribute("aria-label", `Chord ${i + 1}${L ? ` (${L.family}, ${j + 1} of ${list.length})` : ""}, ${symbolOf(c)}: open it on the neck`);
+          b.setAttribute("aria-label", `Chord ${i + 1}${L ? ` (${L.family}, ${j + 1} of ${list.length})` : ""}, ${symbolOf(c)}: edit it`);
           /* THE CHART VIEW FOLLOWS (Daniel 2026-12-20: "animate the chart view", "open a chord to edit from there"): the chord
            * you are on is ringed and says a tap edits it; while the chart plays, the sounding chord is ringed and a bar under
            * it fills beat by beat, and the view keeps it in sight */
@@ -1292,7 +1344,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
             const fill = h("span"); fill.id = "tchBeatBar"; fill.style.cssText = `display:block;height:100%;background:var(--ink);width:${Math.round((100 * Math.max(1, spent)) / Math.max(1, snd.beats))}%;transition:width .12s linear`;
             track.appendChild(fill); b.appendChild(track);
             if (sounding && lastShown !== `${i}/${j}`) { lastShown = `${i}/${j}`; view.requestAnimationFrame(() => { if (b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest" }); }); }
-          } else if (!running && i === cur && j === 0) { const ed = h("small", null, "tap to edit on the neck ›"); ed.style.color = "var(--ink)"; b.appendChild(ed); }
+          } else if (!running && i === cur && j === 0) { const ed = h("small", null, "tap to edit ›"); ed.style.color = "var(--ink)"; b.appendChild(ed); }
           sheet.appendChild(b);
         }); });
         return;
@@ -1421,7 +1473,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
 
     const render = () => {
       const c = C(), base = baseOf(c), e = entryOf(c), ns = notesOf(c);
-      renderPreset();
+      renderPreset(); renderPos();
       byId("tchNeckView").style.display = page === "neck" ? "" : "none";
       byId("tchChartView").style.display = page === "chart" ? "" : "none";
       pressed("tchView", "view", page === "chart" && look === "library" ? "library" : page); pressed("tchLook", "look", look); pressed("tchOrient", "orient", orient);
@@ -1702,6 +1754,129 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     let past = [], future = [], lastKey = null, lastSnap = null;
     const snap = () => ({ chart: JSON.parse(JSON.stringify(chart)), cur, stretch, grow });
     const stateKey = () => JSON.stringify({ chart, stretch, grow });
+    /* ---------------- CHANGE POSITION and THE QUICK EDITOR (v1.21, the mockups Daniel approved 2026-12-21) ----------------
+     * The list is the engine's (engine/positions.mjs positionsFor): every other place for this chord, in four kinds, each
+     * with its distance from the chord before. A tap tries one in the chart (an ordinary change: Undo takes it back) and
+     * sounds it; the chord as it was when you started stays marked "you had", with Back to the one you had, until you leave
+     * the chord. The same panel sits under the neck's Hear it, or in the quick editor a chord tap opens in the Chart view. */
+    let posState = { open: false, quick: false, cat: "all", sort: "near", had: null };
+    /** an option's words in the family's glyphs: only the tone names take them (b7 → ♭7), never the words (bass, barre) */
+    const posText = (t) => t.replace(/(^|[\s(,])(bb|b|#)(\d{1,2})(?=[\s,)]|$)/g, (m, a, acc, n) => a + { bb: "𝄫", b: "♭", "#": "♯" }[acc] + n);
+    const posKey = (ns) => ns.map((n) => `${n.string}/${n.fret}`).sort().join();
+    const posList = (c = C(), i = cur) => {
+      // the chord as named when you started trying (a shell tried is still that chord); a shell's "no5" is the grip's, not the chord's
+      const named = posState.had && posState.had.i === i ? posState.had.chord : c;
+      const prev = i > 0 ? chart[i - 1] : null, sym = bare(symbolOf(named)).replace(/no5$/, "");
+      const now = placed(c) && !twoOnAString(c) ? notesOf(c).map((n) => ({ string: n.string, fret: n.fret })) : null;
+      const before = prev && placed(prev) && !twoOnAString(prev) ? notesOf(prev).map((n) => ({ string: n.string, fret: n.fret })) : null;
+      const w = posState.had && posState.had.i === i && placed(posState.had.chord) ? baseOf(posState.had.chord).map((n) => ({ string: n.string, fret: n.fret })) : null;
+      const keep = w;   // the one you had stays listed while you try others
+      try { return positionsFor(sym, { now, before, keep, stretch, opens }); }
+      catch (err) { try { return positionsFor(sym, { now, before, stretch, opens }); } catch (err2) { try { return positionsFor(sym, { before, stretch, opens }); } catch (err3) { return null; } } }
+    };
+    const posApply = (o) => {
+      const c = C();
+      if (!posState.had || posState.had.i !== cur) posState.had = { i: cur, chord: JSON.parse(JSON.stringify(c)) };
+      Object.assign(c, { anchor: null, set: null, notes: o.notes.map((n) => ({ string: n.string, fret: n.fret })), added: [], aim: null }); delete c.out;
+      if (c.key && !keysOf(c).some((k) => k.tonic === c.key.tonic && k.scale === c.key.scale)) c.key = null;
+      note = ""; preview = null;
+      update(); hush(); soundChord();
+    };
+    const posBack = () => {
+      const w = posState.had; if (!w) return;
+      chart[w.i] = JSON.parse(JSON.stringify(w.chord)); cur = w.i; posState.had = null;
+      update(); hush(); soundChord();
+    };
+    const POS_SAY = { Positions: "same voicing, up and down the neck", "String sets": "the same voicing on other strings",
+      Voicings: "other ways to stack it", Fuller: "notes doubled on free strings" };
+    const posCard = (o, c, p, prevName, hadKey) => {
+      const b = h("button"); b.type = "button";
+      b.style.cssText = "font:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px 9px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;text-align:center;min-width:0";
+      const k = posKey(o.notes), had = hadKey && k === hadKey && !o.now;
+      if (o.now) { b.style.borderColor = "var(--ink)"; b.style.boxShadow = "inset 0 0 0 1.4px var(--ink)"; b.dataset.now = "true"; }
+      const badge = o.now ? "now" : had ? "you had" : o.smoothest ? "smoothest" : "";
+      const bd = h("small", null, badge || "\u00a0");
+      bd.style.cssText = "font-size:11px;line-height:1;padding:2px 7px;border-radius:999px;" + (badge ? "border:1px solid var(--ink);color:var(--ink)" : "border:1px solid transparent");
+      b.appendChild(bd);
+      const svg = diagram(o.notes, (pc) => famIn(c, pc), (pc) => labelIn(c, pc), true);
+      svg.style.cssText = "width:100%;max-width:150px;height:auto;display:block";
+      b.appendChild(svg);
+      const tag = h("span", null, posText(o.tag));
+      tag.style.cssText = "font-size:12.5px;line-height:1.3";
+      if (o.also.length) { const al = h("span", null, ` (also ${o.also.join(", ")})`); al.style.color = "var(--gray)"; tag.appendChild(al); }
+      b.appendChild(tag);
+      const far = p.from === "before" ? (o.moves === 0 ? `stays where ${prevName} is` : `${o.moves} fret${o.moves === 1 ? "" : "s"} from ${prevName}`)
+        : p.from === "now" && !o.now ? (o.moves === 0 ? "where it is now" : `${o.moves} fret${o.moves === 1 ? "" : "s"} from here`) : "";
+      if (far) { const f = h("small", null, far); f.style.cssText = "font-size:11.5px;color:var(--gray)"; b.appendChild(f); }
+      b.dataset.pos = o.cat; b.dataset.key = k;
+      b.setAttribute("aria-label", `${o.cat}: ${o.tag}${o.also.length ? `, also ${o.also.join(", ")}` : ""}. ${far}${o.now ? ". This is the chord now" : had ? ". The one you had" : ""}`);
+      b.addEventListener("click", () => posApply(o));
+      return b;
+    };
+    const renderPos = () => {
+      const panel = byId("tchPos"), home = byId(posState.quick ? "tchQPosHome" : "tchPosHome");
+      if (panel.parentNode !== home) home.appendChild(panel);
+      panel.style.border = posState.quick ? "0" : ""; panel.style.padding = posState.quick ? "8px 0 0" : "";
+      const show = posState.quick || (posState.open && page === "neck");
+      panel.style.display = show ? "" : "none";
+      const pb = byId("tchPosBtn");
+      pb.setAttribute("aria-expanded", String(posState.open)); pb.setAttribute("aria-pressed", String(posState.open));
+      pb.textContent = posState.open ? "Change position ▴" : "Change position ▾";
+      byId("tchQuick").style.display = posState.quick ? "" : "none";
+      if (posState.had && (posState.had.i !== cur || posState.had.i >= chart.length)) posState.had = null;
+      if (!show) return;
+      const c = C(), p = posList(), prev = cur > 0 ? chart[cur - 1] : null, prevName = prev ? glyph(symbolOf(prev)) : "";
+      byId("tchPosTitle").textContent = `Change position · ${glyph(symbolOf(c))}`;
+      const near = byId("tchPosSort").querySelector('[data-psort="near"]');
+      near.textContent = p && p.from === "before" ? `nearest to ${prevName}` : "nearest";
+      pressed("tchPosSort", "psort", posState.sort);
+      const opts = p ? p.options : [];
+      for (const b of byId("tchPosCats").querySelectorAll("button")) {
+        const k = b.dataset.pcat, n = k === "all" ? opts.length : opts.filter((o) => o.cat === k).length;
+        b.querySelector("span").textContent = String(n);
+        b.setAttribute("aria-pressed", String(posState.cat === k)); b.disabled = !n && k !== "all";
+      }
+      if (posState.cat !== "all" && !opts.some((o) => o.cat === posState.cat)) posState.cat = "all";
+      const list = byId("tchPosList"); list.textContent = "";
+      const hadKey = posState.had ? posKey(placed(posState.had.chord) ? baseOf(posState.had.chord) : []) : null;
+      if (!opts.length) { const e = h("p", null, `No other place for ${glyph(symbolOf(c))} inside the reach.`); e.style.cssText = "color:var(--gray);font-size:13px"; list.appendChild(e); }
+      for (const cat of CATEGORIES) {
+        if (posState.cat !== "all" && posState.cat !== cat) continue;
+        const here = opts.filter((o) => o.cat === cat);
+        if (!here.length) continue;
+        here.sort(posState.sort === "up" ? (a, b) => a.mean - b.mean : (a, b) => a.moves - b.moves || a.mean - b.mean);
+        const hd = h("div", null, cat); hd.style.cssText = "font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);margin:12px 0 6px";
+        const say = h("span", null, ` · ${POS_SAY[cat]}`); say.style.cssText = "text-transform:none;letter-spacing:0"; hd.appendChild(say);
+        list.appendChild(hd);
+        const grid = h("div"); grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px";
+        grid.dataset.cat = cat;
+        for (const o of here) grid.appendChild(posCard(o, c, p, prevName, hadKey));
+        list.appendChild(grid);
+      }
+      byId("tchPosBack").style.display = posState.had ? "" : "none";
+      if (!posState.quick) return;
+      // the quick editor's own column: the chord, its diagram, Hear it, its root and character
+      const e = entryOf(c), ns = notesOf(c);
+      byId("tchQWhich").textContent = `Chord ${cur + 1} of ${chart.length}`;
+      byId("tchQName").textContent = glyph(nameOf(c) || triad(c).symbol);
+      byId("tchQMode").textContent = e ? `${numeral(e)} — ${glyph(e.mode)} · in ${glyph(e.keyName)}` : "no key yet";
+      { const dt = byId("tchQDot"), f = dotOf(c); dt.style.background = f ? FAM_COLOR[f] : "transparent"; dt.style.boxShadow = f === "5" ? "0 0 0 1.5px var(--ink)" : ""; }
+      const qp = byId("tchQPrev"), qn = byId("tchQNext");
+      qp.textContent = cur > 0 ? `‹ chord ${cur}` : "‹ chord"; qp.disabled = cur === 0;
+      qn.textContent = cur < chart.length - 1 ? `chord ${cur + 2} ›` : "chord ›"; qn.disabled = cur >= chart.length - 1;
+      const dia = byId("tchQDia"); dia.textContent = "";
+      if (ns.length) { const svg = diagram(ns, (pc) => famIn(c, pc), (pc) => labelIn(c, pc), true); svg.style.cssText = "width:100%;height:auto;display:block"; svg.setAttribute("aria-label", `${symbolOf(c)}: ` + ns.map((n) => `string ${n.string} ${n.fret === 0 ? "open" : "fret " + n.fret}`).join(", ")); dia.appendChild(svg); }
+      else { const m = h("small", null, "not placed yet: pick a position"); m.style.color = "var(--gray)"; dia.appendChild(m); }
+      const mine = opts.find((o) => o.now);
+      byId("tchQTag").textContent = mine ? posText(mine.tag) : ns.length ? "as you placed it" : "";
+      byId("tchQHear").disabled = !ns.length;
+      const sr = byId("tchQRoot"); sr.textContent = ""; for (const r of ROOTS) opt(sr, r, glyph(r), pcOf(r) === pcOf(c.root));
+      const sc = byId("tchQChar"); sc.textContent = ""; for (const x of CHARACTERS) opt(sc, x.id, x.label, x.id === c.character);
+    };
+    const quickOpen = (i) => { cur = i; posState.quick = true; posState.had = null; update(); view.requestAnimationFrame(() => { const q = byId("tchQClose"); if (q && q.focus) q.focus(); }); };
+    const quickShut = () => { posState.quick = false; posState.had = null; hush(); update();
+      view.requestAnimationFrame(() => { const on = d.querySelector('#tchSheet [data-on="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", behavior: "smooth" }); }); };
+
     const update = () => {
       if (ask) { if (ask.fresh) ask.fresh = false; else ask = null; }
       settle();
@@ -1955,6 +2130,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     byId("tchRedo").addEventListener("click", redo);
     d.addEventListener("keydown", (ev) => {
       if (ev.key === "Escape" && pre.open) { pre.open = false; hearStop(); update(); return; }
+      if (ev.key === "Escape" && posState.quick) { quickShut(); return; }
       if (ev.key === "Escape" && (sel || selMode) && !(ev.target && ev.target.closest && ev.target.closest("input, textarea, select"))) { sel = null; selPending = false; spanPanel = null; update(); return; }
       if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
       const k = (ev.key || "").toLowerCase(), t = ev.target;
@@ -2054,7 +2230,21 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     });
     // THE LIBRARY IS ITS OWN VIEW (Daniel 2026-12-20: "the library is to choose from"): Neck · Chart · Library
     for (const b of byId("tchView").querySelectorAll("button")) b.addEventListener("click", () => {
-      const v = b.dataset.view; page = v === "neck" ? "neck" : "chart"; if (v !== "neck") look = v === "library" ? "library" : "chart"; backTo = null; update(); });
+      const v = b.dataset.view; page = v === "neck" ? "neck" : "chart"; if (v !== "neck") look = v === "library" ? "library" : "chart"; backTo = null; posState.quick = false; update(); });
+    byId("tchPosBtn").addEventListener("click", () => { posState.open = !posState.open; posState.had = null; update();
+      if (posState.open) view.requestAnimationFrame(() => { const pn = byId("tchPos"); if (pn && pn.scrollIntoView) pn.scrollIntoView({ block: "nearest", behavior: "smooth" }); }); });
+    for (const b of byId("tchPosCats").querySelectorAll("button")) b.addEventListener("click", () => { posState.cat = b.dataset.pcat; render(); });
+    for (const b of byId("tchPosSort").querySelectorAll("button")) b.addEventListener("click", () => { posState.sort = b.dataset.psort; render(); });
+    byId("tchPosBack").addEventListener("click", posBack);
+    byId("tchQuick").addEventListener("click", (ev) => { if (ev.target === byId("tchQuick")) quickShut(); });   // the scrim closes it
+    byId("tchQClose").addEventListener("click", quickShut);
+    byId("tchQDone").addEventListener("click", quickShut);
+    byId("tchQPrev").addEventListener("click", () => { if (cur > 0) { cur--; posState.had = null; update(); } });
+    byId("tchQNext").addEventListener("click", () => { if (cur < chart.length - 1) { cur++; posState.had = null; update(); } });
+    byId("tchQHear").addEventListener("click", () => { hush(); soundChord(); });
+    byId("tchQNeck").addEventListener("click", () => { posState.quick = false; posState.had = null; look = "chart"; toNeck(); });
+    byId("tchQRoot").addEventListener("change", (ev) => change("root", ev.target.value));
+    byId("tchQChar").addEventListener("change", (ev) => change("character", ev.target.value));
     byId("tchBack").addEventListener("click", () => {
       page = "chart"; look = backTo || "chart"; backTo = null; update();
       view.requestAnimationFrame(() => { const on = d.querySelector(look === "chart" ? '#tchSheet [data-on="true"]' : "#tchLib"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "center", behavior: "smooth" }); });

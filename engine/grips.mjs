@@ -118,7 +118,8 @@ function barreFromBass(sounded) {
   return fretted.filter((n) => n.fret === lo).length < 2 || sounded[0].fret === lo;
 }
 
-function fingersOf(sounded) {
+/** the fingers a set of sounded notes takes (a barre at the lowest fret is one finger, and only with no open string) */
+export function fingersOf(sounded) {
   const fretted = sounded.filter((n) => n.fret > 0);
   if (!fretted.length) return 0;
   const lo = Math.min(...fretted.map((n) => n.fret)), atLo = fretted.filter((n) => n.fret === lo).length;
@@ -226,6 +227,12 @@ function placements(ch, sets, kind, stretch, nfrets, opens) {
     }
   }
   return out;
+}
+
+/** placementsOf(chord, { sets, kind, stretch, nfrets, opens }) → every placement of ONE chord on the sets, inside the reach
+ *  (the same candidates placeChain chooses among): kind "grip", "shell", "swing" or "neo" */
+export function placementsOf(chord, { sets, kind = "grip", stretch = false, nfrets = NFRETS, opens = OPEN_MIDI } = {}) {
+  return placements(parsed(chord), sets, kind, stretch, nfrets, opens);
 }
 
 /**

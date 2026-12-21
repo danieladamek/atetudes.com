@@ -17,6 +17,7 @@ import { COLLECTIONS } from "../collection.mjs";
 import { tetradCandidates } from "../tetrad-voicings.mjs";
 import { keysHolding, readIn, nameStack, SEVEN, SYMMETRIC } from "../key-finder.mjs";
 import { gripsThrough, voiceLead, chordShape, shapeText, buildOn, spanOf, REACH, setsFor, placeChain, campfire, SHELL_SETS, NFRETS } from "../grips.mjs";
+import { positionsFor, CATEGORIES } from "../positions.mjs";
 import { linkBetween, substitutionsFor, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, searchBehind, standInKey, guessKeys, asEtude, etudeChords } from "../chart-link.mjs";
 import { readFileSync } from "node:fs";
 import { progressionOf } from "../progression.mjs";
@@ -314,6 +315,40 @@ test("an étude's chords, read for import, are the timeline's own: the whole cor
     for (const form of STRUCTURES.map((x) => x.id)) { const sn = { ...base, key, tones, source: "form", form }; eq(etudeChords(sn), tl(sn), `${form} in ${key}, tones ${tones}`); }
   }
   for (const custom of ["| Fmaj7 Dm7 | Gm7 C7 |", "ii7 V7 Imaj7", "Dm7, G7, Cmaj7 vi7"]) { const sn = { ...base, key: "F", source: "custom", custom }; eq(etudeChords(sn), tl(sn), `custom ${custom}`); }
+});
+
+test("Change position (v1.21): every option is the chord, one note a string, in reach; the categories keep their promises", () => {
+  const ROOTS12 = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+  const mean = (ns) => ns.reduce((a, x) => a + x.fret, 0) / ns.length;
+  for (const r of ROOTS12) for (const q of ["", "m", "7", "maj7", "m7", "m7b5", "dim7", "9"]) {
+    const sym = r + q, pcs = parseChord(sym).pcs.map((p) => ((p % 12) + 12) % 12);
+    const first = positionsFor(sym);
+    const now = (first.options.find((o) => o.cat === "Positions") || first.options[0]).notes.map((x) => ({ string: x.string, fret: x.fret }));
+    const before = parseChord(sym).pcs.length <= 4 ? first.options[first.options.length - 1].notes.map((x) => ({ string: x.string, fret: x.fret })) : null;
+    const p = positionsFor(sym, { now, before });
+    ok(p.options.length > 0, `${sym}: no options`);
+    const keys = new Set();
+    for (const o of p.options) {
+      ok(CATEGORIES.includes(o.cat), `${sym}: unknown category ${o.cat}`);
+      // pitch recomputed from the open strings, not read from the option
+      ok(o.notes.every((x) => pcs.includes((OPEN_MIDI[x.string] + x.fret) % 12)), `${sym} ${o.tag}: a note outside the chord`);
+      eq(new Set(o.notes.map((x) => x.string)).size, o.notes.length, `${sym} ${o.tag}: two notes on a string`);
+      const fr = o.notes.map((x) => x.fret).filter((f) => f > 0);
+      ok(!fr.length || Math.max(...fr) - Math.min(...fr) <= REACH, `${sym} ${o.tag}: wider than the reach`);
+      const k = o.notes.map((x) => x.string + "/" + x.fret).sort().join(); ok(!keys.has(k), `${sym} ${o.tag}: shown twice`); keys.add(k);
+      if (before) eq(o.moves, Math.round(Math.abs(mean(o.notes) - mean(before))), `${sym} ${o.tag}: distance`);
+    }
+    eq(p.options.filter((o) => o.now).length, 1, `${sym}: the chord now is marked once`);
+    const pos = p.options.filter((o) => o.cat === "Positions");
+    ok(pos.every((o) => o.notes.map((x) => x.string).sort().join() === pos[0].notes.map((x) => x.string).sort().join()), `${sym}: Positions change strings`);
+    ok(pos.every((o, i) => !i || mean(o.notes) >= mean(pos[i - 1].notes)), `${sym}: Positions not up the neck`);
+    const set0 = pos.length ? pos[0].notes.map((x) => x.string).sort().join() : null;
+    ok(p.options.filter((o) => o.cat === "String sets").every((o) => o.notes.map((x) => x.string).sort().join() !== set0), `${sym}: a String set is the chord's own set`);
+    for (const o of p.options.filter((o) => o.cat === "Fuller")) {
+      const own = o.notes.filter((x) => !x.added), extra = o.notes.filter((x) => x.added);
+      ok(extra.length > 0 && extra.every((x) => own.some((y) => (OPEN_MIDI[y.string] + y.fret) % 12 === (OPEN_MIDI[x.string] + x.fret) % 12)), `${sym} ${o.tag}: a doubled note is not a doubling`);
+    }
+  }
 });
 
 test("the gate ran: the assertion count reached its floor", () => {
