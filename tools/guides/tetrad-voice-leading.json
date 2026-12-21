@@ -47,6 +47,48 @@
    "width": 390,
    "target": "#stageCard",
    "max": 1000
+  },
+  {
+   "name": "notepad",
+   "start": "example",
+   "steps": [
+    [
+     "fill",
+     "#journalIn",
+     "Clean at this tempo. Next time: a little faster."
+    ],
+    [
+     "click",
+     "#saveEntry"
+    ],
+    [
+     "fill",
+     "#journalIn",
+     "Tomorrow: the same, from memory."
+    ]
+   ],
+   "target": "div:has(> #noteCol)"
+  },
+  {
+   "name": "practice-log",
+   "start": "example",
+   "steps": [
+    [
+     "fill",
+     "#journalIn",
+     "Clean at this tempo. Next time: a little faster."
+    ],
+    [
+     "click",
+     "#saveEntry"
+    ],
+    [
+     "fill",
+     "#journalIn",
+     "Tomorrow: the same, from memory."
+    ]
+   ],
+   "target": ".board:has(#histList)"
   }
  ]
 }

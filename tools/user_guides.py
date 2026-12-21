@@ -130,8 +130,8 @@ addEventListener('message',function(e){var m=e.data;if(!m||!m.focusGuest||e.sour
 class App:
     """one app, as a guest in a frame, every card shown: the seam the Focus journal and the guides use"""
 
-    def __init__(self, browser, base, app, width=1280, light=False, scale=2):
-        self.app, self.light, self.base = app, light, base
+    def __init__(self, browser, base, app, width=1280, light=False, scale=2, direct=False):
+        self.app, self.light, self.base, self.direct = app, light, base, direct
         self.plain = recipes().get(app, {}).get("page")   # an app with no seam (a pinned tool): the page itself, its file in a text box
         self.ctx = browser.new_context(viewport={"width": width, "height": 900}, device_scale_factor=scale)
         self.pg = self.ctx.new_page()
@@ -139,6 +139,11 @@ class App:
         self.pg.on("pageerror", lambda e: self.errors.append(str(e)))
         self.pg.on("console", lambda m: self.errors.append(m.text) if m.type == "error" else None)
         self.pg.route(base + "/__guide_harness__", lambda r: r.fulfill(body=HARNESS % ("#ECECEE" if light else "#0B0B0E"), content_type="text/html"))
+        if direct and not self.plain:   # the app's own page, as a visitor opens it (what only it has: the Focus journal button)
+            self.ctx.add_init_script(SEED[8:-9] + ";try{var S=Storage.prototype;S.getItem=function(k){return k==='atetudes-theme'&&%s?'light':null};"
+                                     "S.setItem=S.removeItem=S.clear=function(){};}catch(e){}" % ("true" if light else "false"))
+            self.frame = self.pg
+            return
         if self.plain:
             if light:
                 self.ctx.add_init_script("try{localStorage.setItem('atetudes-theme','light')}catch(e){}")
@@ -148,6 +153,11 @@ class App:
         self.frame = self.pg.frame_locator("#f")
 
     def boot(self, data=None):
+        if self.direct and not self.plain:
+            self.pg.goto(self.base + "/" + app_file(self.app).relative_to(SITE).as_posix())
+            self.pg.wait_for_load_state("load")
+            self.pg.wait_for_timeout(700)
+            return None
         if self.plain:
             self.pg.goto(self.base + self.plain["url"])
             self.pg.wait_for_load_state("load")
@@ -206,6 +216,15 @@ class App:
                 f.locator(a[0]).evaluate("(n,s)=>{const dt=new DataTransfer();dt.setData('text/plain',s);n.focus();n.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))}", a[1])
             elif op == "scroll":
                 f.locator(a[0]).first.scroll_into_view_if_needed()
+            elif op == "journal":   # the Focus journal, opened as a visitor opens it, with the cards it offers
+                if f.locator("#fjFocus").count():   # Multetudes keeps the journal in its own page
+                    f.locator("#fjFocus").click()
+                    f.locator("#fjOpen").click()
+                else:                                  # every other app opens Multetudes' journal over itself
+                    f.locator("#focusBtn").first.click()
+                    j = self.pg.frame_locator('iframe[title="Focus journal"]')
+                    j.get_by_role("button", name="Open the journal").click(timeout=20000)
+                self.pg.wait_for_timeout(2500)
             elif op == "wait":
                 self.pg.wait_for_timeout(a[0])
             else:
@@ -214,8 +233,11 @@ class App:
 
     def shoot(self, target, path, max_h=None):
         self.pg.wait_for_timeout(300)
-        loc = self.frame.locator(target).first if target else self.pg.locator("body" if self.plain else "#f")
-        png = loc.screenshot(animations="disabled")
+        if target == "viewport":   # what the window shows: a page that covers it (the Focus journal)
+            png = self.pg.screenshot(animations="disabled")
+        else:
+            loc = self.frame.locator(target).first if target else self.pg.locator("body" if self.plain else "#f")
+            png = loc.screenshot(animations="disabled")
         from PIL import Image
         im = Image.open(io.BytesIO(png)).convert("RGB")
         if max_h and im.height > max_h * 2:   # a long board: its top, which is what the words are about
@@ -225,6 +247,13 @@ class App:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(buf.getvalue())
         return sha(buf.getvalue())
+
+    def visitor(self):
+        """the page laid out as a visitor sees it: the guest's own look taken off (it hides the notepad, the log, the
+        header), so a picture shows each card at the width and place it has on the page"""
+        if not self.plain:
+            self.frame.locator("html").evaluate("n=>{n.classList.remove('fg','fg-cards');window.dispatchEvent(new Event('resize'))}")
+            self.pg.wait_for_timeout(400)
 
     def has_control(self, name):
         return self.frame.locator(f'[data-control="{name}"], #{name}').count() > 0
@@ -355,12 +384,16 @@ def review(app):
             raise SystemExit(f"user_guides: {app}: the app reported errors while the recipes ran: {a.errors[:3]}")
         a.close()
         # every picture, After Hours and light
-        wanted = [dict(x) for x in rec.get("shots", [])] + [dict(x, target=x.get("poster", x.get("target"))) for x in rec.get("live", [])] + \
+        # a picture in the guide shows the page as a visitor has it; a live figure's poster and the example's show what
+        # opens in their place (the app as a guest, notepad and log hidden)
+        wanted = [dict(x, visitor=True) for x in rec.get("shots", [])] + [dict(x, target=x.get("poster", x.get("target"))) for x in rec.get("live", [])] + \
                  [dict(rec["example"], name="example", target=rec["example"].get("poster"))]
         for light in (False, True):
             for item in wanted:
-                a = App(b, base, app, width=item.get("width", 1280), light=light)
+                a = App(b, base, app, width=item.get("width", 1280), light=light, direct=item.get("direct", False))
                 a.boot()
+                if item.get("visitor"):
+                    a.visitor()
                 a.run(steps_of(app, rec, item) + item.get("then", []))
                 name = item["name"] + ("-light" if light else "")
                 st["shots"][name] = a.shoot(item.get("target"), shots_dir / f"{name}.webp", item.get("max"))

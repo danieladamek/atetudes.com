@@ -65,6 +65,38 @@
    "width": 390,
    "target": ".board:has(#fret)",
    "max": 1000
+  },
+  {
+   "name": "notes",
+   "start": "example",
+   "steps": [
+    [
+     "fill",
+     "#journalIn",
+     "Clean at this tempo. Next time: a little faster."
+    ],
+    [
+     "click",
+     "#saveEntry"
+    ],
+    [
+     "fill",
+     "#journalIn",
+     "Tomorrow: the same, from memory."
+    ]
+   ],
+   "target": ".board:has(#histList)"
+  },
+  {
+   "name": "journal",
+   "start": "example",
+   "direct": true,
+   "steps": [
+    [
+     "journal"
+    ]
+   ],
+   "target": "viewport"
   }
  ]
 }
