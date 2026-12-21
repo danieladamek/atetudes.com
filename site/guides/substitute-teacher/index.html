@@ -40,7 +40,7 @@
     <article class="guide">
 <p class="kicker">User guide</p>
 <h1>The Substitute Teacher</h1>
-<p class="guide-for" data-version="1.20.0">Written for The Substitute Teacher v1.20.0. The guide's pictures and examples are taken from that version of the app.</p>
+<p class="guide-for" data-version="1.21.0">Written for The Substitute Teacher v1.21.0. The guide's pictures and examples are taken from that version of the app.</p>
 <div class="guide-bar"><a href="/studies/substitute-teacher/">Open The Substitute Teacher</a> <a href="/studies/substitute-teacher/study.html" download="substitute-teacher.html">Download</a> <a href="#example">Jump to the complete example</a> <button type="button" data-guide-pdf hidden>Save as PDF</button></div>
 <p class="lead">The Substitute Teacher builds a chord chart on the guitar neck, one chord at a time, each chord in its own key. Start from a song form or from a single chord, let the app voice-lead each chord into the next, try the stand-ins a jazz player would reach for, and keep the chart as a file.</p>
 <nav class="toc" aria-label="In this guide"><ol>
@@ -49,6 +49,7 @@
 <li><a href="#key">Choose the chord's key</a></li>
 <li><a href="#next">Add the next chord</a></li>
 <li><a href="#presets">Start from a preset</a></li>
+<li><a href="#position">Change position</a></li>
 <li><a href="#stand-ins">Stand-ins: what could play instead</a></li>
 <li><a href="#span">Work on a run of chords</a></li>
 <li><a href="#views">The Chart and Library views</a></li>
@@ -130,6 +131,18 @@
 <figcaption>Advanced mode, two steps of reharmonization. The dashed chords are the added ones.</figcaption></figure>
 <p class="tip">Already have a chart and want it in a different grip? Choose from <span class="ui" data-ui="tchRegrip">Grips for the whole chart</span> and press <span class="ui" data-ui="tchRegripGo">Place the chart again</span>: every chord is placed again as one chain with the least movement, keeping its key and its bar.</p>
 
+<h2 id="position">Change position</h2>
+<p>Beside <b>Hear it</b>, <span class="ui" data-ui="tchPosBtn">Change position ▾</span> lists every other place on the neck for the chord you are on, each with how far it sits from the chord before. Its tabs sort them into four kinds:</p>
+<ul>
+<li><b>Positions</b>: the same grip, somewhere else on the neck.</li>
+<li><b>String sets</b>: the chord on another group of strings.</li>
+<li><b>Voicings</b>: its notes stacked in another order.</li>
+<li><b>Fuller</b>: the chord with doubled notes. It only doubles tones the chord already has, and never takes more than four fingers. A doubled note has a dashed ring.</li>
+</ul>
+<p>Sort them <b>nearest</b> first or <b>up the neck</b>. Tap one to hear it and try it in the chart; Undo takes it back. The one you had stays marked, and <span class="ui" data-ui="tchPosBack">↺ Back to the one you had</span> returns to it.</p>
+<figure><img class="on-dark" src="shots/change-position.webp" alt="Change position for F7: other places for the chord, sorted by distance" loading="lazy"><img class="on-light" src="shots/change-position-light.webp" alt="" loading="lazy">
+<figcaption>Change position for the F7 in bar 1 of the example.</figcaption></figure>
+
 <h2 id="stand-ins">Stand-ins: what could play instead</h2>
 <p>Under the panels, <b>Stand-ins for this chord</b> lists what could take the chord's place, by family: the tritone substitution, its ii in front, the diminished, the backdoor, the parallel minor and more. Each says why it works, how many tones it shares, and how many half steps it moves through to the next chord. ▶ plays it.</p>
 <figure><img class="on-dark" src="shots/stand-ins.webp" alt="Stand-ins for F7, each with its reason and a play button" loading="lazy"><img class="on-light" src="shots/stand-ins-light.webp" alt="" loading="lazy">
@@ -150,6 +163,9 @@
 <p><b>Chart</b> shows every chord as a grid diagram, bar by bar, the way a chord chart is printed. The neck can stand vertical or lie horizontal.</p>
 <figure><img class="on-dark" src="shots/chart-view.webp" alt="The Chart view: the blues as twelve chord diagrams" loading="lazy"><img class="on-light" src="shots/chart-view-light.webp" alt="" loading="lazy">
 <figcaption>The Chart view of the example: one diagram for each chord.</figcaption></figure>
+<p>Tap a chord in the Chart view to open its quick editor: its diagram, <span class="ui" data-ui="tchQHear">▶ Hear it</span>, its root and character, and Change position, without leaving the chart. <span class="ui" data-ui="tchQPrev">‹ chord</span> and <span class="ui" data-ui="tchQNext">chord ›</span> step along the chart; <span class="ui" data-ui="tchQNeck">Open on the neck ›</span> takes the chord to the Neck tab for the full set of tools.</p>
+<figure><img class="on-dark" src="shots/quick-editor.webp" alt="The quick editor for the second chord of the example" loading="lazy"><img class="on-light" src="shots/quick-editor-light.webp" alt="" loading="lazy">
+<figcaption>The quick editor, opened by a tap on the second chord in the Chart view.</figcaption></figure>
 <p><b>Library</b> shows a shape for every root and quality. Tap one to add it to the chart.</p>
 <figure><img class="on-dark" src="shots/library.webp" alt="The Library view: chord shapes by root and quality" loading="lazy"><img class="on-light" src="shots/library-light.webp" alt="" loading="lazy">
 <figcaption>The Library.</figcaption></figure>
