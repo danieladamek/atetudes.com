@@ -23,6 +23,7 @@
 import { CYCLES } from "../../engine/tetrad-sequence.mjs";
 import { STRUCTURES } from "../../engine/structures.mjs";
 import { progressionOf, chartBodyOf, keyAt } from "../../engine/progression.mjs";
+import { parseAtchart, readApp } from "../../engine/atchart.mjs";
 import { CONFIG_CHANGED, listen, announce, announceAfter } from "../bus.mjs";
 import { clockMarkup, mountClock } from "../clock.mjs";
 import { parseTones, degreeOfTone, renderPick, defaultPick, objectDegrees, pickOf, tonePick, objectOf } from "../../engine/selection.mjs";
@@ -132,7 +133,43 @@ export const progressionCard = {
     let cfg = { object: "tetrad", tones: [1, 3, 5, 7],   // night 64: the object (a derived label — only tones is stored) and its tones
       source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0,
       chartModes: false, chartKeys: null };   // 2026-12-21: modes from the chart — each chord's key, as the file gave it (progression.mjs keyAt)
-    let key = "Bb", scale = "major", gamut = null;   // key/scale/gamut are MIRRORS (Centricity owns them) — the tones' letters under a scale
+    let key = "Bb", scale = "major", gamut = null;
+    /* WHAT AN IMPORT DID, SAID WHERE THE IMPORT IS (2026-12-21 — Daniel imported Substitute Teacher's NOTEPAD export, a
+     * file with an empty chart, and read "imported 0 new entries" as nothing happening). The notepad's own line counts
+     * notes; once it is written, this replaces it for a chart file: a file with no chords says so and names the button
+     * that writes a chart (Substitute Teacher's File ▾ › Save the chart); a chart with keys says it is now the progression. Read
+     * from the file the player chose, beside the notepad (which opens it: notepad-card), never instead of it. The
+     * notepad prints Import's line under the practice log, a screen below the button here, so this door seats it on
+     * the line under the Notepad's own buttons, beside Save's and Export's (the shared markup stays verbatim: four
+     * other pages carry it, host-conformance §4.3). */
+    { const im = d.getElementById("importMsg"), row = d.querySelector("#noteCol .padmsgs");
+      if (im && row) { im.style.margin = "0"; row.appendChild(im); } }
+    d.addEventListener("change", async (e) => {
+      if (!e.target || e.target.id !== "importFile") return;
+      const f = e.target.files && e.target.files[0];
+      const m = d.getElementById("importMsg");
+      if (!f || !m) return;
+      let at;
+      try { at = parseAtchart(await f.text()); } catch { return; }   // not a chart file: the notepad says why
+      const chords = at.sections.flatMap((sec) => sec.bars).reduce((n, b) => n + b.chords.length, 0);
+      const keys = (readApp(at, "multetudes") || {}).chartKeys;
+      const said = !chords
+        ? "This file has no chords in it. To bring a chart from Substitute Teacher, save it there with File ▾ › Save the chart, then import that file."
+        : Array.isArray(keys) && keys.length
+          ? `Opened the chart: ${chords} chord${chords === 1 ? "" : "s"}, now the progression, each in the key the chart gave it (Modes from the chart).`
+          : null;
+      if (!said) return;
+      /* the notepad's own words go; anything it OFFERS on the line (a button: the file's tuning) stays after ours */
+      const put = () => {
+        obs.disconnect();
+        for (const n of [...m.childNodes]) if (n.nodeType === 3) n.remove();
+        const t = d.createTextNode(said); m.insertBefore(t, m.firstChild);
+        d.defaultView.setTimeout(() => { if (t.parentNode === m && m.childNodes.length === 1) m.textContent = ""; }, 12000);
+      };
+      const obs = new d.defaultView.MutationObserver(() => { if (m.textContent && !m.textContent.startsWith(said)) put(); });
+      obs.observe(m, { childList: true, characterData: true, subtree: true });
+      d.defaultView.setTimeout(() => { if (!m.textContent.startsWith(said)) put(); }, 1500);
+    }, true);   // key/scale/gamut are MIRRORS (Centricity owns them) — the tones' letters under a scale
     let migrated = null;   // night 59: { saved, derived } when a restored entry's stored object is not what its tones make
     let tonesErr = null;   // the tones field's standing refusal, by name
     let padChart = null;                  // the note's chart body, announced by the notepad

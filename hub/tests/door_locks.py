@@ -3419,7 +3419,10 @@ console.log(JSON.stringify(out));
             mfc.write_text("---\natchart: 1.1\ntitle: from Substitute Teacher\nkey: C\napps:\n  multetudes: {v: 1, chartKeys: "
                            "[[Dm7, C, major], [G7, C, major], [Cmaj7, C, major], [A7, D, harm], [Bdim7, C, octatonic-hw]]}\n"
                            "---\n\n```chart\n| Dm7 G7 | Cmaj7 | A7 | Bdim7 |\n```\n")
-            mp.set_input_files("#importFile", str(mfc)); mp.wait_for_timeout(700)
+            mp.set_input_files("#importFile", str(mfc)); mp.wait_for_timeout(1800)
+            m_said = mp.inner_text("#importMsg")
+            check(m_said.startswith("Opened the chart: 5 chords, now the progression"),
+                  f"{tag} the import says the chart is the progression now, not \"0 new entries\": {m_said!r}")
             m_line = lambda: mp.get_attribute("#tlScroll", "data-tlline") or ""
             check(m_line() == "Dm7 G7 Cmaj7 A7 Bdim7" and mp.is_checked("#pgModes") and mp.input_value("#hcKey") == "C",
                   f"{tag} a chart file with keys opens as the progression, Modes from the chart on, in its first key: "
@@ -3450,6 +3453,15 @@ console.log(JSON.stringify(out));
                   f"{tag} untick it and A7 plays in the home key: {sorted(m_off)} {mp.inner_text('#pgModesNote')!r}")
             m_fr2 = mp.inner_text("#roLine").split("frets ")[1][:5] if "frets " in mp.inner_text("#roLine") else "?"
             check(m_fr and m_fr == m_fr2, f"{tag} the position holds still while the key changes: frets {m_fr!r} then {m_fr2!r}")
+            # a notepad's export (Substitute Teacher's Notepad, 2026-12-21 — Daniel imported one and saw nothing): its chart is
+            # empty, so the import says the file has no chords and names the button that writes a chart
+            mfe = BUILD / "_notes_only.atchart.md"
+            mfe.write_text("---\natchart: 1\ntitle: substitute-teacher journal\n---\n```chart\n\n```\n")
+            m_before = m_line()
+            mp.set_input_files("#importFile", str(mfe)); mp.wait_for_timeout(1800)
+            m_said = mp.inner_text("#importMsg")
+            check(m_said.startswith("This file has no chords in it") and "File ▾ › Save the chart" in m_said and m_line() == m_before,
+                  f"{tag} a file with no chords says so and names Substitute Teacher's button; the chart stays: {m_said!r}")
             check(not m_err, f"{tag} modes from the chart: page errors {m_err}")
             mctx.close()
 
