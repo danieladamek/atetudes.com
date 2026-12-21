@@ -96,7 +96,7 @@ jobs:
       always() && needs.classify.result == 'success' &&
       (needs.app-gate.result == 'success' ||
        (needs.app-gate.result == 'skipped' && needs.classify.outputs.app == 'false'))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # 261221: the guide gate runs Playwright 1.55, which cannot install Chromium on ubuntu-latest (26.04), as app-gate found
     steps:
       - uses: actions/checkout@v4
         with:
