@@ -122,6 +122,8 @@ engine/
 │                        on request), the voice-led move on the same strings, and the library/Campfire Chords shape found by
 │                        rule (C x32010, F 133211 are its output) with one-finger build-on, the CAGED forms, and the genre
 │                        grips: swing (drop-3 on 6, drop-2 on 5), neo-soul (the 9 for the 5), rock and pop barres (pure)
+├── positions.mjs        CHANGE POSITION (261221): every other place for a chord, sorted Positions · String sets ·
+│                        Voicings · Fuller (doubled tones), each with its distance from the chord before (pure)
 ├── chart-link.mjs       HOW ONE CHORD RELATES TO THE NEXT (261218): diatonic · secondary · borrowed · pivot · new key,
 │                        the root motion, and the substitution catalog — every sentence read off the chords (pure)
 ├── song-forms.mjs       THE SONG-FORM CATALOG (261220): cadences, jazz, rock, soul forms and public-domain songs as

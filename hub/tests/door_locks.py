@@ -6280,10 +6280,13 @@ console.log(JSON.stringify(out));
         page.evaluate("() => document.querySelector('#tchCards button:nth-child(2)').click()")
         click('#tchView button[data-view="chart"]')
         on16 = page.eval_on_selector_all("#tchSheet > button", "bs => bs.map((b, i) => b.dataset.on === 'true' ? i : -1).filter(i => i >= 0)")
-        ed16 = page.eval_on_selector_all("#tchSheet > button small", "ss => ss.filter(x => x.textContent === 'tap to edit on the neck \u203a').length")
+        ed16 = page.eval_on_selector_all("#tchSheet > button small", "ss => ss.filter(x => x.textContent === 'tap to edit \u203a').length")
         page.evaluate("() => document.querySelectorAll('#tchSheet > button')[3].click()")
+        # v1.21: the tap opens the quick editor on that chord; its Open on the neck › opens it on the neck
+        quick16 = page.evaluate("() => document.getElementById('tchQuick').style.display") == ""
+        click("#tchQNeck")
         neck16 = page.evaluate("() => getComputedStyle(document.getElementById('tchNeckView')).display") != "none"
-        check(len(on16) == 1 and ed16 == 1 and neck16 and on_at() >= 2, f"{tag} v1.16: the Chart view rings the chord you are on and a tap opens one on the neck: {on16} {ed16} {neck16} {on_at()}")
+        check(len(on16) == 1 and ed16 == 1 and quick16 and neck16 and on_at() >= 2, f"{tag} v1.16/v1.21: the Chart view rings the chord you are on; a tap opens it in the quick editor, and from there on the neck: {on16} {ed16} {quick16} {neck16} {on_at()}")
         click('#tchView button[data-view="chart"]'); click('#tchChartMini [data-tr="run"]'); page.wait_for_timeout(700)
         bar16 = page.evaluate("() => { const x = document.getElementById('tchBeatBar'); return x ? x.style.width : null; }")
         ring16 = page.eval_on_selector_all("#tchSheet > button", "bs => bs.filter(b => b.dataset.on === 'true').length")
@@ -6381,14 +6384,63 @@ console.log(JSON.stringify(out));
         check(short19 == [True, False, False], f"{tag} v1.19: a short form cannot take a style, and the slider is back: {short19}")
         # v1.19.4 (Daniel 2026-12-21, "you click on a chord and go to neck view with no easy way to return"): a chord opened from
         # the Chart view puts ‹ Back to the chart in the neck's header, and it returns to the chart on that chord
+        # (v1.21: a chord tapped in the Chart view opens the quick editor; its Open on the neck › is the way to the neck)
         click('#tchView button[data-view="chart"]')
         click('#tchSheet button:nth-child(3)')
+        click('#tchQNeck')
         back19 = [page.evaluate("() => document.getElementById('tchBack').style.display"), page.text_content("#tchWhich").split(" \u00b7 ")[0]]
         click("#tchBack")
         ret19 = [page.evaluate("() => document.querySelector('#tchView button[aria-pressed=\"true\"]').dataset.view"), page.evaluate("() => document.querySelector('#tchSheet [data-on=\"true\"]') === document.querySelector('#tchSheet button:nth-child(3)')"), page.evaluate("() => document.getElementById('tchBack').style.display")]
         click('#tchView button[data-view="neck"]')
         check(back19[0] == "" and back19[1].startswith("chord 3 of") and ret19 == ["chart", True, "none"],
               f"{tag} v1.19.4: a chord opened from the Chart view offers Back to the chart, which returns on that chord: {back19} {ret19}")
+        # v1.21 (Daniel 2026-12-21, "a quick editor for chords in the chart view … a change position selector … categorized"):
+        # a chord tapped in the Chart view opens the quick editor; Change position lists the engine's options in four kinds
+        # (engine/positions.mjs, asserted there and in engine/tests), the chord now marked once; a tap tries one in the chart
+        # and sounds it, the one you had stays marked, Back to the one you had and Undo each bring it back; the neck has the
+        # same panel under Hear it
+        page.evaluate("() => { window.__tn = []; if (!window.__tnOn) { window.__tnOn = true; document.addEventListener('atetudes:note', (e) => window.__tn.push(e.detail.midi)); } }")
+        click('#tchView button[data-view="chart"]')
+        click('#tchSheet button:nth-child(3)')
+        pos21 = page.evaluate("""() => { const cats = [...document.querySelectorAll('#tchPosCats button')].map((b) => [b.dataset.pcat, +b.querySelector('span').textContent]);
+          return { quick: document.getElementById('tchQuick').style.display, which: document.getElementById('tchQWhich').textContent,
+            home: document.getElementById('tchPos').parentNode.id, cats, cards: document.querySelectorAll('#tchPosList button').length,
+            now: document.querySelectorAll('#tchPosList [data-now]').length, nowKey: (document.querySelector('#tchPosList [data-now]') || {dataset: {}}).dataset.key,
+            kinds: [...new Set([...document.querySelectorAll('#tchPosList button')].map((b) => b.dataset.pos))] }; }""")
+        cat21 = dict(pos21["cats"])
+        check(pos21["quick"] == "" and pos21["which"].startswith("Chord 3 of ") and pos21["home"] == "tchQPosHome"
+              and cat21["all"] == pos21["cards"] == sum(v for k, v in cat21.items() if k != "all") and pos21["now"] == 1
+              and all(cat21[k] > 0 for k in ("Positions", "String sets", "Voicings")) and pos21["kinds"][0] == "Positions",
+              f"{tag} v1.21: a chord tap opens the quick editor with Change position, every kind counted, the chord now marked once: {pos21}")
+        page.evaluate("() => { window.__tn = []; document.querySelector('#tchPosList [data-pos=\"Voicings\"]').click(); }")
+        page.wait_for_timeout(1400)
+        try21 = page.evaluate("""() => ({ heard: window.__tn.length, tried: document.querySelector('#tchPosList [data-pos="Voicings"]') && 1,
+          nowKey: document.querySelector('#tchPosList [data-now]').dataset.key, back: document.getElementById('tchPosBack').style.display,
+          had: [...document.querySelectorAll('#tchPosList button')].filter((b) => b.textContent.startsWith('you had')).map((b) => b.dataset.key) })""")
+        check(try21["heard"] >= 3 and try21["nowKey"] != pos21["nowKey"] and try21["back"] == "" and try21["had"] == [pos21["nowKey"]],
+              f"{tag} v1.21: a tap tries the position in the chart and sounds it; the one you had stays marked: {try21}")
+        click("#tchPosBack")
+        bk21 = page.evaluate("() => [document.querySelector('#tchPosList [data-now]').dataset.key, document.getElementById('tchPosBack').style.display]")
+        page.evaluate("() => document.querySelector('#tchPosList [data-pos=\"String sets\"]').click()")
+        click("#tchUndo")
+        un21 = page.evaluate("() => document.querySelector('#tchPosList [data-now]').dataset.key")
+        click('#tchPosCats button[data-pcat="Positions"]')
+        only21 = page.evaluate("() => [...new Set([...document.querySelectorAll('#tchPosList button')].map((b) => b.dataset.pos))]")
+        click('#tchPosCats button[data-pcat="all"]')
+        click("#tchQNext")
+        nx21 = page.text_content("#tchQWhich")
+        click("#tchQPrev")
+        page.keyboard.press("Escape")
+        esc21 = page.evaluate("() => document.getElementById('tchQuick').style.display")
+        check(bk21 == [pos21["nowKey"], "none"] and un21 == pos21["nowKey"] and only21 == ["Positions"] and nx21.startswith("Chord 4 of ") and esc21 == "none",
+              f"{tag} v1.21: Back to the one you had and Undo restore it; a kind narrows the list; ‹ › step; Esc closes: {bk21} {un21} {only21} {nx21!r} {esc21}")
+        click('#tchView button[data-view="neck"]')
+        click("#tchPosBtn")
+        nk21 = page.evaluate("() => [document.getElementById('tchPos').style.display, document.getElementById('tchPos').parentNode.id, document.querySelectorAll('#tchPosList [data-now]').length, document.getElementById('tchPosBtn').getAttribute('aria-expanded')]")
+        click("#tchPosBtn")
+        shut21 = page.evaluate("() => document.getElementById('tchPos').style.display")
+        check(nk21 == ["", "tchPosHome", 1, "true"] and shut21 == "none",
+              f"{tag} v1.21: the neck's Change position opens the same panel under Hear it, and shuts: {nk21} {shut21}")
         # v1.19.3 (Daniel 2026-12-21, "Is there any reason we don't have these sounding when clicked like in multetudes?"): a tap
         # on a chord in the chart line sounds that chord, its notes as the neck shows them, and only them
         page.evaluate("() => { window.__tn = []; if (!window.__tnOn) { window.__tnOn = true; document.addEventListener('atetudes:note', (e) => window.__tn.push(e.detail.midi)); } }")
