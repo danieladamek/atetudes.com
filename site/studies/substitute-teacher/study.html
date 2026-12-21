@@ -14428,6 +14428,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         update(); return;
       }
       sel = null; cur = i; update();
+      if (!running) soundChord();   // a tap sounds the chord, as Multetudes' chord chips do (Daniel 2026-12-21)
     };
     /** a run of chords put in place of chords lo…hi: over whole bars, the new chords are laid evenly over the same bars (a
      * bar left empty holds the chord before it); inside a bar, they share it */
@@ -16285,7 +16286,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_teacher_board_mjs.teacherBoard, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.19.2","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
+const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.19.3","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>

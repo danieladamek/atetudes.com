@@ -4,6 +4,7 @@ One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
 
+- 2026-12-21 — Substitute Teacher v1.19.3 (Daniel: "Is there any reason we don't have these sounding when clicked like in multetudes?"): a tap on a chord in the chart line sounds it, as Multetudes' chips do (not while the chart plays)
 - 2026-12-21 — Substitute Teacher v1.19.2 (Daniel: "I can't tell if there's any indication that I started with a preset"): each chord a preset places keeps where it came from (the form, its key, and the style or level), shown in The progression's label and the On the neck header and saved with the chart
 - 2026-12-21 — Substitute Teacher v1.19.1 (Daniel: "This causes a new line"): the chord's other names (also E♭6/B♭, E♭/C) moved from their own line under Hear it into the On the neck header, beside the chord's name, as compact chips that still re-hear the notes from that root
 - 2026-12-20 — Substitute Teacher v1.19.0 (Daniel approved the rules): player styles begin. The explorer's Advanced mode offers "In the style of", starting with Charlie Parker: the opening tonic as maj7, back-cycled ii–Vs into each next phrase (section cadences kept), and the ii–V turnaround (engine/song-forms.mjs styleBars, asserted on the blues and rhythm changes; ii–Vs spelled from their target). The rules show in the details; the written chords are dashed and name their rule (c3e2569+)

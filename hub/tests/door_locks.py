@@ -6379,6 +6379,13 @@ console.log(JSON.stringify(out));
         click('#tchPxStyle button[data-style="none"]'); click('#tchPxMode button[data-pxmode="basic"]')
         page.keyboard.press("Escape")
         check(short19 == [True, False, False], f"{tag} v1.19: a short form cannot take a style, and the slider is back: {short19}")
+        # v1.19.3 (Daniel 2026-12-21, "Is there any reason we don't have these sounding when clicked like in multetudes?"): a tap
+        # on a chord in the chart line sounds that chord, its notes as the neck shows them, and only them
+        page.evaluate("() => { window.__tn = []; if (!window.__tnOn) { window.__tnOn = true; document.addEventListener('atetudes:note', (e) => window.__tn.push(e.detail.midi)); } }")
+        page.evaluate("() => { window.__tn = []; document.querySelector('#tchCards button:not(#tchMore):nth-child(2)').click(); }")
+        page.wait_for_timeout(1500)
+        tap19 = [sorted(page.evaluate("() => window.__tn"))]
+        check(len(tap19[0]) >= 3 and len(tap19[0]) <= 6 and len(set(tap19[0])) == len(tap19[0]), f"{tag} v1.19.3: a tap on a chord in the chart line sounds the chord: {tap19}")
         # v1.7 (Daniel 2026-12-20, "Do we have a way to play the chart"): Play the chart runs the metronome and moves a chord
         # a bar, the card following; Stop stops the click too
         page.evaluate("() => { window.__tn = []; }")

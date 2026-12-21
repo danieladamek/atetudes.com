@@ -886,6 +886,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         update(); return;
       }
       sel = null; cur = i; update();
+      if (!running) soundChord();   // a tap sounds the chord, as Multetudes' chord chips do (Daniel 2026-12-21)
     };
     /** a run of chords put in place of chords lo…hi: over whole bars, the new chords are laid evenly over the same bars (a
      * bar left empty holds the chord before it); inside a bar, they share it */
