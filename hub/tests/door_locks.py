@@ -6379,6 +6379,16 @@ console.log(JSON.stringify(out));
         click('#tchPxStyle button[data-style="none"]'); click('#tchPxMode button[data-pxmode="basic"]')
         page.keyboard.press("Escape")
         check(short19 == [True, False, False], f"{tag} v1.19: a short form cannot take a style, and the slider is back: {short19}")
+        # v1.19.4 (Daniel 2026-12-21, "you click on a chord and go to neck view with no easy way to return"): a chord opened from
+        # the Chart view puts ‹ Back to the chart in the neck's header, and it returns to the chart on that chord
+        click('#tchView button[data-view="chart"]')
+        click('#tchSheet button:nth-child(3)')
+        back19 = [page.evaluate("() => document.getElementById('tchBack').style.display"), page.text_content("#tchWhich").split(" \u00b7 ")[0]]
+        click("#tchBack")
+        ret19 = [page.evaluate("() => document.querySelector('#tchView button[aria-pressed=\"true\"]').dataset.view"), page.evaluate("() => document.querySelector('#tchSheet [data-on=\"true\"]') === document.querySelector('#tchSheet button:nth-child(3)')"), page.evaluate("() => document.getElementById('tchBack').style.display")]
+        click('#tchView button[data-view="neck"]')
+        check(back19[0] == "" and back19[1].startswith("chord 3 of") and ret19 == ["chart", True, "none"],
+              f"{tag} v1.19.4: a chord opened from the Chart view offers Back to the chart, which returns on that chord: {back19} {ret19}")
         # v1.19.3 (Daniel 2026-12-21, "Is there any reason we don't have these sounding when clicked like in multetudes?"): a tap
         # on a chord in the chart line sounds that chord, its notes as the neck shows them, and only them
         page.evaluate("() => { window.__tn = []; if (!window.__tnOn) { window.__tnOn = true; document.addEventListener('atetudes:note', (e) => window.__tn.push(e.detail.midi)); } }")

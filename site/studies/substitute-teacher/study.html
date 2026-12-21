@@ -558,7 +558,7 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
     <!-- THE NECK'S HEADER (v1.17, Daniel 2026-12-20 on the mockup card: "Yes, build it this way" — controls, transport and
          chord view as Multetudes has them): the title, the chord box (the root's dot, the chord, its mode), then the clock's
          second views (bpm, the click) and the family's transport glyphs. ⏮ ⏭ step through the chart, ▶ plays it, ⏹ stops. -->
-    <div class="tchAreaLab tchNeckHead"><i class="tchNum">1</i><b>On the neck</b>
+    <div class="tchAreaLab tchNeckHead"><button id="tchBack" data-control="tchBack" class="tchChip" type="button" style="display:none">‹ Back to the chart</button><i class="tchNum">1</i><b>On the neck</b>
       <span class="tchBox" title="this chord, and the mode it makes in its key"><i id="tchDot"></i><span id="tchName"></span> <span id="tchRoman"></span><span id="tchSep">—</span><span id="tchMode"></span></span>
       <span id="tchAlso" data-control="tchAlso" aria-live="polite" title="other names for these notes: tap one to hear them from that root"></span>
       <span id="tchWhich"></span>
@@ -13645,7 +13645,7 @@ const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
+    "tchPresetBtn", "tchBack", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave"],
 
   markup: `
@@ -13740,7 +13740,7 @@ const teacherBoard = {
     <!-- THE NECK'S HEADER (v1.17, Daniel 2026-12-20 on the mockup card: "Yes, build it this way" — controls, transport and
          chord view as Multetudes has them): the title, the chord box (the root's dot, the chord, its mode), then the clock's
          second views (bpm, the click) and the family's transport glyphs. ⏮ ⏭ step through the chart, ▶ plays it, ⏹ stops. -->
-    <div class="tchAreaLab tchNeckHead"><i class="tchNum">1</i><b>On the neck</b>
+    <div class="tchAreaLab tchNeckHead"><button id="tchBack" data-control="tchBack" class="tchChip" type="button" style="display:none">‹ Back to the chart</button><i class="tchNum">1</i><b>On the neck</b>
       <span class="tchBox" title="this chord, and the mode it makes in its key"><i id="tchDot"></i><span id="tchName"></span> <span id="tchRoman"></span><span id="tchSep">—</span><span id="tchMode"></span></span>
       <span id="tchAlso" data-control="tchAlso" aria-live="polite" title="other names for these notes: tap one to hear them from that root"></span>
       <span id="tchWhich"></span>
@@ -14009,6 +14009,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     let ask = null;   // the quiet bar after a root or character change: { i, field, was, d, fresh }
     const YOURS = "Your stand-in";   // the family name of a stand-in the player made by changing a chord
     let page = "neck", look = "chart", orient = "v", tab = "key", preview = null;
+    /** the view a chord was opened from (Daniel 2026-12-21: "you click on a chord and go to neck view with no easy way to
+     *  return"): ‹ Back in the neck's header returns there, to the same chord */
+    let backTo = null;
+    const toNeck = () => { backTo = look; page = "neck"; update(); view.requestAnimationFrame(() => { const hd = d.querySelector(".tchNeckHead"); if (hd && hd.scrollIntoView) hd.scrollIntoView({ block: "start", behavior: "smooth" }); }); };
     let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing", adv: false, level: 0, style: "none", cat: "all", find: "" };   // the preset panel's choices; set null = the top strings
     let note = "";   // a line about the last open, when something in a file was not applied
     let behind = 2;   // search behind: how many chords (or ii–V pairs) back
@@ -14798,7 +14802,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         sheet.textContent = "";
         let prevShown = null;
         chart.forEach((orig, i) => { const { L, list } = shownAt(i); list.forEach((c, j) => {
-          const b = button("", () => { cur = i; page = "neck"; update(); });
+          const b = button("", () => { cur = i; toNeck(); });
           const prev = prevShown, e = entryOf(c), pe = prev && entryOf(prev);
           prevShown = c;
           if (pe && e && !(pe.tonic === e.tonic && pe.scale === e.scale)) b.appendChild(h("em", null, `→ ${glyph(e.keyName)}`));
@@ -14839,15 +14843,15 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         for (const { ch, shape } of libraryCache[ri]) {
           const b = button("", () => {
             const made = { ...fresh(ch.root.name), character: characterOf(ch.symbol), notes: shape.notes.map((n) => ({ string: n.string, fret: n.fret })) };
-            if (libDo === "replace") { if (C().join) made.join = true; chart[cur] = made; preview = null; note = ""; page = "neck"; update(); soundChord(); return; }
+            if (libDo === "replace") { if (C().join) made.join = true; chart[cur] = made; preview = null; note = ""; toNeck(); soundChord(); return; }
             if (libDo === "sub") {   // the library chord voice-led from this chord's own notes, as a layer over it
               const c = C(), keep = c.sub, keepOn = c.subOn;
               c.sub = { family: YOURS, chord: ch.symbol }; c.subOn = true;
               if (!layerOf(cur)) { c.sub = keep; c.subOn = keepOn; libSay = `${glyph(ch.symbol)} does not voice-lead from ${glyph(symbolOf(c))} on its strings: place ${glyph(symbolOf(c))} on three or four strings first.`; render(); return; }
-              note = ""; page = "neck"; update(); playAll(); return;
+              note = ""; toNeck(); playAll(); return;
             }
             insert(made);
-            page = "neck"; update();
+            toNeck();
           });
           b.appendChild(h("b", null, glyph(ch.symbol)));
           if (shape) {
@@ -14964,6 +14968,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchFileMenu").style.display = fileOpen ? "" : "none";
       byId("tchFileBtn").setAttribute("aria-expanded", String(fileOpen));
       byId("tchWhich").textContent = `chord ${cur + 1} of ${chart.length}` + (c.from ? ` · from ${c.from}` : "");
+      { const bk = byId("tchBack"); bk.style.display = backTo && page === "neck" ? "" : "none"; bk.textContent = backTo === "library" ? "\u2039 Back to the library" : "\u2039 Back to the chart"; }
       { const fr = [...new Set(chart.map((x) => x.from).filter(Boolean))];
         byId("tchFrom").textContent = fr.length ? `from ${fr.join(" + ")}` : "every chord, in order"; }
       if (page === "chart") { drawSheet(); return; }
@@ -15585,7 +15590,11 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     });
     // THE LIBRARY IS ITS OWN VIEW (Daniel 2026-12-20: "the library is to choose from"): Neck · Chart · Library
     for (const b of byId("tchView").querySelectorAll("button")) b.addEventListener("click", () => {
-      const v = b.dataset.view; page = v === "neck" ? "neck" : "chart"; if (v !== "neck") look = v === "library" ? "library" : "chart"; update(); });
+      const v = b.dataset.view; page = v === "neck" ? "neck" : "chart"; if (v !== "neck") look = v === "library" ? "library" : "chart"; backTo = null; update(); });
+    byId("tchBack").addEventListener("click", () => {
+      page = "chart"; look = backTo || "chart"; backTo = null; update();
+      view.requestAnimationFrame(() => { const on = d.querySelector(look === "chart" ? '#tchSheet [data-on="true"]' : "#tchLib"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "center", behavior: "smooth" }); });
+    });
     for (const b of byId("tchLibDo").querySelectorAll("button")) b.addEventListener("click", () => { libDo = b.dataset.libdo; libSay = ""; render(); });
     for (const b of byId("tchLook").querySelectorAll("button")) b.addEventListener("click", () => { look = b.dataset.look; update(); });
     for (const b of byId("tchOrient").querySelectorAll("button")) b.addEventListener("click", () => { orient = b.dataset.orient; update(); });
@@ -16286,7 +16295,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_teacher_board_mjs.teacherBoard, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.19.3","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
+const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.19.4","footer":"A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>
