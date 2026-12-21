@@ -498,7 +498,7 @@ ${STAGE} #tchNeck rect[stroke-dasharray]{stroke:#C6C6CD}
 ${STAGE} #tchNeck circle[data-back]{fill:#0B0B0E}
 ${STAGE} #tchChartView circle[data-hollow]{fill:#17171C}
 ${STAGE} #tchChartView circle[data-hollow][data-fam="5"]{stroke:#FFFFFF}
-${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "fiveDot"])}${stageSvg("#tchChartView", ["inkLine", "grayLine", "grayText", "midLine", "fiveDot"])}`,
+${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "fiveDot"])}${stageSvg("#tchChartView", ["inkLine", "grayLine", "grayText", "midLine", "fiveDot"])}${stageSvg("#tchPos", ["inkLine", "grayLine", "grayText", "midLine", "fiveDot"])}${stageSvg("#tchQDia", ["grayLine", "grayText", "midLine", "fiveDot"])}`,
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId, view = d.defaultView;
@@ -1790,6 +1790,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     };
     const POS_SAY = { Positions: "same voicing, up and down the neck", "String sets": "the same voicing on other strings",
       Voicings: "other ways to stack it", Fuller: "notes doubled on free strings" };
+    /** the stage's re-pointing for the panel's diagrams, inline (an open string or the nut may not be there when the page's
+     *  rules are checked): a hollow note on the card's own ground, the black 5th's ring and the nut in the stage's ink */
+    const onStage = (svg) => {
+      for (const o of svg.querySelectorAll("circle[data-hollow]")) { o.style.fill = "var(--card)"; if (o.getAttribute("data-fam") === "5") o.style.stroke = "var(--ink)"; }
+      for (const l of svg.querySelectorAll('line[stroke="#212126"]')) l.style.stroke = "var(--ink)";
+      return svg;
+    };
     const posCard = (o, c, p, prevName, hadKey) => {
       const b = h("button"); b.type = "button";
       b.style.cssText = "font:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px 9px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;text-align:center;min-width:0";
@@ -1799,7 +1806,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const bd = h("small", null, badge || "\u00a0");
       bd.style.cssText = "font-size:11px;line-height:1;padding:2px 7px;border-radius:999px;" + (badge ? "border:1px solid var(--ink);color:var(--ink)" : "border:1px solid transparent");
       b.appendChild(bd);
-      const svg = diagram(o.notes, (pc) => famIn(c, pc), (pc) => labelIn(c, pc), true);
+      const svg = onStage(diagram(o.notes, (pc) => famIn(c, pc), (pc) => labelIn(c, pc), true));
       svg.style.cssText = "width:100%;max-width:150px;height:auto;display:block";
       b.appendChild(svg);
       const tag = h("span", null, posText(o.tag));
@@ -1866,7 +1873,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       qp.textContent = cur > 0 ? `‹ chord ${cur}` : "‹ chord"; qp.disabled = cur === 0;
       qn.textContent = cur < chart.length - 1 ? `chord ${cur + 2} ›` : "chord ›"; qn.disabled = cur >= chart.length - 1;
       const dia = byId("tchQDia"); dia.textContent = "";
-      if (ns.length) { const svg = diagram(ns, (pc) => famIn(c, pc), (pc) => labelIn(c, pc), true); svg.style.cssText = "width:100%;height:auto;display:block"; svg.setAttribute("aria-label", `${symbolOf(c)}: ` + ns.map((n) => `string ${n.string} ${n.fret === 0 ? "open" : "fret " + n.fret}`).join(", ")); dia.appendChild(svg); }
+      if (ns.length) { const svg = onStage(diagram(ns, (pc) => famIn(c, pc), (pc) => labelIn(c, pc), true)); svg.style.cssText = "width:100%;height:auto;display:block"; svg.setAttribute("aria-label", `${symbolOf(c)}: ` + ns.map((n) => `string ${n.string} ${n.fret === 0 ? "open" : "fret " + n.fret}`).join(", ")); dia.appendChild(svg); }
       else { const m = h("small", null, "not placed yet: pick a position"); m.style.color = "var(--gray)"; dia.appendChild(m); }
       const mine = opts.find((o) => o.now);
       byId("tchQTag").textContent = mine ? posText(mine.tag) : ns.length ? "as you placed it" : "";
