@@ -6406,12 +6406,15 @@ console.log(JSON.stringify(out));
           return { quick: document.getElementById('tchQuick').style.display, which: document.getElementById('tchQWhich').textContent,
             home: document.getElementById('tchPos').parentNode.id, cats, cards: document.querySelectorAll('#tchPosList button').length,
             now: document.querySelectorAll('#tchPosList [data-now]').length, nowKey: (document.querySelector('#tchPosList [data-now]') || {dataset: {}}).dataset.key,
-            kinds: [...new Set([...document.querySelectorAll('#tchPosList button')].map((b) => b.dataset.pos))] }; }""")
+            kinds: [...new Set([...document.querySelectorAll('#tchPosList button')].map((b) => b.dataset.pos))],
+            ring: [...new Set([...document.querySelectorAll('#tchPosList circle[data-fam="5"]:not([data-hollow]), #tchQDia circle[data-fam="5"]:not([data-hollow])')].map((c) => getComputedStyle(c).stroke))],
+            fret: [...new Set([...document.querySelectorAll('#tchPosList line[stroke="#B9B9BF"]')].map((l) => getComputedStyle(l).stroke))] }; }""")
         cat21 = dict(pos21["cats"])
         check(pos21["quick"] == "" and pos21["which"].startswith("Chord 3 of ") and pos21["home"] == "tchQPosHome"
               and cat21["all"] == pos21["cards"] == sum(v for k, v in cat21.items() if k != "all") and pos21["now"] == 1
-              and all(cat21[k] > 0 for k in ("Positions", "String sets", "Voicings")) and pos21["kinds"][0] == "Positions",
-              f"{tag} v1.21: a chord tap opens the quick editor with Change position, every kind counted, the chord now marked once: {pos21}")
+              and all(cat21[k] > 0 for k in ("Positions", "String sets", "Voicings")) and pos21["kinds"][0] == "Positions"
+              and pos21["ring"] == ["rgb(255, 255, 255)"] and pos21["fret"] == ["rgb(85, 85, 95)"],
+              f"{tag} v1.21: a chord tap opens the quick editor with Change position, every kind counted, the chord now marked once, the 5th ringed white on the dark stage: {pos21}")
         page.evaluate("() => { window.__tn = []; document.querySelector('#tchPosList [data-pos=\"Voicings\"]').click(); }")
         page.wait_for_timeout(1400)
         try21 = page.evaluate("""() => ({ heard: window.__tn.length, tried: document.querySelector('#tchPosList [data-pos="Voicings"]') && 1,

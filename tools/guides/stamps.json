@@ -102,10 +102,10 @@
   "version": "build 2085c43d5c33"
  },
  "substitute-teacher": {
-  "app_sha": "1ae56d4381b0cc7493d7d8078d9eb1b75c5aaff59d2c60f3bc39e4d4fc9385ed",
+  "app_sha": "a4d168c3a4108c739422aec005c6b40a4c0f1536eb2cd4a0f1890c1b29897fe1",
   "shots": {
-   "change-position": "cb9b5e3b6c6d8f80d7727f09859ee3ecd656fe09514cd1bc503492432b89869b",
-   "change-position-light": "a218888387ca14dff7e138322ba0a465ed9f1cc0fa1bf1f8edcc5878a9e7b0da",
+   "change-position": "1af83e6f7d59b46e395dad1e842c01d362620159e36145540d4fa158d51bef38",
+   "change-position-light": "06d6c6a350245957a456894f64592e29a0515fafb9a355d15bdf2d2f72d1d10b",
    "chart-view": "e141d578e035b48c24e3503f7d255631e13d2836c6873efc98d761290946edf9",
    "chart-view-light": "bcdfca90e0d1d482e7dd35aaded3efee0a856d7371d6ddfcb9cb76bfbb4ed3f4",
    "example": "bcf73ecd0082c91a050813e76f1f8db9487f79c4968dd4469af7549e2d5c666f",
@@ -124,16 +124,16 @@
    "on-the-neck-light": "e402d4a1e2edb2ebf153695f8c883357f82654790efa4e260eb01441458eb2f6",
    "phone": "6f42050a361afb5a99f98569ac2def987623b96b558501886be60f1c00933ffb",
    "phone-light": "8ba77491ae0603c2e8317147967ffe130e579f5f1f5fcd09a390fe9ef4d93227",
-   "practice-log": "7940027386fefa37c0c119f8311ac397039e33b7f4967dfeab0d15ca778c6a81",
-   "practice-log-light": "80e9cb848ccdb8f01ac940a4aaa10ddb7614ec688a3f9a619c4a04e6e5ec44f4",
+   "practice-log": "1a2b0a5bb4e65e2ef33178b4449a5f488b7578dbea5c8c068489e64e4fd630d8",
+   "practice-log-light": "d255cd48bb4d7e5ad0abc7c115ba9c6c1949245a19b98a9707fac497a79ad5c7",
    "presets": "4347a5a2b13e245478a7cf257b537be215ad2749976c57c290d80d11804ed792",
    "presets-advanced": "f89b3a154eaffa69de6de8c15632e1837a30ae67775bcfe5b4c085a85be4f94e",
    "presets-advanced-light": "2177055d6dd3c7f1bbab0468b9e48a4075b3fb94c323337d2b8832dd57eb2ccd",
    "presets-light": "1dd24ed0737260b0982bee9da9a450dae250d3bacab6f91db6712eb95874e5ca",
    "progression": "d3279cf4743806f284800040479e59c51533a485dbe2629e102f89ea5b73b343",
    "progression-light": "c0080a27c4b543b122344c146abcfbc156ec77a5b2036330cb8dc25d1c1b29b0",
-   "quick-editor": "8d77dbaf5601d597f5df303107dfcf92b9819b5ecb5db22b502973f5cdb1484b",
-   "quick-editor-light": "159c1dd041c2c5335f7cbed119a4d387de7e00e491b03d64e95ab146171a08bd",
+   "quick-editor": "6f4c2ecbeb9fc89b34d64725fc4c2c7681bbf7550ae18c70b1df998cebed3b7c",
+   "quick-editor-light": "1b2a15ddcd7242f9f59637cf06c3da57e73e6b465418e135d35d15e526d0184a",
    "stand-ins": "2a48536b89bb34980946ceadf7bcd92df7558049e71b6c869649e4ec9bc6ef5c",
    "stand-ins-light": "23b53cb65f88aaa3617511e8b8a9d5be86aff34b344af3cc7f2ec4bfea240d88",
    "top-row": "1df608c4d36d58862fb46f21d29ce9d4601999a6cc04ed06675ed900dfaac4c4",
@@ -145,7 +145,7 @@
    "what-next": "1ea939575fcf3e9720a298c28d413adb6cb10a9593564822f01f503edcdd1b9e",
    "what-next-light": "a0460c0a09488144cc105dc7c0b81c1eba5b68557f19523b62fb29e4f191b257"
   },
-  "version": "1.21.0"
+  "version": "1.21.1"
  },
  "tetrad-voice-leading": {
   "app_sha": "39340466ee9fe046016325b3878ee21be4aeb24c7f9d39333813146d18f86ae8",
