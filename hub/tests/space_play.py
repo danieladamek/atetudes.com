@@ -25,7 +25,7 @@ APPS = {
     "tetradetudes": (word("playBtn", "Pause"), "#clickMute", "#playBtn"),
     "multetudes": (RUNNING, "#clickMute", '#fdMini [data-role="play"]'),
     "tetrad-voice-leading": (word("playBtn", "pause"), "#clickMute", "#playBtn"),
-    "modes-from-pentatonic-boxes": (word("tourBtn", "stop"), "#clickMute", "#tourBtn"),
+    "modes-from-pentatonic-boxes": ("""() => document.getElementById("tourBtn").dataset.on === "true" """, "#clickMute", "#tourBtn"),
 }
 fails, n = [], 0
 
@@ -54,8 +54,7 @@ def main():
             check(pg.locator(button).get_attribute("aria-keyshortcuts") == "Space" and pg.locator(button).get_attribute("title").endswith("(Space)"), f"{app}: the button names its key")
             y = pg.evaluate("scrollY")
             press(pg); check(on(), f"{app}: Space starts")
-            if app != "modes-from-pentatonic-boxes":   # play all scrolls to the box it plays, by design
-                check(pg.evaluate("scrollY") == y, f"{app}: Space does not scroll the page")
+            check(pg.evaluate("scrollY") == y, f"{app}: Space does not scroll the page")
             press(pg); check(not on(), f"{app}: Space stops")
             pg.keyboard.down("Space"); pg.keyboard.down("Space"); pg.keyboard.down("Space"); pg.keyboard.up("Space"); pg.wait_for_timeout(120)
             check(on(), f"{app}: a held key is one press")

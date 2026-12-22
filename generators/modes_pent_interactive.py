@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Interactive single-file HTML edition of Modes from Pentatonics — v3 (any key).
+"""Interactive single-file HTML edition of Modes from Pentatonics — the page's v2, in the family's interface (any key).
 
 Importing the base generator (modes_pent) re-runs ALL of its assertions and
 rebuilds the canonical PDF first. This script then DERIVES the five boxes in
@@ -45,8 +45,15 @@ def spell_major(tonic):
 def hexc(rgb):
     return "#%02X%02X%02X" % tuple(round(v * 255) for v in rgb)
 
+# THE SPEC'S HEXES (§2.1), read from the engine's one palette. The print generator states them as 0-1 RGB, which rounds to
+# a neighbouring hex (#3D8C2E for #3C8B2F); the Spec lists both side by side, at most 5 of 255 apart (amber).
+HEX = bridge.degree_colors()
+
 def dot_side(lab):
-    return {"lab": lab, "color": hexc(mp.DEG_COLOR[lab]), "dark": lab in mp.LIGHT_MARKS}
+    color, printed = HEX[lab.strip("b#")], hexc(mp.DEG_COLOR[lab])
+    off = max(abs(int(color[i:i + 2], 16) - int(printed[i:i + 2], 16)) for i in (1, 3, 5))
+    assert off <= 5, f"degree {lab}: the print palette ({printed}) is not the Spec's {color}"
+    return {"lab": lab, "color": color, "dark": lab in mp.LIGHT_MARKS}
 
 # ---------------- per-key derivation (assertions re-run per key) ----------------
 OPENS = mp.OPENS
@@ -135,10 +142,33 @@ def derive_key(key):
             sets.append({"dots": dots, "loops": comps})
         boxes[num] = {"window": window, "sets": sets}
     order = sorted(boxes, key=lambda n: boxes[n]["window"][0])
+    # THE WHOLE NECK (2026-12-22): every place the pentatonic and the mode tones fall, frets 0 to NECK. `tones` says what
+    # each is once per key, with its kind in each of the three sets (null = not in that mode); `field` is [string, fret, tone].
+    tones, seat = [], {}
+    for pc in sorted(pent | set().union(*(r | g for r, g in sets_pc)), key=lambda q: (q - pc0) % 12):
+        seat[pc] = len(tones)
+        tones.append({"note": keymap[pc], "C": dot_side(ivl_C[pc]), "A": dot_side(ivl_A[pc]),
+                      "kind": ["pent" if pc in pent else "red" if pc in r else "gold" if pc in g else None
+                               for r, g in sets_pc]})
+    field = [[s, f, seat[(o + f) % 12]] for s, o in enumerate(OPENS) for f in range(NECK + 1) if (o + f) % 12 in seat]
+    at = {(s, f): tones[t] for s, f, t in field}
+    for num, box in boxes.items():                     # the neck and the boxes are one derivation, note for note
+        for si, setd in enumerate(box["sets"]):
+            for d in setd["dots"]:
+                t = at[(d["s"], d["f"])]
+                assert (t["note"], t["C"], t["A"], t["kind"][si]) == (d["note"], d["C"], d["A"], d["kind"]), \
+                    f"{key} box {num} set {si}: the neck disagrees at string {d['s']} fret {d['f']}"
+    for si in range(3):
+        for table in (mp.TOP, mp.BOT):
+            assert {(OPENS[s] + f) % 12 for s, f, t in field if tones[t]["kind"][si]} == mode_pcs[table[si][0]], \
+                f"{key} set {si}: the neck is not the mode"
     return {"maj": key, "min": keymap[(pc0 + 9) % 12],
-            "order": order, "boxes": boxes}
+            "order": order, "boxes": boxes, "tones": tones, "field": field}
 
+NECK = 17                              # the last fret drawn, the same in every key so the neck never changes size
 KEYDATA = {k: derive_key(k) for k in KEYS}
+assert max(f for k in KEYDATA.values() for b in k["boxes"].values() for f in b["window"]) <= NECK, "a box runs off the neck"
+assert max(len(b["window"]) for k in KEYDATA.values() for b in k["boxes"].values()) <= 6, "a box wider than the page draws (BOXW)"
 
 # regression: C-key patterns must reproduce the base generator's shapes
 c_shapes = {tuple(tuple(pq) for pq in
@@ -172,14 +202,15 @@ for si in range(3):
         "maj": m, "min": mm,
     })
 
-DATA = {"keydata": KEYDATA, "keys": KEYS, "sets": sets_meta,
+DATA = {"keydata": KEYDATA, "keys": KEYS, "sets": sets_meta, "neck": NECK, "fam": HEX,
         "ink": "#212126", "gray": "#73737A", "light": "#CCCCCE"}
 
-# THE TEMPLATE IS THE PUBLISHED PAGE (261003, night 39): commit aac92a0 (2026-08-08) added the
-# drone, the tempo control, play-all and the clickable legend by editing the GENERATED page
-# directly — 157 lines this generator never learned, so for 29 days it did not reproduce what it
-# published. Absorbed here verbatim from static/studies/modes-from-pentatonic-boxes/study.html,
-# proven byte-identical by the ingest (CLAUDE.md: fixes go upstream; the page is an output).
+# THE PAGE (v2, 2026-12-22, Daniel: "consistent with the family of tools", keeping "its education value"). It is laid out by
+# the doors' own shell (bridge.door_page): metronome and notepad first, then the key and the mode beside the mixer, then the
+# neck, then the five boxes, then the practice log. What the page teaches is unchanged and said in this order: a pentatonic
+# box you know, plus two notes, is a mode; the same notes heard from the other home are another. The page is an OUTPUT:
+# fixes go here, never in the published file.
+VERSION = "2.0.0"
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -191,176 +222,204 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta property="og:description" content="Every mode is a guitar pentatonic box plus two notes. An interactive fretboard map in every key — see it, flip it, hear it.">
 <script id="themeBoot">__THEME_BOOT__</script>
 <style>
-  :root { --ink:#212126; --gray:#73737A; --light:#CCCCCE; }
-  /* ===== hub/shell.mjs · the door shell's tokens and its .hint rule, VERBATIM (the bridge) ===== */
-__SHELL_CSS__
-  body { margin:0; background:#F6F6F8; font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif; color:var(--ink); }
-  header { text-align:center; padding:34px 12px 2px; }
-  header h1 { margin:0; font-size:30px; letter-spacing:-0.4px; }
-  header .tag { margin:7px 0 0; font-size:14.5px; font-style:italic; color:var(--gray); }
-  header p { margin:8px auto 0; font-size:13px; color:var(--gray); max-width:900px; line-height:1.65; }
-  .seg .cap { font:600 10px Helvetica; color:var(--gray); padding:11px 2px 0 10px; }
-  .seg.tempo { align-items:center; gap:7px; padding:0 12px 0 0; }
-  .seg.tempo .cap { padding:0 0 0 10px; }
-  .seg.tempo input[type=range] { width:120px; }
-  .seg.tempo .bpmv { font:600 12px Helvetica; color:var(--ink); width:24px; text-align:right; }
-  .boxtitle.touring { color:var(--ink); }   /* night 78: the toured box is emphasis — weight and neutral ink, not the Root's red */
-  .leg { cursor:pointer; font-weight:700; }
-  .leg.pin { text-decoration:underline; text-underline-offset:3px; }
-  .controls { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; padding:16px 10px 6px; }
-  .seg { display:flex; border:1px solid var(--light); border-radius:8px; overflow:hidden; }
-  .seg button { border:0; background:#fff; color:var(--ink); font:600 12.5px inherit; font-family:inherit; padding:9px 15px; cursor:pointer; }
-  .seg button + button { border-left:1px solid var(--light); }
-  .seg button.on { background:var(--ink); color:#fff; }
-  #setSeg button .mn { opacity:1; }
-  #setSeg button.on .mn { opacity:.45; }
-  #setSeg button.on .mn.act { opacity:1; text-decoration:underline; text-underline-offset:3px; }
-  #boxes { display:flex; flex-direction:column; gap:20px; align-items:center; padding:18px 8px 0; }
-  .boxrow { display:flex; align-items:center; gap:40px; background:#fff;
-            border:1px solid #E9E9EC; border-radius:16px; padding:24px 38px;
-            box-shadow:0 1px 5px rgba(33,33,38,0.05);
-            width:min(1040px, 94vw); box-sizing:border-box; }
-  .boxfig { text-align:center; width:440px; flex:none; }
-  .panel { flex:1; }
-  .boxtitle { font:700 15px Helvetica; color:var(--gray); margin-bottom:4px; }
-  .panel { width:490px; text-align:left; font:14px Helvetica; color:var(--ink); line-height:2.2; }
-  .panel .ph { font:700 16px Helvetica; }
-  .panel .ph .sub { font:400 13px Helvetica; color:var(--gray); }
-  .panel .muted { color:var(--gray); }
-  .chip { display:inline-flex; align-items:center; justify-content:center;
-          width:21px; height:21px; font:700 10.5px Helvetica; color:#fff;
-          margin:0 1px; vertical-align:middle; }
-  .chip.sq { border-radius:3px; }
-  .chip.ci { border-radius:50%; }
-  .dot { cursor:pointer; }
-  .dot .mk { transition: fill .3s; }
-  .dot.dim { opacity:.25; }
-  .dot, .dot.dim { transition: opacity .15s; }
-  .ring { fill:none; stroke:var(--ink); stroke-width:2.6; opacity:0; pointer-events:none; transition:opacity .15s; }
-  .dot.hot .ring { opacity:1; }
-  .added-layer { transition:opacity .3s; }
-  svg.nomelt .added-layer { opacity:0; pointer-events:none; }
-  .pctl { display:flex; gap:6px; margin:5px 0 3px; flex-wrap:wrap; }
-  .pb { border:1px solid var(--light); border-radius:6px; background:#fff; color:var(--ink);
-        font:600 11.5px Helvetica; padding:4px 10px; cursor:pointer; line-height:1.4; }
-  .pb:hover { border-color: var(--gray); }
-  .pb.on { background:var(--ink); color:#fff; border-color:var(--ink); }
-  #caption { text-align:center; padding:20px 0 0; min-height:20px; }
-  #caption .capname { font-size:27px; font-weight:800; letter-spacing:-0.3px; }
-  #caption .capname .fn { font-size:15px; font-weight:600; color:var(--gray); margin-left:9px; }
-  #caption .capsub { font-size:14px; font-weight:600; padding-top:4px; }
-  #hint { text-align:center; font-style:italic; font-size:11.5px; color:var(--gray); padding:4px 16px 0; max-width:980px; margin:0 auto; line-height:1.7; }
-  footer { text-align:center; font-size:11.5px; color:var(--gray); padding:22px 12px 36px; line-height:1.8; }
-  .boxfig svg { max-width:100%; height:auto; }
-  /* ===== the family's page grammar for a page without the shell (generators/atetudes_bridge.py) ===== */
-__GRAMMAR_CSS__
-  /* ===== hub/modules/notepad-card.mjs · styles, VERBATIM (the bridge) — host-conformance pins these bytes ===== */
+/* ===== the doors' page grammar: hub/shell.mjs, hub/card-shell.mjs, hub/readout-grammar.mjs, hub/tools/build.mjs (the bridge) ===== */
+__DOOR_CSS__
+/* ===== hub/modules/notepad-card.mjs · styles, VERBATIM (the bridge) — host-conformance pins these bytes ===== */
 __NOTEPAD_CSS__
-  /* ===== hub/modules/metronome-card.mjs · styles, VERBATIM (the bridge) ===== */
+/* ===== hub/modules/metronome-card.mjs · styles, VERBATIM (the bridge) ===== */
 __METRONOME_CSS__
-  /* ===== hub/bpm-field.mjs · the one bpm field's look, VERBATIM (the bridge, night 77) ===== */
+/* ===== hub/bpm-field.mjs · the one bpm field's look, VERBATIM (the bridge) ===== */
 __CLOCK_FIELD_CSS__
-  .clk-bpm{box-sizing:border-box}   /* this page has no border-box grammar: without it the field's 58px grows to 70 (night 77) */
-  #notepadCard #noteCol{padding-left:0}
-  /* this page's name is long: the card's 215px title field clips it (a field that clips the value it
-     holds does not visibly hold it — 260916); wider here, and in flow under the heading on a phone */
-  #notepadCard #npTitle{width:330px}
-  .board p{font-size:12.5px;color:var(--gray);margin:4px 0}
-  @media (max-width: 760px){ #notepadCard>#npTitle{position:static!important;width:100%;margin:0 0 8px} }
-  @media (max-width: 760px) {
-    header h1 { font-size:23px; }
-    header .tag { font-size:13px; }
-    header p { font-size:12.5px; padding:0 14px; }
-    .seg { flex-wrap:wrap; justify-content:center; }
-    .seg button { padding:8px 11px; font-size:12px; }
-    .boxrow { flex-direction:column; gap:14px; padding:18px 16px; width:min(1040px, 94vw); }
-    .boxfig { width:100%; }
-    .panel { width:100%; flex:none; }
-    #caption .capname { font-size:22px; }
-    #hint { font-size:11px; }
-  }
-  /* ===== AFTER HOURS (Daniel, 2026-12-17): the black stage by default; html[data-theme="light"] is this page as it
-     always was. The tokens, the toggle and the board rules are hub/stage.mjs's (the bridge); the rest is this page's. ===== */
+/* ===== hub/modules/theme-switch.mjs · styles, VERBATIM (the bridge) ===== */
+__THEME_CSS__
+/* ===== this page's own ===== */
+#notepadCard #noteCol{padding-left:0}
+#notepadCard #npTitle{width:336px}   /* this page's name is long; a field that clips its value does not visibly hold it */
+.cardrow>.card{min-width:0}
+.mini{display:inline-flex;gap:4px;flex:0 0 auto}
+.mini button{font:inherit;font-size:11px;min-width:29px;padding:3px 8px;border:1px solid var(--line);border-radius:6px;
+  background:var(--field,#fff);color:var(--ink);cursor:pointer;letter-spacing:0;text-transform:none;font-weight:normal}
+.mini button:hover{border-color:var(--ink)}
+.mini button[aria-pressed="true"]{background:var(--ink);color:var(--onink,#fff);border-color:var(--ink)}
+.mini button.playing{color:var(--gray)}
+.mxLab{font-size:12px;color:var(--gray);width:36px}
+.mxVal{font-size:13px;width:30px;text-align:right}
+.mxTop{align-items:center} .mxTop select{margin-left:4px} .row2.mxTop>.rowEnd{align-items:center}
+.lab{font-size:12px;color:var(--gray)}
+/* the key and the mode */
+.cent{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px 30px}
+.cent .lab{margin:0 0 4px}
+#keySeg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin-bottom:14px}
+#keySeg button{padding:6px 0}
+#setSeg{display:grid;grid-template-columns:78px repeat(3,minmax(0,1fr));gap:6px}
+#setSeg .home{font-size:11px;line-height:1.3;color:var(--gray);align-self:center}
+#setSeg .home b{display:block;font-size:13px;color:var(--ink);white-space:nowrap}
+#setSeg button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;font-size:13px;font-weight:600}
+#setSeg button.same{border-color:var(--ink)}
+.chips{display:inline-flex;gap:4px}
+.chip{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;font-size:10.5px;font-weight:700;line-height:1;color:#fff}
+.chip.sq{border-radius:4px} .chip.ci{border-radius:50%}
+.chip.dark{color:#212126}
+.sameline{font-size:11.5px;color:var(--gray);line-height:1.45;margin-top:8px}
+#caption .capname{font-size:22px;font-weight:bold;letter-spacing:-.2px;line-height:28px;height:28px;white-space:nowrap}
+#caption .fn{font-size:13px;font-weight:600;color:var(--gray);margin-left:8px;letter-spacing:0}
+#caption .sum{display:flex;gap:10px;margin-top:10px}
+#caption .part{min-width:0}
+#caption .part .chips{gap:5px}
+#caption .part.out{opacity:.35}
+#caption .tile{display:flex;flex-direction:column;align-items:center;gap:4px;width:34px;font-size:12px;font-weight:600;line-height:16px}
+#caption .tile .chip{width:30px;height:30px;font-size:13px}
+#caption .plus{font-size:20px;line-height:30px;color:var(--gray)}
+#caption .what{font-size:11.5px;color:var(--gray);line-height:16px;margin-top:5px}
+#meltSeg{margin-top:12px}
+/* the neck */
+#neck{width:100%;overflow:hidden;touch-action:pan-y}
+#neck svg{display:block;width:100%}
+.neckbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:2px 0 8px}
+#boxSeg button{min-width:66px}
+#boxSeg button small{font-size:11px;font-weight:normal;opacity:.75;margin-left:4px}
+.headclock{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;font-weight:normal;text-transform:none;letter-spacing:0}
+.headclock .chk{margin:0;font-size:12px;color:var(--gray)}
+.legend button{font:inherit;color:inherit;background:none;border:0;padding:2px 0;cursor:pointer}
+.legend button:hover,.legend button[aria-pressed="true"]{color:var(--ink)}
+.legend button[aria-pressed="true"]{font-weight:bold;text-decoration:underline;text-underline-offset:3px}
+.dot{cursor:pointer;transition:opacity .15s}
+.dot .mk{transition:fill .3s}
+.dot.dim{opacity:.22}
+.ring{fill:none;stroke:var(--ink);stroke-width:2.4;opacity:0;pointer-events:none;transition:opacity .15s}
+.dot.hot .ring{opacity:1}
+.nomelt .added{display:none}
+.frame{fill:none;stroke:#73737A;stroke-width:1.6;pointer-events:none}
+.loop{fill:none;stroke:#73737A;stroke-width:1.8;pointer-events:none}
+/* the boxes */
+.boxbody{display:flex;align-items:center;gap:56px;padding:2px 0 4px}
+.boxfig{flex:0 0 366px;text-align:center}
+.boxfig svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.panel{flex:1;min-width:0;font-size:13px;line-height:21px}
+.pctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-bottom:10px}
+.pctl .chk{margin:0}
+.pctl .hear{display:flex;align-items:center;gap:8px}
+.panel .ln{margin-top:7px;min-height:21px}
+.panel .ln .chip{margin-right:3px;vertical-align:middle}
+.panel .ln.out{opacity:.35}
+.panel .muted{color:var(--gray)}
+.boxrow.cur{border-color:var(--gray)}
+@media (max-width:900px){.cent{grid-template-columns:1fr}.modesrow{grid-template-columns:1fr!important}}
+@media (max-width:760px){.boxbody{flex-direction:column;align-items:stretch;gap:10px}.boxfig{flex:none}}
+@media (max-width:600px){
+  #keySeg{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #setSeg{grid-template-columns:62px repeat(3,minmax(0,1fr))} #setSeg button{font-size:12px}
+  #caption .sum{gap:6px} #caption .part .chips{gap:2px} #caption .tile{width:32px} #caption .tile .chip{width:28px;height:28px}
+  #boxSeg{flex:1 1 100%} #boxSeg button{flex:1 1 0;min-width:0;padding:5px 0} #boxSeg button small{display:block;margin:0}
+  .headclock{flex:1 1 100%} #npTitle{max-width:100%}
+}
+@media (max-width:480px){.board .bh.readhead .readbox{flex:1 1 100%;font-size:13.5px}}
+@media (pointer:coarse){.seg button,.mini button,.transport button,.legend button,.card select,.headclock .clk-bpm,.chk{min-height:44px}
+  .mini button{min-width:44px;font-size:14px}.legend button{min-width:36px}}
 __STAGE_CSS__
 </style>
 </head>
 <body>
+<div class="wrap">
 <header>
 __THEME_TOGGLE__
   <h1>Modes from Pentatonic Boxes</h1>
-  <div class="tag">the modes, built from the guitar pentatonic boxes you already know — see it, flip it, hear it</div>
-  <p>Every mode is a pentatonic scale you already know, plus two notes. Pick a key — the selector sets the <b>major tonal center</b> — and the five pentatonic boxes appear in order down the neck, each showing the two <b>mode tones</b> that turn that box into the full mode. Flip a mode pair to its relative minor and watch the same physical notes change color and meaning; switch the mode tones out to strip back to the bare pentatonic; press play on any box to hear what you see.</p>
+  <div class="tag">every mode is a pentatonic box you already know, plus two notes · v__VERSION__</div>
 </header>
-<div class="controls" style="padding-bottom:0">
-  <div class="seg" id="keySeg"><span class="cap">major key</span></div>
-</div>
-<div class="controls">
-  <div class="seg" id="setSeg"></div>
-</div>
-<div id="caption"></div>
-<div id="hint">click the selected mode pair again to flip major ↔ relative minor · <b>mode tones</b> toggles the two added notes in and out — out leaves the bare pentatonic, and the play buttons follow · hover a note to light up its degree family · click a note to hear it · <b>drone</b> sustains a tonal center — the top button drones the caption's key; each box's own drone button drones <i>that box's</i> hearing and follows its flips (one drone at a time) · click a color in the legend below to pin its family across every box</div>
-<div class="controls" style="padding-top:16px">
-  <div class="seg">
-    <button id="meltBtn" class="on" title="Toggle the two mode tones on or off. Out = the bare pentatonic — the play buttons follow.">mode tones: in</button>
-    <button id="soundBtn" class="on" title="Toggle audio on or off.">sound: on</button>
-    <button id="droneBtn" title="Sustain the caption’s tonal center under everything you play. Each box also has its own drone button that follows that box’s hearing.">drone: off</button>
-    <button id="tourBtn" title="Play all five boxes in order down the neck.">play all</button>
-  </div>
-</div>
-<!-- THE SHARED PARTS (night 39, 261003 — the first generator-emitted page to carry them; Daniel 260923:
-     "the same split notepad/log in all"): the family's metronome card, first block, and the notepad's
-     pad beside it (multetudes' seating); the practice log is a board below the map. The tempo the map
-     plays at (play all, the box buttons) IS the metronome's bpm now — one tempo, the card's slider. -->
-<div class="cards">
+<div class="cardrow" style="grid-template-columns:1fr 3fr">
   <div class="card metro">
     <h2>Metronome</h2>
     <!-- ===== hub/modules/metronome-card.mjs · the four row groups, VERBATIM (the bridge) ===== -->
 __METRONOME_ROWS__    <!-- ===== /hub/modules/metronome-card.mjs ===== -->
-    <div class="hint info">A full metronome on its own clock — play all and the box buttons run at its tempo. (Shared component:
-    __METRONOME_GUARANTEE__.)</div>
+    <div class="clpsum">A metronome on its own clock, with or without the boxes.</div>
+    <div class="hint info">A full metronome on its own clock. When a box plays, it plays eighth notes on this clock, two to a beat. Tick <b>metronome</b> on the neck to hear the click with the boxes, or start it here first. (Shared component: __METRONOME_GUARANTEE__.)</div>
   </div>
   <div class="card" id="notepadCard">
     <h2>Notepad</h2>
     <!-- ===== hub/modules/notepad-card.mjs · the PAD part, VERBATIM — seated beside the metronome as the multetudes door seats it (the bridge) ===== -->
     __NOTEPAD_PAD__
     <!-- ===== /hub/modules/notepad-card.mjs#pad ===== -->
-    <div class="hint">Save note files the idea with this map's key, box set and tempo and clears the pad; Restore on any saved note brings the map back to that moment. Export writes one <b>.atchart.md</b> any At-Etudes app can open.</div>
+    <div class="hint info">Type here as you practice. Save note files it in the Practice log at the bottom of the page with this map's key, mode, box and tempo, and clears the pad; Restore map on any saved note brings the map back to that moment. Notes stay in this browser on this computer. Export writes one <b>.atchart.md</b> any At-Etudes app can open.</div>
   </div>
 </div>
+<div class="cardrow modesrow" style="grid-template-columns:minmax(0,1fr) 262px">
+  <div class="card" id="mixer" style="order:2">
+    <h2>Mixer</h2>
+    <div class="row2 mxTop">
+      <div><label class="chk" title="the note voice: tone, pluck (plucked string), sustain">voice <select id="noteVoiceSel"></select></label></div>
+      <div class="rowEnd"><label class="chk" title="hold the home note under everything; one drone at a time"><input type="checkbox" id="droneChk"> drone</label></div>
+    </div>
+    <div class="bpmrow" title="the notes' level; muted is this slider at zero">
+      <button id="notesMute" class="muteBtn">🔊</button><span class="mxLab">notes</span>
+      <input type="range" id="notesVolR" min="0" max="100" value="100" aria-label="notes level"><span class="mxVal" id="notesVolVal">100</span>
+    </div>
+    <div class="bpmrow" title="the drone's level; muted is this slider at zero">
+      <button id="droneMute" class="muteBtn">🔊</button><span class="mxLab">drone</span>
+      <input type="range" id="droneVolR" min="0" max="100" value="100" aria-label="drone level"><span class="mxVal" id="droneVolVal">100</span>
+    </div>
+    <div class="clpsum">What sounds: the voice, the drone, and each one's level.</div>
+    <div class="hint info">What sounds, and how loud. The <b>drone</b> holds the home note under everything you play, which is the surest way to hear a mode as a mode: the same notes over a different home are a different sound. It follows the home you chose; each box has a drone of its own that follows that box. With the notes muted, the boxes still light in time and you play them.</div>
+  </div>
+  <div class="card" id="centricity" style="order:1">
+    <h2>Centricity</h2>
+    <div class="cent">
+      <div>
+        <div class="lab">Major key</div>
+        <div class="seg" id="keySeg"></div>
+        <div class="lab">Mode, and the two notes it adds</div>
+        <div class="seg" id="setSeg"></div>
+        <div class="sameline">One above the other: the same notes on the neck, heard from a different home.</div>
+      </div>
+      <div>
+        <div id="caption">
+          <div class="capname"><span id="capName"></span><span class="fn" id="capFn"></span></div>
+          <div class="sum">
+            <div class="part" id="capCore"></div><div class="plus">+</div><div class="part" id="capAdd"></div>
+          </div>
+        </div>
+        <div class="seg" id="meltSeg"><button data-melt="out">pentatonic only</button><button data-melt="in">with the mode tones</button></div>
+      </div>
+    </div>
+    <div class="hint info">Every mode is a pentatonic scale you already know, plus two notes. Pick a key: the five boxes of that major pentatonic, which is also its relative minor's, appear on the neck. Pick a mode to see which two notes turn those boxes into it. Then compare the mode directly above or below: nothing moves on the neck, but the home note changes, so every note changes its number and its color. <b>Pentatonic only</b> takes the two notes away again, on the neck, in the boxes and in what plays.</div>
+  </div>
+</div>
+<div class="board" id="neckBoard">
+  <div class="bh readhead"><span>On the neck</span><div class="readbox"><span class="readtext" id="neckRead"></span></div><span class="headspace"></span>
+    <span class="headclock"><span class="clk-lab">bpm</span><input type="number" class="clk-bpm" id="neckBpm" min="15" max="300" step="1" aria-label="tempo, beats a minute" title="the tempo — one state, every view; the Metronome card owns the clock">
+      <label class="chk" title="hear the click while the boxes play"><input type="checkbox" id="neckClick"> metronome</label><span class="clk-pulse" id="neckPulse"></span></span>
+    <span class="mini" id="neckMini"><button id="prevBtn" title="the box below" aria-label="the box below">⏮</button><button id="tourBtn" title="play all five boxes, up the neck" aria-label="play all five boxes, up the neck" aria-pressed="false">▶</button><button id="stopBtn" title="stop" aria-label="stop">⏹</button><button id="nextBtn" title="the box above" aria-label="the box above">⏭</button><button id="repeatBtn" title="repeat this box" aria-label="repeat this box" aria-pressed="false">🔁</button></span></div>
+  <div class="neckbar"><span class="lab">Box</span><div class="seg" id="boxSeg"></div></div>
+  <div id="neck"></div>
+  <div class="legend" id="legend"></div>
+  <div class="hint info">The whole neck, with one box lit and framed; the faint notes are the rest of the mode, so you can see how each box joins the next. Squares are the pentatonic you already know; circles in dashed loops are the two mode tones. ▶ plays the five boxes up the neck and 🔁 stays on the lit one. Tap a note to hear it, rest the pointer on one to light its degree everywhere, or tap a color under the neck to keep it lit. Color is function against the home note, never pitch: change the home and the same notes change color.</div>
+</div>
 <div id="boxes"></div>
-<div class="board">
+<div class="board" id="logBoard">
   <!-- ===== hub/modules/notepad-card.mjs · the markup without the pad part, VERBATIM (the build's own assembly) ===== -->__NOTEPAD_BOARD__
   <!-- ===== /hub/modules/notepad-card.mjs ===== -->
+  <div class="hint info">Your saved notes, newest first, each with the map as it stood. Restore map brings it back, Export saves that one note as a file, Delete removes it.</div>
 </div>
-<footer>
-  square = pentatonic core · circle + dashed loop = the two mode tones · one color per degree (click to pin):
-  <span class="leg" data-fam="R" style="color:#B82929;--c:#B82929">red R</span> ·
-  <span class="leg" data-fam="2" style="color:#3D8C2E;--c:#3D8C2E">green 2</span> ·
-  <span class="leg" data-fam="3" style="color:#2959A6;--c:#2959A6">blue 3</span> ·
-  <span class="leg" data-fam="4" style="color:#8A8D96;--c:#8A8D96">silver 4</span> ·
-  <span class="leg" data-fam="5" style="color:#212126;--c:#212126">black 5</span> ·
-  <span class="leg" data-fam="6" style="color:#149AAF;--c:#149AAF">cyan 6</span> ·
-  <span class="leg" data-fam="7" style="color:#B8820B;--c:#B8820B">amber 7</span><br>
-  color = function vs. the current root, never absolute pitch — flipping major ↔ minor recolors the same physical notes<br>
-  box numbers match the print edition: Box 1 is rooted on the relative minor root — numbering is fixed per key and never changes with the hearing
-</footer>
+<footer>Square = the pentatonic core; circle in a dashed loop = a mode tone. Box numbers match the print edition: Box 1 is rooted on the relative minor's root, and the numbers never change with the hearing. Works offline; nothing you make leaves this computer.</footer>
+</div>
 <script>
 /* ===== engine/*.mjs, inlined by generators/atetudes_bridge.py in the hand-inline convention —
    the carrier census (engine/tests/_carriers.mjs) detects these and pins them verbatim ===== */
 __ENGINE__
 const DATA = __DATA__;
-const FW = 52, SS = 26, PADT = 14, PADB = 42, SC = FW / 30;
-const state = { key: "A", set: 0, root: "C", melt: true, sound: true, bpm: 140, drone: false };
+const $ = (id) => document.getElementById(id);
+const state = { key: "A", set: 0, root: "C", melt: true, bpm: 140, cur: 5, repeat: false };   // cur: the lit box, by its derivation number (5 = Box 1)
 const NOTE_PC = { "C":0,"C#":1,"Db":1,"D":2,"D#":3,"Eb":3,"E":4,"F":5,"F#":6,"Gb":6,
                   "G":7,"G#":8,"Ab":8,"A":9,"A#":10,"Bb":10,"B":11,"Cb":11,"B#":0 };
-function noteMs() { return 30000 / state.bpm; }   // eighth notes at the set tempo
 const SVGNS = "http://www.w3.org/2000/svg";
-let audio = null, boxState = {}, boxEls = {}, playTimers = {};
 /* The screen stays on while this page sounds — hub/wake-lock.mjs's keepAwake, verbatim (the bridge) */
 __WAKE_LOCK__
 const awake = keepAwake(document);
 /* The space bar starts and stops — hub/space-play.mjs's spacePlays, verbatim (the bridge) */
 __SPACE_PLAY__
+/* The ▾ and the ⓘ on every panel, and the faint notes' dimmer — hub/card-shell.mjs and hub/field-dimmer.mjs, verbatim (the bridge) */
+__INIT_COLLAPSE__
+__INIT_INFO__
+__FIELD_DIMMER__
 
 function el(tag, attrs, parent) {
   const e = document.createElementNS(SVGNS, tag);
@@ -368,77 +427,94 @@ function el(tag, attrs, parent) {
   if (parent) parent.appendChild(e);
   return e;
 }
+function make(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 function kd() { return DATA.keydata[state.key]; }
 function family(lab) { return lab.replace(/[b#]/g, ""); }
-function tone(midi, t, dur) {
-  const o = audio.createOscillator(), g = audio.createGain();
-  o.type = "triangle";
-  o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.25, t + 0.015);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(audio.destination);
-  o.start(t); o.stop(t + dur + 0.05);
-}
-function play(midi) {
-  if (!state.sound) return;
-  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-  tone(midi, audio.currentTime, 0.7);
-}
-function playBox(num, dir) {
-  if (!state.sound) return;
-  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-  (playTimers[num] || []).forEach(clearTimeout);
-  playTimers[num] = [];
-  const bs = boxState[num];
-  const seq = boxEls[num].dots
-    .filter(g => bs.melt || g.__rec.kind === "pent")   // colors out = pentatonic only
-    .sort((a, b) => a.__rec.midi - b.__rec.midi);
-  if (dir < 0) seq.reverse();
-  const ms = noteMs(), dur = Math.min(0.65, ms / 1000 * 1.7);
-  seq.forEach((g, i) => {
-    playTimers[num].push(setTimeout(() => {
-      tone(g.__rec.midi, audio.currentTime, dur);
-      g.classList.add("hot");
-      setTimeout(() => g.classList.remove("hot"), Math.min(190, ms * 0.9));
-    }, i * ms));
-  });
-  return seq.length * ms;
-}
+function homeOf(root) { return root === "C" ? kd().maj : kd().min; }
+function heardName(root) { return homeOf(root) + (root === "C" ? " major" : " minor"); }
+function modeName(root) { return homeOf(root) + " " + DATA.sets[state.set][root].mode; }
+// Ratified numbering (matches the print edition): Box 1 anchors on the RELATIVE MINOR root; numbering is fixed per key
+// and never changes with the hearing. The derivation numbers anchor on the major root; this maps them.
+const MIN_NUM = { 5: 1, 1: 2, 2: 3, 3: 4, 4: 5 };
+function dispNum(num) { return MIN_NUM[num]; }
 
-/* ---- drone: the tonal center, sustained ----
-   One drone at a time. Its source is either "global" (the caption's tonal center)
-   or a box number (that box's own hearing — flipping the box moves the drone). */
-let droneNodes = null, droneSrc = null;   // droneSrc: null | "global" | box number
+/* ===== sound: engine/voices.mjs's descriptions, realised as hub/modules/audio-card.mjs realises them ===== */
+const { NOTE_VOICES, NOTE_VOICE_NAMES, clickSpec, cutoffOf, envelopeOf, hzOf, oscillatorsOf, pluckSamples } = M_VOICES;
+let audio = null, notesBus = null, droneBus = null, NOISE_BUF = null;
+const mix = { voice: NOTE_VOICE_NAMES[0], notes: 1, drone: 1 };
+const strings = new Map(), waves = new Map();
+function ac() {
+  if (!audio) {
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    audio = new Ctor();
+    notesBus = audio.createGain(); notesBus.gain.value = mix.notes; notesBus.connect(audio.destination);
+    droneBus = audio.createGain(); droneBus.gain.value = mix.drone; droneBus.connect(audio.destination);
+  }
+  if (audio.state === "suspended") audio.resume();
+  return audio;
+}
+function tone(midi, at, dur) {
+  if (mix.notes === 0) return;
+  const spec = NOTE_VOICES[mix.voice], { points, start, stop } = envelopeOf(spec, at, dur, 0.24);
+  const f = audio.createBiquadFilter(), g = audio.createGain();
+  f.type = spec.filter.type; f.frequency.value = cutoffOf(spec.filter, midi); f.Q.value = spec.filter.q;
+  let srcs, k = 1;
+  if (spec.source.kind === "pluck") {
+    if (!strings.has(midi)) {
+      const wave = pluckSamples(midi, audio.sampleRate, 1.2, spec.source), buf = audio.createBuffer(1, wave.length, audio.sampleRate);
+      buf.getChannelData(0).set(wave); strings.set(midi, buf);
+    }
+    const src = audio.createBufferSource(); src.buffer = strings.get(midi); srcs = [src];
+  } else {
+    const o = oscillatorsOf(spec.source); k = o.level;
+    srcs = o.cents.map((c) => {
+      const src = audio.createOscillator();
+      if (spec.source.kind === "wave") {
+        const p = spec.source.partials;
+        if (!waves.has(p)) waves.set(p, audio.createPeriodicWave(new Float32Array(p.length), Float32Array.from(p)));
+        src.setPeriodicWave(waves.get(p));
+      } else src.type = spec.source.type;
+      src.frequency.value = hzOf(midi); src.detune.value = c;
+      return src;
+    });
+  }
+  for (const p of points) {
+    if (p.kind === "set") g.gain.setValueAtTime(p.value * k, p.at);
+    else if (p.kind === "linear") g.gain.linearRampToValueAtTime(p.value * k, p.at);
+    else g.gain.exponentialRampToValueAtTime(Math.max(1e-5, p.value * k), p.at);
+  }
+  f.connect(g).connect(notesBus);
+  for (const src of srcs) { src.connect(f); src.start(start); src.stop(stop); }
+}
+function play(midi) { const a = ac(); if (a) tone(midi, a.currentTime + 0.01, 0.7); }
+
+/* ---- the drone: the home note, sustained. One at a time: null | "global" (the home chosen above) | a box (its own hearing) ---- */
+let droneNodes = null, droneSrc = null;
 function droneRootMidi() {
   if (droneSrc === null) return null;
-  const r = droneSrc === "global" ? state.root : boxState[droneSrc].root;
-  const nm = r === "C" ? kd().maj : kd().min;
-  const pc = NOTE_PC[nm];
-  return 40 + ((pc - 4 + 12) % 12);              // low register, E2..D#3
+  return 40 + ((NOTE_PC[homeOf(droneSrc === "global" ? state.root : boxState[droneSrc].root)] - 4 + 12) % 12);   // low register, E2..D#3
 }
 function startDrone(m) {
-  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-  if (droneNodes && droneNodes.m === m) return;   // already sounding the right root
+  if (droneNodes && droneNodes.m === m) return;   // already sounding the right home
+  const a = ac(); if (!a) return;
   stopDrone(true);
-  const t = audio.currentTime;
-  const g = audio.createGain();
+  const t = a.currentTime, g = a.createGain();
   g.gain.setValueAtTime(0.0001, t);
   g.gain.linearRampToValueAtTime(0.085, t + 0.6);
   const mk = (midi, vol, type) => {
-    const o = audio.createOscillator(), og = audio.createGain();
-    o.type = type; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+    const o = a.createOscillator(), og = a.createGain();
+    o.type = type; o.frequency.value = hzOf(midi);
     og.gain.value = vol; o.connect(og).connect(g); o.start(t);
     return o;
   };
   const os = [mk(m, 0.62, "sine"), mk(m + 12, 0.22, "triangle"), mk(m + 19, 0.28, "sine")];
-  g.connect(audio.destination);
-  droneNodes = { g: g, os: os, m: m };
+  g.connect(droneBus);
+  droneNodes = { g, os, m };
 }
 function stopDrone(hard) {
   if (!droneNodes) return;
-  const d = droneNodes; droneNodes = null;
-  const t = audio.currentTime;
+  const d = droneNodes, t = audio.currentTime; droneNodes = null;
   d.g.gain.cancelScheduledValues(t);
   d.g.gain.setValueAtTime(d.g.gain.value, t);
   d.g.gain.linearRampToValueAtTime(0.0001, t + (hard ? 0.03 : 0.4));
@@ -447,334 +523,293 @@ function stopDrone(hard) {
 function syncDrone() {
   const m = droneRootMidi();
   m === null ? stopDrone(false) : startDrone(m);
-}
-function syncDroneButtons() {
-  const b = document.getElementById("droneBtn");
-  b.textContent = "drone: " + (droneSrc === "global" ? "on" : "off");
-  b.classList.toggle("on", droneSrc === "global");
-  for (const num in boxEls) {
-    const pb = document.querySelector("#panel-" + num + ' [data-act="drone"]');
-    if (pb) {
-      pb.textContent = "drone: " + (droneSrc == num ? "on" : "off");
-      pb.classList.toggle("on", droneSrc == num);
-    }
-  }
-}
-function setDroneSrc(src) {
-  droneSrc = droneSrc === src ? null : src;
-  if (droneSrc !== null && !state.sound) droneSrc = null;
-  syncDrone(); syncDroneButtons();
+  $("droneChk").checked = droneSrc === "global";
+  for (const s of slots) s.drone.checked = droneSrc === s.num;
   awake("drone", droneSrc !== null);
 }
+function setDroneSrc(src) { droneSrc = droneSrc === src ? null : src; syncDrone(); }
 
-/* ---- the tour: all five boxes, in order, down the neck ---- */
-let tourTimers = [];
-function stopTour() {
-  tourTimers.forEach(clearTimeout); tourTimers = [];
-  awake("tour", false);
-  document.getElementById("tourBtn").textContent = "play all";
-  for (const num in boxEls) boxEls[num].title.classList.remove("touring");
-}
-function tour() {
-  if (tourTimers.length) { stopTour(); return; }
-  if (!state.sound) return;
-  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-  const ms = noteMs(); let t = 0;
-  for (const num of kd().order) {
-    const n = boxEls[num].dots.filter(g => boxState[num].melt || g.__rec.kind === "pent").length;
-    tourTimers.push(setTimeout(() => {
-      playBox(num, 1);
-      boxEls[num].title.classList.add("touring");
-      boxEls[num].svg.scrollIntoView({ behavior: "smooth", block: "center" });
-      setTimeout(() => boxEls[num].title.classList.remove("touring"), n * ms + 150);
-    }, t));
-    t += n * ms + 550;
+/* ===== the neck and the boxes: one drawing vocabulary (Spec §2.2: core = rounded square, added = circle in a dashed loop) ===== */
+/** one note. `r` is the mark's half-width; a square is a little narrower than a circle, as the print edition draws them */
+function drawDot(parent, d, cx, cy, r, root, onHover) {
+  const side = d[root], g = el("g", { class: "dot" }, parent), sq = r * 0.92;
+  g.__rec = d;
+  if (d.kind === "pent") {
+    el("rect", { class: "mk", x: cx - sq, y: cy - sq, width: 2 * sq, height: 2 * sq, rx: r * 0.23, fill: side.color }, g);
+    el("rect", { class: "ring", x: cx - r * 1.2, y: cy - r * 1.2, width: r * 2.4, height: r * 2.4, rx: r * 0.43 }, g);
+  } else {
+    el("circle", { class: "mk", cx, cy, r, fill: side.color }, g);
+    el("circle", { class: "ring", cx, cy, r: r * 1.34 }, g);
   }
-  tourTimers.push(setTimeout(stopTour, t));
-  document.getElementById("tourBtn").textContent = "stop";
-  awake("tour", true);
+  g.__lb = el("text", { class: "lb", x: cx, y: cy + r * 0.37, "text-anchor": "middle", "font-family": "Helvetica", "font-weight": "bold" }, g);
+  g.__title = el("title", {}, g);
+  g.__r = r;
+  wearHome(g, root);
+  g.addEventListener("mouseenter", () => onHover(g.__lb.textContent));
+  g.addEventListener("mouseleave", () => onHover(null));
+  g.addEventListener("click", () => play(d.midi));
+  return g;
+}
+/** the same physical note, against a home: its color, its number, its name */
+function wearHome(g, root) {
+  const side = g.__rec[root];
+  g.querySelector(".mk").setAttribute("fill", side.color);
+  g.__lb.textContent = side.lab;
+  g.__lb.setAttribute("fill", side.dark ? "#212126" : "#fff");
+  g.__lb.setAttribute("font-size", (side.lab.length > 1 ? 0.92 : 1.06) * g.__r);
+  g.__title.textContent = g.__rec.note + " — " + side.lab + " of " + heardName(root);
+}
+function drawLoops(parent, loops, X, Y, r) {
+  const pad = r * 1.37, dash = (r * 0.47) + " " + (r * 0.34);
+  for (const comp of loops) {
+    const pts = comp.map(([s, f]) => [X(f), Y(s)]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const [x1, y1] = pts[0], [x2, y2] = pts[pts.length - 1];
+    const L = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+    el("rect", { class: "loop", x: -L / 2 - pad, y: -pad, width: L + 2 * pad, height: 2 * pad, rx: pad, "stroke-dasharray": dash,
+      transform: "translate(" + (x1 + x2) / 2 + "," + (y1 + y2) / 2 + ") rotate(" + ang + ")" }, parent);
+  }
+}
+const INLAYS = [3, 5, 7, 9, 12, 15, 17];
+let boxState = {}, neckDots = [], neckAt = new Map(), neckW = 0;
+
+function drawNeck() {
+  const host = $("neck"), W = Math.max(280, Math.floor(host.clientWidth || 1120));
+  neckW = W;
+  host.textContent = "";
+  const N = DATA.neck, x0 = Math.max(26, W * 0.034), FW = (W - x0 - 14) / N, SS = Math.max(21, Math.min(30, FW * 0.6)), r = Math.min(12, FW * 0.42, SS * 0.42);
+  const top = 26, X = (f) => f === 0 ? x0 - Math.min(16, r + 4) : x0 + (f - 0.5) * FW, Y = (s) => top + (5 - s) * SS, foot = Y(0), H = foot + 46;
+  const svg = el("svg", { id: "neckSvg", viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "the whole neck, with one box lit" }, host);
+  for (let f = 0; f <= N; f++)
+    el("line", { x1: x0 + f * FW, y1: Y(5) - 8, x2: x0 + f * FW, y2: foot + 8, stroke: f ? "#D8D8DC" : "#212126", "stroke-width": f ? 1.2 : 4 }, svg);
+  for (let s = 0; s < 6; s++)
+    el("line", { x1: x0, y1: Y(s), x2: x0 + N * FW, y2: Y(s), stroke: "#B9B9BF", "stroke-width": s < 3 ? 1.8 : 1.1 }, svg);
+  for (const f of INLAYS) for (const dx of f === 12 ? [-5, 5] : [0]) el("circle", { cx: X(f) + dx, cy: foot + 27, r: 3, fill: "#D8D8DC" }, svg);
+  for (const f of INLAYS) el("text", { x: X(f), y: foot + 43, "text-anchor": "middle", fill: "#73737A", "font-size": 11, "font-family": "Helvetica" }, svg).textContent = f;
+  const bs = boxState[state.cur], setd = kd().boxes[state.cur].sets[state.set];
+  const lit = new Set(setd.dots.map((d) => d.s + ":" + d.f));
+  const faint = el("g", { "data-nct": "", style: "opacity:var(--nct,1);transition:opacity .15s" }, svg);
+  const field = el("g", { opacity: 0.3 }, faint), box = el("g", {}, svg), midi0 = [40, 45, 50, 55, 59, 64];
+  neckDots = []; neckAt = new Map();
+  const loops = el("g", { class: "added" }, box);
+  drawLoops(loops, setd.loops, X, Y, r);
+  for (const [s, f, ti] of kd().field) {
+    const t = kd().tones[ti], kind = t.kind[state.set], on = lit.has(s + ":" + f);
+    if (!kind) continue;
+    const d = { s, f, kind, note: t.note, C: t.C, A: t.A, midi: midi0[s] + f };
+    const layer = on ? box : field, host2 = kind === "pent" ? layer : layer.querySelector(":scope > .addedDots") || el("g", { class: "added addedDots" }, layer);
+    const g = drawDot(host2, d, X(f), Y(s), on ? r : r * 0.86, bs.root, hover);
+    neckDots.push(g); if (on) neckAt.set(s + ":" + f, g);
+  }
+  const shown = setd.dots.filter((d) => bs.melt || d.kind === "pent").map((d) => d.f);
+  const lo = X(Math.min(...shown)) - r - 7, hi = X(Math.max(...shown)) + r + 7;
+  el("rect", { class: "frame", x: Math.max(1, lo), y: Y(5) - r - 7, width: Math.min(W - 1, hi) - Math.max(1, lo), height: 5 * SS + 2 * r + 14, rx: 9 }, svg);
+  svg.classList.toggle("nomelt", !bs.melt);
+  const read = $("neckRead"), dot = make("span", "readdot"); dot.style.background = DATA.fam.R;
+  read.replaceChildren(dot, make("span", "readchord", bs.melt ? modeName(bs.root) : heardName(bs.root) + " pentatonic"), make("span", "readmode", " — Box " + dispNum(state.cur)));
+  legendWords.textContent = "color = function against " + homeOf(bs.root) + ", the home note";
 }
 
+/* the five boxes, in neck order: five boards that stay where they are; a new key or mode redraws what is inside them */
+const FW = 58, SS = 28, SC = FW / 30, BOXW = FW * 6;   // every box is drawn on the widest box's ground (six frets), so none changes size with the key
+const slots = [];
+function buildSlots() {
+  for (let i = 0; i < 5; i++) {
+    const row = make("div", "board boxrow"), head = make("div", "bh readhead"), title = make("span", "boxtitle"), read = make("div", "readbox"), text = make("span", "readtext");
+    read.append(text);
+    const mini = make("span", "mini"), up = make("button", "", "▶ ↑"), down = make("button", "", "▶ ↓");
+    up.dataset.act = "up"; down.dataset.act = "down";
+    up.title = "play this box, low to high"; down.title = "play this box, high to low";
+    up.setAttribute("aria-label", up.title); down.setAttribute("aria-label", down.title);
+    mini.append(up, down);
+    head.append(title, read, make("span", "headspace"), mini);
+    const body = make("div", "boxbody"), fig = make("div", "boxfig"), panel = make("div", "panel"), ctl = make("div", "pctl"), lines = make("div");
+    const hear = make("div", "hear"), seg = make("div", "seg");
+    const homes = ["C", "A"].map((root) => { const b = make("button"); b.dataset.act = "root"; b.dataset.root = root; seg.append(b);
+      b.addEventListener("click", () => { boxState[slot.num].root = root; updateBox(slot.num); if (droneSrc === slot.num) syncDrone(); }); return b; });
+    hear.append(make("span", "lab", "hear it from"), seg);
+    const chk = (act, words, title) => { const l = make("label", "chk"), c = make("input"); c.type = "checkbox"; c.dataset.act = act; l.title = title; l.append(c, " " + words); ctl.append(l); return c; };
+    ctl.append(hear);
+    const melt = chk("melt", "mode tones", "this box with or without its two mode tones; what plays follows"), drone = chk("drone", "drone", "hold this box's home note; one drone at a time");
+    panel.append(ctl, lines); body.append(fig, panel); row.append(head, body);
+    const about = make("div", "hint info"); about.textContent = "One box, large, with where its home note and its two mode tones fall. Hear it from the other home to see the same shape change its numbers and colors, or take the mode tones out and play only the pentatonic you know. ▶ ↑ and ▶ ↓ play it on the metronome's tempo; pressing again stops.";
+    row.append(about);
+    const slot = { row, title, text, up, down, fig, lines, homes, melt, drone, num: 0, dots: [], svg: null };
+    melt.addEventListener("change", () => { boxState[slot.num].melt = melt.checked; updateBox(slot.num); if (walk && walk.num === slot.num) rewalk(); });
+    drone.addEventListener("change", () => setDroneSrc(slot.num));
+    up.addEventListener("click", () => playBox(slot.num, 1));
+    down.addEventListener("click", () => playBox(slot.num, -1));
+    slots.push(slot); $("boxes").append(row);
+  }
+}
+const slotOf = (num) => slots.find((s) => s.num === num);
+
+/** a new key, mode or home: everything is drawn again, in place */
 function buildBoxes() {
-  const host = document.getElementById("boxes");
-  host.innerHTML = "";
-  boxEls = {}; boxState = {}; playTimers = {};
-  for (const num of kd().order) {
+  boxState = {};
+  kd().order.forEach((num, i) => {
     boxState[num] = { root: state.root, melt: state.melt };
-    const box = kd().boxes[num], setd = box.sets[state.set];
-    const W = FW * box.window.length, H = PADT + SS * 5 + PADB;
-    const row = document.createElement("div");
-    row.className = "boxrow";
-    const wrap = document.createElement("div");
-    wrap.className = "boxfig";
-    wrap.innerHTML = '<div class="boxtitle">Box ' + num + "</div>";
-    const svg = el("svg", { width: W + 8, height: H, viewBox: (-4) + " 0 " + (W + 8) + " " + H });
-    const X = f => (f - box.window[0]) * FW + FW / 2;
-    const Y = s => PADT + 7 + (5 - s) * SS;
-    for (let s = 0; s < 6; s++)
-      el("line", { x1: 0, y1: Y(s), x2: W, y2: Y(s), stroke: DATA.light, "stroke-width": 1.6 }, svg);
-    box.window.forEach((f, i) => {
-      el("line", { x1: i * FW, y1: Y(5), x2: i * FW, y2: Y(0), stroke: DATA.light, "stroke-width": 2.2 }, svg);
-      const t = el("text", { x: X(f), y: H - 6, "text-anchor": "middle", fill: DATA.gray, "font-size": 12, "font-family": "Helvetica" }, svg);
-      t.textContent = f;
-    });
-    el("line", { x1: box.window.length * FW, y1: Y(5), x2: box.window.length * FW, y2: Y(0), stroke: DATA.light, "stroke-width": 2.2 }, svg);
-    // fretboard inlay markers at their real positions (track the window)
+    const slot = slots[i], box = kd().boxes[num], setd = box.sets[state.set];
+    slot.num = num; slot.dots = []; slot.fig.textContent = "";
+    const W = FW * box.window.length, foot = 14 + SS * 5, H = foot + 40, X = (f) => (f - box.window[0]) * FW + FW / 2, Y = (s) => 14 + 5 + (5 - s) * SS;
+    const svg = slot.svg = el("svg", { width: BOXW + 8, height: H, viewBox: (W - BOXW) / 2 - 4 + " 0 " + (BOXW + 8) + " " + H }, slot.fig);
+    for (let s = 0; s < 6; s++) el("line", { x1: 0, y1: Y(s), x2: W, y2: Y(s), stroke: "#B9B9BF", "stroke-width": s < 3 ? 1.8 : 1.1 }, svg);
+    for (let j = 0; j <= box.window.length; j++) {
+      const nut = box.window[0] + j === 1;   // the line below fret 1
+      el("line", { x1: j * FW, y1: Y(5), x2: j * FW, y2: Y(0), stroke: nut ? "#212126" : "#D8D8DC", "stroke-width": nut ? 4 : 1.6 }, svg);
+    }
     for (const f of box.window) {
-      if (f < 1) continue;
-      if ([3, 5, 7, 9, 15, 17, 19, 21].includes(f))
-        el("circle", { cx: X(f), cy: Y(0) - 2.5 * SS, r: 5.5, fill: "#DDDDE1" }, svg);
-      if (f === 12 || f === 24) {
-        el("circle", { cx: X(f), cy: Y(0) - 1.5 * SS, r: 5.5, fill: "#DDDDE1" }, svg);
-        el("circle", { cx: X(f), cy: Y(0) - 3.5 * SS, r: 5.5, fill: "#DDDDE1" }, svg);
-      }
+      el("text", { x: X(f), y: H - 5, "text-anchor": "middle", fill: "#73737A", "font-size": 12, "font-family": "Helvetica" }, svg).textContent = f;
+      if (INLAYS.includes(f)) for (const y of f === 12 ? [1.5, 3.5] : [2.5]) el("circle", { cx: X(f), cy: Y(0) - y * SS, r: 5, fill: "#D8D8DC" }, svg);
     }
-    const addedLayer = el("g", { class: "added-layer" }, svg);
-    const PAD = 9.6 * SC;
-    for (const comp of setd.loops) {
-      if (comp.length === 1) {
-        el("circle", { cx: X(comp[0][1]), cy: Y(comp[0][0]), r: PAD,
-          fill: "none", stroke: DATA.gray, "stroke-width": 1.8, "stroke-dasharray": (3.3*SC)+" "+(2.4*SC) }, addedLayer);
-      } else {
-        const pts = comp.map(([s, f]) => [X(f), Y(s)]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-        const [x1, y1] = pts[0], [x2, y2] = pts[pts.length - 1];
-        const L = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
-        el("rect", { x: -L / 2 - PAD, y: -PAD, width: L + 2 * PAD, height: 2 * PAD, rx: PAD,
-          fill: "none", stroke: DATA.gray, "stroke-width": 1.8, "stroke-dasharray": (3.3*SC)+" "+(2.4*SC),
-          transform: "translate(" + (x1 + x2) / 2 + "," + (y1 + y2) / 2 + ") rotate(" + ang + ")" }, addedLayer);
-      }
-    }
-    const dotList = [];
-    for (const d of setd.dots) {
-      const g = el("g", { class: "dot" }, d.kind === "pent" ? svg : addedLayer);
-      g.__rec = d; g.__num = num;
-      dotList.push(g);
-      const cx = X(d.f), cy = Y(d.s), side = d[state.root];
-      if (d.kind === "pent") {
-        el("rect", { class: "mk", x: cx - 6.4*SC, y: cy - 6.4*SC, width: 12.8*SC, height: 12.8*SC, rx: 1.6*SC, fill: side.color }, g);
-        el("rect", { class: "ring", x: cx - 8.4*SC, y: cy - 8.4*SC, width: 16.8*SC, height: 16.8*SC, rx: 3*SC }, g);
-      } else {
-        el("circle", { class: "mk", cx: cx, cy: cy, r: 7*SC, fill: side.color }, g);
-        el("circle", { class: "ring", cx: cx, cy: cy, r: 9.4*SC }, g);
-      }
-      const t = el("text", { class: "lb", x: cx, y: cy + 2.6*SC, "text-anchor": "middle",
-        "font-family": "Helvetica", "font-weight": "bold",
-        "font-size": (side.lab.length > 1 ? 6.4 : 7.4) * SC,
-        fill: side.dark ? "#212126" : "#fff" }, g);
-      t.textContent = side.lab;
-      const title = el("title", {}, g);
-      g.addEventListener("mouseenter", () => hover(d[boxState[num].root].lab));
-      g.addEventListener("mouseleave", () => hover(null));
-      g.addEventListener("click", () => play(d.midi));
-      g.__title = title;
-    }
-    wrap.appendChild(svg);
-    row.appendChild(wrap);
-    const panel = document.createElement("div");
-    panel.className = "panel";
-    panel.id = "panel-" + num;
-    row.appendChild(panel);
-    host.appendChild(row);
-    boxEls[num] = { svg: svg, dots: dotList, title: wrap.querySelector(".boxtitle") };
-  }
-  refreshAll(true);
+    const added = el("g", { class: "added" }, svg);
+    drawLoops(added, setd.loops, X, Y, 6.6 * SC);
+    for (const d of setd.dots) slot.dots.push(drawDot(d.kind === "pent" ? svg : added, d, X(d.f), Y(d.s), 6.6 * SC, state.root, hover));
+  });
+  refresh();
 }
-
-function allDots() { return Array.from(document.querySelectorAll(".dot")); }
 
 let stickyFam = null;
 function applyFam(fam) {
-  for (const g of allDots()) {
-    const mine = family(g.__rec[boxState[g.__num].root].lab);
-    g.classList.toggle("hot", fam !== null && mine === fam);
-    g.classList.toggle("dim", fam !== null && mine !== fam);
+  for (const g of [...neckDots, ...slots.flatMap((s) => s.dots)]) {
+    const mine = family(g.__lb.textContent) === fam;
+    g.classList.toggle("hot", fam !== null && mine);
+    g.classList.toggle("dim", fam !== null && !mine);
   }
 }
 function hover(lab) { applyFam(lab ? family(lab) : stickyFam); }
 
-function heardName(root) {
-  return root === "C" ? kd().maj + " major" : kd().min + " minor";
-}
-// box numbers follow the heard root: major counts from the major-root box,
-// minor re-anchors so the relative-minor-root box is Box 1 (5->1, 1->2, ...)
-// Ratified numbering (matches the print edition): Box 1 anchors on the
-// RELATIVE MINOR root; numbering is fixed per key and never changes with
-// the hearing toggle.
-const MIN_NUM = { 5: 1, 1: 2, 2: 3, 3: 4, 4: 5 };
-function dispNum(num) { return MIN_NUM[num]; }
-function modeName(root) {
-  const meta = DATA.sets[state.set][root];
-  return (root === "C" ? kd().maj : kd().min) + " " + meta.mode;
-}
-
-function updateBox(num, instant) {
-  const bs = boxState[num];
-  for (const g of boxEls[num].dots) {
-    const side = g.__rec[bs.root];
-    g.querySelector(".mk").setAttribute("fill", side.color);
-    const t = g.querySelector(".lb");
-    const swap = () => { t.textContent = side.lab;
-      t.setAttribute("fill", side.dark ? "#212126" : "#fff");
-      t.setAttribute("font-size", (side.lab.length > 1 ? 6.4 : 7.4) * SC); };
-    instant ? swap() : setTimeout(swap, 130);
-    g.__title.textContent = g.__rec.note + " — " + side.lab + " of " + heardName(bs.root);
-  }
-  boxEls[num].svg.classList.toggle("nomelt", !bs.melt);
-  boxEls[num].title.textContent = "Box " + dispNum(num);
-  fillPanel(num);
-  if (droneSrc == num) syncDrone();   // this box's hearing flipped — the drone follows
-}
-
-function refreshAll(instant) {
-  for (const num of kd().order) updateBox(num, instant);
-  const meta = DATA.sets[state.set][state.root];
-  const keyName = state.root === "C" ? kd().maj : kd().min;
-  const cap = document.getElementById("caption");
-  cap.innerHTML = "";
-  const name = document.createElement("div");
-  name.className = "capname";
-  name.textContent = keyName + " " + meta.mode;
-  const fn = document.createElement("span");
-  fn.className = "fn";
-  fn.textContent = meta.func;
-  name.appendChild(fn);
-  cap.appendChild(name);
-  const sub = document.createElement("div");
-  sub.className = "capsub";
-  const span = (txt, col, deg) => { const s = document.createElement("span");
-    s.textContent = txt; if (col) s.style.color = col;
-    if (deg) { s.className = "deg"; s.style.setProperty("--c", col); s.dataset.dark = String(deg.dark); }   // After Hours: a filled tag on the stage
-    sub.appendChild(s); };
-  span("add ", "#73737A");
-  span(meta.adds[0].lab, meta.adds[0].color, meta.adds[0]);
-  span(" & ", "#73737A");
-  span(meta.adds[1].lab, meta.adds[1].color, meta.adds[1]);
-  span("   (" + meta.tens + ")", "#73737A");
-  cap.appendChild(sub);
-  updateSetSeg();
-  syncDrone();
-}
-
 const ORDER = ["R", "b2", "2", "b3", "3", "4", "#4", "5", "b6", "6", "b7", "7"];
 const STRNUM = ["6th", "5th", "4th", "3rd", "2nd", "1st"];
-function chip(lab, color, dark, shape) {
-  return '<span class="chip ' + shape + '" style="background:' + color +
-         ';color:' + (dark ? "#212126" : "#fff") + '">' + lab + "</span>";
+function chip(side, shape) { const c = make("span", "chip " + shape + (side.dark ? " dark" : ""), side.lab); c.style.background = side.color; return c; }
+/** the box's notes as the page speaks of them: one per degree, in order, with every place it falls */
+function degrees(num, root) {
+  const by = new Map();
+  for (const d of kd().boxes[num].sets[state.set].dots) { const k = d[root].lab; if (!by.has(k)) by.set(k, { side: d[root], note: d.note, kind: d.kind, at: [] }); by.get(k).at.push(d); }
+  return ORDER.filter((l) => by.has(l)).map((l) => by.get(l));
 }
-function fillPanel(num) {
-  const bs = boxState[num];
-  const setd = kd().boxes[num].sets[state.set];
-  const dots = setd.dots.map(d => ({ ...d, side: d[bs.root] }));
-  const pent = dots.filter(d => d.kind === "pent");
-  const added = dots.filter(d => d.kind !== "pent");
-  const lo = Math.min(...pent.map(d => d.f)), hi = Math.max(...pent.map(d => d.f));
-  const uniq = arr => ORDER.filter(l => arr.some(d => d.side.lab === l));
-  const chipsOf = (labs, src, shape) => labs.map(l => {
-    const d = src.find(x => x.side.lab === l).side;
-    return chip(l, d.color, d.dark, shape);
-  }).join("");
-  const posList = ds => ds.map(d => STRNUM[d.s] + "·" + (d.f === 0 ? "open" : d.f + "fr")).join(",  ");
-  const roots = dots.filter(d => d.side.lab === "R").sort((a, b) => a.s - b.s);
-  let html = '<div class="ph">Box ' + dispNum(num) +
-    ' <span class="sub">· frets ' + lo + "–" + hi + " — " + modeName(bs.root) + "</span></div>";
-  html += '<div class="pctl">' +
-    '<button class="pb" data-act="root">hearing: ' + heardName(bs.root) + "</button>" +
-    '<button class="pb' + (bs.melt ? " on" : "") + '" data-act="melt" title="Toggle the two mode tones on or off. Out = the bare pentatonic — the play buttons follow.">mode tones: ' + (bs.melt ? "in" : "out") + "</button>" +
-    '<button class="pb' + (droneSrc == num ? " on" : "") + '" data-act="drone" title="Sustain this box’s hearing root under everything — flip the hearing and the drone follows. One drone at a time.">drone: ' + (droneSrc == num ? "on" : "off") + "</button>" +
-    '<button class="pb" data-act="up">play &#8593;</button>' +
-    '<button class="pb" data-act="down">play &#8595;</button></div>';
-  html += '<div><span class="muted">core</span>&nbsp; ' + chipsOf(uniq(pent), pent, "sq") +
-          ' &nbsp;<span class="muted">+ add</span>&nbsp; <span' +
-          (bs.melt ? ">" : ' style="opacity:.35">') +
-          chipsOf(uniq(added), added, "ci") + "</span></div>";
-  html += "<div>" + chip("R", "#B82929", false, roots[0] && roots[0].kind === "pent" ? "sq" : "ci") +
-          ' <b>' + (roots[0] ? roots[0].note : "") + "</b>" +
-          '<span class="muted"> — ' + posList(roots) + "</span></div>";
-  for (const l of uniq(added)) {
-    const ds = added.filter(d => d.side.lab === l).sort((a, b) => a.s - b.s);
-    html += '<div' + (bs.melt ? ">" : ' style="opacity:.35">') +
-            chip(l, ds[0].side.color, ds[0].side.dark, "ci") +
-            " <b>" + ds[0].note + "</b>" +
-            '<span class="muted"> — ' + posList(ds) + "</span></div>";
+function updateBox(num) {
+  const s = slotOf(num), bs = boxState[num];
+  for (const g of s.dots) wearHome(g, bs.root);
+  s.svg.classList.toggle("nomelt", !bs.melt);
+  s.title.textContent = "Box " + dispNum(num);
+  const core = kd().boxes[num].sets[state.set].dots.filter((d) => d.kind === "pent").map((d) => d.f);
+  const dot = make("span", "readdot"); dot.style.background = DATA.fam.R;
+  s.text.replaceChildren(dot, make("span", "readchord", bs.melt ? modeName(bs.root) : heardName(bs.root) + " pentatonic"), make("span", "readmode", " — frets " + Math.min(...core) + "–" + Math.max(...core)));
+  s.homes.forEach((b) => { b.textContent = heardName(b.dataset.root); b.classList.toggle("on", b.dataset.root === bs.root); b.setAttribute("aria-pressed", String(b.dataset.root === bs.root)); });
+  s.melt.checked = bs.melt;
+  const all = degrees(num, bs.root), pent = all.filter((d) => d.kind === "pent"), added = all.filter((d) => d.kind !== "pent");
+  const line = (out, ...kids) => { const n = make("div", "ln" + (out ? " out" : "")); n.append(...kids); return n; };
+  const places = (d) => d.at.map((x) => STRNUM[x.s] + "·" + (x.f === 0 ? "open" : x.f + "fr")).join(",  ");
+  const home = all.find((d) => d.side.lab === "R"), plus = make("span"); plus.append(make("span", "muted", " + add "), ...added.map((d) => chip(d.side, "ci"))); if (!bs.melt) plus.style.opacity = ".35";
+  s.lines.replaceChildren(
+    line(false, make("span", "muted", "core "), ...pent.map((d) => chip(d.side, "sq")), plus),
+    ...[home, ...added].map((d) => line(!bs.melt && d.kind !== "pent", chip(d.side, d.kind === "pent" ? "sq" : "ci"), make("b", "", " " + d.note), make("span", "muted", " — " + places(d)))));
+  if (num === state.cur) drawNeck();
+  applyFam(stickyFam);
+}
+/** everything that names the key, the mode and the lit box */
+function refresh() {
+  for (const num of kd().order) if (num !== state.cur) updateBox(num);
+  updateBox(state.cur);
+  const meta = DATA.sets[state.set][state.root], all = degrees(state.cur, state.root);
+  $("capName").textContent = modeName(state.root); $("capFn").textContent = meta.func;
+  const part = (host, ds, shape, words) => {
+    const row = make("div", "chips");
+    for (const d of ds) { const t = make("span", "tile"); t.append(chip(d.side, shape), d.note); row.append(t); }
+    host.replaceChildren(row, make("div", "what", words));
+  };
+  part($("capCore"), all.filter((d) => d.kind === "pent"), "sq", heardName(state.root) + " pentatonic");
+  part($("capAdd"), all.filter((d) => d.kind !== "pent"), "ci", meta.tens);
+  $("capAdd").classList.toggle("out", !state.melt);
+  const press = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); };
+  for (const b of $("keySeg").children) press(b, b.textContent === state.key);
+  for (const b of $("meltSeg").children) press(b, (b.dataset.melt === "in") === state.melt);
+  for (const b of $("setSeg").querySelectorAll("button")) {
+    const here = +b.dataset.set === state.set; press(b, here && b.dataset.root === state.root); b.classList.toggle("same", here && b.dataset.root !== state.root);
   }
-  const panel = document.getElementById("panel-" + num);
-  panel.innerHTML = html;
-  panel.querySelector('[data-act="root"]').addEventListener("click", () => {
-    bs.root = bs.root === "C" ? "A" : "C";
-    updateBox(num, false);
-  });
-  panel.querySelector('[data-act="melt"]').addEventListener("click", () => {
-    bs.melt = !bs.melt;
-    updateBox(num, true);
-  });
-  panel.querySelector('[data-act="drone"]').addEventListener("click", () => setDroneSrc(num));
-  panel.querySelector('[data-act="up"]').addEventListener("click", () => playBox(num, 1));
-  panel.querySelector('[data-act="down"]').addEventListener("click", () => playBox(num, -1));
+  for (const h of $("setSeg").querySelectorAll(".home b")) h.textContent = heardName(h.dataset.root);
+  $("boxSeg").replaceChildren(...kd().order.map((num) => {
+    const core = kd().boxes[num].sets[0].dots.filter((d) => d.kind === "pent").map((d) => d.f), b = make("button", "", String(dispNum(num)));
+    b.dataset.box = num; b.title = "light Box " + dispNum(num); b.append(make("small", "", Math.min(...core) + "–" + Math.max(...core)));
+    b.addEventListener("click", () => goBox(num)); return b;
+  }));
+  markBox(); syncDrone();
 }
-
-function setAllMelt(on) {
-  state.melt = on;
-  for (const num of kd().order) { boxState[num].melt = on; updateBox(num, true); }
-  const b = document.getElementById("meltBtn");
-  b.textContent = on ? "mode tones: in" : "mode tones: out";
-  b.classList.toggle("on", on);
+function markBox() {
+  for (const b of $("boxSeg").children) { const on = +b.dataset.box === state.cur; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); }
+  for (const s of slots) s.row.classList.toggle("cur", s.num === state.cur);
 }
+function lightBox(num) { if (num === state.cur) return; state.cur = num; drawNeck(); applyFam(stickyFam); markBox(); }
+/** the lit box is chosen: a pass that is playing goes there too */
+function goBox(num) { lightBox(num); if (walk) { walk.repeatOf = null; if (walk.tour || state.repeat) { walk.num = num; rewalk(); } else stopWalk(); } }
+function stepBox(by) { const o = kd().order; goBox(o[(o.indexOf(state.cur) + by + 5) % 5]); }
 
-function updateSetSeg() {
-  document.querySelectorAll("#setSeg button").forEach((b, i) => {
-    b.classList.toggle("on", i === state.set);
-    b.querySelector(".maj").classList.toggle("act", i === state.set && state.root === "C");
-    b.querySelector(".min").classList.toggle("act", i === state.set && state.root === "A");
-  });
-}
-
-const setSeg = document.getElementById("setSeg");
-DATA.sets.forEach((s, i) => {
-  const b = document.createElement("button");
-  b.innerHTML = '<span class="mn maj">' + s.maj + '</span> / <span class="mn min">' + s.min + "</span>";
-  b.addEventListener("click", () => {
-    if (state.set === i) {                       // click again: flip major <-> minor everywhere
-      state.root = state.root === "C" ? "A" : "C";
-      for (const num of kd().order) boxState[num].root = state.root;
-      refreshAll(false);
-    } else {
-      state.set = i;
-      buildBoxes();
-    }
-  });
-  setSeg.appendChild(b);
-});
-const keySeg = document.getElementById("keySeg");
-DATA.keys.forEach(k => {
-  const b = document.createElement("button");
-  b.textContent = k;
-  b.addEventListener("click", () => { state.key = k;
-    keySeg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.textContent === k));
-    buildBoxes(); });
-  if (k === state.key) b.classList.add("on");
-  keySeg.appendChild(b);
-});
-document.getElementById("meltBtn").addEventListener("click", () => setAllMelt(!state.melt));
-document.getElementById("soundBtn").addEventListener("click", function () {
-  state.sound = !state.sound;
-  this.textContent = "sound: " + (state.sound ? "on" : "off");
-  this.classList.toggle("on", state.sound);
-  if (!state.sound) { stopTour(); if (droneSrc !== null) setDroneSrc(droneSrc); } });
-document.getElementById("droneBtn").addEventListener("click", () => {
-  if (!state.sound) return;
-  setDroneSrc("global"); });
-document.getElementById("tourBtn").addEventListener("click", tour);
-spacePlays(document, () => document.getElementById("tourBtn"));   // the space bar is this button (2026-12-22, Daniel)
-/* ===== the metronome (night 39): engine/metronome.mjs's core, voiced through engine/voices.mjs's
-   clickSpec — the appliance's own glue (static/studies/metronome/study.html), ported. The card's
-   bpmRange IS the map's tempo. ===== */
+/* ===== the clock and the pass: engine/metronome.mjs's core is the one clock. The click is one voice on it and the boxes are
+   another, two eighth notes to a beat, so what plays is always on the click, and a new tempo reaches both. ===== */
 const { createMetroCore, createTapTempo } = M_METRONOME;
-const { clickSpec } = M_VOICES;
 const METRO = createMetroCore({ bpm: state.bpm, meter: 4 });
 const tapTempo = createTapTempo();
-const met = { accent: true, voice: "beep", vol: 0.8, stash: 0.8 };
-let pumpTimer = null, NOISE_BUF = null;
-function ac() { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); return audio; }
+const met = { on: false, withBoxes: false, borrowed: false, accent: true, voice: "beep", vol: 0.8, stash: 0.8 };   // borrowed: the pass started the click, and stops it
+let pumpTimer = null, walk = null;
+
+function* notesOf(num, dir) {   // one box, low to high or back: the notes, then a rest to the next beat and one beat more
+  const melt = boxState[num].melt, ds = kd().boxes[num].sets[state.set].dots.filter((d) => melt || d.kind === "pent").sort((a, b) => dir * (a.midi - b.midi));
+  for (const d of ds) yield { num, d };
+  for (let i = ds.length % 2 ? 3 : 2; i > 0; i--) yield { num, d: null };
+}
+function* passOf(w) {
+  const o = kd().order;
+  if (!w.tour) { do yield* notesOf(w.num, w.dir); while (state.repeat); return; }
+  for (let i = o.indexOf(w.num); i < 5; ) { w.num = o[i]; yield* notesOf(o[i], 1); if (!state.repeat) i++; }
+}
+function rewalk() { if (walk) walk.steps = passOf(walk); }
+function startWalk(w) {
+  const a = ac(); if (!a) return;
+  if (walk) stopWalk();
+  walk = w; rewalk();
+  if (met.withBoxes && !met.on) { met.on = met.borrowed = true; }
+  clock(); paintPlay();
+}
+function stopWalk() {
+  if (!walk) return;
+  for (const t of walk.timers) clearTimeout(t);
+  for (const g of document.querySelectorAll(".dot.sounding")) g.classList.remove("sounding", "hot");
+  walk = null; applyFam(stickyFam);
+  if (met.borrowed) { met.on = met.borrowed = false; }
+  clock(); paintPlay();
+}
+function tour() {   // ▶: every box, lowest first, up the neck; with repeat on, the lit box
+  if (walk && walk.tour) { stopWalk(); return; }
+  startWalk({ tour: true, num: state.repeat ? state.cur : kd().order[0], home: state.repeat ? null : state.cur, dir: 1, timers: [] });
+}
+function playBox(num, dir) {
+  if (walk && !walk.tour && walk.num === num && walk.dir === dir) { stopWalk(); return; }
+  startWalk({ tour: false, num, dir, home: null, timers: [] });
+}
+function walkBeat(time, beat) {   // this beat's two eighths
+  for (const at of [time, time + beat / 2]) {
+    const { value, done } = walk.steps.next(), w = walk, wait = Math.max(0, (at - audio.currentTime) * 1000);
+    if (done) { w.timers.push(setTimeout(() => { if (walk !== w) return; stopWalk(); if (w.home !== null) lightBox(w.home); }, wait)); w.steps = (function* () { while (true) yield null; })(); return; }
+    if (!value) continue;
+    if (value.d) tone(value.d.midi, at, Math.min(0.65, beat * 0.85));
+    w.timers.push(setTimeout(() => { if (walk === w) flash(value, beat * 450); }, wait));
+    if (w.timers.length > 64) w.timers.splice(0, 32);
+  }
+}
+function flash({ num, d }, ms) {   // one thing moves: the ring on the note that sounds, on the neck and in its box
+  if (num !== state.cur) lightBox(num);
+  if (!d) return;
+  const s = slotOf(num), gs = [neckAt.get(d.s + ":" + d.f), s && s.dots.find((g) => g.__rec === d)].filter(Boolean);
+  for (const g of gs) g.classList.add("sounding", "hot");
+  setTimeout(() => { for (const g of gs) { g.classList.remove("sounding"); if (stickyFam === null || family(g.__lb.textContent) !== stickyFam) g.classList.remove("hot"); } }, Math.min(190, ms));
+}
+function paintPlay() {
+  const touring = !!(walk && walk.tour), b = $("tourBtn");
+  b.classList.toggle("playing", touring); b.dataset.on = String(touring);
+  for (const s of slots) for (const [btn, dir] of [[s.up, 1], [s.down, -1]]) btn.classList.toggle("playing", !!walk && !walk.tour && walk.num === s.num && walk.dir === dir);
+  $("repeatBtn").setAttribute("aria-pressed", String(state.repeat));
+  awake("tour", !!walk);
+}
 function noiseBuf(a) {
   if (!NOISE_BUF) { NOISE_BUF = a.createBuffer(1, Math.floor(a.sampleRate * 0.06), a.sampleRate);
     const d = NOISE_BUF.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
@@ -792,90 +827,147 @@ function click(when, level) {
   else { const o = a.createOscillator(); o.type = spec.type; o.frequency.value = spec.freq; o.connect(g); o.start(t); o.stop(t + spec.dur + 0.01); }
 }
 function renderLamp() {
-  const w = document.getElementById("beatLamp"); w.textContent = "";
+  const w = $("beatLamp"); w.textContent = "";
   for (let i = 0; i < METRO.meter; i++) w.appendChild(document.createElement("span"));
 }
 function light(beat) {
-  const dots = document.getElementById("beatLamp").children;
+  const dots = $("beatLamp").children;
   for (let i = 0; i < dots.length; i++) dots[i].className = (i === 0 && met.accent ? "acc " : "") + (i === beat ? "on" : "");
+  const p = $("neckPulse");
+  p.style.background = beat < 0 ? "" : "var(--ink)";
+  if (beat >= 0) setTimeout(() => { p.style.background = ""; }, 90);
 }
 function pumpBeats() {
   const a = ac(); if (!a) return;
   for (const ev of METRO.pump(a.currentTime, 0.12)) {
-    if (ev.sub) { click(ev.time, -1); continue; }         // the core schedules the subdivision; this page voices it
-    click(ev.time, ev.beat === 0 ? 2 : 0);
-    setTimeout(() => light(ev.beat), Math.max(0, (ev.time - a.currentTime) * 1000));
+    if (met.on) click(ev.time, ev.sub ? -1 : ev.beat === 0 ? 2 : 0);
+    if (ev.sub) continue;
+    if (walk) walkBeat(ev.time, 60 / METRO.bpm);
+    if (METRO.meter !== $("beatLamp").children.length) renderLamp();
+    setTimeout(() => { if (METRO.running) light(ev.beat); }, Math.max(0, (ev.time - a.currentTime) * 1000));
   }
 }
-function metroToggle() {
-  const a = ac(); if (!a) return;
-  if (METRO.running) { METRO.stop(); clearInterval(pumpTimer); pumpTimer = null; light(-1); }
-  else { METRO.setBpm(state.bpm); METRO.start(a.currentTime + 0.08); pumpTimer = setInterval(pumpBeats, 25); }
-  document.getElementById("metroBtn").textContent = METRO.running ? "Stop" : "Start";
-  awake("metro", METRO.running);
+/** the clock runs while the click or a pass wants it */
+function clock() {
+  const want = met.on || !!walk;
+  if (want && !METRO.running) { const a = ac(); if (a) { METRO.setBpm(state.bpm); METRO.start(a.currentTime + 0.08); pumpTimer = setInterval(pumpBeats, 25); } }
+  if (!want && METRO.running) { METRO.stop(); clearInterval(pumpTimer); pumpTimer = null; light(-1); }
+  awake("metro", met.on);
+  syncMetro();
+}
+function metroToggle() { met.on = !met.on; met.borrowed = false; clock(); }
+function setBpm(v) {
+  const r = $("bpmRange");
+  if (Number.isFinite(v)) { state.bpm = Math.max(+r.min, Math.min(+r.max, v)); METRO.setBpm(state.bpm); }
   syncMetro();
 }
 function syncMetro() {
-  document.getElementById("bpmRange").value = state.bpm;
-  document.getElementById("bpmVal").value = state.bpm;   // the field paints the page's tempo (night 77)
-  const b = document.getElementById("clickMute"), on = met.vol > 0;
+  $("metroBtn").textContent = met.on ? "Stop" : "Start";
+  $("bpmRange").value = $("bpmVal").value = $("neckBpm").value = state.bpm;   // one tempo, three faces
+  $("neckClick").checked = met.withBoxes;
+  const b = $("clickMute"), on = met.vol > 0;
   b.textContent = on ? "🔊" : "🔇"; b.setAttribute("aria-pressed", String(!on));
   b.title = on ? "mute the click — the slider to zero" : "unmute — restore the click level";
-  document.getElementById("clickVolR").value = Math.round(met.vol * 100);
-  document.getElementById("clickVolVal").textContent = Math.round(met.vol * 100);
+  $("clickVolR").value = Math.round(met.vol * 100);
+  $("clickVolVal").textContent = Math.round(met.vol * 100);
 }
-document.getElementById("metroBtn").addEventListener("click", metroToggle);
-document.getElementById("tapBtn").addEventListener("click", () => {
-  const b = tapTempo(performance.now() / 1000);
-  if (b) { state.bpm = b; METRO.setBpm(b); syncMetro(); }
-});
-document.getElementById("bpmRange").addEventListener("input", function () {
-  state.bpm = +this.value; METRO.setBpm(state.bpm); syncMetro(); });
-/* THE TEMPO IS TYPEABLE (night 77, ruling 261036 §5): #bpmVal is hub/bpm-field.mjs's one bpm field. It asks; this page's
-   tempo (state.bpm) is the owner and clamps to the slider's own bounds; syncMetro paints the slider and the field from
-   it — they cannot disagree. An emptied box asks nothing and gets the tempo painted back. */
-document.getElementById("bpmVal").addEventListener("change", function () {
-  const r = document.getElementById("bpmRange"), v = this.value === "" ? NaN : +this.value;
-  if (Number.isFinite(v)) { state.bpm = Math.max(+r.min, Math.min(+r.max, v)); METRO.setBpm(state.bpm); }
-  syncMetro(); });
-document.getElementById("meterSel").addEventListener("change", e => { METRO.setMeter(+e.target.value); if (!METRO.running) renderLamp(); });
-document.getElementById("subSel").addEventListener("change", e => METRO.setSub(+e.target.value));
-document.getElementById("voiceSel").addEventListener("change", e => { met.voice = e.target.value; click(); });
-document.getElementById("accChk").addEventListener("change", e => { met.accent = e.target.checked; light(-1); });
-document.getElementById("clickMute").addEventListener("click", () => {
+
+/* ===== the controls ===== */
+buildSlots();
+for (const k of DATA.keys) { const b = make("button", "", k); b.addEventListener("click", () => { state.key = k; buildBoxes(); rekey(); }); $("keySeg").append(b); }
+for (const root of ["C", "A"]) {
+  const home = make("div", "home"), name = make("b"); name.dataset.root = root; home.append("from", name); $("setSeg").append(home);
+  DATA.sets.forEach((s, i) => {
+    const b = make("button", "", s[root].mode), chips = make("span", "chips");
+    b.dataset.set = i; b.dataset.root = root; chips.append(...s[root].adds.map((d) => chip(d, "ci"))); b.append(chips);
+    b.addEventListener("click", () => {
+      const sameNotes = state.set === i; state.set = i; state.root = root;
+      if (sameNotes) { for (const n of kd().order) boxState[n].root = root; refresh(); } else { buildBoxes(); rekey(); }
+    });
+    $("setSeg").append(b);
+  });
+}
+/** the notes changed under a pass: it takes the new ones from the top of the box it is on */
+function rekey() { if (walk) { if (walk.tour && !kd().order.includes(walk.num)) walk.num = kd().order[0]; rewalk(); } }
+function setAllMelt(on) { state.melt = on; for (const num of kd().order) boxState[num].melt = on; refresh(); if (walk) rewalk(); }
+for (const b of $("meltSeg").children) b.addEventListener("click", () => setAllMelt(b.dataset.melt === "in"));
+$("tourBtn").addEventListener("click", tour);
+$("stopBtn").addEventListener("click", () => { stopWalk(); if (met.on) metroToggle(); });
+$("prevBtn").addEventListener("click", () => stepBox(-1));
+$("nextBtn").addEventListener("click", () => stepBox(1));
+$("repeatBtn").addEventListener("click", () => { state.repeat = !state.repeat; paintPlay(); });
+spacePlays(document, () => document.getElementById("tourBtn"), () => { if (walk) stopWalk(); else tour(); });   // the space bar is this button (2026-12-22, Daniel), and stops whatever box is playing
+const legendWords = make("span", "legend-words");
+for (const fam of "R234567") {   // the legend's own order
+  const color = DATA.fam[fam];
+  const s = make("span"), b = make("button"), i = make("i"); i.setAttribute("style", "background:" + color); b.append(i, fam); b.dataset.fam = fam; b.title = "keep every " + fam + " lit"; b.setAttribute("aria-pressed", "false");
+  b.addEventListener("click", () => { stickyFam = stickyFam === fam ? null : fam;
+    for (const x of $("legend").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x.dataset.fam === stickyFam)); applyFam(stickyFam); });
+  s.append(b); $("legend").append(s);
+}
+$("legend").append(legendWords);
+for (const n of NOTE_VOICE_NAMES) { const o = make("option", "", n); o.value = n; $("noteVoiceSel").append(o); }
+$("noteVoiceSel").addEventListener("change", (e) => { mix.voice = e.target.value; });
+$("droneChk").addEventListener("change", () => setDroneSrc("global"));
+for (const [bus, word] of [["notes", "the notes"], ["drone", "the drone"]]) {   // one mute icon per slider: muted is the slider at zero
+  let stash = 1;
+  const btn = $(bus + "Mute"), range = $(bus + "VolR");
+  const set = (v) => { if (v > 0) stash = v; mix[bus] = v; range.value = $(bus + "VolVal").textContent = Math.round(v * 100);
+    btn.textContent = v ? "🔊" : "🔇"; btn.setAttribute("aria-pressed", String(!v)); btn.title = v ? "mute " + word : "unmute " + word; btn.setAttribute("aria-label", btn.title);
+    const node = bus === "notes" ? notesBus : droneBus; if (node) node.gain.setTargetAtTime(v, audio.currentTime, 0.02); };
+  btn.addEventListener("click", () => set(mix[bus] ? 0 : stash));
+  range.addEventListener("input", () => set(+range.value / 100));
+  set(1);
+}
+$("metroBtn").addEventListener("click", metroToggle);
+$("tapBtn").addEventListener("click", () => { const b = tapTempo(performance.now() / 1000); if (b) setBpm(b); });
+$("bpmRange").addEventListener("input", (e) => setBpm(+e.target.value));
+for (const id of ["bpmVal", "neckBpm"]) $(id).addEventListener("change", (e) => setBpm(e.target.value === "" ? NaN : +e.target.value));   // an emptied box asks nothing and gets the tempo painted back
+$("neckClick").addEventListener("change", (e) => { met.withBoxes = e.target.checked;
+  if (walk && met.withBoxes && !met.on) met.on = met.borrowed = true; else if (!met.withBoxes && met.borrowed) met.on = met.borrowed = false;
+  clock(); });
+$("meterSel").addEventListener("change", e => { METRO.setMeter(+e.target.value); if (!METRO.running) renderLamp(); });
+$("subSel").addEventListener("change", e => METRO.setSub(+e.target.value));
+$("voiceSel").addEventListener("change", e => { met.voice = e.target.value; click(); });
+$("accChk").addEventListener("change", e => { met.accent = e.target.checked; light(-1); });
+$("clickMute").addEventListener("click", () => {
   if (met.vol > 0) { met.stash = met.vol; met.vol = 0; } else met.vol = met.stash > 0 ? met.stash : 0.8;
   syncMetro(); });
-document.getElementById("clickVolR").addEventListener("input", e => { met.vol = +e.target.value / 100; if (met.vol > 0) met.stash = met.vol; syncMetro(); });
+$("clickVolR").addEventListener("input", e => { met.vol = +e.target.value / 100; if (met.vol > 0) met.stash = met.vol; syncMetro(); });
 renderLamp(); light(-1); syncMetro();
 
 /* ===== the notepad (night 39): engine/notepad-surface.mjs over hub/modules/notepad-card.mjs's markup.
    This block is what is HOST — the adapter, the storage key, the file's name. The surface does the
    rest and FAILS LOUDLY by capability name if a mount is missing. snapshot() carries what this map
-   actually has: the key, the box set (and its major/minor face), the tempo. ===== */
+   actually has: the key, the box set (and its major/minor face), the lit box, the tempo. ===== */
 const NP_KEY = "modes-from-pentatonic-boxes.v1.notepad";
 const npTyped = () => (document.getElementById("npTitle").value || "").trim();
 const npFallback = () => "modes-from-pentatonic-boxes journal — " + new Date().toISOString().slice(0, 10);
 const npSafeName = (t) => t.replace(/[\\/:*?"<>|]+/g, "").replace(/[\s—–-]+/g, "-").replace(/^-+|-+$/g, "");
+const numOf = (shown) => +Object.keys(MIN_NUM).find((n) => MIN_NUM[n] === shown);
 const HOST = { app: "modes-from-pentatonic-boxes", version: 1,
   nouns: { item: "note", apply: "Restore map" },
   /* a box flipped on its own (261217: a journal keeps the map as it stands) is said only when it differs from the rest,
-     so a map that is all one way saves exactly what it always did: { box: "its hearing, its mode tones" } */
+     so a map that is all one way saves exactly what it always did: { box: "its hearing, its mode tones" }. The lit box
+     (v2) is said only when it is not Box 1, for the same reason; a note from before v2 has none and lights Box 1. */
   snapshot: () => { const own = Object.entries(boxState).filter(([, b]) => b.root !== state.root || b.melt !== state.melt);
     return { key: state.key, set: state.set, root: state.root, bpm: state.bpm, ...(state.melt ? {} : { tones: false }),
+      ...(dispNum(state.cur) === 1 ? {} : { box: dispNum(state.cur) }),
       ...(own.length ? { boxes: Object.fromEntries(own.map(([n, b]) => ["box" + dispNum(n), `${b.root} ${b.melt ? "in" : "out"}`])) } : {}) }; },
   apply: (data) => {
     if (!data || typeof data !== "object") return;
+    stopWalk();
     if (DATA.keys.includes(data.key)) state.key = data.key;
     if (Number.isInteger(data.set) && data.set >= 0 && data.set < DATA.sets.length) state.set = data.set;
     if (data.root === "C" || data.root === "A") state.root = data.root;
-    if (typeof data.bpm === "number") { state.bpm = Math.max(15, Math.min(300, data.bpm)); METRO.setBpm(state.bpm); }
-    document.querySelectorAll("#keySeg button").forEach(x => x.classList.toggle("on", x.textContent === state.key));
+    if (typeof data.bpm === "number") setBpm(data.bpm);
     state.melt = data.tones !== false;
-    buildBoxes(); setAllMelt(state.melt); syncMetro();
-    for (const num of kd().order) { const m = /^([CA]) (in|out)$/.exec((data.boxes || {})["box" + dispNum(num)] || ""); if (m) { boxState[num] = { root: m[1], melt: m[2] === "in" }; updateBox(num, true); } }
+    state.cur = numOf(Number.isInteger(data.box) && data.box >= 1 && data.box <= 5 ? data.box : 1);
+    buildBoxes();
+    for (const num of kd().order) { const m = /^([CA]) (in|out)$/.exec((data.boxes || {})["box" + dispNum(num)] || ""); if (m) { boxState[num] = { root: m[1], melt: m[2] === "in" }; updateBox(num); } }
   },
-  summarize: (d) => !d || typeof d !== "object" ? "no map attached"
-    : `${d.key} major · box set ${(d.set ?? 0) + 1}${d.root === "A" ? " (relative minor)" : ""} · ${d.bpm} bpm`,
+  summarize: (d) => { const s = d && typeof d === "object" && DATA.sets[d.set ?? 0], k = s && DATA.keydata[d.key]; if (!k) return "no map attached";
+    return `${d.root === "A" ? k.min : k.maj} ${s[d.root === "A" ? "A" : "C"].mode} · ${d.key} major boxes${d.tones === false ? ", pentatonic only" : ""} · Box ${d.box || 1} · ${d.bpm} bpm`; },
   /* SHARE WHAT YOU MAKE (261005, night 41): this map's shared form — a major key and a tempo;
      it takes a key in any spelling (by pitch class, into its own list) and a tempo; a scale is
      major by nature here, a box set is not a string set */
@@ -891,9 +983,8 @@ const HOST = { app: "modes-from-pentatonic-boxes", version: 1,
     apply: (take) => {
       const { pcOfKey } = M_SHARED_CONFIG;
       if ("key" in take) { const k = DATA.keys.find(k => ((pcOfKey(k) % 12) + 12) % 12 === ((pcOfKey(take.key) % 12) + 12) % 12); if (k) state.key = k; }
-      if ("bpm" in take) { state.bpm = Math.max(15, Math.min(300, take.bpm)); METRO.setBpm(state.bpm); }
-      document.querySelectorAll("#keySeg button").forEach(x => x.classList.toggle("on", x.textContent === state.key));
-      buildBoxes(); syncMetro();
+      if ("bpm" in take) setBpm(take.bpm);
+      buildBoxes(); rekey();
     } } };
 const NOTE = M_NOTEPAD_SURFACE.createNotepadSurface({
   adapter: HOST,
@@ -913,22 +1004,15 @@ const NOTE = M_NOTEPAD_SURFACE.createNotepadSurface({
     handoff: document.getElementById("handoffNote") },
   file: { get title() { return npTyped() || npFallback(); },
     name: (stem) => npSafeName(stem !== undefined ? String(stem).trim() || npFallback() : npTyped() || npFallback()) + ".atchart.md" },
-  emptyHint: "No notes yet. Pick a key and a box set, jot the idea, save it — the note keeps the map.",
+  emptyHint: "No notes yet. Pick a key and a mode, jot the idea, save it — the note keeps the map.",
   onApplied: () => window.scrollTo({ top: 0, behavior: "smooth" }),
 });
-{ const t = document.getElementById("npTitle"); t.placeholder = npFallback();   // the title's seat: the shell's rule, the host's placement
-  t.style.position = "absolute"; t.style.top = "8px"; t.style.right = "10px";
-  const card = document.getElementById("notepadCard"); card.insertBefore(t, card.firstChild); }   // first, so the phone rule's in-flow field sits above the pad
-document.querySelectorAll(".leg").forEach(s => {
-  s.addEventListener("click", () => {
-    const f = s.dataset.fam;
-    stickyFam = stickyFam === f ? null : f;
-    document.querySelectorAll(".leg").forEach(x =>
-      x.classList.toggle("pin", x.dataset.fam === stickyFam));
-    applyFam(stickyFam);
-  });
-});
+$("npTitle").placeholder = npFallback();
 buildBoxes();
+fieldDimmer(document, document.getElementById("neck"));
+initInfo(document);
+initCollapse(document);
+new ResizeObserver(() => { if ($("neck").clientWidth && Math.floor($("neck").clientWidth) !== neckW) { drawNeck(); applyFam(stickyFam); } }).observe($("neck"));
 /* After Hours or light — hub/stage.mjs's wireThemeToggle, verbatim (the bridge) */
 __THEME_WIRE__
 wireThemeToggle(document, document.getElementById("themeBtn"));
@@ -936,60 +1020,47 @@ wireThemeToggle(document, document.getElementById("themeBtn"));
 __FOCUS_SEAM__
 focusSeam({ doc: document, app: HOST.app, v: HOST.version, title: "Modes from Pentatonic Boxes",
   snapshot: () => HOST.snapshot(), apply: (d) => HOST.apply(d),
-  stop: () => { if (METRO.running) metroToggle(); stopTour(); Object.values(playTimers).flat().forEach(clearTimeout); if (droneSrc !== null) setDroneSrc(droneSrc); },
+  stop: () => { stopWalk(); if (met.on) metroToggle(); if (droneSrc !== null) setDroneSrc(droneSrc); },
   name: (d) => `${d.root === "A" ? DATA.keydata[d.key].min : DATA.keydata[d.key].maj} ${DATA.sets[d.set][d.root].mode} from the pentatonic boxes`,
   say: (d) => { const k = DATA.keydata[d.key], m = DATA.sets[d.set][d.root], home = d.root === "A" ? k.min : k.maj, deg = (l) => l.replace("b", "♭").replace("#", "♯").replace("2", "2nd").replace("3", "3rd").replace(/([4-7])$/, "$1th");
     return (`These are the five pentatonic boxes of ${k.maj} major and ${k.min} minor, in order up the neck. Adding the ${deg(m.adds[0].lab)} and the ${deg(m.adds[1].lab)} to each box turns it into ${home} ${m.mode}. ` +
-      `Squares are the pentatonic you already know; circles are the two added mode tones. Colours show each note’s function against ${home}. It is set at ${d.bpm} beats a minute, played in eighth notes.`).replace(/([A-G])b\b/g, "$1♭").replace(/([A-G])#/g, "$1♯"); },
+      `Squares are the pentatonic you already know; circles are the two added mode tones. Colors show each note’s function against ${home}. It is set at ${d.bpm} beats a minute, played in eighth notes.`).replace(/([A-G])b\b/g, "$1♭").replace(/([A-G])#/g, "$1♯"); },
   cards: [1, 2, 3, 4, 5].map((n) => ({ id: "box-" + n, title: "Box " + n, hint: "the box, its notes and its play buttons", chosen: n === 1,
       find: () => [...document.querySelectorAll("#boxes .boxrow")].find((r) => r.querySelector(".boxtitle").textContent === "Box " + n) }))
-    .concat([{ id: "caption", title: "The mode’s name", hint: "the mode and its two added tones", find: () => document.getElementById("caption") },
+    .concat([{ id: "neck", title: "On the neck", hint: "the whole neck, with one box lit", find: () => $("neckBoard") },
+      { id: "centricity", title: "Centricity", hint: "the key, the mode and its two added notes", find: () => $("centricity") },
+      { id: "caption", title: "The mode’s name", hint: "the mode, as a pentatonic plus two notes", find: () => document.getElementById("caption") },
       { id: "metronome", title: "Metronome", hint: "the click, and the tempo the boxes play at", find: () => document.querySelector(".card.metro") }]),
-  bury: ["header", "footer", "#notepadCard", ".board"], read: M_ETUDE_LINK.fromFragment, notes: () => NOTE.getDoc() });
+  bury: ["header", "footer", "#notepadCard", "#logBoard"], read: M_ETUDE_LINK.fromFragment, notes: () => NOTE.getDoc() });
 </script>
 </body>
 </html>
 """
 
+DOOR = bridge.door_page()
 ST = bridge.stage_bits()
 S = ST["stage"]
 STAGE_CSS = "\n".join([
-    ST["body"],
-    f"{S} body{{background:var(--ground)}}",
-    f"{S} .seg{{border-color:#33333B}} {S} .seg button+button{{border-left-color:#33333B}}",
-    f"{S} .seg button:not(.on),{S} .pb:not(.on){{background:var(--field);color:var(--ink);border-color:#33333B}}",
-    f"{S} .seg button.on,{S} .pb.on{{background:#FFFFFF;color:#0B0B0E;border-color:#FFFFFF}}",
-    f"{S} .boxrow{{background:var(--card);box-shadow:none}}",
-    f"{S} select,{S} input[type=text],{S} textarea{{background:var(--field)}}",
-    f"{S} .transport button:not(.primary){{background:var(--field)}} {S} .transport button.primary{{color:var(--onink)}}",
-    f'{S} .chip[style*="33, 33, 38"],{S} .chip[style*="#212126"]{{box-shadow:0 0 0 1.5px #FFFFFF}}',
-    bridge.stage_rules("#boxes", ["grayText"]),
-    f'{S} #boxes line[stroke="\\23 CCCCCE"]{{stroke:#4A4A54}}',
-    f'{S} #boxes circle[fill="\\23 DDDDE1"]{{fill:#3A3A42}}',
-    f'{S} #boxes rect.mk[fill="\\23 212126"]{{stroke:#FFFFFF;stroke-width:1.5px}}',
-    f"{S} .card{{background:var(--card)}}",
-    f"{S} .board{{background:var(--card)}}",
-    f"{S} .card,{S} .boxrow,{S} .board{{border-color:#33333B}}",
-    f"{S} .card.metro .hint{{color:var(--gray)}}",
-    f'{S} .leg{{background:var(--c);color:#FFFFFF!important;border-radius:4px;padding:0 5px}}',
-    f'{S} .leg[data-fam="4"],{S} .leg[data-fam="6"],{S} .leg[data-fam="7"]{{color:#212126!important}}',
-    f'{S} .leg[data-fam="5"]{{box-shadow:0 0 0 1.5px #FFFFFF}}',
-    f"{S} #caption .capsub span:not(.deg){{color:var(--gray)!important}}",
-    f'{S} #caption .capsub .deg{{background:var(--c);color:#FFFFFF!important;border-radius:4px;padding:0 6px}}',
-    f'{S} #caption .capsub .deg[data-dark="true"]{{color:#212126!important}}',
-    f"{S} #setSeg button.on .mn{{opacity:.6}} {S} #setSeg button.on .mn.act{{opacity:1}}",
-    ST["styles"].strip("\n"),
+    bridge.stage_rules(f"{S} #neck", ["inkLine", "grayText", "midLine", "paleLine", "inlay"]),
+    bridge.stage_rules(f"{S} #boxes", ["inkLine", "grayText", "midLine", "paleLine", "inlay"]),
+    f'{S} .dot .mk[fill="{HEX["5"]}"]{{stroke:#FFFFFF;stroke-width:1.5px}}',   # Spec §2.3's ring, on squares and circles alike
+    f'{S} .chip[style*="{HEX["5"]}"],{S} .chip[style*="33, 33, 38"]{{box-shadow:0 0 0 1.5px #FFFFFF}}',
+    f"{S} .frame{{stroke:#C6C6CD}} {S} .loop{{stroke:#9A9AA3}}",
 ])
 html = (TEMPLATE
         .replace("__THEME_BOOT__", ST["boot"])
+        .replace("__VERSION__", VERSION)
+        .replace("__DOOR_CSS__", DOOR["css"].strip("\n"))
+        .replace("__THEME_CSS__", ST["styles"].strip("\n"))
         .replace("__STAGE_CSS__", STAGE_CSS)
         .replace("__THEME_TOGGLE__", ST["markup"])
         .replace("__THEME_WIRE__", ST["wire"])
         .replace("__FOCUS_SEAM__", ST["seam"])
         .replace("__WAKE_LOCK__", bridge.wake_lock())
         .replace("__SPACE_PLAY__", bridge.space_play())
-        .replace("__GRAMMAR_CSS__", bridge.FAMILY_GRAMMAR_CSS.strip("\n"))
-        .replace("__SHELL_CSS__", bridge.shell_css())
+        .replace("__INIT_COLLAPSE__", DOOR["js"]["initCollapse"])
+        .replace("__INIT_INFO__", DOOR["js"]["initInfo"])
+        .replace("__FIELD_DIMMER__", DOOR["js"]["fieldDimmer"])
         .replace("__NOTEPAD_CSS__", bridge.card_styles("notepad-card").strip("\n"))
         .replace("__METRONOME_CSS__", bridge.card_styles("metronome-card").strip("\n"))
         .replace("__CLOCK_FIELD_CSS__", bridge.clock_field_css())
@@ -1006,4 +1077,4 @@ with open(out, "w") as f:
     f.write(html)
 n_dots = sum(len(b["sets"][s]["dots"]) for k in KEYDATA.values()
              for b in k["boxes"].values() for s in range(3))
-print(f"{out}: {len(html)/1e6:.2f} MB · 12 keys · {n_dots} dots emitted")
+print(f"{out}: {len(html)/1e6:.2f} MB · 12 keys · {n_dots} dots emitted, and a neck of {NECK} frets per key")

@@ -348,8 +348,8 @@ def cap_tetradetudes(browser, dsf):
 
 
 def cap_modes(browser, dsf):
-    """Key A: `Box 2 · frets 4–7 — A Ionian`. Crop: the Box 2 board and its
-    legend column (hearing / mode tones, the core+add row, the note rows).
+    """Key A: Box 2, `A Ionian — frets 4–7`. Crop: the Box 2 board and its
+    legend column (hear it from / mode tones, the core+add row, the note rows).
     Captured at a 700px viewport, where the page's own responsive layout
     stacks the legend under the board — the stacked union is 1.56:1, so the
     16:10 cover adds almost no bleed. At desktop widths the side-by-side
@@ -358,20 +358,19 @@ def cap_modes(browser, dsf):
     page.click("#keySeg >> text=/^A$/")
     page.wait_for_timeout(600)
     got = page.evaluate("""() => {
-      const legends = [...document.querySelectorAll('*')].filter(e =>
-        e.children.length >= 2 && /Box 2 · frets/.test(e.textContent) &&
-        e.getBoundingClientRect().height < 260);
-      if (!legends.length) return null;
-      const lg = legends[0], b = lg.getBoundingClientRect();
-      return { text: lg.textContent.trim().replace(/\\s+/g, ' ').slice(0, 120),
+      const row = [...document.querySelectorAll('#boxes .boxrow')].find(e =>
+        e.querySelector('.boxtitle').textContent === 'Box 2');
+      if (!row) return null;
+      const b = row.querySelector('.panel').getBoundingClientRect();
+      return { text: (row.querySelector('.bh').textContent + ' ' + row.querySelector('.panel').textContent).trim().replace(/\\s+/g, ' ').slice(0, 120),
                box: [b.x, b.y, b.x + b.width, b.y + b.height] }; }""")
     if not got:
         die("modes-from-pentatonic-boxes", "the Box 2 legend column", "not found")
     squeezed = got["text"].replace(" ", "")
-    for frag in ["Box 2 · frets 4–7 — A Ionian", "hearing: A major", "mode tones: in"]:
+    for frag in ["Box 2", "A Ionian — frets 4–7", "hear it from", "A major", "mode tones"]:
         if frag not in got["text"]:
             die("modes-from-pentatonic-boxes", frag, got["text"])
-    for frag in ["coreR2356", "add47"]:      # per-label elements render unspaced
+    for frag in ["coreR2356", "+add47"]:      # per-label elements render unspaced
         if frag not in squeezed:
             die("modes-from-pentatonic-boxes", frag, got["text"])
     figs = page.query_selector_all(".boxfig")
