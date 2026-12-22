@@ -20,7 +20,7 @@
   "version": "1.5.6"
  },
  "modes-from-pentatonic-boxes": {
-  "app_sha": "16842c15ab2651980529050d1a5af3491304dd1cad039e2cd43a1f7896703e52",
+  "app_sha": "e4115e35fad0a69c7c91035b16db0abeacef8c308f24200bc47a942ba226b012",
   "shots": {
    "box": "69f2aaf0b61276e117b601dcb4883e939999a973107ba2398aef0476251db267",
    "box-light": "3cb9830121bf2f5908df2b9e906557800166f0b0e4c327d15f65b4e1f23d5a09",
@@ -40,8 +40,8 @@
    "pentatonic-light": "1a32653f19a5ed3f265a2ad5a70bc4d1a08df9bce624d3530eab27c8fa8184e3",
    "phone": "89e5ea0d4c97e9c6a526261973a921f0c31eea2792bd6562ea2112f96744ca2a",
    "phone-light": "74a725a5556959976756d50ca065dee54c6ce171d944fbe14f6cf28ce5a008b9",
-   "practice-log": "1502a041e3bf8ac6af648c02a72b820eb1b9f13cabce53d547e8e1358d2946a4",
-   "practice-log-light": "4961d744580b51c3bec146acd36ad0916b4a5bda6edc303c174ed9be2c1d01a8",
+   "practice-log": "9514fa871de3f6baba5fd8ba3a54702d2ec7ef8a857c167889d7cfa1adcd5d11",
+   "practice-log-light": "5619f68ccf4d62cefe75cae6f2ef843c82b32fcacc2ad56f468da6c63c6fd805",
    "top": "2340345fa2833ea1a575c7bd03e49aeaba9874903ff52bbed39d3e21787f4aaf",
    "top-light": "803036f8e7ae393c6ba7fd2ef8264b230c524dcd0b643fe5e07f1c727bc5fdda",
    "try-box": "e566f18be1550e9c29c345280fc17be38f4ed08606069fa7525759a24c1a0393",

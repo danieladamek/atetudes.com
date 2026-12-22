@@ -268,7 +268,8 @@ __THEME_CSS__
 /* the key: the family's red tile (hub/modules/harmony-card.mjs #hcKey). Here home moves with the mode, so the tile shows the home
    heard, and the list under it, a real select laid over the tile, names each key by both its homes */
 .keyrow{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.keytile{position:relative;flex:0 0 auto;width:72px;height:52px;border-radius:8px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font-size:20px;font-weight:bold}
+.keytile{position:relative;flex:0 0 auto;width:72px;height:52px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:20px;font-weight:bold}
+#hcKey{background:var(--red);color:#fff}   /* the key, under the family's own name for it: the one control golden rule 8 lets wear the Root's red */
 .keytile::after{content:"";width:7px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 .keytile select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:16px}
 .keytile:focus-within{outline:2px solid var(--ink);outline-offset:2px}
@@ -388,7 +389,7 @@ __METRONOME_ROWS__    <!-- ===== /hub/modules/metronome-card.mjs ===== -->
     <div class="cent">
       <div>
         <div class="lab">Home</div>
-        <div class="keyrow"><div class="keytile"><span id="keyHome" aria-hidden="true"></span><select id="keySel" aria-label="Key, by its major and its minor home" title="choose the key"></select></div>
+        <div class="keyrow"><div class="keytile" id="hcKey"><span id="keyHome" aria-hidden="true"></span><select id="keySel" aria-label="Key, by its major and its minor home" title="choose the key"></select></div>
           <div class="keysay"><b id="keyPair"></b>one pentatonic, two homes</div></div>
         <div class="lab">Mode, and the two notes it adds to the pentatonic</div>
         <div class="seg" id="setSeg"></div>
