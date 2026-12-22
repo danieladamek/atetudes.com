@@ -34,7 +34,7 @@
  * Nothing here places a note: every note comes from the engine's grips and shapes, the key's pitch classes, or a tap.
  */
 import { parseChord, pcOf } from "../../engine/chord.mjs";
-import { sixthsFor, scaleOf, walkFrom } from "../../engine/sixth-diminished.mjs";
+import { sixthsFor, sixthIn, scaleOf, walkFrom, headingOf } from "../../engine/sixth-diminished.mjs";
 import { opensOf } from "../../engine/field.mjs";
 import { totalOffsets, describeTuning } from "../../engine/tunings.mjs";
 import { retuneChord, refret } from "../../engine/retune.mjs";
@@ -329,7 +329,7 @@ export const teacherBoard = {
     <section id="tchSubs" data-control="tchSubs" class="tchPane">
       <div id="tchSixth" data-control="tchSixth" role="group" aria-label="Barry Harris">
         <div class="tchAreaLab"><b>Barry Harris</b><span>play it as a sixth chord, and keep it moving through its diminished</span></div>
-        <div class="tchSixthDo"><span>Chords</span><button type="button" data-sixn="1">1</button><button type="button" data-sixn="2">2</button><button type="button" data-sixn="4">4</button><span>going</span><button type="button" data-sixdir="1">up</button><button type="button" data-sixdir="-1">down</button><span>start</span><button type="button" data-sixat="-1">‹ lower</button><button type="button" data-sixat="1">higher ›</button></div>
+        <div class="tchSixthDo"><span>Chords</span><button type="button" data-sixn="1">1</button><button type="button" data-sixn="2">2</button><button type="button" data-sixn="4">4</button><span>going</span><button type="button" data-sixdir="1">up</button><button type="button" data-sixdir="-1">down</button><span>start</span><button type="button" data-sixat="-1">‹ lower</button><button type="button" data-sixat="1">higher ›</button><span>whole chart</span><button type="button" data-sixall="on">on every chord</button><button type="button" data-sixall="off">off</button></div>
         <div id="tchSixthList"></div>
         <div id="tchSixthWhy"></div>
       </div>
@@ -352,7 +352,7 @@ export const teacherBoard = {
     <div id="tchLibDo" data-control="tchLibDo" role="group" aria-label="A tap on a chord"><span class="tchGripsLab">A tap on a chord</span><button type="button" class="tchChip" data-libdo="next">adds it after this chord</button><button type="button" class="tchChip" data-libdo="replace">replaces this chord</button><button type="button" class="tchChip" data-libdo="sub">lays it over this chord as a stand-in</button><span id="tchLibSay" class="tchGripsLab"></span></div>
     <div id="tchLib"></div>
   </div>
-  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode (untick "then its scale" beside Play for the chord alone). Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. Fill this bar fills the bar the chord is in with two or four chords leading into the next bar's chord (the last bar leads back to the top): the ii–V, the tritone sub, its own ii–V, the backdoor, the ii–V of ii, ii–Vs falling a half step, or each V as its tritone sub; ▶ plays one into its target before you tap it in. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement; as swing grips (the four-note grips of Mickey Baker's jazz guitar book: the root on string 6 as a drop-3, or on string 5 as a drop-2); as neo-soul grips (each seventh takes its 9 in place of its 5); as rock and pop barres (the E-form or A-form barre); as Campfire Chords (open position, where the rule finds a shape); or left for you to place. Grips for the whole chart places every chord on the chart again the same way, as one chain with the least movement, keeping each chord's key and bar. Select a span of chords (click one, then Shift+click another or drag across; click a bar number for its bar; on a phone, Select chords, then tap the first and the last): Substitute… offers runs that start and land where the span does, Simplify… takes it back to the chords it resolves to, Voice-lead them moves it the fewest half steps, and Save these and To the Focus journal take just the span. The scales that hold every note the span sounds are listed; tap one to hear every chord of the span in it. Esc lets the span go. Build on moves one finger to add a color, and the ring marks the finger that moved. Barry Harris, under Stand-ins, plays the chord as a sixth chord and keeps it moving: a minor seventh as the major sixth on its ♭3 (Dm7 as F6), a half-diminished as the minor sixth on its ♭3, a dominant as the minor sixth on its 5th or, altered, a half step above its root (G7 as Dm6 or A♭m6), a major or minor chord as the sixth on its own root. The sixth chord then takes turns with the diminished chord of its eight-note scale, every voice moving one step, up or down the neck, sharing the chord's beats; a walk after a walk goes on from where the last one ended. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. The chart is kept in this browser as you work, so a reload brings it back. The toolbar above the chords holds Presets, New, Open and Save the chart, then Undo, Redo, Select chords and More; the one white button is the next step (Presets on an empty chart, Save the chart while changes are not saved). New, and Clear chart under More, start over, asking first and offering to save. Save the chart writes the chart to a chart file (the family's atchart format); Open reads one back. The Notepad's Export saves your notes, not the chart. Multetudes opens the same file (its notepad's Import) and plays each chord in the key you gave it, in that key's mode. Import chords (under More) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
+  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode (untick "then its scale" beside Play for the chord alone). Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. Fill this bar fills the bar the chord is in with two or four chords leading into the next bar's chord (the last bar leads back to the top): the ii–V, the tritone sub, its own ii–V, the backdoor, the ii–V of ii, ii–Vs falling a half step, or each V as its tritone sub; ▶ plays one into its target before you tap it in. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement; as swing grips (the four-note grips of Mickey Baker's jazz guitar book: the root on string 6 as a drop-3, or on string 5 as a drop-2); as neo-soul grips (each seventh takes its 9 in place of its 5); as rock and pop barres (the E-form or A-form barre); as Campfire Chords (open position, where the rule finds a shape); or left for you to place. Grips for the whole chart places every chord on the chart again the same way, as one chain with the least movement, keeping each chord's key and bar. Select a span of chords (click one, then Shift+click another or drag across; click a bar number for its bar; on a phone, Select chords, then tap the first and the last): Substitute… offers runs that start and land where the span does, Simplify… takes it back to the chords it resolves to, Voice-lead them moves it the fewest half steps, and Save these and To the Focus journal take just the span. The scales that hold every note the span sounds are listed; tap one to hear every chord of the span in it. Esc lets the span go. Build on moves one finger to add a color, and the ring marks the finger that moved. Barry Harris, under Stand-ins, plays the chord as a sixth chord and keeps it moving: a minor seventh as the major sixth on its ♭3 (Dm7 as F6), a half-diminished as the minor sixth on its ♭3, a dominant as the minor sixth on its 5th or, altered, a half step above its root (G7 as Dm6 or A♭m6), a major or minor chord as the sixth on its own root. The sixth chord then takes turns with the diminished chord of its eight-note scale, every voice moving one step, up or down the neck, sharing the chord's beats; a walk after a walk goes on from where the last one ended, and turns round when the neck runs out. On every chord does the whole chart in one line, a dominant altered where it resolves to a minor chord; a stand-in you chose yourself stays. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. The chart is kept in this browser as you work, so a reload brings it back. The toolbar above the chords holds Presets, New, Open and Save the chart, then Undo, Redo, Select chords and More; the one white button is the next step (Presets on an empty chart, Save the chart while changes are not saved). New, and Clear chart under More, start over, asking first and offering to save. Save the chart writes the chart to a chart file (the family's atchart format); Open reads one back. The Notepad's Export saves your notes, not the chart. Multetudes opens the same file (its notepad's Import) and plays each chord in the key you gave it, in that key's mode. Import chords (under More) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
 
   styles: `
 .tchRow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;margin-bottom:8px}
@@ -640,7 +640,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing", adv: false, level: 0, style: "none", cat: "all", find: "" };   // the preset panel's choices; set null = the top strings
     let note = "";   // a line about the last open, when something in a file was not applied
     const HARRIS = "Barry Harris";   // the family name of a chord played as its sixth chord, moving (engine/sixth-diminished.mjs)
-    let sixth = { n: 4, dir: 1 };    // how the next one moves: how many chords, up or down the neck
+    let sixth = { n: 4, dir: 1, at: -1 };    // how the next one moves: how many chords, up or down the neck, and the chord that was asked of (`at`)
     let meter = 4;    // beats in a bar, as the metronome says
     let behind = 2;   // search behind: how many chords (or ii–V pairs) back
     let impOpen = false, impSays = "", etOpen = false, etSays = "";   // the import and étude panels
@@ -993,11 +993,36 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     /* BARRY HARRIS (Daniel 2026-12-22): the chord played as its sixth chord, moving through the sixth-diminished scale
      * (engine/sixth-diminished.mjs). It starts from the chord's own place on the neck, or goes on from the end of the walk
      * before it, and it shares the chord's own beats: never more chords than beats. Its colors read in the chord's key. */
+    const walks = [];   // each chord's walk as last worked out (layerOf)
+    const sixthStart = (i, want) => {
+      const p = i > 0 ? chart[i - 1] : null, before = p && p.sub && p.sub.family === HARRIS && p.subOn ? layerOf(i - 1) : null, { k, n } = posOf(i);
+      return { before, from: before ? before.last : notesOf(chart[i]), n: Math.min(want, share(k, n, meter)) };
+    };
+    /** the way a walk put on chord i would go: as the walk before it is going, else as the buttons say, turning round where
+     *  the neck has no room for it (headingOf). A way asked for on this very chord is taken as asked */
+    const sixthWay = (i, six, want) => {
+      if (sixth.at === i) return sixth.dir;
+      const { before, from, n } = sixthStart(i, want);
+      return headingOf(six, from, before ? before.heading : sixth.dir, { n, stretch, opens });
+    };
+    /** Barry Harris on the whole chart, as one line: each chord by sixthIn's choice, from the first on. A stand-in you chose
+     *  yourself stays; the chart repeats, so the last chord resolves to the first */
+    const harrisAll = (n) => {
+      let on = 0; const kept = [], none = []; sixth.at = -1;
+      chart.forEach((c) => { if (c.sub && c.sub.family === HARRIS) { c.sub = null; c.subOn = true; } });
+      chart.forEach((c, i) => {
+        if (c.sub) { kept.push(i + 1); return; }
+        const six = placed(c) ? sixthIn(plainly(plainOf(c)), neighbour(i + 1) || neighbour(0)) : null;
+        if (six) { c.sub = { family: HARRIS, as: six.id, n, dir: sixthWay(i, six, n) }; c.subOn = true; if (layerOf(i)) { on++; return; } c.sub = null; }
+        none.push(i + 1);
+      });
+      const some = (l, one, many) => (l.length ? ` Chord${l.length > 1 ? "s" : ""} ${l.join(", ")} ${l.length > 1 ? many : one}.` : "");
+      note = `Barry Harris plays on ${on} of ${chart.length} chords.${some(kept, "keeps the stand-in you chose", "keep the stand-ins you chose")}${some(none, "has no sixth chord and plays as it is", "have no sixth chord and play as they are")}`;
+    };
     const harris = (i, sub) => {
       const c = chart[i], six = placed(c) ? sixthsFor(plainly(plainOf(c))).find((x) => x.id === sub.as) : null;
       if (!six) return null;
-      const p = i > 0 ? chart[i - 1] : null, before = p && p.sub && p.sub.family === HARRIS && p.subOn ? layerOf(i - 1) : null, { k, n } = posOf(i);
-      const w = walkFrom(six, before ? before.last : notesOf(c), { n: Math.min(sub.n, share(k, n, meter)), dir: sub.dir, shift: sub.shift || 0, stretch, opens });
+      const { from, n } = sixthStart(i, sub.n), w = walkFrom(six, from, { n, dir: sub.dir, shift: sub.shift || 0, stretch, opens });
       if (!w) return null;
       const e = entryOf(c), eight = scaleOf(six), scale = `${glyph(six.root)} ${six.minor ? "minor " : ""}sixth-diminished`;
       const chords = w.chords.map((x) => {
@@ -1006,7 +1031,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         if (!entryOf(m)) m.key = null;
         return m;
       });
-      return { family: HARRIS, as: six.as, why: six.why, short: `${glyph(six.as)}${chords.length > 1 ? (sub.dir > 0 ? " ↗" : " ↘") : ""}`, scale, chords, cost: w.cost, last: chords[chords.length - 1].notes.map((x) => at(x.string, x.fret, "base")), low: w.low, high: w.high, shift: w.shift };
+      return { family: HARRIS, as: six.as, why: six.why, short: `${glyph(six.as)}${chords.length > 1 ? (sub.dir > 0 ? " ↗" : " ↘") : ""}`, scale, chords, cost: w.cost, last: chords[chords.length - 1].notes.map((x) => at(x.string, x.fret, "base")), low: w.low, high: w.high, shift: w.shift, heading: w.turned ? -sub.dir : sub.dir };
     };
     /** a stand-in's name where there is one line for it: its chords, or for a walk its sixth chord and the way it goes */
     const layerName = (L) => L.short || L.chords.map((x) => glyph(plainOf(x))).join(" ");
@@ -1014,7 +1039,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const layerOf = (i) => {
       const c = chart[i];
       if (!c.sub || !placed(c)) return null;
-      if (c.sub.family === HARRIS) return harris(i, c.sub);
+      if (c.sub.family === HARRIS) {   // kept until the chord, its walk or the walk before it changes: a drawing asks for each many times
+        const p = i > 0 ? chart[i - 1] : null, before = p && p.sub && p.sub.family === HARRIS && p.subOn ? layerOf(i - 1) : null, { k, n } = posOf(i);
+        const says = JSON.stringify([c.root, c.character, c.anchor, c.set, c.notes, c.added, c.out, c.sym, c.key, c.colour, c.sub, share(k, n, meter), stretch, opens]);
+        const was = walks[i];
+        if (was && was.says === says && was.before === before) return was.L;
+        const L = harris(i, c.sub); walks[i] = { says, before, L }; return L;
+      }
       if (c.sub.chord) { try { return realise(c, { family: YOURS, chords: [c.sub.chord] }); } catch (err) { return null; } }
       try {
         const plain = plainly(plainOf(c)), list = c.sub.depth ? searchBehind(plain, c.sub.depth)
@@ -1055,7 +1086,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       : songOf() ? songChart(pre.form, pre.tonic, pre.chords, preLevel())
       : preLevel() ? formChart(FORMS.find((f) => f.id === pre.form), pre.tonic, pre.chords, preLevel())
       : resolvePreset(pre.form, pre.tonic, pre.chords).map((x) => ({ ...x, join: false })));
-    const presetArity = () => (pre.chords === "triads" || (songOf() && arityOf(pre.form) === 3) ? 3 : 4);
+    const sizes = new Map(), sizeOf = (id) => { if (!sizes.has(id)) sizes.set(id, arityOf(id)); return sizes.get(id); };   // read off the whole form once, not at every drawing
+    const presetArity = () => (pre.chords === "triads" || (songOf() && sizeOf(pre.form) === 3) ? 3 : 4);
     const presetSets = () => (pre.chords === "shells" ? [SHELL_SETS] : setsFor(presetArity()).map((x) => [x]));
     /** the set the preset places on: the one chosen, else the top strings (4-3-2-1 for sevenths, 3-2-1 for triads) */
     const presetSet = () => { const ss = presetSets(); return pre.set != null && pre.set < ss.length ? pre.set : Math.max(0, ss.findIndex((x) => x[0][x[0].length - 1] === 1 && x[0][0] - 1 === x[0].length - 1)); };
@@ -1922,14 +1954,16 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
           b.setAttribute("aria-pressed", String(V.j === j)); b.setAttribute("aria-label", `Show ${plainOf(x)} on the neck`); ps.appendChild(b); });
       }
       pressed("tchBehind", "behind", String(behind));
-      const own = c.sub && c.sub.family === HARRIS ? c.sub : null, how = own || sixth, beatsHere = share(posOf(cur).k, posOf(cur).n, meter);
+      const own = c.sub && c.sub.family === HARRIS ? c.sub : null, sixes = base.length ? sixthsFor(plainly(plainOf(c))) : [], beatsHere = share(posOf(cur).k, posOf(cur).n, meter);
+      const how = own || { n: sixth.n, dir: sixes.length ? sixthWay(cur, sixes[0], sixth.n) : sixth.dir };
+      byId("tchSixth").querySelector('[data-sixall="off"]').disabled = !chart.some((x) => x.sub && x.sub.family === HARRIS);
       pressedSixth("sixn", String(Math.min(how.n, beatsHere))); pressedSixth("sixdir", String(how.dir));
       for (const b of byId("tchSixth").querySelectorAll("[data-sixn]")) b.disabled = Number(b.dataset.sixn) > beatsHere;
       for (const b of byId("tchSixth").querySelectorAll("[data-sixat]")) b.disabled = !own || !L || (b.dataset.sixat === "1" ? L.high : L.low);
-      { const box = byId("tchSixthList"), sixes = base.length ? sixthsFor(plainly(plainOf(c))) : [], next = cur + 1 < chart.length && placed(chart[cur + 1]) ? shownAt(cur + 1).list.slice(0, 1) : [];
+      { const box = byId("tchSixthList"), next = cur + 1 < chart.length && placed(chart[cur + 1]) ? shownAt(cur + 1).list.slice(0, 1) : [];
         box.textContent = ""; let shown = 0;
         for (const six of sixes) {
-          const on = !!own && own.as === six.id, want = { family: HARRIS, as: six.id, n: how.n, dir: how.dir, ...(on && own.shift ? { shift: own.shift } : {}) }, x = harris(cur, want);
+          const on = !!own && own.as === six.id, want = { family: HARRIS, as: six.id, n: how.n, dir: own ? own.dir : sixthWay(cur, six, how.n), ...(on && own.shift ? { shift: own.shift } : {}) }, x = harris(cur, want);
           if (!x) continue;
           shown++;
           const r = h("div"), pick = button("", () => { if (on) c.sub = null; else { c.sub = want; c.subOn = true; } note = ""; update(); });
@@ -2722,8 +2756,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     // the walk's own settings: they change the one that plays here, and are how the next one starts out
     byId("tchSixth").querySelectorAll(".tchSixthDo button").forEach((b) => b.addEventListener("click", () => {
       const own = C().sub && C().sub.family === HARRIS ? C().sub : null, D = b.dataset;
+      if (D.sixall) {
+        if (D.sixall === "on") harrisAll(own ? own.n : sixth.n);
+        else { chart.forEach((x) => { if (x.sub && x.sub.family === HARRIS) { x.sub = null; x.subOn = true; } }); note = "Barry Harris is off: every chord plays as it was."; }
+        update(); return;
+      }
       if (D.sixat) { const L = own && layerOf(cur); if (L) own.shift = L.shift + Number(D.sixat); }
-      else { const set = D.sixn ? { n: Number(D.sixn) } : { dir: Number(D.sixdir) }; Object.assign(sixth, set); if (own) Object.assign(own, set); }
+      else { const set = D.sixn ? { n: Number(D.sixn) } : { dir: Number(D.sixdir) }; Object.assign(sixth, set, D.sixdir ? { at: cur } : {}); if (own) Object.assign(own, set); }
       if (own) own.shift = own.shift || 0;
       update(); if (own && C().subOn && !running) playAll();
     }));

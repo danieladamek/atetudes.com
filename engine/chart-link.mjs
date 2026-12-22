@@ -113,7 +113,8 @@ const PLAIN = { Fb: "E", Cb: "B", "E#": "F", "B#": "C" };
 export const plainRoot = (sym) => sym.replace(/^([A-G](?:bb|##|b|#)?)/, (r) => PLAIN[r] || r);
 /** a chord on a root a given interval above `rootName`, its root spelled on the letter of `role` (plainly), its quality a suffix */
 function on(rootName, iv, role, suffix) {
-  const name = spellRole(rootName, role, mod12(pcOf(rootName) + iv));
+  let name; try { name = spellRole(rootName, role, mod12(pcOf(rootName) + iv)); } catch (err) {   // from an E𝄫 or an A𝄫 (a form in G♭, reharmonized) some letters need three accidentals: from D or G, then
+    const r = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"][mod12(pcOf(rootName))]; name = spellRole(r, role, mod12(pcOf(r) + iv)); }
   return parseChord(plainRoot(name) + suffix).symbol;
 }
 const shared = (a, b) => [...new Set(parsed(a).pcs.map(mod12))].filter((p) => parsed(b).pcs.map(mod12).includes(p)).length;

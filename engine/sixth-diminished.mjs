@@ -30,6 +30,10 @@ const keyOf = (pc) => KEYS.find((k) => pcOf(k) === mod12(pc));
 /** a root as players write it: never a double accidental, C♭, F♭, E♯ or B♯ */
 const plain = (name) => (Math.abs(accOf(name)) > 1 || ["Cb", "Fb", "E#", "B#"].includes(name) ? keyOf(pcOf(name)) : name);
 
+/** the note `iv` above a root, on its role's letter, as players write it. The root is made plain first: a form in a deep flat
+ *  key asks for an A𝄫7, whose ninth has no letter spelling at all */
+const above = (rootName, role, iv) => { const r = plain(rootName); return iv ? plain(spellRole(r, role, mod12(pcOf(r) + iv))) : r; };
+
 /**
  * sixthsFor(chord) → [{ id, as, root, minor, why }], the first one the plainest; [] when the chord has none
  * id: "same" · "root" · "fifth" · "altered"; `as` is the sixth chord's symbol
@@ -37,7 +41,7 @@ const plain = (name) => (Math.abs(accOf(name)) > 1 || ["Cb", "Fb", "E#", "B#"].i
 export function sixthsFor(chord) {
   const ch = typeof chord === "string" ? parseChord(chord) : chord, ivs = ch.intervals.map(mod12), has = (x) => ivs.includes(x);
   const at = (iv, role, minor, id, why) => {
-    let root = plain(iv ? spellRole(ch.root.name, role, mod12(ch.root.pc + iv)) : ch.root.name);
+    let root = above(ch.root.name, role, iv);
     if (minor && Math.abs(accOf(spellRole(root, 3, mod12(pcOf(root) + 3)))) > 1) root = keyOf(pcOf(root));   // F♯m6, whose third is A, not G♭m6 with its B𝄫
     return { id, as: root + (minor ? "m6" : "6"), root, minor, why };
   };
@@ -61,7 +65,7 @@ const placedWalks = new Map();   // a walk is placed and asserted once: a chart 
 function placeWalk(six, strings, opens, nfrets) {
   const w = walk({ key: keyOf(pcOf(six.root)), id: six.minor ? "sixth-dim-minor" : "sixth-dim-major", k: 2, family: "drop2",
     set: { strings, opens: strings.map((s) => opens[s]) }, nfrets });
-  const dim = plain(spellRole(six.root, 9, mod12(pcOf(six.root) + 2))) + "dim7";
+  const dim = above(six.root, 9, 2) + "dim7";
   return w.positions.map((p) => {
     const sixth = p.degree % 2 === 0;
     return { sixth, symbol: sixth ? six.as : dim, notes: p.notes.map((n) => ({ string: n.string, fret: n.fret, midi: n.midi })) };
@@ -76,12 +80,12 @@ export const WALK_SETS = setsFor(4).map((s) => s.strings);
 const height = (ns) => ns.reduce((a, n) => a + n.midi, 0) / ns.length;
 
 /**
- * walkFrom(six, from, { n, dir, shift, stretch, opens, nfrets }) → { strings, chords, cost, low, high } | null
+ * walkFrom(six, from, { n, dir, shift, stretch, opens, nfrets }) → { strings, chords, cost, shift, low, high, turned } | null
  * n chords of the walk (sixth, diminished, sixth …), dir +1 up the neck or −1 down it.
  *   from     the notes it starts beside: the chord as placed, or the end of the walk before it, which it then carries on. The set is theirs when they sit on four neighbouring strings, else the one
  *            sharing the most strings with them, then the higher. The start is the sixth chord nearest them in height.
  *   shift    so many sixth chords higher (or lower) than that start, held on the neck; low / high say it can go no further
- * At the end of the neck the walk turns round. Every chord is inside the reach, or the next set is tried; null when none is.
+ * At the end of the neck the walk turns round, and `turned` says it did. Every chord is inside the reach, or the next set is tried; null when none is.
  */
 export function walkFrom(six, from, { n = 4, dir = 1, shift = 0, stretch = false, opens = OPEN_MIDI, nfrets = NFRETS } = {}) {
   if (!Number.isInteger(n) || n < 1 || n > 8) throw new Error(`sixth-diminished: a walk is 1 to 8 chords, not ${n}`);
@@ -97,9 +101,31 @@ export function walkFrom(six, from, { n = 4, dir = 1, shift = 0, stretch = false
     const at = Math.max(0, Math.min(starts.length - 1, starts.indexOf(near) + shift));
     const chords = run(starts[at]).map((i) => w[i]);
     const cost = chords.slice(1).reduce((t, c, i) => t + c.notes.reduce((a, x, v) => a + Math.abs(x.midi - chords[i].notes[v].midi), 0), 0);
-    return { strings, chords, cost, shift: at - starts.indexOf(near), low: at === 0, high: at === starts.length - 1 };
+    return { strings, chords, cost, shift: at - starts.indexOf(near), low: at === 0, high: at === starts.length - 1,
+      turned: chords.some((x, i) => i > 0 && (height(x.notes) - height(chords[i - 1].notes)) * dir < 0) };
   }
   return null;
+}
+
+/**
+ * headingOf(six, from, dir, opts) → 1 | -1
+ * THE WAY A LINE GOES ON: a walk after a walk keeps its heading while the neck has room for all of it, and turns round when
+ * it has not. Without this a long chart walked "up" reaches the top frets in a few bars and stays there.
+ */
+export function headingOf(six, from, dir, opts = {}) {
+  const go = (d) => walkFrom(six, from, { ...opts, dir: d, shift: 0 }), on = go(dir);
+  return on && on.turned && !go(-dir).turned ? -dir : dir;
+}
+
+/**
+ * sixthIn(chord, next) → one of sixthsFor(chord), or null: the choice made for a whole chart. A dominant takes the altered
+ * sound where it resolves to a minor chord a fourth above it (its ♭9 and ♭13 are that minor key's own notes); every other
+ * chord takes its plainest.
+ */
+export function sixthIn(chord, next = null) {
+  const six = sixthsFor(chord), a = typeof chord === "string" ? parseChord(chord) : chord, b = next ? parseChord(next) : null;
+  const intoMinor = b && mod12(b.root.pc - a.root.pc) === 5 && b.intervals.map(mod12).includes(3) && !b.intervals.map(mod12).includes(4);
+  return (intoMinor && six.find((x) => x.id === "altered")) || six[0] || null;
 }
 
 /* ---------------- load-time assertions (golden rule 1) ---------------- */
@@ -110,6 +136,7 @@ export function walkFrom(six, from, { n = 4, dir = 1, shift = 0, stretch = false
     for (const q of ["m7", "m7b5"]) if (as(q).length !== 1 || pitches(tones(as(q)[0], R)) !== pitches(tones(R + q, R))) throw new Error(`sixth-diminished: ${R}${q} and ${as(q)[0]} are not the same notes`);
     const [five, alt] = as("7");
     if (pitches(tones(five, R)) !== "2,4,7,10" || pitches(tones(alt, R)) !== "1,4,8,10") throw new Error(`sixth-diminished: ${R}7 is played as ${five} or ${alt}, which are not 3 5 ♭7 9 and 3 ♭7 ♭9 ♭13`);
+    if (sixthIn(R + "7", keyOf(pcOf(R) + 5) + "m").id !== "altered" || pitches(tones(alt, R).map((p) => p - 5)).split(",").some((p) => ![0, 2, 3, 5, 7, 8, 11].includes(+p))) throw new Error(`sixth-diminished: ${R}7 into its minor`);
     if (as("maj7").join() !== R + "6" || as("m").join() !== R + "m6" || as("dim7").length) throw new Error(`sixth-diminished: ${R}'s tonic chords`);
   }
 }

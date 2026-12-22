@@ -1,11 +1,12 @@
 /* sixth-diminished.test.mjs — the Barry Harris move (2026-12-22). The expected notes are written out here, not read from the module. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sixthsFor, sixthWalk, scaleOf, walkFrom, WALK_SETS } from "../sixth-diminished.mjs";
+import { sixthsFor, sixthWalk, scaleOf, walkFrom, headingOf, sixthIn, WALK_SETS } from "../sixth-diminished.mjs";
 import { parseChord } from "../chord.mjs";
 import { collection } from "../collection.mjs";
 import { OPEN_MIDI, STRINGS } from "../field.mjs";
 import { NAMED_TUNINGS } from "../tunings.mjs";
+import { SONGS, songChart } from "../song-forms.mjs";
 import { spanOf, REACH } from "../grips.mjs";
 
 const names = (c) => sixthsFor(c).map((s) => s.as).join(" ");
@@ -82,4 +83,38 @@ test("in every named tuning the walk stays in reach, or says there is none", () 
 test("the scale is the sixth chord and its diminished, eight notes", () => {
   assert.deepEqual(scaleOf(sixthsFor("Cmaj7")[0]), [0, 2, 4, 5, 7, 8, 9, 11]);
   assert.deepEqual(scaleOf(sixthsFor("G7")[0]), [2, 4, 5, 7, 9, 10, 11, 1]);
+});
+
+test("every chord of every song form, in all twelve keys, as written and fully reharmonized", () => {
+  let n = 0, none = 0;
+  for (const s of SONGS) for (const k of s.scale === "major" ? ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"] : ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"]) for (const level of [0, 4])
+    for (const x of songChart(s.id, k, "sevenths", level)) {
+      const sixes = sixthsFor(x.symbol); if (!sixes.length) { assert.match(x.symbol, /dim/); none++; continue; }
+      for (const six of sixes) { assert.doesNotMatch(six.as, /bb|##/); assert.ok(sixthWalk(six, WALK_SETS[2]).length > 8); n++; }
+    }
+  assert.ok(n > 10000 && none > 0, `${n} read, ${none} diminished`);
+});
+
+test("a dominant into a minor chord is altered; into anything else it is plain", () => {
+  const pick = (a, b) => sixthIn(a, b).as;
+  assert.equal(pick("G7", "Cm7"), "Abm6"); assert.equal(pick("A7", "Dm7"), "Bbm6"); assert.equal(pick("G7", "Cm7b5"), "Abm6");
+  assert.equal(pick("G7", "Cmaj7"), "Dm6"); assert.equal(pick("G7", "Am7"), "Dm6"); assert.equal(pick("G7", null), "Dm6"); assert.equal(pick("G7b9", "Cmaj7"), "Abm6");
+  assert.equal(sixthIn("Bdim7", "C"), null);
+});
+
+test("a line down a long chart uses the neck instead of staying at its top", () => {
+  let all = 0, high = 0, turns = 0, far = 0;
+  for (const s of SONGS) {
+    const L = songChart(s.id, s.tonic).filter((x) => sixthsFor(x.symbol).length); if (L.length < 12) continue;
+    let from = grip({ 4: 5, 3: 5, 2: 5, 1: 5 }), dir = 1, had = false;
+    L.forEach((x, i) => {
+      const six = sixthIn(x.symbol, L[i + 1]?.symbol), d = headingOf(six, from, dir, { n: 4 }); if (d !== dir) turns++; dir = d;
+      const w = walkFrom(six, from, { n: 4, dir }); assert.ok(!w.turned);
+      if (had) far = Math.max(far, ...w.chords[0].notes.map((n, v) => Math.abs(n.midi - from[v].midi)));
+      from = w.chords.at(-1).notes; had = true; all++; if (Math.min(...w.chords[0].notes.map((n) => n.fret)) >= 10) high++;
+    });
+  }
+  assert.ok(all > 150 && turns > 20, `${all} chords, ${turns} turns`);
+  assert.ok(high / all < 0.35, `${high} of ${all} start at the tenth fret or above`);
+  assert.ok(far <= 4, `a voice jumps ${far}`);
 });

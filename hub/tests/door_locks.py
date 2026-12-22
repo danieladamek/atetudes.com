@@ -6913,6 +6913,25 @@ console.log(JSON.stringify(out));
         c29('#tchView [data-view="neck"]'); cards29 = lambda: e29("() => [...document.querySelectorAll('#tchCards button:not(#tchMore) b')].map(b => b.textContent.trim())")
         chip29(2); c29('#tchSixthList [data-six="altered"]'); was29 = cards29(); p29.reload(); p29.wait_for_timeout(500)
         check(was29 == ["F6 \u2197", "A\u266dm6 \u2197", "C6 \u2197"] and cards29() == was29, f"{tag} v1.29: a reload keeps each chord's walk: {was29} {cards29()}")
+        # the whole chart in one tap (Daniel 2026-12-22, "extend it if appropriate"): a jazz blues in F. The altered sixth only where a
+        # dominant resolves to a minor chord, a stand-in chosen by hand kept, the line turning round on the neck, one Undo, and off
+        c29('#tchSixth [data-sixall="off"]'); off29 = cards29()
+        c29("#tchPresetBtn"); e29("() => [...document.querySelectorAll('#tchPxList button')].find(b => /^Jazz blues/.test(b.textContent)).click()"); p29.select_option("#tchPKey", "F"); c29("#tchPxReplace")
+        plain29 = cards29(); chip29(2); c29("#tchSubList button"); chip29(1); before29 = cards29(); c29('#tchSixth [data-sixall="on"]'); all29 = cards29()
+        syms29 = [re.sub(r"/.*", "", x.split("  ")[0]) for x in plain29]; said29 = p29.text_content("#tchSays")
+        alt29 = [i for i, x in enumerate(syms29) if i + 1 < len(syms29) and x == "D7" and syms29[i + 1].startswith("Gm")]
+        c29("#tchUndo"); undo29 = cards29(); c29("#tchRedo")
+        check(off29[0].startswith("Dm7") and all29[1] == before29[1] and all(re.search("[\u2197\u2198]$", x) for i, x in enumerate(all29) if i != 1 and "dim" not in syms29[i])
+              and alt29 and all(all29[i].startswith("E\u266dm6") for i in alt29) and all29[0].startswith("Cm6") and {x[-1] for x in all29} >= {"\u2197", "\u2198"}
+              and "Chord 2 keeps the stand-in you chose" in said29 and undo29 == before29,
+              f"{tag} v1.29: Barry Harris on every chord of a jazz blues, one Undo step: {off29[:1]} {plain29} {all29} {alt29} {said29[-160:]!r}")
+        c29('#tchSixth [data-sixall="off"]')
+        check(cards29() == before29, f"{tag} v1.29: off puts every chord back and keeps the stand-in chosen by hand: {cards29()}")
+        # the deepest flat key: a form there asks for roots like A double flat, and every chord still opens
+        c29("#tchPresetBtn"); p29.select_option("#tchPKey", "Gb"); c29("#tchPxMode [data-pxmode=\"adv\"]"); e29("() => { const r = document.getElementById('tchPxLevel'); r.value = '4'; r.dispatchEvent(new Event('input', { bubbles: true })); }")
+        c29("#tchPxReplace"); c29('#tchSixth [data-sixall="on"]'); deep29 = cards29()
+        for i29 in range(1, len(deep29) + 1): chip29(i29)
+        check(len(deep29) >= 12 and sum(x[-1] in "\u2197\u2198" for x in deep29) >= len(deep29) - 2 and errs29 == [], f"{tag} v1.29: G flat, fully reharmonized: {deep29} {errs29[:2]}")
         chip29(1); c29('#tchSubOn [data-subon="false"]'); p29.select_option("#tchChar", "dim7"); p29.wait_for_timeout(100)
         why29 = [p29.text_content("#tchSixthWhy"), e29("() => document.getElementById('tchSixthList').children.length")]
         check(why29[1] == 0 and ("already the moving half" in why29[0] or why29[0] == "Place the chord first."), f"{tag} v1.29: a diminished chord says why it has no sixth chord: {why29}")
