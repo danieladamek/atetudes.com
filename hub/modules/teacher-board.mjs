@@ -464,9 +464,9 @@ export const teacherBoard = {
 #tchCards>button{font:inherit;position:relative;flex:1 0 auto;min-width:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 3px;border:0;border-radius:2px;background:transparent;color:var(--ink);cursor:pointer}
 #tchCards b{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;padding:3px 10px;border:1.4px solid transparent;border-radius:999px;white-space:nowrap;font-size:13px;font-weight:normal}
 #tchCards>button:hover b{border-color:var(--line)}
-#tchCards>button[data-on="true"] b{border-color:var(--ink);background:var(--field,#fff);font-weight:bold}
+#tchCards>button[data-on="true"] b{border-color:var(--ink);background:var(--field,#fff);-webkit-text-stroke:.45px currentColor}
 #tchCards .tchDot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-bottom:1px}
-#tchCards .tchRn{font-size:9.5px;color:var(--gray);font-style:italic;font-weight:normal}
+#tchCards .tchRn{-webkit-text-stroke:0;font-size:9.5px;color:var(--gray);font-style:italic;font-weight:normal}
 #tchCards .tchBarNo{position:absolute;top:-11px;left:5px;font-size:9.5px;color:var(--gray);cursor:pointer}
 #tchCards .tchSr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #tchCards #tchMore{flex:0 0 auto;min-width:0;margin-left:10px;align-self:center;border:1.4px dashed var(--line);border-radius:999px;padding:6px 12px;color:var(--gray);flex-direction:row;gap:6px}
@@ -496,17 +496,26 @@ export const teacherBoard = {
 .tchChip{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .tchChip:disabled{opacity:.45;cursor:default}
 #tchCagedBox{align-items:center;gap:6px;margin:4px 0 2px}#tchCaged{display:flex;gap:4px;flex-wrap:wrap}
-#tchLibDo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+#tchLibDo{display:flex;gap:6px;align-items:center;margin:0 0 10px;overflow-x:auto;white-space:nowrap}
 .tchChip[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 #tchAlso{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;font-size:12.5px;font-weight:normal;letter-spacing:normal;text-transform:none;color:var(--gray)}
 #tchRoman{font-weight:600;color:var(--ink)}
 #tchMode{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
 .tchTr{display:contents}
-#tchStep{font-size:13px;color:var(--gray);margin:2px 0 6px;line-height:1.45}
+#tchStep{font-size:13px;color:var(--gray);margin:2px 0 6px;line-height:1.45;min-height:1.45em}
 #tchNeckWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 #tchNeck{width:100%;min-width:720px;height:auto;display:block}
 #tchNeck [data-tap]{cursor:pointer}
-#tchFlag{font-size:12.5px;color:var(--gray);min-height:1em;margin:4px 0}
+#tchFlag{font-size:12.5px;color:var(--gray);line-height:1.45;min-height:1.45em;margin:4px 0}
+/* THE PAGE HOLDS STILL (v1.27.2, Daniel 2026-12-22: "I don't like the shifting of the screen when playing different chords. in
+ * any view"): what a chord has to say differs in length, so each pane under the neck keeps one height for every chord, a
+ * little over the longest a preset needs, and anything longer scrolls inside it; nothing below it moves */
+.tchPane{height:398px;overflow-y:auto;margin:0 -4px;padding:0 4px;box-sizing:border-box}
+#tchAreaPos{height:1158px}
+#tchPosSort button{min-width:138px}
+#tchRoot{width:66px}
+#tchChar{width:146px}
+#tchPlay{min-width:104px}
 #tchColour{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--gray);margin:2px 0 8px}
 #tchGrips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 #tchGrips button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
@@ -521,7 +530,7 @@ export const teacherBoard = {
 #tchOpts small{color:var(--gray);font-size:11.5px}
 #tchWhy{font-size:12.5px;color:var(--gray);margin-top:6px}
 #tchSure{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 10px;padding:8px 12px;border:1px solid var(--ink);border-radius:8px;font-size:13px;color:var(--ink)}
-#tchSays{font-size:12.5px;color:var(--gray);margin-top:6px;line-height:1.45}
+#tchSays{font-size:12.5px;color:var(--gray);margin-top:6px;line-height:1.45;min-height:2.9em}
 #tchSubOn,#tchBehind,#tchPlayOpts,#tchAsk{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 #tchPlayOpts,#tchAsk{font-size:12.5px;color:var(--gray);margin:0 0 6px;gap:6px}
 #tchSubOn{flex-wrap:nowrap}
@@ -549,8 +558,9 @@ export const teacherBoard = {
 #tchSheet svg,#tchLib svg{width:100%;max-width:170px;height:auto;display:block}
 #tchLib>h3{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--gray);font-weight:bold}
 /* ON A TOUCH SCREEN (v1.27, review item 13): the transport and every main button is at least 44 px, a fingertip */
-@media (pointer:coarse){.tchMini button,#tchBar button,.tchMenu button,.tchMenu label,#tchView button,#tchPanels button,.tchTr select,.tchTr button,.tchChip,#tchKeys button,#tchTabs button,#tchOpts button,#tchColour button,#tchGrips button,#tchPosCats button,.tchPxTog button,#tchBehind button,#tchSubList button,#tchOrient button,#tchPUse,#tchPxList button,#tchPxCats button,#tchRegrip,#tchBpm{min-height:44px}.tchMini button{min-width:44px;font-size:14px}.tchTr button{min-width:44px}.tchMenu label{display:flex;align-items:center}#tchSubOn button{min-height:36px}}
-@media (max-width:600px){#tchPanels button{flex:1 1 auto;font-size:13px;letter-spacing:0;padding:10px 4px}#tchKeys>div{grid-template-columns:1fr auto 44px}#tchKeys>div>span:nth-child(3),#tchKeys svg{grid-column:1/-1}#tchKeys>div>button:last-child{grid-column:3;grid-row:1}#tchBar{gap:6px}.tchBarG>button{padding:5px 9px}#tchFileMenu{right:auto;left:0}#tchLib{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (pointer:coarse){.tchNeckSub{min-height:44px}.tchMini button,#tchBar button,.tchMenu button,.tchMenu label,#tchView button,#tchPanels button,.tchTr select,.tchTr button,.tchChip,#tchKeys button,#tchTabs button,#tchOpts button,#tchColour button,#tchGrips button,#tchPosCats button,.tchPxTog button,#tchBehind button,#tchSubList button,#tchOrient button,#tchPUse,#tchPxList button,#tchPxCats button,#tchRegrip,#tchBpm{min-height:44px}.tchMini button{min-width:44px;font-size:14px}.tchTr button{min-width:44px}.tchMenu label{display:flex;align-items:center}#tchSubOn button{min-height:36px}}
+@media (max-width:900px){#tchSays{height:5.8em;overflow-y:auto}}
+@media (max-width:600px){#tchRoot{width:62px}#tchChar{width:122px}#tchAreaPos{height:1448px}#tchAreaKey{height:968px}#tchNext{height:576px}#tchSubs{height:424px}#tchPosSort button{min-width:0}#tchPosSort{width:100%}#tchPosSort button{flex:1 1 50%}#tchPanels button{flex:1 1 auto;font-size:13px;letter-spacing:0;padding:10px 4px}#tchKeys>div{grid-template-columns:1fr auto 44px}#tchKeys>div>span:nth-child(3),#tchKeys svg{grid-column:1/-1}#tchKeys>div>button:last-child{grid-column:3;grid-row:1}#tchBar{gap:6px}.tchBarG>button{padding:5px 9px}#tchFileMenu{right:auto;left:0}#tchLib{grid-template-columns:repeat(3,minmax(0,1fr))}}
 ${STAGE} #tchKeys rect[data-fam="5"]{stroke:#FFFFFF;stroke-width:1.5px}
 ${STAGE} #tchNeck rect[stroke-dasharray]{stroke:#C6C6CD}
 ${STAGE} #tchNeck circle[data-back]{fill:#0B0B0E}
@@ -743,13 +753,14 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const W = G.X0 + G.FW * NFRETS + 12, H = sy(6) + 34;
       // at a phone's width, once the chord is placed, the neck is a window of six frets around it (as Chromatetudes' is);
       // before that the whole neck scrolls sideways, so any note can be tapped
-      const base = baseOf(c), narrow = !!(view.matchMedia && view.matchMedia("(max-width: 600px)").matches);
+      const base = baseOf(c), narrow = !!(view.matchMedia && view.matchMedia("(max-width: 600px)").matches), SPAN = 6 * G.FW + 12;
+      // the window is always SPAN wide, and the whole neck is drawn at the window's scale: one height for every chord (v1.27.2)
       if (narrow && base.length) {
         const lo = Math.max(0, Math.min(NFRETS - 5, spanOf(c).lo));
-        const x0 = lo === 0 ? 0 : G.X0 + (lo - 1) * G.FW - 6, x1 = G.X0 + (lo + 5) * G.FW + 6;
-        svg.setAttribute("viewBox", `${x0} 0 ${x1 - x0} ${H}`);
+        const x1 = G.X0 + (lo + 5) * G.FW + 6;
+        svg.setAttribute("viewBox", `${x1 - SPAN} 0 ${SPAN} ${H}`);
         svg.style.minWidth = "0";
-      } else { svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.minWidth = ""; }
+      } else { svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.minWidth = narrow ? `${(100 * W / SPAN).toFixed(2)}%` : ""; }
       for (const f of [3, 5, 7, 9, 15]) el("circle", { cx: fx(f), cy: (sy(3) + sy(4)) / 2, r: 3.5, fill: "#D8D8DC" }, svg);
       for (const k of [2, 4]) el("circle", { cx: fx(12), cy: (sy(k) + sy(k + 1)) / 2, r: 3.5, fill: "#D8D8DC" }, svg);
       for (let f = 0; f <= NFRETS; f++)
@@ -1485,6 +1496,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
             col += wide;
           }); }
         sheet.style.gridTemplateColumns = `repeat(${across * 60},minmax(0,1fr))`;
+        const inSight = (el) => { const q = el.getBoundingClientRect(), y = Math.min(q.bottom, view.innerHeight) - Math.max(q.top, 0); return y >= q.height / 2; };
         let prevShown = null;
         chart.forEach((orig, i) => { const { L, list } = shownAt(i); list.forEach((c, j) => {
           const b = button("", () => quickOpen(i));   // v1.21: a tap opens the quick editor (Open on the neck › is in it)
@@ -1512,12 +1524,18 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
            * it fills beat by beat, and the view keeps it in sight */
           const snd = running ? runList()[step % Math.max(1, runList().length)] : null, sounding = !!(snd && snd.i === i && snd.j === j);
           if (sounding || (!running && i === cur && j === 0)) { b.style.borderColor = "var(--ink)"; b.dataset.on = "true"; }
+          // one line at the foot of every chord, empty but on the one you are on, so no row grows or shrinks as the chart plays
+          const foot = h("small"); foot.style.cssText = "display:flex;width:100%;justify-content:center;height:16px;line-height:16px";
           if (sounding) {
-            const track = h("span"); track.style.cssText = "display:block;width:100%;height:3px;background:var(--line);border-radius:2px;overflow:hidden";
+            const track = h("span"); track.style.cssText = "display:block;width:100%;height:3px;margin:auto 0;background:var(--line);border-radius:2px;overflow:hidden";
             const fill = h("span"); fill.id = "tchBeatBar"; fill.style.cssText = `display:block;height:100%;background:var(--ink);width:${Math.round((100 * Math.max(1, spent)) / Math.max(1, snd.beats))}%;transition:width .12s linear`;
-            track.appendChild(fill); b.appendChild(track);
-            if (sounding && lastShown !== `${i}/${j}`) { lastShown = `${i}/${j}`; view.requestAnimationFrame(() => { if (b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest" }); }); }
-          } else if (!running && i === cur && j === 0) { const ed = h("small", null, "tap to edit ›"); ed.style.color = "var(--ink)"; b.appendChild(ed); }
+            track.appendChild(fill); foot.appendChild(track);
+            /* the view follows only a player who is watching the chart: when the chord before was in sight and this one is not
+             * (the next row of a long chart). A chart scrolled away from is left where it is (v1.27.2) */
+            if (lastShown !== `${i}/${j}`) { const from = lastShown; lastShown = `${i}/${j}`;
+              view.requestAnimationFrame(() => { const was = sheet.querySelector(`[data-at="${from}"]`); if (was && inSight(was) && !inSight(b)) b.scrollIntoView({ block: "nearest", inline: "nearest" }); }); }
+          } else if (!running && i === cur && j === 0) { const ed = h("span", null, "tap to edit ›"); ed.style.color = "var(--ink)"; foot.appendChild(ed); }
+          b.appendChild(foot); b.dataset.at = `${i}/${j}`;
           sheet.appendChild(b);
         }); });
         return;
@@ -1681,7 +1699,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchDup").disabled = !placed(c); byId("tchEarlier").disabled = cur === 0; byId("tchLater").disabled = cur >= chart.length - 1;
       pressed("tchPanels", "panel", panelNow());
       for (const b of byId("tchPanels").querySelectorAll("button")) b.disabled = !base.length && b.dataset.panel !== "pos";
-      for (const [id, k] of [["tchAreaPos", "pos"], ["tchAreaKey", "key"], ["tchNext", "next"], ["tchSubs", "subs"]]) byId(id).style.display = panelNow() === k ? "" : "none";
+      { const PANES = { pos: "tchAreaPos", key: "tchAreaKey", next: "tchNext", subs: "tchSubs" };
+        for (const k in PANES) byId(PANES[k]).style.display = panelNow() === k ? "" : "none";
+        // a blank chord shows its positions whatever tab is open: in that tab's height, so stepping onto it moves nothing
+        byId("tchAreaPos").style.height = panelNow() === panel ? "" : view.getComputedStyle(byId(PANES[panel])).height; }
       { const j = byId("tchJoin"), pb = cur > 0 ? barsOf().find((b) => b.includes(cur - 1)) : null;
         j.checked = cur > 0 && posOf(cur).k > 0; j.disabled = cur === 0 || (!j.checked && pb.length >= PER_BAR); }
       const nm = nameOf(c);
@@ -1718,18 +1739,23 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchStep").textContent = base.length ? (!e ? `3 · ${chosen}Choose a key: the Key tab lists every key that holds the chord.` : "")
         : !c.anchor ? `1 · Tap any lit note to build ${glyph(c.pick && c.aim ? c.aim : triad(c).symbol)} there${c.pick && c.aim ? ", or choose a place under Position" : ""}.` : `2 · Choose a grip through string ${c.anchor.string}, fret ${c.anchor.fret}.`;
       if (c.aim && nm !== c.aim && !c.pick) byId("tchStep").textContent += `${e && base.length ? "" : " "}The preset asks for ${glyph(c.aim)}: ${base.length ? "bring in the rest from the key" : "place the triad, then bring in the rest from the key"}.`;
-      byId("tchStep").style.display = byId("tchStep").textContent ? "" : "none";
+      // the line is kept while any chord of the chart still needs it, so going from a finished chord to that one moves nothing
+      byId("tchStep").style.display = chart.some((x) => !baseOf(x).length || !entryOf(x) || (x.aim && !x.pick && nameOf(x) !== x.aim)) || byId("tchStep").textContent ? "" : "none";
       // the flag: when "the chord" is chosen over a known key, it says so
       byId("tchFlag").textContent = V.L ? `The neck shows ${glyph(plainOf(v))}, the stand-in that plays. Tap “${glyph(plainOf(c))} (the original)” above to change its notes.` : (e && c.guess ? `${glyph(e.keyName)} is a guess from the chords around this one: tap a key under Key to confirm it. ` : "") + (e && c.colour === "chord"
         ? `Colors read against ${glyph(c.root)} (the chord). Tap “the key” to read them in ${glyph(e.keyName)}.` : "")
         + ((placed(c) && readName(c) || { unsaid: [] }).unsaid.length ? " It holds both the ♭7 and the 7. No chord symbol says both, so its name leaves out the 7." : "");
+      // on a phone the line wraps: room for two is kept while any chord of the chart has something to say in it
+      byId("tchFlag").style.minHeight = view.innerWidth <= 600 && chart.some((x) => (x.sub && x.subOn) || (entryOf(x) && (x.guess || x.colour === "chord"))) ? "2.9em" : "";
       byId("tchColour").style.display = e ? "" : "none";
       byId("tchByChord").setAttribute("aria-pressed", String(c.colour === "chord"));
       byId("tchByKey").setAttribute("aria-pressed", String(c.colour === "key"));
 
       // the CAGED forms of a major or minor chord: a tap places that form; the one the chord is now is pressed
       const fl = formsOf(c), fNow = formOf(c), cg = byId("tchCaged"); cg.textContent = "";
-      byId("tchCagedBox").style.display = fl.length ? "" : "none";
+      // in a chart that mixes triads and sevenths its row is kept, empty, on the sevenths, so the positions under it stay put
+      byId("tchCagedBox").style.display = fl.length || chart.some((x) => formsOf(x).length) ? "" : "none";
+      byId("tchCagedBox").style.visibility = fl.length ? "" : "hidden"; byId("tchCagedBox").style.minHeight = "38px";
       for (const x of fl) {
         const b = button(`${x.form} form · ${x.lo ? `fret ${x.lo}` : "open"}`, () => {
           Object.assign(c, { anchor: null, set: null, notes: x.notes.map((n) => ({ string: n.string, fret: n.fret })), added: [], aim: null, sub: null, subOn: true });
@@ -1761,7 +1787,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
 
       // the ask after a change (only while it is the chord being looked at)
       const A = ask && ask.i === cur ? ask : null, std = A ? asStandIn(A) : null;
-      byId("tchAsk").style.display = A ? "" : "none";
+      byId("tchAsk").style.display = ask ? "" : "none"; byId("tchAsk").style.visibility = A ? "" : "hidden";   // its place is kept while you look at other chords
       if (A) {
         byId("tchAskSay").textContent = A.field === "root" ? `${glyph(plainOf(A.was))} moved to ${glyph(nm || triad(c).symbol)}. Only this chord changed.` : `${glyph(plainOf(A.was))} is now ${glyph(nm || triad(c).symbol)}.`;
         byId("tchAsk").querySelector('[data-ask="all"]').style.display = A.field === "root" && chart.length > 1 ? "" : "none";
@@ -1873,6 +1899,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
           : `${on} plays; its stand-in ${sn} is set aside. Tap “${sn} (the stand-in)” to hear it.`); }
       if (note) says.push(note);
       byId("tchSays").textContent = says.join(" ");
+      { const box = byId("tchSays"); if (box.scrollHeight > box.clientHeight + 1) box.setAttribute("tabindex", "0"); else box.removeAttribute("tabindex"); }   // long words scroll in their own place, by keyboard too
       drawNeck();
     };
 
@@ -1971,10 +1998,11 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       // the chord as named when you started trying (a shell tried is still that chord); a shell's "no5" is the grip's, not the chord's
       const named = posState.had && posState.had.i === i ? posState.had.chord : c;
       const prev = i > 0 ? chart[i - 1] : null, sym = bare(!placed(named) && named.aim ? named.aim : symbolOf(named)).replace(/no5$/, "");
-      const now = placed(c) && !twoOnAString(c) ? notesOf(c).map((n) => ({ string: n.string, fret: n.fret })) : null;
+      // THE GRID STAYS STILL WHILE YOU TRY (Daniel 2026-12-22: "I wouldn't think the whole order would change when you select a
+      // chord from the grid"): it is worked out from the chord as you found it, and a pick only moves the "now" mark
+      const now = placed(named) && !twoOnAString(named) ? notesOf(named).map((n) => ({ string: n.string, fret: n.fret })) : null;
       const before = prev && placed(prev) && !twoOnAString(prev) ? notesOf(prev).map((n) => ({ string: n.string, fret: n.fret })) : null;
-      const w = posState.had && posState.had.i === i && placed(posState.had.chord) ? baseOf(posState.had.chord).map((n) => ({ string: n.string, fret: n.fret })) : null;
-      const keep = w;   // the one you had stays listed while you try others
+      const keep = now;   // listed from the start, so a grip of your own does not join the grid only once you leave it
       try { return positionsFor(sym, { now, before, keep, stretch, opens }); }
       catch (err) { try { return positionsFor(sym, { now, before, stretch, opens }); } catch (err2) { try { return positionsFor(sym, { before, stretch, opens }); } catch (err3) { return null; } } }
     };
@@ -2000,12 +2028,12 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       for (const l of svg.querySelectorAll('line[stroke="#212126"]')) l.style.stroke = "var(--ink)";
       return svg;
     };
-    const posCard = (o, c, p, prevName, hadKey) => {
+    const posCard = (o, c, p, prevName, nowKey, hadKey) => {
       const b = h("button"); b.type = "button";
-      b.style.cssText = "font:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px 9px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;text-align:center;min-width:0";
-      const k = posKey(o.notes), had = hadKey && k === hadKey && !o.now;
-      if (o.now) { b.style.borderColor = "var(--ink)"; b.style.boxShadow = "inset 0 0 0 1.4px var(--ink)"; b.dataset.now = "true"; }
-      const badge = o.now ? "now" : had ? "you had" : o.smoothest ? "smoothest" : "";
+      b.style.cssText = "font:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px 9px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;text-align:center;min-width:0;min-height:206px";
+      const k = posKey(o.notes), now = k === nowKey, had = hadKey && k === hadKey && !now;
+      if (now) { b.style.borderColor = "var(--ink)"; b.style.boxShadow = "inset 0 0 0 1.4px var(--ink)"; b.dataset.now = "true"; }
+      const badge = now ? "now" : had ? "you had" : o.smoothest ? "smoothest" : "";
       const bd = h("small", null, badge || "\u00a0");
       bd.style.cssText = "font-size:11px;line-height:1;padding:2px 7px;border-radius:999px;" + (badge ? "border:1px solid var(--ink);color:var(--ink)" : "border:1px solid transparent");
       b.appendChild(bd);
@@ -2013,15 +2041,15 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       svg.removeAttribute("role"); svg.setAttribute("aria-hidden", "true");   // the button's own label says it all
       svg.style.cssText = "width:100%;max-width:150px;height:auto;display:block";
       b.appendChild(svg);
-      const tag = h("span", null, posText(o.tag));
+      const words = posState.had ? o.tag.replace(/^this one/, "the one you had") : o.tag, tag = h("span", null, posText(words));
       tag.style.cssText = "font-size:12.5px;line-height:1.3";
       if (o.also.length) { const al = h("span", null, ` (also ${o.also.join(", ")})`); al.style.color = "var(--gray)"; tag.appendChild(al); }
       b.appendChild(tag);
       const far = p.from === "before" ? (o.moves === 0 ? `stays where ${prevName} is` : `${o.moves} fret${o.moves === 1 ? "" : "s"} from ${prevName}`)
-        : p.from === "now" && !o.now ? (o.moves === 0 ? "where it is now" : `${o.moves} fret${o.moves === 1 ? "" : "s"} from here`) : "";
+        : p.from === "now" && !o.now ? (o.moves === 0 ? (posState.had ? "where the one you had is" : "where it is now") : `${o.moves} fret${o.moves === 1 ? "" : "s"} from ${posState.had ? "the one you had" : "here"}`) : "";
       if (far) { const f = h("small", null, far); f.style.cssText = "font-size:11.5px;color:var(--gray)"; b.appendChild(f); }
       b.dataset.pos = o.cat; b.dataset.key = k;
-      b.setAttribute("aria-label", `${o.cat}: ${o.tag}${o.also.length ? `, also ${o.also.join(", ")}` : ""}. ${far}${o.now ? ". This is the chord now" : had ? ". The one you had" : ""}`);
+      b.setAttribute("aria-label", `${o.cat}: ${words}${o.also.length ? `, also ${o.also.join(", ")}` : ""}. ${far}${now ? ". This is the chord now" : had ? ". The one you had" : ""}`);
       b.addEventListener("click", () => posApply(o));
       return b;
     };
@@ -2034,7 +2062,11 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchQuick").style.display = posState.quick ? "" : "none";
       if (posState.had && (posState.had.i !== cur || posState.had.i >= chart.length)) posState.had = null;
       if (!show) return;
-      const c = C(), p = posList(), prev = cur > 0 ? chart[cur - 1] : null, prevName = prev ? glyph(symbolOf(prev)) : "";
+      const c = C(), nowKey = placed(c) && !twoOnAString(c) ? posKey(notesOf(c)) : null;
+      let p = posList();
+      // changed some other way since (a note tapped, a new root): the chord is a new one to find a place for
+      if (posState.had && (c.root !== posState.had.chord.root || !p || !p.options.some((o) => posKey(o.notes) === nowKey))) { posState.had = null; p = posList(); }
+      const prev = cur > 0 ? chart[cur - 1] : null, prevName = prev ? glyph(symbolOf(prev)) : "";
       byId("tchPosTitle").textContent = `Change position · ${glyph(symbolOf(c))}${!posState.quick && shownAt(cur).L ? ", the original" : ""}`;
       const near = byId("tchPosSort").querySelector('[data-psort="near"]');
       near.textContent = p && p.from === "before" ? `nearest to ${prevName}` : "nearest";
@@ -2046,11 +2078,11 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         b.setAttribute("aria-pressed", String(posState.cat === k)); b.disabled = !n && k !== "all";
       }
       if (posState.cat !== "all" && !opts.some((o) => o.cat === posState.cat)) posState.cat = "all";
-      const list = byId("tchPosList");
+      const list = byId("tchPosList"), focused = list.contains(d.activeElement) ? d.activeElement.dataset.key : null;
       const at = {}, whose = `${cur}`, same = list.dataset.for === whose;   // a row keeps its place while you try its positions
       for (const g of list.querySelectorAll("[data-cat]")) at[g.dataset.cat] = g.scrollLeft;
       list.dataset.for = whose; list.textContent = "";
-      const hadKey = posState.had ? posKey(placed(posState.had.chord) ? baseOf(posState.had.chord) : []) : null;
+      const hadKey = posState.had ? posKey(notesOf(posState.had.chord)) : null;
       if (!opts.length) { const e = h("p", null, `No other place for ${glyph(symbolOf(c))} inside the reach.`); e.style.cssText = "color:var(--gray);font-size:13px"; list.appendChild(e); }
       for (const cat of CATEGORIES) {
         if (posState.cat !== "all" && posState.cat !== cat) continue;
@@ -2065,10 +2097,11 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         const row = posState.cat === "all", grid = h("div");
         grid.style.cssText = row ? "display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch" : "display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px";
         grid.dataset.cat = cat;
-        for (const o of here) { const k = posCard(o, c, p, prevName, hadKey); if (row) k.style.flex = "0 0 136px"; grid.appendChild(k); }
+        for (const o of here) { const k = posCard(o, c, p, prevName, nowKey, hadKey); if (row) k.style.flex = "0 0 136px"; grid.appendChild(k); }
         list.appendChild(grid);
         if (row && same && at[cat]) grid.scrollLeft = at[cat];
       }
+      if (focused) { const f = [...list.querySelectorAll("button")].find((b) => b.dataset.key === focused); if (f) f.focus({ preventScroll: true }); }
       byId("tchPosBack").style.display = posState.had ? "" : "none";
       if (!posState.quick) return;
       // the quick editor's own column: the chord, its diagram, Hear it, its root and character

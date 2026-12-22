@@ -42,7 +42,7 @@ export const teacherKeys = {
 #tkSvg rect{cursor:pointer}
 #tkDot{display:inline-block;width:11px;height:11px;border-radius:50%;align-self:center;flex:0 0 11px}
 #tkMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}
-@media (max-width:640px){#tkHead{flex-wrap:wrap;row-gap:6px}#tkMode{order:9;margin-left:0}}`,
+@media (max-width:640px){#tkHead{flex-wrap:wrap;row-gap:6px}#tkMode{order:9;margin-left:0;flex:1 1 100%;box-sizing:border-box}}`,
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId;
@@ -83,10 +83,12 @@ export const teacherKeys = {
       // on a phone the keyboard scrolls: bring the chord into view
       const wrap = byId("tkWrap");
       if (it && it.notes.length && wrap.scrollWidth > wrap.clientWidth + 4) {
-        const xs = it.notes.map((n) => spot(n.midi)[0]), mid = (Math.min(...xs) + Math.max(...xs)) / 2;
-        wrap.scrollLeft = Math.max(0, mid * (wrap.scrollWidth / 1290) - wrap.clientWidth / 2);
+        // only when a note of it is out of view: the keyboard stays where it is for chords already in sight (v1.27.2)
+        const xs = it.notes.map((n) => spot(n.midi)[0]), k = wrap.scrollWidth / 1290, a = Math.min(...xs) * k - 12, z = Math.max(...xs) * k + 12;
+        const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+        if (a < wrap.scrollLeft || z > wrap.scrollLeft + wrap.clientWidth) wrap.scrollLeft = Math.max(0, mid * k - wrap.clientWidth / 2);
       }
-      byId("tkName").textContent = it ? `${it.name}${it.mode ? " \u2014 " + it.mode : ""}` : "";
+      byId("tkName").textContent = it ? `${it.name}${it.mode ? " \u2014 " + it.mode : ""}` : "no chord yet";
       const dt = byId("tkDot"); dt.style.background = it && it.dot ? FAM_COLOR[it.dot] : "transparent"; dt.style.boxShadow = it && it.dot === "5" ? "0 0 0 1.5px var(--ink)" : "";
       byId("tkLegend").innerHTML = legendHTML();
       const w = byId("tkLegend").querySelector(".legend-words"); if (w) w.textContent = "color = function against the chord's key";

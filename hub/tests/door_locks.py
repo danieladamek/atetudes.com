@@ -6184,7 +6184,7 @@ console.log(JSON.stringify(out));
         # each placed on a tap with its pentatonic box under it; "grow" fills the box out to the key's mode
         OPEN6 = {1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40}
         faint_pcs = lambda: sorted({(OPEN6[int(x.split("/")[0])] + int(x.split("/")[1])) % 12 for x in page.eval_on_selector_all('#tchNeck [data-tap="add"], #tchNeck [data-tap="drop"]', "gs => gs.map(g => g.dataset.str + '/' + g.dataset.fret)")})   # the box: faint and lit
-        check(page.text_content("#tchName") == "Fmaj7" and page.evaluate("() => document.querySelector('#tchCagedBox').style.display") == "none",
+        check(page.text_content("#tchName") == "Fmaj7" and page.evaluate("() => { const e = document.querySelector('#tchCagedBox'); return !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden'; }"),   # its place may be kept (v1.27.2), nothing in it seen or tapped
               f"{tag} v1.10: a seventh chord offers no CAGED forms (they are a triad's)")
         page.evaluate("() => document.querySelector('#tchMore').click()")
         choose("#tchRoot", "C")
@@ -6524,6 +6524,13 @@ console.log(JSON.stringify(out));
           had: [...document.querySelectorAll('#tchPosList button')].filter((b) => b.textContent.startsWith('you had')).map((b) => b.dataset.key) })""")
         check(try21["heard"] >= 3 and try21["nowKey"] != pos21["nowKey"] and try21["back"] == "" and try21["had"] == [pos21["nowKey"]],
               f"{tag} v1.21: a tap tries the position in the chart and sounds it; the one you had stays marked: {try21}")
+        # v1.27.2 (Daniel 2026-12-22, "I wouldn't think the whole order would change when you select a chord from the grid"):
+        # every card picked in turn: the same cards in the same order, and only the "now" mark moves to the one picked
+        still272 = page.evaluate("""() => { const cards = () => [...document.querySelectorAll('#tchPosList button')], keys = () => cards().map((b) => b.dataset.key).join(' ');
+          document.getElementById('tchPosBack').click(); const first = keys(), n = cards().length, moved = [];
+          for (let k = 0; k < n; k++) { cards()[k].click(); const now = cards().flatMap((b, i) => b.dataset.now ? [i] : []); if (keys() !== first || now.join() !== String(k)) moved.push([k, now]); }
+          return [n, moved]; }""")
+        check(still272[0] >= 10 and still272[1] == [], f"{tag} v1.27.2: the grid stays put whichever card is picked, and only the mark moves: {still272}")
         click("#tchPosBack")
         bk21 = page.evaluate("() => [document.querySelector('#tchPosList [data-now]').dataset.key, document.getElementById('tchPosBack').style.display]")
         page.evaluate("() => document.querySelector('#tchPosList [data-pos=\"String sets\"]').click()")
@@ -6774,6 +6781,39 @@ console.log(JSON.stringify(out));
         check(notes271 == want271 and name271 == "A9\u266d13no3/G" and rn271 == "vi7" and all("A9\u266d13no3/G" in y for y in got271) and back271 == [name271, want271],
               f"{tag} v1.27.1: an edited chord is named from its notes on the neck, the chart line, the Chart view and the staff, and a reload keeps it: {name271} {rn271} {notes271} {back271}")
         page.evaluate("(c) => c == null ? localStorage.removeItem('atetudes:substitute-teacher:chart') : localStorage.setItem('atetudes:substitute-teacher:chart', c)", kept27)
+        # v1.27.2 (Daniel 2026-12-22, "I don't like the shifting of the screen when playing different chords. in any view"): the page
+        # holds still. In the neck's four tabs, the Chart view and the Library, on a computer and a phone, each chord of a chart that
+        # holds a stand-in, tapped-in notes and a blank chord is made the current one: no card, tab bar or cell of the sheet
+        # changes its place or its height, and the page keeps its length. Then the chart plays through three chords, the same
+        at272 = """() => { const o = { page: document.documentElement.scrollHeight }; const put = (k, e) => { const r = e.getBoundingClientRect(); o[k] = [Math.round(r.top + scrollY), Math.round(r.height)].join('+'); };
+          [...document.querySelectorAll('.board')].forEach((e, i) => { if (e.offsetParent && !e.closest('dialog, #tchPreset, #tchQuick')) put('card ' + i, e); });
+          for (const id of ['tchNeck', 'tchPanels', 'tchFlag', 'tchLibDo']) { const e = document.getElementById(id); if (e.getClientRects().length) put(id, e); }
+          [...document.querySelectorAll('button')].filter((e) => e.parentElement.id === 'tchSheet' && e.offsetParent).forEach((e, i) => put('cell ' + i, e)); return o; }"""
+        moved272, seen272, played272 = [], 0, []
+        for wide272, touch272 in ((1280, False), (390, True)):
+            x272 = page.context.browser.new_context(viewport={"width": wide272, "height": 900}, has_touch=touch272)
+            n272 = x272.new_page(); n272.goto(page.url.split("#")[0]); n272.wait_for_timeout(400)
+            chip272 = lambda i: n272.evaluate("(i) => document.querySelectorAll('#tchCards button:not(#tchMore)')[i].click()", i)
+            n272.evaluate("() => { document.getElementById('tchPresetBtn').click(); [...document.querySelectorAll('#tchPxList button')].find(b => /50s/.test(b.textContent)).click(); document.getElementById('tchPUse').click(); }")
+            chip272(1); n272.evaluate("() => { document.querySelector('#tchPanels [data-panel=\"subs\"]').click(); document.querySelector('#tchSubList button').click(); }")
+            chip272(0); n272.evaluate("() => { for (let k = 0; k < 2; k++) document.querySelector('#tchNeck g[data-tap=\"add\"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); }")
+            n272.evaluate("() => document.getElementById('tchMore').click()")
+            many272 = n272.evaluate("() => document.querySelectorAll('#tchCards button:not(#tchMore)').length")
+            for see272 in ("pos", "key", "next", "subs", "chart", "library"):
+                n272.evaluate("(x) => { const v = x === 'chart' || x === 'library'; document.querySelector(`#tchView [data-view=\"${v ? x : 'neck'}\"]`).click(); if (!v) document.querySelector(`#tchPanels [data-panel=\"${x}\"]`).click(); }", see272)
+                chip272(0); first272 = n272.evaluate(at272)
+                for k in range(many272):
+                    chip272(k); now272 = n272.evaluate(at272); seen272 += len(now272)
+                    moved272 += [(wide272, see272, k, w, first272.get(w), now272.get(w)) for w in sorted(set(first272) | set(now272)) if first272.get(w) != now272.get(w)]
+            n272.evaluate("() => { document.querySelector('#tchView [data-view=\"chart\"]').click(); const b = document.getElementById('tchBpm'); b.value = '240'; b.dispatchEvent(new Event('input', { bubbles: true })); b.dispatchEvent(new Event('change', { bubbles: true })); }")
+            chip272(0); first272 = n272.evaluate(at272); on272 = set()
+            n272.evaluate("() => document.querySelector('#tchChartMini [data-tr=\"run\"]').click()")
+            for _ in range(24):
+                n272.wait_for_timeout(150); on272.add(n272.evaluate("() => [...document.querySelectorAll('#tchCards button:not(#tchMore)')].findIndex((b) => b.getAttribute('aria-current') === 'true')"))
+                now272 = n272.evaluate(at272); moved272 += [(wide272, "playing", w, first272.get(w), now272.get(w)) for w in first272 if first272[w] != now272.get(w)]
+            played272.append(len(on272)); x272.close()
+        check(moved272 == [] and seen272 >= 400 and min(played272) >= 3,
+              f"{tag} v1.27.2: the page holds still whichever chord is current, tapped or playing, in every view: {moved272[:6]} {seen272} {played272}")
         # v1.19.3 (Daniel 2026-12-21, "Is there any reason we don't have these sounding when clicked like in multetudes?"): a tap
         # on a chord in the chart line sounds that chord, its notes as the neck shows them, and only them
         page.evaluate("() => { window.__tn = []; if (!window.__tnOn) { window.__tnOn = true; document.addEventListener('atetudes:note', (e) => window.__tn.push(e.detail.midi)); } }")
