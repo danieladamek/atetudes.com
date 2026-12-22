@@ -3460,7 +3460,7 @@ console.log(JSON.stringify(out));
             m_before = m_line()
             mp.set_input_files("#importFile", str(mfe)); mp.wait_for_timeout(1800)
             m_said = mp.inner_text("#importMsg")
-            check(m_said.startswith("This file has no chords in it") and "File ▾ › Save the chart" in m_said and m_line() == m_before,
+            check(m_said.startswith("This file has no chords in it") and "with Save the chart, then import" in m_said and m_line() == m_before,
                   f"{tag} a file with no chords says so and names Substitute Teacher's button; the chart stays: {m_said!r}")
             # THE 7 OVER A TRIAD (2026-12-21 — Daniel: "I should be able to include 7th's right?"): a tones figure's 7 over Em
             # in C sounds D from the key (the b7), and the readout says the figure took it instead of a red absence

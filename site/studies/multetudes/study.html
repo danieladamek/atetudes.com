@@ -18570,7 +18570,7 @@ const progressionCard = {
     /* WHAT AN IMPORT DID, SAID WHERE THE IMPORT IS (2026-12-21 — Daniel imported Substitute Teacher's NOTEPAD export, a
      * file with an empty chart, and read "imported 0 new entries" as nothing happening). The notepad's own line counts
      * notes; once it is written, this replaces it for a chart file: a file with no chords says so and names the button
-     * that writes a chart (Substitute Teacher's File ▾ › Save the chart); a chart with keys says it is now the progression. Read
+     * that writes a chart (Substitute Teacher's Save the chart); a chart with keys says it is now the progression. Read
      * from the file the player chose, beside the notepad (which opens it: notepad-card), never instead of it. The
      * notepad prints Import's line under the practice log, a screen below the button here, so this door seats it on
      * the line under the Notepad's own buttons, beside Save's and Export's (the shared markup stays verbatim: four
@@ -18587,7 +18587,7 @@ const progressionCard = {
       const chords = at.sections.flatMap((sec) => sec.bars).reduce((n, b) => n + b.chords.length, 0);
       const keys = (readApp(at, "multetudes") || {}).chartKeys;
       const said = !chords
-        ? "This file has no chords in it. To bring a chart from Substitute Teacher, save it there with File ▾ › Save the chart, then import that file."
+        ? "This file has no chords in it. To bring a chart from Substitute Teacher, save it there with Save the chart, then import that file."
         : Array.isArray(keys) && keys.length
           ? `Opened the chart: ${chords} chord${chords === 1 ? "" : "s"}, now the progression, each in the key the chart gave it (Modes from the chart).`
           : null;
