@@ -120,7 +120,7 @@ export const neckReadout = {
          * 7th in B♭ major — the field IS the key), and a tone this FRAME
          * cannot reach (the window's report, unchanged). */
         const cur = chordAt(prog, index, fld, cfg.object, pickOf(cfg));
-        let sel = [], msg = "", absences = [], absent = null;   // absent: what the placement dropped (261011c)
+        let sel = [], msg = "", absences = [], absent = null, absentAt = -1, lentSaid = "";   // absent: what the placement dropped (261011c)
         if (prog.err) absences.push(prog.err);
         /* THE GAMUT (night 48) — the readout's sentence, site two of three (rule 10): what the
          * material is drawn from, and the rule's own refusal after a scale change (the degrees
@@ -147,8 +147,10 @@ export const neckReadout = {
               + roFit.tones.map((t) => t.role).join(" "));
           if (roFit.refuse) absences.push(roFit.refuse);
           if (cur.unnamed) absences.push(cur.unnamed);
-          if (cur.absent.length)
+          if (cur.absent.length) {
+            absentAt = absences.length;
             absences.push(`${cur.symbol} has no ${cur.absent.join(" or ")} — the chord cannot fill that slot`);
+          }
           if (cur.offKey.length) {   // the chord's own tone, said by the one engine sentence (night 46)
             const alt = alteredDegree(fld.key, fld.scale);
             absences.push(chordSuppliedSentence(cur.tones.filter((x) => x.offKey).map((x) => alt(x.pc + 60, x.name).label), cur.symbol));
@@ -278,6 +280,13 @@ export const neckReadout = {
          * that resolves sequences the notes whatever the switch says (the neck greys strum then), and a scale
          * with no figure is a run with nothing to move (the neck greys both) — said, not guessed. */
         const fgm = String(cfg.figure || "").trim() ? orderBy(cfg.address, cfg.figure, sel, { fld, strings: run.strings, pos, absent, tones: cfg.object === "scale" ? null : cur.tones, chord: cfg.object === "scale" ? null : cur, gamut: cfg.gamut }) : null;
+        /* the slot the chord cannot fill, filled by the FIGURE (2026-12-21 — Daniel's 7 over Em): a 7 the figure takes from
+         * the key is no longer a red absence; the sentence says where it came from. Derived from the figure's own order. */
+        if (absentAt >= 0 && fgm && fgm.order) {
+          const lent = cur.absent.filter((t) => fgm.order.some((n) => n.role === "extension" && n.ext === t));
+          if (lent.length === cur.absent.length) absences.splice(absentAt, 1);
+          if (lent.length) lentSaid = `${cur.symbol} has no ${lent.join(" or ")} of its own — the figure takes ${lent.length === 1 ? "it" : "them"} from the key`;
+        }
         /* THE FIGURE, SAID ONCE, AS THE NOTES IT RESOLVES TO (261013 — Daniel: "can this … not be derived from the
          * figure?"). The movement clause and the figure clause both only restated the rail (the switch the figure
          * overrides, its step count, the address). One clause now: the figure as typed, then this bar's notes in the
@@ -367,6 +376,7 @@ export const neckReadout = {
           bits.push(`sounded bass <b>${sb.name}</b> <span class="ro-dim">— no string, under the centre</span>`);
         }
         if (cfg.pad) bits.push(cfg.object === "scale" ? `<span class="ro-dim">pad: no chord under a scale</span>` : `pad <b>${cur.symbol}</b> <span class="ro-dim">— above the strings' register</span>`);
+        if (lentSaid) bits.push(`<span class="ro-dim">${lentSaid}</span>`);
         for (const a of absences) bits.push(`<span style="color:#B82929">${a}</span>`);
         if (msg) bits.push(`<span style="color:#B82929">${msg}</span>`);
       } catch (e) {

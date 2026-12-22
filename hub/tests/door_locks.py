@@ -3462,6 +3462,19 @@ console.log(JSON.stringify(out));
             m_said = mp.inner_text("#importMsg")
             check(m_said.startswith("This file has no chords in it") and "File ▾ › Save the chart" in m_said and m_line() == m_before,
                   f"{tag} a file with no chords says so and names Substitute Teacher's button; the chart stays: {m_said!r}")
+            # THE 7 OVER A TRIAD (2026-12-21 — Daniel: "I should be able to include 7th's right?"): a tones figure's 7 over Em
+            # in C sounds D from the key (the b7), and the readout says the figure took it instead of a red absence
+            mf7 = BUILD / "_seventh_over_triad.atchart.md"
+            mf7.write_text("---\natchart: 1.1\ntitle: em\napps:\n  multetudes: {v: 1, chartKeys: [[Cmaj7, C, major], [Em, C, major]]}\n"
+                           "---\n\n```chart\n| Cmaj7 | Em |\n```\n")
+            mp.set_input_files("#importFile", str(mf7)); mp.wait_for_timeout(1500)
+            mp.evaluate("() => document.querySelector('#fdAddrSeg button[data-addr=\"tones\"]').click()")
+            mp.fill("#fdFigIn", "r,3,5,7"); mp.press("#fdFigIn", "Enter"); mp.wait_for_timeout(200)
+            mp.click('#tlScroll button >> nth=1'); mp.wait_for_timeout(300)
+            m7_ro, m7_note = mp.inner_text("#roLine"), mp.inner_text("#fdFigNote")
+            check("in sequence: E G B D" in m7_ro and "Em has no 7 of its own — the figure takes it from the key" in m7_ro
+                  and "cannot fill that slot" not in m7_ro and "the figure adds b7" in m7_note,
+                  f"{tag} a 7 over Em in C sounds D from the key and the readout says so: {m7_ro[-160:]!r} {m7_note!r}")
             check(not m_err, f"{tag} modes from the chart: page errors {m_err}")
             mctx.close()
 

@@ -11580,6 +11580,15 @@ function tokensOf(address, raw) {
  * own arithmetic (degree d is d − 1 steps up, mod 7), stated as that arithmetic, never as pitches */
 const EXT_STEP = Object.fromEntries(["9", "11", "13"].map((t) => [t, (Number(t) - 1) % 7]));
 const extWord = (t) => t + "th";
+/* THE 7 OVER A CHORD THAT HOLDS NO SEVENTH (Daniel, 2026-12-21 — "I should be able to include 7th's right?", r113137
+ * on an Em bar in C): a triad has no seventh of its own (a 6 chord's 6 already fills the 7's slot), so a figure's bare 7 reaches into the key the
+ * way a 9, 11 or 13 does — six steps above the root, spelled by stackRole (Em in C: D, the b7). Only where the CHORD
+ * holds no seventh: a seventh chord whose 7 Tones left out keeps its own 7, never the key's, so it is refused as before. */
+const holdsNoSeventh = (ch) => {
+  if (!ch || !ch.symbol) return false;
+  try { const p = parseChord(ch.symbol); return p.seventh == null; } catch { return false; }
+};
+const stepOf = (tok, ch) => EXT_STEP[tok] != null ? EXT_STEP[tok] : (tok === "7" && holdsNoSeventh(ch) ? 6 : null);
 
 /** extensionIn(tok, ctx) → { occ, label, pc, name } | { err } — THE FIELD'S 9th, 11th or 13th over the chord's root
  * (Daniel, 261119): bare 9/11/13 name the FIELD's, so the field supplies the alteration and stackRole spells the true
@@ -11593,7 +11602,7 @@ function extensionIn(tok, ctx) {
     return { err: `this selection carries no ${word} — the figure can reach past the chord only where the caller hands it the field, the window and the chord` };
   if (!(ch.degree >= 0))
     return { err: `the ${word} is beyond ${ch.symbol}, and ${ch.symbol}'s root is not in the key — the field has no ${word} to give it` };
-  const keyDeg = (ch.degree + EXT_STEP[tok]) % 7;
+  const keyDeg = (ch.degree + stepOf(tok, ch)) % 7;
   const pc = mod12(ctx.fld.pcs[keyDeg]);
   const label = stackRole(Number(tok), mod12(pc - ch.rootPc));
   const name = ctx.fld.notes[keyDeg] ? ctx.fld.notes[keyDeg].name : null;
@@ -11669,7 +11678,7 @@ function resolverFor(address, notes, ctx) {
       /* THE EXTENSION (Daniel, 261119 — supersedes 260927's "refuse when Tones lacks it"): a 9, 11 or 13 the CHORD does
        * not hold is legal in the figure — it sounds from the field, inside the window, and the chord stays what Tones
        * says it is. A role Tones holds is a chord tone and never reaches this branch as an extension. */
-      if (!hit && EXT_STEP[tok] != null && !(ctx && Array.isArray(ctx.tones) && ctx.tones.some((t) => String(t.role) === tok)))
+      if (!hit && stepOf(tok, ctx && ctx.chord) != null && !(ctx && Array.isArray(ctx.tones) && ctx.tones.some((t) => String(t.role) === tok)))
         return extensionOf(tok);
       if (!hit) {
         /* a role the PLACEMENT dropped is not absent from the chord: the cause and the way
@@ -11779,11 +11788,11 @@ function assertOrder(order, notes, ctx) {
 
 /* THE EXTENSION'S TEST (261119, ruling 4 — the third honest case, added NARROWLY; CR-1: the guards get stronger): an
  * extension is a FIELD note, placed honestly on one of the run's strings INSIDE THE WINDOW, wearing a 9, 11 or 13 the
- * chord does not hold. Anything else wearing the role throws — an off-window field note included. */
+ * chord does not hold (or a 7, over a chord that holds no seventh). Anything else wearing the role throws — an off-window field note included. */
 function assertExtension(n, notes, ctx) {
   const why = (s) => { throw new Error("orderBy: an extension step " + s + " — an extension is a field note inside the window, a 9, 11 or 13 the chord does not hold"); };
   if (!ctx || !ctx.fld || !ctx.pos || !Array.isArray(ctx.strings)) why("has no field or window to stand in");
-  if (EXT_STEP[n.ext] == null) why(`names "${n.ext}", which is not an extension`);
+  if (stepOf(n.ext, ctx.chord) == null) why(`names "${n.ext}", which is not an extension`);
   if (notes.some((x) => x.role === n.ext) || (Array.isArray(ctx.tones) && ctx.tones.some((t) => String(t.role) === n.ext))) why(`names the ${n.ext}, which the chord holds`);
   if (!ctx.strings.includes(n.string) || ctx.fld.opens[n.string] + n.fret !== n.midi) why("is not placed honestly on the run's strings");
   if (ctx.fld.degOf(n.midi) < 0) why("left the field");
@@ -11835,7 +11844,7 @@ function orderWithApproaches(text, notes, ctx) {
           return { order: null, err: droppedRoleSentence(t.deg, ab) };
         /* an approach into an EXTENSION (261119): the bare 9/11/13 sound from the field, but an approach leads into a
          * chord tone — into an extension it is not ruled, so it is refused with the way through */
-        if (EXT_STEP[role] != null && !(Array.isArray(ctx.tones) && ctx.tones.some((x) => String(x.role) === role)) && ctx.chord)
+        if (stepOf(role, ctx.chord) != null && !(Array.isArray(ctx.tones) && ctx.tones.some((x) => String(x.role) === role)) && ctx.chord)
           return { order: null, err: `the ${wordOf(t.deg)} is beyond ${ctx.chord.symbol} — an approach leads into a chord tone, and into an extension it is not ruled yet; write the ${wordOf(t.deg)} bare and it sounds from the field` };
         return { order: null, err: windowRoleSentence(role, ctx) || `this selection carries no ${wordOf(t.deg)}` };   // 261010
       }

@@ -6465,6 +6465,15 @@ function tokensOf(address, raw) {
  * own arithmetic (degree d is d − 1 steps up, mod 7), stated as that arithmetic, never as pitches */
 const EXT_STEP = Object.fromEntries(["9", "11", "13"].map((t) => [t, (Number(t) - 1) % 7]));
 const extWord = (t) => t + "th";
+/* THE 7 OVER A CHORD THAT HOLDS NO SEVENTH (Daniel, 2026-12-21 — "I should be able to include 7th's right?", r113137
+ * on an Em bar in C): a triad has no seventh of its own (a 6 chord's 6 already fills the 7's slot), so a figure's bare 7 reaches into the key the
+ * way a 9, 11 or 13 does — six steps above the root, spelled by stackRole (Em in C: D, the b7). Only where the CHORD
+ * holds no seventh: a seventh chord whose 7 Tones left out keeps its own 7, never the key's, so it is refused as before. */
+const holdsNoSeventh = (ch) => {
+  if (!ch || !ch.symbol) return false;
+  try { const p = parseChord(ch.symbol); return p.seventh == null; } catch { return false; }
+};
+const stepOf = (tok, ch) => EXT_STEP[tok] != null ? EXT_STEP[tok] : (tok === "7" && holdsNoSeventh(ch) ? 6 : null);
 
 /** extensionIn(tok, ctx) → { occ, label, pc, name } | { err } — THE FIELD'S 9th, 11th or 13th over the chord's root
  * (Daniel, 261119): bare 9/11/13 name the FIELD's, so the field supplies the alteration and stackRole spells the true
@@ -6478,7 +6487,7 @@ function extensionIn(tok, ctx) {
     return { err: `this selection carries no ${word} — the figure can reach past the chord only where the caller hands it the field, the window and the chord` };
   if (!(ch.degree >= 0))
     return { err: `the ${word} is beyond ${ch.symbol}, and ${ch.symbol}'s root is not in the key — the field has no ${word} to give it` };
-  const keyDeg = (ch.degree + EXT_STEP[tok]) % 7;
+  const keyDeg = (ch.degree + stepOf(tok, ch)) % 7;
   const pc = mod12(ctx.fld.pcs[keyDeg]);
   const label = stackRole(Number(tok), mod12(pc - ch.rootPc));
   const name = ctx.fld.notes[keyDeg] ? ctx.fld.notes[keyDeg].name : null;
@@ -6554,7 +6563,7 @@ function resolverFor(address, notes, ctx) {
       /* THE EXTENSION (Daniel, 261119 — supersedes 260927's "refuse when Tones lacks it"): a 9, 11 or 13 the CHORD does
        * not hold is legal in the figure — it sounds from the field, inside the window, and the chord stays what Tones
        * says it is. A role Tones holds is a chord tone and never reaches this branch as an extension. */
-      if (!hit && EXT_STEP[tok] != null && !(ctx && Array.isArray(ctx.tones) && ctx.tones.some((t) => String(t.role) === tok)))
+      if (!hit && stepOf(tok, ctx && ctx.chord) != null && !(ctx && Array.isArray(ctx.tones) && ctx.tones.some((t) => String(t.role) === tok)))
         return extensionOf(tok);
       if (!hit) {
         /* a role the PLACEMENT dropped is not absent from the chord: the cause and the way
@@ -6664,11 +6673,11 @@ function assertOrder(order, notes, ctx) {
 
 /* THE EXTENSION'S TEST (261119, ruling 4 — the third honest case, added NARROWLY; CR-1: the guards get stronger): an
  * extension is a FIELD note, placed honestly on one of the run's strings INSIDE THE WINDOW, wearing a 9, 11 or 13 the
- * chord does not hold. Anything else wearing the role throws — an off-window field note included. */
+ * chord does not hold (or a 7, over a chord that holds no seventh). Anything else wearing the role throws — an off-window field note included. */
 function assertExtension(n, notes, ctx) {
   const why = (s) => { throw new Error("orderBy: an extension step " + s + " — an extension is a field note inside the window, a 9, 11 or 13 the chord does not hold"); };
   if (!ctx || !ctx.fld || !ctx.pos || !Array.isArray(ctx.strings)) why("has no field or window to stand in");
-  if (EXT_STEP[n.ext] == null) why(`names "${n.ext}", which is not an extension`);
+  if (stepOf(n.ext, ctx.chord) == null) why(`names "${n.ext}", which is not an extension`);
   if (notes.some((x) => x.role === n.ext) || (Array.isArray(ctx.tones) && ctx.tones.some((t) => String(t.role) === n.ext))) why(`names the ${n.ext}, which the chord holds`);
   if (!ctx.strings.includes(n.string) || ctx.fld.opens[n.string] + n.fret !== n.midi) why("is not placed honestly on the run's strings");
   if (ctx.fld.degOf(n.midi) < 0) why("left the field");
@@ -6720,7 +6729,7 @@ function orderWithApproaches(text, notes, ctx) {
           return { order: null, err: droppedRoleSentence(t.deg, ab) };
         /* an approach into an EXTENSION (261119): the bare 9/11/13 sound from the field, but an approach leads into a
          * chord tone — into an extension it is not ruled, so it is refused with the way through */
-        if (EXT_STEP[role] != null && !(Array.isArray(ctx.tones) && ctx.tones.some((x) => String(x.role) === role)) && ctx.chord)
+        if (stepOf(role, ctx.chord) != null && !(Array.isArray(ctx.tones) && ctx.tones.some((x) => String(x.role) === role)) && ctx.chord)
           return { order: null, err: `the ${wordOf(t.deg)} is beyond ${ctx.chord.symbol} — an approach leads into a chord tone, and into an extension it is not ruled yet; write the ${wordOf(t.deg)} bare and it sounds from the field` };
         return { order: null, err: windowRoleSentence(role, ctx) || `this selection carries no ${wordOf(t.deg)}` };   // 261010
       }
@@ -11161,7 +11170,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
           ? named + (approaches.some((a2) => a2.chromatic) ? " A chromatic approach is a starburst in the color of the degree it alters; a diatonic one keeps its degree color." : "")
           : cfg.address === "pattern"
           ? "A pattern is a sequence of string numbers: 4,3,4,3,2,1. Repeats walk that string's notes low → high; the bracket shows where each step lands."
-          : "Tones name roles — R, 3, 5, 7, 9, 11, 13; a 9, 11 or 13 the chord does not hold sounds from the field under Line, greyed on the neck and ringed as it passes; under a scale they are degrees from the CENTRE. The bracket still shows the order, greyed, because it is derived rather than typed.";
+          : "Tones name roles — R, 3, 5, 7, 9, 11, 13; a 9, 11 or 13 the chord does not hold, or a 7 over a chord with no seventh, sounds from the field under Line, greyed on the neck and ringed as it passes; under a scale they are degrees from the CENTRE. The bracket still shows the order, greyed, because it is derived rather than typed.";
       }
 
       const isScale = cfg.object === "scale";
@@ -15994,7 +16003,7 @@ const neckReadout = {
          * 7th in B♭ major — the field IS the key), and a tone this FRAME
          * cannot reach (the window's report, unchanged). */
         const cur = chordAt(prog, index, fld, cfg.object, pickOf(cfg));
-        let sel = [], msg = "", absences = [], absent = null;   // absent: what the placement dropped (261011c)
+        let sel = [], msg = "", absences = [], absent = null, absentAt = -1, lentSaid = "";   // absent: what the placement dropped (261011c)
         if (prog.err) absences.push(prog.err);
         /* THE GAMUT (night 48) — the readout's sentence, site two of three (rule 10): what the
          * material is drawn from, and the rule's own refusal after a scale change (the degrees
@@ -16021,8 +16030,10 @@ const neckReadout = {
               + roFit.tones.map((t) => t.role).join(" "));
           if (roFit.refuse) absences.push(roFit.refuse);
           if (cur.unnamed) absences.push(cur.unnamed);
-          if (cur.absent.length)
+          if (cur.absent.length) {
+            absentAt = absences.length;
             absences.push(`${cur.symbol} has no ${cur.absent.join(" or ")} — the chord cannot fill that slot`);
+          }
           if (cur.offKey.length) {   // the chord's own tone, said by the one engine sentence (night 46)
             const alt = alteredDegree(fld.key, fld.scale);
             absences.push(chordSuppliedSentence(cur.tones.filter((x) => x.offKey).map((x) => alt(x.pc + 60, x.name).label), cur.symbol));
@@ -16152,6 +16163,13 @@ const neckReadout = {
          * that resolves sequences the notes whatever the switch says (the neck greys strum then), and a scale
          * with no figure is a run with nothing to move (the neck greys both) — said, not guessed. */
         const fgm = String(cfg.figure || "").trim() ? orderBy(cfg.address, cfg.figure, sel, { fld, strings: run.strings, pos, absent, tones: cfg.object === "scale" ? null : cur.tones, chord: cfg.object === "scale" ? null : cur, gamut: cfg.gamut }) : null;
+        /* the slot the chord cannot fill, filled by the FIGURE (2026-12-21 — Daniel's 7 over Em): a 7 the figure takes from
+         * the key is no longer a red absence; the sentence says where it came from. Derived from the figure's own order. */
+        if (absentAt >= 0 && fgm && fgm.order) {
+          const lent = cur.absent.filter((t) => fgm.order.some((n) => n.role === "extension" && n.ext === t));
+          if (lent.length === cur.absent.length) absences.splice(absentAt, 1);
+          if (lent.length) lentSaid = `${cur.symbol} has no ${lent.join(" or ")} of its own — the figure takes ${lent.length === 1 ? "it" : "them"} from the key`;
+        }
         /* THE FIGURE, SAID ONCE, AS THE NOTES IT RESOLVES TO (261013 — Daniel: "can this … not be derived from the
          * figure?"). The movement clause and the figure clause both only restated the rail (the switch the figure
          * overrides, its step count, the address). One clause now: the figure as typed, then this bar's notes in the
@@ -16241,6 +16259,7 @@ const neckReadout = {
           bits.push(`sounded bass <b>${sb.name}</b> <span class="ro-dim">— no string, under the centre</span>`);
         }
         if (cfg.pad) bits.push(cfg.object === "scale" ? `<span class="ro-dim">pad: no chord under a scale</span>` : `pad <b>${cur.symbol}</b> <span class="ro-dim">— above the strings' register</span>`);
+        if (lentSaid) bits.push(`<span class="ro-dim">${lentSaid}</span>`);
         for (const a of absences) bits.push(`<span style="color:#B82929">${a}</span>`);
         if (msg) bits.push(`<span style="color:#B82929">${msg}</span>`);
       } catch (e) {
@@ -20213,7 +20232,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_etude_walk_mjs.etudeWalk, __m_hub_modules_field_board_mjs.fieldBoard, __m_hub_modules_focus_journal_mjs.focusJournal, __m_hub_modules_harmony_card_mjs.harmonyCard, __m_hub_modules_keys_board_mjs.keysBoard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_mixer_strip_mjs.mixerStrip, __m_hub_modules_neck_readout_mjs.neckReadout, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_presets_card_mjs.presetsCard, __m_hub_modules_progression_card_mjs.progressionCard, __m_hub_modules_staff_board_mjs.staffBoard, __m_hub_modules_theme_switch_mjs.themeSwitch, __m_hub_modules_timeline_strip_mjs.timelineStrip, __m_hub_modules_tuning_strip_mjs.tuningStrip];
-const DOOR = {"id":"multetudes","lock":{"field":true,"notepad":true,"audio":true,"surface":"multetudes"},"present":{"title":"Multetudes","blurb":"one tool that holds many études · v1.2.1","footer":"A hub door built from hub/doors/multetudes.door.mjs · At-Etudes. Color is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes; under Modes from the chart, against each chord's own key. The bracket right of the string numbers is the figure's order (child 3b)."},"shared":{"carries":["key","scale","progression","startOn","stringSet","tuning","bpm","meter"],"stringSet":{"min":1}},"opensAs":{"notesPer":3,"movement":"arpeggiate","bpm":120},"embed":{"player":"https://atetudes.com/embed/multetudes/","open":"https://atetudes.com/studies/multetudes/study.html","height":760}};
+const DOOR = {"id":"multetudes","lock":{"field":true,"notepad":true,"audio":true,"surface":"multetudes"},"present":{"title":"Multetudes","blurb":"one tool that holds many études · v1.2.2","footer":"A hub door built from hub/doors/multetudes.door.mjs · At-Etudes. Color is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes; under Modes from the chart, against each chord's own key. The bracket right of the string numbers is the figure's order (child 3b)."},"shared":{"carries":["key","scale","progression","startOn","stringSet","tuning","bpm","meter"],"stringSet":{"min":1}},"opensAs":{"notesPer":3,"movement":"arpeggiate","bpm":120},"embed":{"player":"https://atetudes.com/embed/multetudes/","open":"https://atetudes.com/studies/multetudes/study.html","height":760}};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>
