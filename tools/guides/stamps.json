@@ -1,6 +1,6 @@
 {
  "metronome": {
-  "app_sha": "fd140445b6362aaa459fffd425f4955cb90e91a89ff89e9f2d30f26f3e5b2791",
+  "app_sha": "388dbc91d224b44fb978c5db4617bc388c8af791d6ca3c68ae4f675bd622fec1",
   "shots": {
    "example": "42b1d59961a026686b1af86c83fca8cf6da5ff1dc0a4d78e22e63e2a7a0067ce",
    "example-light": "c78ca19414d17ea063c96ce212549c17dc857c3bf8e79315367631a777f1c57d",
@@ -12,15 +12,15 @@
    "notepad-light": "f05bb3c8a8225fa1ee38d98bc101461c3f6a239a85347ea50ffd7b6c1ce8fad1",
    "phone": "50a00eb6476f767d286819ee5e068b32e0b6aacec954f7db7060a9684b35f65f",
    "phone-light": "f08d88f6a6e1267137ab664bbf45607445bca315a7fbdcd86776b6a4954c12d8",
-   "practice-log": "8cf8064cfc09d1277438106a5212e5f0a522c87bca015da438e4121b8c5920b9",
-   "practice-log-light": "9c0f965d417e816c4cb6d93b9af3437a6c8e6037ea507d6bdd877b29badb6122",
+   "practice-log": "76a9f09590a5178e0afe4e07a6eb947c65b0a24726d7bb0b7e81f3c99a53636e",
+   "practice-log-light": "a659179922a62205d3d187ee54eb4ce46bbadaa3024ecdc8cd918ce6cf609e40",
    "try-click": "42b1d59961a026686b1af86c83fca8cf6da5ff1dc0a4d78e22e63e2a7a0067ce",
    "try-click-light": "c78ca19414d17ea063c96ce212549c17dc857c3bf8e79315367631a777f1c57d"
   },
   "version": "1.5.6"
  },
  "modes-from-pentatonic-boxes": {
-  "app_sha": "8ae0972073fa763f191f24e232432ee96b880a0994149280cf9ef81530a96b23",
+  "app_sha": "299c15ec66bc0da8acaa9619a028dfd9c99f9d775d7fc57e8bb2536ab344db4e",
   "shots": {
    "box": "f1c00861d3bfa9fbc105d742cb249407580a96de34379f07eda873ba3cee0b66",
    "box-light": "f8486c57be3db18c3cded9faede7eddd971ffa2ab87fddcc0c9bf6c800dd62ee",
@@ -36,17 +36,17 @@
    "notepad-light": "b43083d95f90b7ed49866e030de59ed980f4c1e894b5395a487f1bdc71dc9b23",
    "phone": "2b645221a6666d26dbbb41cbdbfdedf0c75c414a32450e9adfc2daf8d3fad03a",
    "phone-light": "ca65c9c3b9198434540c5bdf74a75ac901b1bdda7178a5ea07d6f4d5aca98be6",
-   "practice-log": "45c39196809a3bf77f36f9b7a47c3d51026d03d2d697a93493655c0df821edc2",
-   "practice-log-light": "76ddf1874ba2b20575bf694e627a59c49701ddeb01f1ab374617dc753b6b998e",
+   "practice-log": "5475bb842ab8be6350cb857837820d6e63479cf1ebd9f23fcb9117ebaa55abb5",
+   "practice-log-light": "bd9a8b554c355b4e21339eb8c13c2d512d866552cc85f86f27110165566609f2",
    "top": "840dd97d335190ef66aaf592fe30b359865fc9d31c1022a4adb408380a3fc159",
    "top-light": "49f2282fb4da2bd2ef0b9e420e5c69eab3211f010f878ad27bb7a52484c360e5",
    "try-box": "7087b7855228dd7ace0dafe8a341f3373584dc6890bec2e1c2b39f4e19a58529",
    "try-box-light": "d9ec29fcf733cf9254035407d4c78a7907f8786dcfa44e057c575be21c34af3d"
   },
-  "version": "build 8ae0972073fa"
+  "version": "build 299c15ec66bc"
  },
  "multetudes": {
-  "app_sha": "bc09a3051e7330b7600bdf3e085e03b816b5ce390b8b03225c83dfd8c0a33d7f",
+  "app_sha": "cf7f8af540e70bc3978c54c85dabfa7b36bbae1a72b3f5a80596986af8f3293b",
   "shots": {
    "chart-line": "4dde71e9e340e1677959c1dfa1f7942efaac468f5bd583390c1d6c0db9da1519",
    "chart-line-light": "dc3ac102ab30c64854e098235e1c2685fcf7a7349d97f9970a201d705b457c32",
@@ -68,8 +68,8 @@
    "notepad-light": "a01881bbd35d93750691bb3568f79e09dab2d4bbb5283caedda0d3404123e3ae",
    "phone": "b10429a3f392989829c04dcfae6904aa26650944548c943d79591b9322174225",
    "phone-light": "5e04e6b9c2ce30800d1b65fb02bb1a6a4d95e8fe06bd15929fccd2edef1afc44",
-   "practice-log": "79a495abfc3c005aeed3c6a3078cf8ed8b2a2e13f6de190851a3d834cafa8d3e",
-   "practice-log-light": "7af79464f308700dfe5667ad78f1a3d3ed74685a07fefbf4a92bef4a79697baf",
+   "practice-log": "e0d9910490671ddbb92620ac32a9bfb1583fab5702e605baddd673875141a3b1",
+   "practice-log-light": "4ac8eb039e2711611b4a26e196ee1f9cfd4d5bc2d5ee1abe268a20ec95516692",
    "preset": "2d841cfb95f64296c43c9a547e7e9d61095467d03e5768c59d7894d4500603eb",
    "preset-light": "65f622e8daa3a4d992fd677c5960de99fad9e8544971aa930e7b77b98e673a19",
    "readout": "b5a3b4509c1dcb02e479d0039e8e28d2d39842d85bbd25f9e6c339c4a924671d",
@@ -154,7 +154,7 @@
   "version": "1.27.2"
  },
  "tetrad-voice-leading": {
-  "app_sha": "25b6669cf4f21007d80805e1c0b1ab6108acb72af44bfa62b612887cebf630f2",
+  "app_sha": "d2b9859a45a5eee6503b1716adfcc95279b68fa59e9b7e1d4bcc233ed0599af2",
   "shots": {
    "cycles": "e0a18ae02823fcef9a6e25c5167a476ba7ab69b9ff9173d3c9d02e116708122d",
    "cycles-light": "117ad6c95639e7b9e1b42fefaa0081090c50eb63ec1b0199f60181c1ff0d8841",
@@ -164,8 +164,8 @@
    "notepad-light": "dc18bfc8ad29a7cdc72ded048d6544eccb66e98574c1f8eed3a4d74f5750e4d3",
    "phone": "05387277d3e4efce74c96b8d9fa648150d33cfa93ead68239a58fddb016e257c",
    "phone-light": "03b47caa1c71621e4a4026991f37884f377138eb04669cc9dd097091a8276ee6",
-   "practice-log": "d8c4df689e5ed23f4486c8a3ba3f7cd1a1bdc636b652dca8e4264859260fe500",
-   "practice-log-light": "6523d38e6023e65f1477600194dfc849525676c6116f5de072be481d117da370",
+   "practice-log": "57dd8d10e4b140537492c4273c7f39b8afd14fc453eda3a56916bd348efdcfd7",
+   "practice-log-light": "5154508502787c86e22c42ba7fcbc675b4a77eeb4cb025e3a4f97fbc7700f436",
    "study": "703c1910723a7588831ee9981c7dbd702ecf2adbda77b8c26c699a0e9a0237cb",
    "study-light": "9ab9b42083aa80196933ccae646decee769a3191e2470bca3807c15bb6bee164",
    "top": "3eec48fa851c41febe36684ca4429d8917ab864c556a462c94a1adcc0ebd83ad",
@@ -173,10 +173,10 @@
    "try-study": "016d8bea959fc5f0628cb681f32ae90a1f9972a1b653957d81ec9c000904a30a",
    "try-study-light": "8633dac4668b00330c574c8c4f29a1fd166adbd7aaef82203ca4f7c3f8b25bf2"
   },
-  "version": "build 25b6669cf4f2"
+  "version": "build d2b9859a45a5"
  },
  "tetradetudes": {
-  "app_sha": "a5acfd853ec2e5a962d86f9b432de0056949763639a0c950dd7d7b17ae73364c",
+  "app_sha": "cb11a22d953483bf730f4a790876675f8953168d2ac8b6ba920277304f784d02",
   "shots": {
    "centricity": "c9ddcba851172cfca0b23585bf1c2adef54208eb3d58c2a7c8b87120e0fc1fd0",
    "centricity-light": "c02f27b4d9f68f690223f099779731d3223a8b9eec55b8e813a0b66fc0dac8af",
@@ -188,8 +188,8 @@
    "keys-light": "fd22aa0cb2f36868b5a6966996b13a7749e0936624314d70361415e8c2109408",
    "neck": "d0d107e5219f77802603d1570d65f5ba4d77322d343f309e79adeb4fb1e98e33",
    "neck-light": "683229d8605a7e617398331a2d3d551c12c0c4066274d6a6e5d528ff9811e245",
-   "notes": "dd6cb6afc75858e61437a97cbc84f71bf43ad00b2c403bb63f815f77bdb3a295",
-   "notes-light": "8b913a009bf83cc2b571905932b136488cb545bf6e178c5b38edeb9813ec6a49",
+   "notes": "331aff60d694a680f67df2d2a390999d2d7df3b2aeb87bd09449dac3fce63f9c",
+   "notes-light": "7998f34ee68a3838b312625a061c06a92d3d12913de637d8be8eade9e98b1c5f",
    "phone": "fee8b02da489cd337bf00e835aa9a5e65d566ec12d856d0ecf6c00cf0b230a4e",
    "phone-light": "6a3cd02c5b9d4dc3e20dc71b51dc7943a18ba3b58bc2108d9d0afd7bf96fbcb0",
    "shape": "033bb4170794fdca630456180a8912eb1059b77a108e7f6fda7ef99f1336f09a",
@@ -204,7 +204,7 @@
   "version": "0.6.29"
  },
  "triadetudes": {
-  "app_sha": "b54ffc56df2f84d9dcd5db79e5181184a6c2484bb8fcba2d21ebefcde3cb42f3",
+  "app_sha": "26f021cd4d7a9dea81168c9fab5d6577033542fbb2e2f3e1b025913a7095eb41",
   "shots": {
    "controls": "a1e76b03e49af6aa343d3b9f035e0733826c495fef4402b2795bb4e21d298721",
    "controls-light": "5e37ef23f03d06de283fcb5e387e2503504c5c8376a4d97e34fa6f26c16319e8",
@@ -216,8 +216,8 @@
    "keys-light": "e94ee3c53f7ba371c285d8156915087c7c08a2b70fb776ba44b6c828e0722cac",
    "neck": "0fa71b2e0926baea8ce695d9d7abe2c8d7e707c40fca97577b8c85d4e60dac33",
    "neck-light": "0f3196bde5464e8cbdea5745dc760fb6fde9e13c4de6f169022d8ccb901cea45",
-   "notes": "25dbcb20a7570ba3be75e940e45bec6f1fcaa6c49751a29437e52cb3ed1f5e31",
-   "notes-light": "869d0fbcbc6c700a6cc929c047a0a313c40f27165938df9e37d785ffde0fc891",
+   "notes": "520ddecee7fe62f915ae525debfa221d412d855ff27cf28c17bc933a0ba62f69",
+   "notes-light": "8fedf30679fe432a34feaacf603893684135ca4f9e527ef89e53de7b227534b6",
    "phone": "6521f977cc5a8fc146bcc4cac4840f71408fc3426b942f6ac624d9a17f6c09e6",
    "phone-light": "a5b37403fc6948d5ac6c36b46e7e91351043dad5905a0435b26c153cdac74298",
    "shape": "b8ac30a89fdbe43aa37714caccb53e23a9cb59731b2c7c7ee92c8825abde2203",

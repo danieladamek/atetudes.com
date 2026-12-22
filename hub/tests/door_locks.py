@@ -8439,7 +8439,7 @@ console.log(JSON.stringify(out));
         m0 = minis()
         check(len(here63) >= 4 and "fdMini" in here63 and "mxMini" in here63 and "stMini" in here63 and "kyMini" in here63, f"{tag} the hosts this door carries, computed from the sources: {here63}")
         check(all(m["roles"] == ["prev", "play", "stop", "next", "repeat"] for m in m0), f"{tag} every mini carries the four requests byte for byte and repeat fifth: {[(m['id'], m['roles']) for m in m0]}")
-        check(all(m["glyphs"] == ["⏮", "▶", "⏹", "⏭"] and m["titles"] == ["previous chord", "play the étude", "stop", "next chord"] for m in m0), f"{tag} the four existing buttons are the reference's, unchanged: {[(m['id'], m['glyphs'], m['titles']) for m in m0]}")
+        check(all(m["glyphs"] == ["⏮", "▶", "⏹", "⏭"] and m["titles"] == ["previous chord", "play the étude" + (" (Space)" if m["id"] == "fdMini" else ""), "stop", "next chord"] for m in m0), f"{tag} the four existing buttons are the reference's, and the neck's play names its key (261222): {[(m['id'], m['glyphs'], m['titles']) for m in m0]}")
         check(all(m["repeat"] and not m["repeat"]["hidden"] and m["repeat"]["name"] and "repeat" in m["repeat"]["name"] and m["repeat"]["pressed"] in ("true", "false") for m in m0),
               f"{tag} in a door whose transport consults repeat, every mini's repeat is VISIBLE, named, and says its state: {[(m['id'], m['repeat']) for m in m0]}")
         # ONE STATE, MANY VIEWS: toggle at the mixer's view — every view, the neck's own button, and the replay store read it

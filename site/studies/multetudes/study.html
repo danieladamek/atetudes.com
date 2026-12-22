@@ -8472,22 +8472,23 @@ const __m_hub_space_play_mjs = (() => {
  *   spacePlays(document, () => the play button)            Space presses it
  *   spacePlays(document, () => the play button, toggle)    Space calls toggle, where play and stop are two buttons
  *
- * The rules are Substitute Teacher's (v1.26): a box you type or choose in keeps its own Space; so does a button reached
- * with Tab (Space presses it). A button last pressed with the mouse gives Space back to the music, and so does a slider,
- * which has no use for it. Nothing happens in a Focus journal, under a page that covers the app, or where the play
+ * The rules are Substitute Teacher's (v1.26): a box you type or choose in keeps its own Space; so does a button the
+ * keyboard (or a screen reader) has moved to: Space presses it. The button last pressed with the mouse, or its label,
+ * gives Space back to the music, and so does a slider, which has no use for it. Nothing happens in a Focus journal, under a page that covers the app, or where the play
  * control is not offered. It listens before the page does, so one press never does two things. */
 function spacePlays(doc, control, toggle) {
   if (doc.getElementById("focusGuest")) return;
   const press = toggle || (() => control().click());
-  let byMouse = true, ours = false;
-  doc.addEventListener("pointerdown", () => { byMouse = true; }, true);
+  let pointed = null, ours = false;   // what the mouse or finger last pressed
+  doc.addEventListener("pointerdown", (ev) => { pointed = ev.target; }, true);
   doc.addEventListener("keydown", (ev) => {
-    if (ev.key === "Tab") byMouse = false;
+    if (ev.key === "Tab") pointed = null;
     if (ev.key !== " " || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.isComposing) return;
     const t = ev.target && ev.target.closest ? ev.target : doc.body, c = control();
     if (!c || c.closest("[inert],[hidden]")) return;
     if (t.closest('input:not([type="checkbox"],[type="radio"],[type="range"]), textarea, select, [contenteditable]')) return;
-    if (!byMouse && t.closest('button, a, input:not([type="range"]), summary, [role="button"]')) return;
+    const own = t.closest('button, a, input:not([type="range"]), summary, [role="button"]');
+    if (own && !(pointed && [own, ...(own.labels || [])].some((n) => n.contains(pointed)))) return;
     ev.preventDefault(); ev.stopPropagation(); ours = true;
     if (!ev.repeat) press();
   }, true);

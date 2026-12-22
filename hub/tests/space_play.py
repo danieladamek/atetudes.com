@@ -4,7 +4,7 @@ the PUBLISHED pages, judged by each app's own button or clock:
   1. a press starts, the next stops, and the page does not scroll; a held key is one press
   2. after a click on another button, and after moving the tempo slider, Space is still play (and that button is not pressed)
   3. typing keeps its space: the notepad, the tempo box
-  4. a button reached with Tab keeps its own Space
+  4. a button reached with Tab, or focused by a screen reader, keeps its own Space; one clicked, or its label, does not
   5. in Multetudes: with the Focus journal open over the bench, nothing plays; a square on the neck last clicked with the
      mouse is not pressed again; the player embedded in a post answers Space too, and a refused link stays silent
 
@@ -80,6 +80,12 @@ def main():
             pg.evaluate(f"document.querySelector('{other}').previousElementSibling; document.querySelector('{other}').blur()")
             pg.keyboard.press("Tab"); pg.focus(other); was = pg.locator(other).text_content()
             press(pg); check(not on() and pg.locator(other).text_content() != was, f"{app}: a button reached with Tab keeps its own Space")
+
+            pg.mouse.click(5, 5); pg.focus(other); was = pg.locator(other).text_content()   # as a screen reader does: no Tab, the mouse last used elsewhere
+            press(pg); check(not on() and pg.locator(other).text_content() != was, f"{app}: a button focused without Tab keeps its own Space")
+            pg.locator("label", has=pg.locator("#accChk")).click(position={"x": 30, "y": 8}); ticked = pg.is_checked("#accChk")
+            press(pg); check(on() and pg.is_checked("#accChk") == ticked, f"{app}: Space plays after a click on a checkbox's label")
+            press(pg); check(not on(), f"{app}: and stops")
 
             if app == "multetudes":
                 sq = pg.locator("[data-fdstr]").first

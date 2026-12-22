@@ -6809,15 +6809,16 @@ const awake = keepAwake(document);   // the screen stays on while this page soun
 function spacePlays(doc, control, toggle) {
   if (doc.getElementById("focusGuest")) return;
   const press = toggle || (() => control().click());
-  let byMouse = true, ours = false;
-  doc.addEventListener("pointerdown", () => { byMouse = true; }, true);
+  let pointed = null, ours = false;   // what the mouse or finger last pressed
+  doc.addEventListener("pointerdown", (ev) => { pointed = ev.target; }, true);
   doc.addEventListener("keydown", (ev) => {
-    if (ev.key === "Tab") byMouse = false;
+    if (ev.key === "Tab") pointed = null;
     if (ev.key !== " " || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.isComposing) return;
     const t = ev.target && ev.target.closest ? ev.target : doc.body, c = control();
     if (!c || c.closest("[inert],[hidden]")) return;
     if (t.closest('input:not([type="checkbox"],[type="radio"],[type="range"]), textarea, select, [contenteditable]')) return;
-    if (!byMouse && t.closest('button, a, input:not([type="range"]), summary, [role="button"]')) return;
+    const own = t.closest('button, a, input:not([type="range"]), summary, [role="button"]');
+    if (own && !(pointed && [own, ...(own.labels || [])].some((n) => n.contains(pointed)))) return;
     ev.preventDefault(); ev.stopPropagation(); ours = true;
     if (!ev.repeat) press();
   }, true);
