@@ -17,6 +17,7 @@ Regression: the C-key derivation must reproduce the base generator's five box
 shapes exactly (up to the octave placement of one pattern).
 """
 import json
+import re
 
 import modes_pent as mp   # side effect: asserts everything + rebuilds the PDF
 import atetudes_bridge as bridge   # night 39: the engine and the hub cards, inlined byte-faithful
@@ -63,11 +64,12 @@ SETS_PC = mp.SETS_PC + [({6}, {10})]
 assert sorted((min(a), min(b)) for a, b in SETS_PC) == sorted((a, b) for a in GAPS[0] for b in GAPS[1]), "the columns are not every way to fill the gaps"
 MEL_MINOR = [0, 2, 3, 5, 7, 9, 11]
 PARENT = 7                             # its tonic: a 5th above the major home (E melodic minor for A)
+ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"]
 _mel = frozenset((PARENT + d) % 12 for d in MEL_MINOR)
 assert (PARENT + MEL_MINOR[3]) % 12 == 0 and (PARENT + MEL_MINOR[1]) % 12 == 9, "Lydian dominant is the 4th mode, Dorian b2 the 2nd"
 MODE_PCS = {**mp.MODE_PCS, "Lydian dominant": set(_mel), "Dorian b2": set(_mel)}
-TOP = mp.TOP + [("Lydian dominant", "IV7 of melodic minor", "#4", "b7", "#11 · b7")]
-BOT = mp.BOT + [("Dorian b2", "ii-7 of melodic minor", "6", "b2", "b9 · 13")]
+TOP = mp.TOP + [("Lydian dominant", "IV7", "#4", "b7", "#11 · b7")]
+BOT = mp.BOT + [("Dorian b2", "ii-7", "6", "b2", "b9 · 13")]
 for (red, gold), top, bot in zip(SETS_PC, TOP, BOT):      # the numbers on the buttons are the notes' own, from each home
     assert (mp.IVL_C[min(red)], mp.IVL_C[min(gold)], mp.IVL_A[min(red)], mp.IVL_A[min(gold)]) == (*top[2:4], *bot[2:4]), f"{top[0]} / {bot[0]}: wrong added degrees"
 
@@ -178,7 +180,22 @@ def derive_key(key):
         for table in (TOP, BOT):
             assert {(OPENS[s] + f) % 12 for s, f, t in field if tones[t]["kind"][si]} == mode_pcs[table[si][0]], \
                 f"{key} set {si}: the neck is not the mode"
-    return {"maj": key, "min": keymap[(pc0 + 9) % 12],
+    # THE SCALE EACH MODE COMES FROM (Daniel, 2026-12-22), found, not stated: the one major or melodic minor scale with these
+    # seven notes, and which of its modes each home makes. The roman numeral beside it must name the same degree.
+    parents = []
+    for si, (r, g) in enumerate(sets_pc):
+        pcs = pent | r | g
+        found = [(t, name, [(t + d) % 12 for d in steps]) for name, steps in (("major", MAJOR), ("melodic minor", MEL_MINOR))
+                 for t in range(12) if {(t + d) % 12 for d in steps} == pcs]
+        assert len(found) == 1, f"{key} set {si}: {len(found)} parent scales"
+        tonic, name, scale = found[0]
+        words = {}
+        for side, home, table in (("C", pc0, TOP), ("A", (pc0 + 9) % 12, BOT)):
+            n = scale.index(home) + 1
+            assert re.match("[ivIV]+", table[si][1]).group().upper() == ROMAN[n - 1], f"{key} {table[si][0]}: {table[si][1]} is not degree {n}"
+            words[side] = f"{n}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(n, 'th')} mode of {keymap[tonic]} {name}"
+        parents.append(words)
+    return {"maj": key, "min": keymap[(pc0 + 9) % 12], "parents": parents,
             "order": order, "boxes": boxes, "tones": tones, "field": field}
 
 NECK = 17                              # the last fret drawn, the same in every key so the neck never changes size
@@ -226,7 +243,7 @@ DATA = {"keydata": KEYDATA, "keys": KEYS, "sets": sets_meta, "neck": NECK, "fam"
 # neck, then the five boxes, then the practice log. What the page teaches is unchanged and said in this order: a pentatonic
 # box you know, plus two notes, is a mode; the same notes heard from the other home are another. The page is an OUTPUT:
 # fixes go here, never in the published file.
-VERSION = "2.0.1"
+VERSION = "2.0.2"
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -285,7 +302,7 @@ __THEME_CSS__
 .chip.dark{color:#212126}
 .sameline{font-size:11.5px;color:var(--gray);line-height:1.45;margin-top:8px}
 #caption .capname{font-size:22px;font-weight:bold;letter-spacing:-.2px;line-height:28px;height:28px;white-space:nowrap}
-#caption .fn{font-size:13px;font-weight:600;color:var(--gray);margin-left:8px;letter-spacing:0}
+#caption .fn{font-size:13px;font-weight:600;color:var(--gray);line-height:18px;height:18px;white-space:nowrap}
 #caption .sum{display:flex;gap:10px;margin-top:10px}
 #caption .part{min-width:0}
 #caption .part .chips{gap:5px}
@@ -339,7 +356,6 @@ __THEME_CSS__
 @media (max-width:760px){.boxbody{flex-direction:column;align-items:stretch;gap:10px}.boxfig{flex:none}}
 @media (max-width:600px){
   #setSeg{grid-template-columns:repeat(4,minmax(0,1fr))} #setSeg button{font-size:12.5px} #setSeg .home{grid-column:1/-1;display:flex;gap:4px;align-items:baseline;font-size:12px} #setSeg .home+button~.home{margin-top:4px}
-  #caption .capname{font-size:20px} #caption .fn{font-size:12px;margin-left:6px}
   #caption .sum{gap:6px} #caption .part .chips{gap:2px} #caption .tile{width:32px} #caption .tile .chip{width:28px;height:28px}
   #boxSeg{flex:1 1 100%} #boxSeg button{flex:1 1 0;min-width:0;padding:5px 0} #boxSeg button small{display:block;margin:0}
   .headclock{flex:1 1 100%} #npTitle{max-width:100%}
@@ -405,7 +421,8 @@ __METRONOME_ROWS__    <!-- ===== /hub/modules/metronome-card.mjs ===== -->
       </div>
       <div>
         <div id="caption">
-          <div class="capname"><span id="capName"></span><span class="fn" id="capFn"></span></div>
+          <div class="capname" id="capName"></div>
+          <div class="fn" id="capFn"></div>
           <div class="sum">
             <div class="part" id="capCore"></div><div class="plus">+</div><div class="part" id="capAdd"></div>
           </div>
@@ -413,7 +430,7 @@ __METRONOME_ROWS__    <!-- ===== /hub/modules/metronome-card.mjs ===== -->
         <div class="seg" id="meltSeg"><button data-melt="out">pentatonic only</button><button data-melt="in">with the mode tones</button></div>
       </div>
     </div>
-    <div class="hint info">Every mode is a pentatonic scale you already know, plus two notes. The red tile is home. Tap it to pick a key: the five boxes of that major pentatonic, which is also its relative minor's, appear on the neck. Pick a mode to see which two notes turn those boxes into it. There are four, because the pentatonic leaves two gaps and each can be filled two ways: 4 or #4, 7 or b7. The first three are modes of a major scale. The fourth, <b>Lydian dominant</b> or <b>Dorian b2</b> from the minor home, is the sound of melodic minor in the same five boxes. Then compare the mode directly above or below: nothing moves on the neck, but the home note changes, on the red tile too, so every note changes its number and its color. <b>Pentatonic only</b> takes the two notes away again, on the neck, in the boxes and in what plays.</div>
+    <div class="hint info">Every mode is a pentatonic scale you already know, plus two notes. The red tile is home. Tap it to pick a key: the five boxes of that major pentatonic, which is also its relative minor's, appear on the neck. Pick a mode to see which two notes turn those boxes into it. There are four, because the pentatonic leaves two gaps and each can be filled two ways: 4 or #4, 7 or b7. The first three are modes of a major scale. The fourth, <b>Lydian dominant</b> or <b>Dorian b2</b> from the minor home, is the sound of melodic minor in the same five boxes. The line under the mode's name says which scale it comes from. Then compare the mode directly above or below: nothing moves on the neck, but the home note changes, on the red tile too, so every note changes its number and its color. <b>Pentatonic only</b> takes the two notes away again, on the neck, in the boxes and in what plays.</div>
   </div>
 </div>
 <div class="board" id="neckBoard">
@@ -747,7 +764,7 @@ function refresh() {
   for (const num of kd().order) if (num !== state.cur) updateBox(num);
   updateBox(state.cur);
   const meta = DATA.sets[state.set][state.root], all = degrees(state.cur, state.root);
-  $("capName").textContent = modeName(state.root); $("capFn").textContent = meta.func;
+  $("capName").textContent = modeName(state.root); $("capFn").textContent = meta.func + " · " + kd().parents[state.set][state.root];
   const part = (host, ds, shape, words) => {
     const row = make("div", "chips");
     for (const d of ds) { const t = make("span", "tile"); t.append(chip(d.side, shape), d.note); row.append(t); }
