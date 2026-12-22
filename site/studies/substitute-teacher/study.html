@@ -15900,6 +15900,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       { const dt = byId("tchDot"), f = dotOf(v); dt.style.background = f ? FAM_COLOR[f] : "transparent"; dt.style.boxShadow = f === "5" ? "0 0 0 1.5px var(--ink)" : ""; }
       // the family's legend under the neck, naming the centre the colors read against now
       { const lg = byId("tchLegend"); lg.innerHTML = legendHTML(); const w = lg.querySelector(".legend-words");
+        if (w) w.style.cssText = "height:16px;line-height:16px";   // one height whether or not the key's name has a flat, which some fonts draw taller
         if (w) w.textContent = `color = function against ${ve && v.colour === "key" ? `the key, ${glyph(ve.keyName)}` : `the chord's root, ${glyph(v.root)}`}`; }
       byId("tchPlay").textContent = twoOnAString(v) ? "Arpeggiate" : "Hear it";
       byId("tchPlay").disabled = !base.length;
