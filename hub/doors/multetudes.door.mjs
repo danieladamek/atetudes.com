@@ -390,7 +390,8 @@ export default {
      * the chart on (Progression card): each chord plays and lights the key the chart gave it — its field, its mode named
      * in the readout, its chip's roman — through progression.mjs keyAt, in every board and the walk. The window stays the
      * home key's position (the window law); a whole-tone or diminished key, or a chord edited away, falls back by name. */
-    blurb: "one tool that holds many études · v1.2.3",
+    /* v1.2.4 (2026-12-22, Daniel): the space bar starts and stops the étude, as in Substitute Teacher (hub/space-play.mjs) */
+    blurb: "one tool that holds many études · v1.2.4",
     footer: "A hub door built from hub/doors/multetudes.door.mjs · At-Etudes. " +
       "Color is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes; under Modes from the chart, against each chord's own key. " +
       "The bracket right of the string numbers is the figure's order (child 3b).",

@@ -420,6 +420,8 @@ let audio = null, dotEls = [], geom = null, kb = null;
 /* The screen stays on while this page sounds — hub/wake-lock.mjs's keepAwake, verbatim (the bridge) */
 __WAKE_LOCK__
 const awake = keepAwake(document);
+/* The space bar starts and stops — hub/space-play.mjs's spacePlays, verbatim (the bridge) */
+__SPACE_PLAY__
 
 function el(t, a, p) { const e = document.createElementNS(SVGNS, t);
   for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
@@ -675,6 +677,7 @@ DATA.engines.forEach((e, i) => {
   engSeg.appendChild(b);
 });
 document.getElementById("playBtn").addEventListener("click", () => play(!state.playing));
+spacePlays(document, () => document.getElementById("playBtn"));   // the space bar is this button (2026-12-22, Daniel)
 document.getElementById("fwdBtn").addEventListener("click", () => { play(false); setStep(state.step + 1, false); });
 document.getElementById("backBtn").addEventListener("click", () => { play(false); setStep(state.step - 1, false); });
 document.getElementById("soundBtn").addEventListener("click", function () {
@@ -886,6 +889,7 @@ html = (TEMPLATE
         .replace("__THEME_TOGGLE__", ST["markup"])
         .replace("__THEME_WIRE__", ST["wire"])
         .replace("__WAKE_LOCK__", bridge.wake_lock())
+        .replace("__SPACE_PLAY__", bridge.space_play())
         .replace("__GRAMMAR_CSS__", bridge.FAMILY_GRAMMAR_CSS.strip("\n"))
         .replace("__SHELL_CSS__", bridge.shell_css())
         .replace("__NOTEPAD_CSS__", bridge.card_styles("notepad-card").strip("\n"))

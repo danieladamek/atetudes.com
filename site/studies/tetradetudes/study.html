@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tetradetudes · At-Etudes</title>
 <!-- BUILT FILE. Door "tetradetudes", lock {"material":"tetrad","notepad":true,"audio":true,"transport":true}.
-     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/transport.mjs, hub/mini.mjs, engine/degree-palette.mjs, engine/chart-line.mjs, engine/roman.mjs, hub/modules/chord-timeline.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/focus-seam.mjs, engine/atchart.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/modules/focus-door.mjs, hub/field-dimmer.mjs, hub/palette.mjs, hub/stage.mjs, hub/modules/fretboard-stage.mjs, hub/modules/harmony-panel.mjs, hub/modules/keyboard-strip.mjs, engine/metronome.mjs, hub/bpm-field.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, hub/modules/mixer-card.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/tunings.mjs, hub/modules/notepad-card.mjs, hub/marks.mjs, hub/modules/score-board.mjs, hub/modules/shape-motion.mjs, hub/modules/theme-switch.mjs, hub/modules/transport-card.mjs, hub/card-shell.mjs, hub/shell.mjs
+     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/transport.mjs, hub/mini.mjs, engine/degree-palette.mjs, engine/chart-line.mjs, engine/roman.mjs, hub/modules/chord-timeline.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/focus-seam.mjs, engine/atchart.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/modules/focus-door.mjs, hub/field-dimmer.mjs, hub/palette.mjs, hub/stage.mjs, hub/modules/fretboard-stage.mjs, hub/modules/harmony-panel.mjs, hub/modules/keyboard-strip.mjs, engine/metronome.mjs, hub/bpm-field.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, hub/modules/mixer-card.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/tunings.mjs, hub/modules/notepad-card.mjs, hub/marks.mjs, hub/modules/score-board.mjs, hub/modules/shape-motion.mjs, hub/modules/theme-switch.mjs, hub/space-play.mjs, hub/modules/transport-card.mjs, hub/card-shell.mjs, hub/shell.mjs
      Regenerate: node hub/tools/build.mjs tetradetudes
      (What the lock does NOT reach is deliberately unnamed here — a file that
       names its pruned modules still contains their names.) -->
@@ -11484,6 +11484,46 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
 return { themeSwitch };
 })();
 
+/* ===== hub/space-play.mjs ===== */
+const __m_hub_space_play_mjs = (() => {
+/* space-play.mjs — THE SPACE BAR STARTS AND STOPS (2026-12-22, Daniel, of Substitute Teacher's: "This would be good to have
+ * in the other apps as well where it fits, i.e. where the transport controls are the same"). One function, self-contained,
+ * carried as the wake lock is: a door's transport calls it, the bridge's pages and the hand pages hold its source verbatim
+ * (hub/tests/space-play.test.mjs pins every copy).
+ *
+ *   spacePlays(document, () => the play button)            Space presses it
+ *   spacePlays(document, () => the play button, toggle)    Space calls toggle, where play and stop are two buttons
+ *
+ * The rules are Substitute Teacher's (v1.26): a box you type or choose in keeps its own Space; so does a button reached
+ * with Tab (Space presses it). A button last pressed with the mouse gives Space back to the music, and so does a slider,
+ * which has no use for it. Nothing happens in a Focus journal, under a page that covers the app, or where the play
+ * control is not offered. It listens before the page does, so one press never does two things. */
+function spacePlays(doc, control, toggle) {
+  if (doc.getElementById("focusGuest")) return;
+  const press = toggle || (() => control().click());
+  let byMouse = true, ours = false;
+  doc.addEventListener("pointerdown", () => { byMouse = true; }, true);
+  doc.addEventListener("keydown", (ev) => {
+    if (ev.key === "Tab") byMouse = false;
+    if (ev.key !== " " || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.isComposing) return;
+    const t = ev.target && ev.target.closest ? ev.target : doc.body, c = control();
+    if (!c || c.closest("[inert],[hidden]")) return;
+    if (t.closest('input:not([type="checkbox"],[type="radio"],[type="range"]), textarea, select, [contenteditable]')) return;
+    if (!byMouse && t.closest('button, a, input:not([type="range"]), summary, [role="button"]')) return;
+    ev.preventDefault(); ev.stopPropagation(); ours = true;
+    if (!ev.repeat) press();
+  }, true);
+  doc.addEventListener("keyup", (ev) => {   // some browsers press a focused button on the way up
+    if (ev.key === " " && ours) { ours = false; ev.preventDefault(); }
+  }, true);
+  queueMicrotask(() => {   // once the page is built, the button says so
+    const c = control(); if (!c) return;
+    c.title = `${c.title || "start or stop"} (Space)`; c.setAttribute("aria-keyshortcuts", "Space");
+  });
+}
+return { spacePlays };
+})();
+
 /* ===== hub/modules/transport-card.mjs ===== */
 const __m_hub_modules_transport_card_mjs = (() => {
 const { createTransportCore, patternOf, SPLITS } = __m_engine_transport_mjs;
@@ -11491,6 +11531,7 @@ const { CONFIG_CHANGED, CLOCK, CLOCK_STATE, BEAT, STEP_CHANGED, MIXER, PLAY, ATT
 const { DEFAULT_BPM } = __m_hub_tempo_mjs;
 const { bpmField } = __m_hub_bpm_field_mjs;
 const { STAGE } = __m_hub_stage_mjs;
+const { spacePlays } = __m_hub_space_play_mjs;
 /* transport-card.mjs — the reference page's Transport card, ported.
  *
  * `static/studies/triadetudes/study.html` is the layout specification, and this
@@ -11518,6 +11559,7 @@ const { STAGE } = __m_hub_stage_mjs;
  * already carry — and the "position at a glance" it offered is exactly what
  * this shell's strip mini-transports provide properly.
  */
+
 
 
 
@@ -11694,6 +11736,7 @@ ${STAGE} #playBtn{color:#FFFFFF}
     });
 
     byId("playBtn").addEventListener("click", () => setPlaying(!armed));
+    spacePlays(d, () => byId("playBtn"));   // 2026-12-22: the space bar is this button
     byId("prevBtn").addEventListener("click", () => announce(d, STEP_CHANGED, { index: position - 1, request: true }));
     byId("nextBtn").addEventListener("click", () => announce(d, STEP_CHANGED, { index: position + 1, request: true }));
     /* THE TEMPO IS THE CLOCK'S (night 77, rule 10): the slider and the field (#bpmVal2, hub/bpm-field.mjs's one bpm field)
@@ -12239,7 +12282,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_chord_timeline_mjs.chordTimeline, __m_hub_modules_focus_door_mjs.focusDoor, __m_hub_modules_fretboard_stage_mjs.fretboardStage, __m_hub_modules_harmony_panel_mjs.harmonyPanel, __m_hub_modules_keyboard_strip_mjs.keyboardStrip, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_mixer_card_mjs.mixerCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_score_board_mjs.scoreBoard, __m_hub_modules_shape_motion_mjs.shapeMotion, __m_hub_modules_theme_switch_mjs.themeSwitch, __m_hub_modules_transport_card_mjs.transportCard];
-const DOOR = {"id":"tetradetudes","lock":{"material":"tetrad","notepad":true,"audio":true,"transport":true},"present":{"title":"Tetradetudes","blurb":"four voices, moving as little as they have to — hub door #1 · v0.6.28","footer":"A hub door built from hub/doors/tetradetudes.door.mjs · At-Etudes."},"shared":{"carries":["key","scale","progression","startOn","stringSet","bpm","meter"],"stringSet":{"size":4}},"opensAs":null};
+const DOOR = {"id":"tetradetudes","lock":{"material":"tetrad","notepad":true,"audio":true,"transport":true},"present":{"title":"Tetradetudes","blurb":"four voices, moving as little as they have to — hub door #1 · v0.6.29","footer":"A hub door built from hub/doors/tetradetudes.door.mjs · At-Etudes."},"shared":{"carries":["key","scale","progression","startOn","stringSet","bpm","meter"],"stringSet":{"size":4}},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>

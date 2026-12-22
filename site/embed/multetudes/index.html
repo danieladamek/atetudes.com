@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Multetudes · At-Etudes</title>
 <!-- BUILT FILE. Door "player", lock {"field":true,"audio":true,"surface":"player"}.
-     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/atchart.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/etude-record.mjs, engine/structures.mjs, engine/position.mjs, engine/role.mjs, engine/selection.mjs, engine/reference.mjs, engine/progression.mjs, hub/embed-fit.mjs, hub/modules/etude-player.mjs, engine/string-run.mjs, engine/etude-timeline.mjs, hub/modules/etude-walk.mjs, engine/tunings.mjs, engine/shared-config.mjs, engine/gamut.mjs, hub/field-dimmer.mjs, hub/mini.mjs, hub/bpm-field.mjs, hub/clock.mjs, engine/degree-palette.mjs, hub/palette.mjs, hub/legend.mjs, hub/motif.mjs, hub/readout.mjs, hub/brand.mjs, hub/marks.mjs, hub/object-of-tones.mjs, hub/stage.mjs, hub/modules/field-board.mjs, engine/metronome.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, hub/modules/theme-switch.mjs, engine/chart-line.mjs, hub/modules/timeline-strip.mjs, hub/card-shell.mjs, hub/shell.mjs
+     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/atchart.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/etude-record.mjs, engine/structures.mjs, engine/position.mjs, engine/role.mjs, engine/selection.mjs, engine/reference.mjs, engine/progression.mjs, hub/embed-fit.mjs, hub/modules/etude-player.mjs, engine/string-run.mjs, engine/etude-timeline.mjs, hub/space-play.mjs, hub/modules/etude-walk.mjs, engine/tunings.mjs, engine/shared-config.mjs, engine/gamut.mjs, hub/field-dimmer.mjs, hub/mini.mjs, hub/bpm-field.mjs, hub/clock.mjs, engine/degree-palette.mjs, hub/palette.mjs, hub/legend.mjs, hub/motif.mjs, hub/readout.mjs, hub/brand.mjs, hub/marks.mjs, hub/object-of-tones.mjs, hub/stage.mjs, hub/modules/field-board.mjs, engine/metronome.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, hub/modules/theme-switch.mjs, engine/chart-line.mjs, hub/modules/timeline-strip.mjs, hub/card-shell.mjs, hub/shell.mjs
      Regenerate: node hub/tools/build.mjs player
      (What the lock does NOT reach is deliberately unnamed here — a file that
       names its pruned modules still contains their names.) -->
@@ -8532,6 +8532,46 @@ function etudeTimeline(saved) {
 return { ETUDE_DEFAULTS, DEFAULT_METER, etudeOf, chordCount, beatsAt, barAt, etudeTimeline };
 })();
 
+/* ===== hub/space-play.mjs ===== */
+const __m_hub_space_play_mjs = (() => {
+/* space-play.mjs — THE SPACE BAR STARTS AND STOPS (2026-12-22, Daniel, of Substitute Teacher's: "This would be good to have
+ * in the other apps as well where it fits, i.e. where the transport controls are the same"). One function, self-contained,
+ * carried as the wake lock is: a door's transport calls it, the bridge's pages and the hand pages hold its source verbatim
+ * (hub/tests/space-play.test.mjs pins every copy).
+ *
+ *   spacePlays(document, () => the play button)            Space presses it
+ *   spacePlays(document, () => the play button, toggle)    Space calls toggle, where play and stop are two buttons
+ *
+ * The rules are Substitute Teacher's (v1.26): a box you type or choose in keeps its own Space; so does a button reached
+ * with Tab (Space presses it). A button last pressed with the mouse gives Space back to the music, and so does a slider,
+ * which has no use for it. Nothing happens in a Focus journal, under a page that covers the app, or where the play
+ * control is not offered. It listens before the page does, so one press never does two things. */
+function spacePlays(doc, control, toggle) {
+  if (doc.getElementById("focusGuest")) return;
+  const press = toggle || (() => control().click());
+  let byMouse = true, ours = false;
+  doc.addEventListener("pointerdown", () => { byMouse = true; }, true);
+  doc.addEventListener("keydown", (ev) => {
+    if (ev.key === "Tab") byMouse = false;
+    if (ev.key !== " " || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.isComposing) return;
+    const t = ev.target && ev.target.closest ? ev.target : doc.body, c = control();
+    if (!c || c.closest("[inert],[hidden]")) return;
+    if (t.closest('input:not([type="checkbox"],[type="radio"],[type="range"]), textarea, select, [contenteditable]')) return;
+    if (!byMouse && t.closest('button, a, input:not([type="range"]), summary, [role="button"]')) return;
+    ev.preventDefault(); ev.stopPropagation(); ours = true;
+    if (!ev.repeat) press();
+  }, true);
+  doc.addEventListener("keyup", (ev) => {   // some browsers press a focused button on the way up
+    if (ev.key === " " && ours) { ours = false; ev.preventDefault(); }
+  }, true);
+  queueMicrotask(() => {   // once the page is built, the button says so
+    const c = control(); if (!c) return;
+    c.title = `${c.title || "start or stop"} (Space)`; c.setAttribute("aria-keyshortcuts", "Space");
+  });
+}
+return { spacePlays };
+})();
+
 /* ===== hub/modules/etude-walk.mjs ===== */
 const __m_hub_modules_etude_walk_mjs = (() => {
 const { ETUDE_DEFAULTS, barAt, beatsAt, chordCount } = __m_engine_etude_timeline_mjs;
@@ -8539,6 +8579,7 @@ const { movementWord, AS_CHARTED } = __m_engine_progression_mjs;
 const { SPLITS, splitFor } = __m_engine_drill_mjs;
 const { CONFIG_CHANGED, STEP_CHANGED, PLAY, CLOCK, CLOCK_STATE, BEAT, NOTE, listen, announce } = __m_hub_bus_mjs;
 const { DEFAULT_BPM } = __m_hub_tempo_mjs;
+const { spacePlays } = __m_hub_space_play_mjs;
 /* etude-walk.mjs — THE WALK (child 7; the TIME DIMENSION 260902): Play
  * walks the bars, and THE FIGURE WALKS THE SELECTION ACROSS THE CHORD'S
  * BEATS — Daniel's headline finding was that it did not: every note was
@@ -8586,6 +8627,7 @@ const { DEFAULT_BPM } = __m_hub_tempo_mjs;
  * question. The walk keeps its TIMING and its BUS duties only: beats become seconds at the clock's tempo here, and the
  * notes are announced at their times. It holds no derivation of its own (rule 6 — two derivations agreeing today is
  * the FLAT_KEYS failure); the door gate's equivalence oracle holds the door's NOTE stream to the function's output. */
+
 
 
 
@@ -8665,6 +8707,9 @@ const etudeWalk = {
       soundCurrent();                        // the cold play sounds NOW
       announce(d, CLOCK, { run: true, owner: "transport" });
     });
+    /* THE SPACE BAR (2026-12-22) asks what the neck's own play and stop buttons ask: stop when the étude is walking, else play */
+    spacePlays(d, () => d.querySelector('#fdMini [data-role="play"]'),
+      () => (armed ? announce(d, CLOCK, { run: false }) : announce(d, PLAY, { run: true })));
     listen(d, BEAT, (ev) => {
       if (!armed) return;
       if (ev && ev.sub) return;   // a subdivision click is not a beat (260929)

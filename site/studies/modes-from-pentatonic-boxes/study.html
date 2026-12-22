@@ -4910,6 +4910,30 @@ function keepAwake(doc) {
   return (why, on) => { if (on) held.add(why); else held.delete(why); sync(); };
 }
 const awake = keepAwake(document);
+/* The space bar starts and stops — hub/space-play.mjs's spacePlays, verbatim (the bridge) */
+function spacePlays(doc, control, toggle) {
+  if (doc.getElementById("focusGuest")) return;
+  const press = toggle || (() => control().click());
+  let byMouse = true, ours = false;
+  doc.addEventListener("pointerdown", () => { byMouse = true; }, true);
+  doc.addEventListener("keydown", (ev) => {
+    if (ev.key === "Tab") byMouse = false;
+    if (ev.key !== " " || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.isComposing) return;
+    const t = ev.target && ev.target.closest ? ev.target : doc.body, c = control();
+    if (!c || c.closest("[inert],[hidden]")) return;
+    if (t.closest('input:not([type="checkbox"],[type="radio"],[type="range"]), textarea, select, [contenteditable]')) return;
+    if (!byMouse && t.closest('button, a, input:not([type="range"]), summary, [role="button"]')) return;
+    ev.preventDefault(); ev.stopPropagation(); ours = true;
+    if (!ev.repeat) press();
+  }, true);
+  doc.addEventListener("keyup", (ev) => {   // some browsers press a focused button on the way up
+    if (ev.key === " " && ours) { ours = false; ev.preventDefault(); }
+  }, true);
+  queueMicrotask(() => {   // once the page is built, the button says so
+    const c = control(); if (!c) return;
+    c.title = `${c.title || "start or stop"} (Space)`; c.setAttribute("aria-keyshortcuts", "Space");
+  });
+}
 
 function el(tag, attrs, parent) {
   const e = document.createElementNS(SVGNS, tag);
@@ -5313,6 +5337,7 @@ document.getElementById("droneBtn").addEventListener("click", () => {
   if (!state.sound) return;
   setDroneSrc("global"); });
 document.getElementById("tourBtn").addEventListener("click", tour);
+spacePlays(document, () => document.getElementById("tourBtn"));   // the space bar is this button (2026-12-22, Daniel)
 /* ===== the metronome (night 39): engine/metronome.mjs's core, voiced through engine/voices.mjs's
    clickSpec — the appliance's own glue (static/studies/metronome/study.html), ported. The card's
    bpmRange IS the map's tempo. ===== */

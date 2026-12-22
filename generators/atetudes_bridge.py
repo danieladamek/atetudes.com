@@ -132,6 +132,13 @@ def wake_lock():
     return src[src.index("export function keepAwake"):].removeprefix("export ").rstrip("\n")
 
 
+def space_play():
+    """THE SPACE BAR STARTS AND STOPS (Daniel, 2026-12-22): hub/space-play.mjs's spacePlays, its source verbatim, as
+    tools/wake_lock.py puts it into the hand pages. One copy, read live."""
+    src = (REPO / "hub" / "space-play.mjs").read_text()
+    return src[src.index("export function spacePlays"):].removeprefix("export ").rstrip("\n")
+
+
 def stage_rules(scope, kinds):
     """hub/stage.mjs's STAGE_RULES for one board, scoped — the page's own drawing asks for the kinds it draws"""
     rules = stage_bits()["rules"]

@@ -359,6 +359,8 @@ let audio = null, boxState = {}, boxEls = {}, playTimers = {};
 /* The screen stays on while this page sounds — hub/wake-lock.mjs's keepAwake, verbatim (the bridge) */
 __WAKE_LOCK__
 const awake = keepAwake(document);
+/* The space bar starts and stops — hub/space-play.mjs's spacePlays, verbatim (the bridge) */
+__SPACE_PLAY__
 
 function el(tag, attrs, parent) {
   const e = document.createElementNS(SVGNS, tag);
@@ -762,6 +764,7 @@ document.getElementById("droneBtn").addEventListener("click", () => {
   if (!state.sound) return;
   setDroneSrc("global"); });
 document.getElementById("tourBtn").addEventListener("click", tour);
+spacePlays(document, () => document.getElementById("tourBtn"));   // the space bar is this button (2026-12-22, Daniel)
 /* ===== the metronome (night 39): engine/metronome.mjs's core, voiced through engine/voices.mjs's
    clickSpec — the appliance's own glue (static/studies/metronome/study.html), ported. The card's
    bpmRange IS the map's tempo. ===== */
@@ -984,6 +987,7 @@ html = (TEMPLATE
         .replace("__THEME_WIRE__", ST["wire"])
         .replace("__FOCUS_SEAM__", ST["seam"])
         .replace("__WAKE_LOCK__", bridge.wake_lock())
+        .replace("__SPACE_PLAY__", bridge.space_play())
         .replace("__GRAMMAR_CSS__", bridge.FAMILY_GRAMMAR_CSS.strip("\n"))
         .replace("__SHELL_CSS__", bridge.shell_css())
         .replace("__NOTEPAD_CSS__", bridge.card_styles("notepad-card").strip("\n"))
