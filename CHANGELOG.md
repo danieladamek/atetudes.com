@@ -4,6 +4,7 @@ One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
 
+- 2026-12-22 — Substitute Teacher v1.29.2 (testing Daniel's report edit by edit): Save the chart and Open in Multetudes write the whole chart even while a run of chords is selected (they wrote only the run), and the file carries the tempo, so Multetudes opens the chart at it instead of 120 (COMMIT)
 - 2026-12-22 — Substitute Teacher v1.29.1 (Daniel: edits he made "didn't port to Multetudes"): Save the chart and Open in Multetudes now write the chords the chart plays, so a chord whose stand-in is on travels as its stand-in, each chord with its own key; before, the file named the chord under it (COMMIT)
 - 2026-12-22 — Modes from Pentatonic Boxes v2.0.2 (Daniel: are "the scales from which those modes are derived indicated anywhere?"): a line under every mode's name says where it comes from, in the key you chose, such as "IV7 · 4th mode of E melodic minor" for A Lydian dominant.
 - 2026-12-22 — Modes from Pentatonic Boxes v2.0.1 (Daniel: "The play up and play down buttons ... are stylistically odd and unappealing", and the major/minor selection belongs "just below the mode reading"): each box has one row under its mode name, the major and minor homes as one switch and Up and Down as plain play buttons that turn to stop while they play.

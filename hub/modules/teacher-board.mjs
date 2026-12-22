@@ -2854,6 +2854,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const flat = idx.flat().flatMap(played);
       const mt = { v: 1, chartKeys: chartKeysFrom(flat.map((x) => plainly(symbolOf(x))), flat.map((x) => (x.key ? { tonic: x.key.tonic, scale: x.key.scale } : null))) };
       if (tuning) doc.meta = { ...doc.meta, tuning: sparse() };   // the instrument's own key (format §2.1); absent means standard
+      doc.meta = { ...doc.meta, tempo: bpm };   // the clock's tempo (format §2.1): Multetudes opens the chart at it (2026-12-22: it opened at 120)
       return serializeAtchart(writeApp(writeApp(doc, APP_ID, appBlock()), "multetudes", mt));
     };
     /** the chart as its choices: what the file's app block holds, and what a notepad entry saves (CONFIG_CHANGED.teacher) */
@@ -2888,7 +2889,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const at = view.location, here = /^http/.test(at.protocol) && /\/studies\/substitute-teacher\/study\.html$/.test(at.pathname);
       view.open(`${here ? ".." : "https://atetudes.com/studies"}/multetudes/study.html#open-chart`, "_blank", "noopener");
     });
-    byId("tchSave").addEventListener("click", () => { download(`${chart.map(symbolOf).slice(0, 4).join("-").replace(/[^A-Za-z0-9#-]+/g, "_")}.atchart.md`, fileText()); savedKey = stateKey(); render(); keepChart(); });
+    /* SAVE THE CHART IS THE WHOLE CHART (2026-12-22, testing Daniel's "didn't port to Multetudes"): a run of chords left
+     * selected cut the toolbar's Save, and Open in Multetudes with it, down to that run; "Save these…" is the run's own */
+    const wholeText = () => { const s0 = sel; sel = null; try { return fileText(); } finally { sel = s0; } };
+    byId("tchSave").addEventListener("click", () => { download(`${chart.map(symbolOf).slice(0, 4).join("-").replace(/[^A-Za-z0-9#-]+/g, "_")}.atchart.md`, wholeText()); savedKey = stateKey(); render(); keepChart(); });
     byId("tchOpen").addEventListener("click", () => byId("tchFileIn").click());
     byId("tchFileIn").addEventListener("change", (ev) => {
       const f = ev.target.files && ev.target.files[0]; if (!f) return;

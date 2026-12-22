@@ -17766,6 +17766,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const flat = idx.flat().flatMap(played);
       const mt = { v: 1, chartKeys: chartKeysFrom(flat.map((x) => plainly(symbolOf(x))), flat.map((x) => (x.key ? { tonic: x.key.tonic, scale: x.key.scale } : null))) };
       if (tuning) doc.meta = { ...doc.meta, tuning: sparse() };   // the instrument's own key (format §2.1); absent means standard
+      doc.meta = { ...doc.meta, tempo: bpm };   // the clock's tempo (format §2.1): Multetudes opens the chart at it (2026-12-22: it opened at 120)
       return serializeAtchart(writeApp(writeApp(doc, APP_ID, appBlock()), "multetudes", mt));
     };
     /** the chart as its choices: what the file's app block holds, and what a notepad entry saves (CONFIG_CHANGED.teacher) */
@@ -17800,7 +17801,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const at = view.location, here = /^http/.test(at.protocol) && /\/studies\/substitute-teacher\/study\.html$/.test(at.pathname);
       view.open(`${here ? ".." : "https://atetudes.com/studies"}/multetudes/study.html#open-chart`, "_blank", "noopener");
     });
-    byId("tchSave").addEventListener("click", () => { download(`${chart.map(symbolOf).slice(0, 4).join("-").replace(/[^A-Za-z0-9#-]+/g, "_")}.atchart.md`, fileText()); savedKey = stateKey(); render(); keepChart(); });
+    /* SAVE THE CHART IS THE WHOLE CHART (2026-12-22, testing Daniel's "didn't port to Multetudes"): a run of chords left
+     * selected cut the toolbar's Save, and Open in Multetudes with it, down to that run; "Save these…" is the run's own */
+    const wholeText = () => { const s0 = sel; sel = null; try { return fileText(); } finally { sel = s0; } };
+    byId("tchSave").addEventListener("click", () => { download(`${chart.map(symbolOf).slice(0, 4).join("-").replace(/[^A-Za-z0-9#-]+/g, "_")}.atchart.md`, wholeText()); savedKey = stateKey(); render(); keepChart(); });
     byId("tchOpen").addEventListener("click", () => byId("tchFileIn").click());
     byId("tchFileIn").addEventListener("change", (ev) => {
       const f = ev.target.files && ev.target.files[0]; if (!f) return;
@@ -18800,7 +18804,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_tuning_strip_mjs.tuningStrip, __m_hub_modules_teacher_board_mjs.teacherBoard, __m_hub_modules_teacher_keys_mjs.teacherKeys, __m_hub_modules_teacher_staff_mjs.teacherStaff, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.29.1","footer":"The Substitute Teacher · At-Etudes. Works offline; nothing you make leaves this computer."},"shared":{"carries":["bpm","meter","tuning"]},"opensAs":null};
+const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.29.2","footer":"The Substitute Teacher · At-Etudes. Works offline; nothing you make leaves this computer."},"shared":{"carries":["bpm","meter","tuning"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>
