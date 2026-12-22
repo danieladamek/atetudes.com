@@ -355,7 +355,7 @@ def cap_modes(browser, dsf):
     16:10 cover adds almost no bleed. At desktop widths the side-by-side
     union is 4.5:1 and the cover-rect would drag Boxes 1 and 3 into frame."""
     page = fresh(browser, "modes-from-pentatonic-boxes", dsf, width=700, height=2600)
-    page.click("#keySeg >> text=/^A$/")
+    page.select_option("#keySel", "A")
     page.wait_for_timeout(600)
     got = page.evaluate("""() => {
       const row = [...document.querySelectorAll('#boxes .boxrow')].find(e =>

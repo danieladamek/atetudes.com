@@ -249,8 +249,14 @@ __THEME_CSS__
 /* the key and the mode */
 .cent{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px 30px}
 .cent .lab{margin:0 0 4px}
-#keySeg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin-bottom:14px}
-#keySeg button{padding:6px 0}
+/* the key: the family's red tile (hub/modules/harmony-card.mjs #hcKey). Here home moves with the mode, so the tile shows the home
+   heard, and the list under it, a real select laid over the tile, names each key by both its homes */
+.keyrow{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.keytile{position:relative;flex:0 0 auto;width:72px;height:52px;border-radius:8px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font-size:20px;font-weight:bold}
+.keytile::after{content:"";width:7px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.keytile select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:16px}
+.keytile:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.keysay{font-size:13px;line-height:18px;color:var(--gray)} .keysay b{display:block;color:var(--ink);white-space:nowrap}
 #setSeg{display:grid;grid-template-columns:78px repeat(3,minmax(0,1fr));gap:6px}
 #setSeg .home{font-size:11px;line-height:1.3;color:var(--gray);align-self:center}
 #setSeg .home b{display:block;font-size:13px;color:var(--ink);white-space:nowrap}
@@ -307,7 +313,6 @@ __THEME_CSS__
 @media (max-width:900px){.cent{grid-template-columns:1fr}.modesrow{grid-template-columns:1fr!important}}
 @media (max-width:760px){.boxbody{flex-direction:column;align-items:stretch;gap:10px}.boxfig{flex:none}}
 @media (max-width:600px){
-  #keySeg{grid-template-columns:repeat(6,minmax(0,1fr))}
   #setSeg{grid-template-columns:62px repeat(3,minmax(0,1fr))} #setSeg button{font-size:12px}
   #caption .sum{gap:6px} #caption .part .chips{gap:2px} #caption .tile{width:32px} #caption .tile .chip{width:28px;height:28px}
   #boxSeg{flex:1 1 100%} #boxSeg button{flex:1 1 0;min-width:0;padding:5px 0} #boxSeg button small{display:block;margin:0}
@@ -364,8 +369,9 @@ __METRONOME_ROWS__    <!-- ===== /hub/modules/metronome-card.mjs ===== -->
     <h2>Centricity</h2>
     <div class="cent">
       <div>
-        <div class="lab">Major key</div>
-        <div class="seg" id="keySeg"></div>
+        <div class="lab">Home</div>
+        <div class="keyrow"><div class="keytile"><span id="keyHome" aria-hidden="true"></span><select id="keySel" aria-label="Key, by its major and its minor home" title="choose the key"></select></div>
+          <div class="keysay"><b id="keyPair"></b>one set of boxes, two homes</div></div>
         <div class="lab">Mode, and the two notes it adds</div>
         <div class="seg" id="setSeg"></div>
         <div class="sameline">One above the other: the same notes on the neck, heard from a different home.</div>
@@ -380,7 +386,7 @@ __METRONOME_ROWS__    <!-- ===== /hub/modules/metronome-card.mjs ===== -->
         <div class="seg" id="meltSeg"><button data-melt="out">pentatonic only</button><button data-melt="in">with the mode tones</button></div>
       </div>
     </div>
-    <div class="hint info">Every mode is a pentatonic scale you already know, plus two notes. Pick a key: the five boxes of that major pentatonic, which is also its relative minor's, appear on the neck. Pick a mode to see which two notes turn those boxes into it. Then compare the mode directly above or below: nothing moves on the neck, but the home note changes, so every note changes its number and its color. <b>Pentatonic only</b> takes the two notes away again, on the neck, in the boxes and in what plays.</div>
+    <div class="hint info">Every mode is a pentatonic scale you already know, plus two notes. The red tile is home. Tap it to pick a key: the five boxes of that major pentatonic, which is also its relative minor's, appear on the neck. Pick a mode to see which two notes turn those boxes into it. Then compare the mode directly above or below: nothing moves on the neck, but the home note changes, on the red tile too, so every note changes its number and its color. <b>Pentatonic only</b> takes the two notes away again, on the neck, in the boxes and in what plays.</div>
   </div>
 </div>
 <div class="board" id="neckBoard">
@@ -432,6 +438,8 @@ function kd() { return DATA.keydata[state.key]; }
 function family(lab) { return lab.replace(/[b#]/g, ""); }
 function homeOf(root) { return root === "C" ? kd().maj : kd().min; }
 function heardName(root) { return homeOf(root) + (root === "C" ? " major" : " minor"); }
+/** a key by both its homes: "A major / F# minor" */
+function keyPair(k) { return DATA.keydata[k].maj + " major / " + DATA.keydata[k].min + " minor"; }
 function modeName(root) { return homeOf(root) + " " + DATA.sets[state.set][root].mode; }
 // Ratified numbering (matches the print edition): Box 1 anchors on the RELATIVE MINOR root; numbering is fixed per key
 // and never changes with the hearing. The derivation numbers anchor on the major root; this maps them.
@@ -722,7 +730,7 @@ function refresh() {
   part($("capAdd"), all.filter((d) => d.kind !== "pent"), "ci", meta.tens);
   $("capAdd").classList.toggle("out", !state.melt);
   const press = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); };
-  for (const b of $("keySeg").children) press(b, b.textContent === state.key);
+  $("keySel").value = state.key; $("keyHome").textContent = homeOf(state.root); $("keyPair").textContent = keyPair(state.key);
   for (const b of $("meltSeg").children) press(b, (b.dataset.melt === "in") === state.melt);
   for (const b of $("setSeg").querySelectorAll("button")) {
     const here = +b.dataset.set === state.set; press(b, here && b.dataset.root === state.root); b.classList.toggle("same", here && b.dataset.root !== state.root);
@@ -874,7 +882,8 @@ function syncMetro() {
 
 /* ===== the controls ===== */
 buildSlots();
-for (const k of DATA.keys) { const b = make("button", "", k); b.addEventListener("click", () => { state.key = k; buildBoxes(); rekey(); }); $("keySeg").append(b); }
+for (const k of DATA.keys) { const o = make("option", "", keyPair(k)); o.value = k; $("keySel").append(o); }
+$("keySel").addEventListener("change", (e) => { state.key = e.target.value; buildBoxes(); rekey(); });
 for (const root of ["C", "A"]) {
   const home = make("div", "home"), name = make("b"); name.dataset.root = root; home.append("from", name); $("setSeg").append(home);
   DATA.sets.forEach((s, i) => {

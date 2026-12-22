@@ -5,6 +5,7 @@ its education value remains"). Asked of the page in a browser, at 1280 and 390:
      keep the lesson's shapes (square = pentatonic, circle = mode tone) and the Spec's colors and numbers for the home heard
   2. a mode over its partner: the same places on the neck, another home, other numbers
   3. pentatonic only takes the mode tones off the neck, out of the boxes, out of what plays
+     the red tile is the home heard, the neck's red notes, and its list names each key by both homes
   4. nothing on the page moves or resizes when the key, the mode or the box changes, and no chosen word is cut off
   5. ▶ plays all five boxes up the neck, on the metronome's clock, without scrolling; 🔁 stays on one box; ⏹ silences it all
   6. a note saved before v2 (no lit box) opens on Box 1, and a map comes back as it was saved
@@ -28,12 +29,12 @@ def check(ok, msg):
 # every key x mode, by the page's own buttons; the lit box moves too. Returns the problems, and how many notes were read.
 SWEEP = """() => {
   const bad = [], hex = (l) => DATA.fam[l.replace(/[b#]/g, "")]; let notes = 0, base = null;
-  const boxes = () => [...document.querySelectorAll(".card, .board, #neck, #neckSvg, #caption, #capAdd, .mini button, #keySeg button, #setSeg button, #meltSeg, #legend, #fieldDim, .boxfig svg, .pctl, footer")]
+  const boxes = () => [...document.querySelectorAll(".card, .board, #neck, #neckSvg, #caption, #capAdd, .mini button, .keytile, #keySel, .keysay, #setSeg button, #meltSeg, #legend, #fieldDim, .boxfig svg, .pctl, footer")]
     .map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top + scrollY), Math.round(r.left), Math.round(r.width), Math.round(r.height)].join(); });
-  const cut = () => [...document.querySelectorAll(".readtext, .capname, .home b, #boxSeg button, #setSeg button")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
+  const cut = () => [...document.querySelectorAll(".readtext, .capname, .home b, .keysay b, #boxSeg button, #setSeg button")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
   const seen = (g) => { const m = g.querySelector(".mk"); return [g.__rec.s, g.__rec.f, m.tagName, m.getAttribute("fill"), g.querySelector(".lb").textContent].join(); };
   for (let k = 0; k < 12; k++) for (let m = 0; m < 6; m++) for (const melt of ["out", "in"]) {
-    document.querySelectorAll("#keySeg button")[k].click(); document.querySelectorAll("#setSeg button")[m].click();
+    const sel = document.querySelector("#keySel"); sel.selectedIndex = k; sel.dispatchEvent(new Event("change", { bubbles: true })); document.querySelectorAll("#setSeg button")[m].click();
     document.querySelectorAll("#boxSeg button")[(k + m) % 5].click(); document.querySelector(`#meltSeg [data-melt="${melt}"]`).click();
     const at = [state.key, m, melt].join(" "), shown = (g) => getComputedStyle(g.closest(".added") || g).display !== "none";
     const lit = [...document.querySelectorAll("#neckSvg .dot")].filter((g) => !g.closest("[data-nct]") && shown(g)).map(seen).sort();
@@ -42,6 +43,9 @@ SWEEP = """() => {
       .map((d) => [d.s, d.f, d.kind === "pent" ? "rect" : "circle", hex(d[root].lab), d[root].lab].join()).sort();
     if (lit.join("|") !== data.join("|")) bad.push(at + ": the neck's lit notes are not the box's");
     if (box.join("|") !== data.join("|")) bad.push(at + ": the box is not its data");
+    const home = m < 3 ? kd().maj : kd().min, r = [...document.querySelectorAll("#neckSvg .dot")].filter((g) => shown(g) && g.querySelector(".lb").textContent === "R");
+    if (document.querySelector("#keyHome").textContent !== home || !r.length || r.some((g) => g.__rec.note !== home)) bad.push(at + ": the red tile is not the home on the neck");
+    if (sel.selectedOptions[0].textContent !== `${kd().maj} major / ${kd().min} minor`) bad.push(at + ": the list does not name both homes");
     notes += lit.length;
     const now = boxes(); if (base && now.join("|") !== base.join("|")) bad.push(at + ": something moved, " + now.findIndex((x, i) => x !== base[i])); base = base || now;
     if (cut().length) bad.push(at + ": cut off: " + cut()[0]);

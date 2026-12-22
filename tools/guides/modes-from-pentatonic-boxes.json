@@ -3,8 +3,9 @@
  "example": {
   "steps": [
    [
-    "click",
-    "#keySeg button:text-is('G')"
+    "select",
+    "#keySel",
+    "G"
    ],
    [
     "click",
