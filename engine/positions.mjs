@@ -157,7 +157,7 @@ export function positionsFor(chord, { now = null, before = null, keep = null, st
     const okNotes = kn.every((x) => tones.includes(mod12(x.midi))) && new Set(kn.map((x) => x.string)).size === kn.length && spanOf(kn) <= REACH + 1;
     if (g && g.family === fam && setOf(g) !== set) add("String sets", `strings ${setOf(g)} · ${bassOf(ch, g.notes)}`, g.notes, { family: fam, set: g.set });
     else if (g) add("Voicings", `${famName(g.family)} · strings ${setOf(g)}`, g.notes);
-    else if (okNotes) add("Voicings", "as you had it", kn);
+    else if (okNotes) add("Voicings", "your own grip", kn);
   }
   // one option per set of notes: the first keeps it and names the others
   const seen = new Map(), options = [];

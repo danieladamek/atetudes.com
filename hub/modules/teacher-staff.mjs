@@ -41,7 +41,7 @@ export const teacherStaff = {
 #tsSvg{width:100%;height:auto;display:block}
 #tsDot{display:inline-block;width:11px;height:11px;border-radius:50%;align-self:center;flex:0 0 11px}
 #tsMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}
-@media (max-width:640px){#tsHead{flex-wrap:wrap;row-gap:6px}#tsMode{order:9;margin-left:0}}`,
+@media (max-width:640px){#tsHead{flex-wrap:wrap;row-gap:6px}#tsMode{order:9;margin-left:0;flex:1 1 100%;box-sizing:border-box}}`,
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId;
@@ -117,7 +117,7 @@ export const teacherStaff = {
         });
       }
       const c = v.chords[v.cur], it = c && c.items[0];
-      byId("tsName").textContent = it ? `${it.name}${it.mode ? " \u2014 " + it.mode : ""}` : "";
+      byId("tsName").textContent = it ? `${it.name}${it.mode ? " \u2014 " + it.mode : ""}` : "no chord yet";
       const dt = byId("tsDot"); dt.style.background = it && it.dot ? FAM_COLOR[it.dot] : "transparent"; dt.style.boxShadow = it && it.dot === "5" ? "0 0 0 1.5px var(--ink)" : "";
     };
     const paintTr = wireTr(d, byId("tsTr"), announce);
