@@ -40,7 +40,7 @@
     <article class="guide">
 <p class="kicker">User guide</p>
 <h1>The Substitute Teacher</h1>
-<p class="guide-for" data-version="1.24.0">Written for The Substitute Teacher v1.24.0. The guide's pictures and examples are taken from that version of the app.</p>
+<p class="guide-for" data-version="1.25.0">Written for The Substitute Teacher v1.25.0. The guide's pictures and examples are taken from that version of the app.</p>
 <div class="guide-bar"><a href="/studies/substitute-teacher/">Open The Substitute Teacher</a> <a href="/studies/substitute-teacher/study.html" download="substitute-teacher.html">Download</a> <a href="#example">Jump to the complete example</a> <button type="button" data-guide-pdf hidden>Save as PDF</button></div>
 <p class="lead">The Substitute Teacher builds a chord chart on the guitar neck, one chord at a time, each chord in its own key. Start from a song form or from a single chord, let the app voice-lead each chord into the next, try the stand-ins a jazz player would reach for, and keep the chart as a file.</p>
 <nav class="toc" aria-label="In this guide"><ol>
@@ -77,7 +77,7 @@
 <figcaption>The progression, here the twelve-bar blues in F. Each chip is one chord; the small line under it is its role in its key. Tap a chip to hear it and to work on it.</figcaption></figure>
 
 <h2 id="first-chord">Build your first chord</h2>
-<p>A new chart starts with one blank chord, waiting on the neck.</p>
+<p>A new chart starts with one blank chord, waiting on the neck. Until it has a chord, the chart says how to begin: start from a preset, open a chart, or add a chord on the neck.</p>
 <ol>
 <li>Pick a <span class="ui" data-ui="tchRoot">Root</span> and a <span class="ui" data-ui="tchChar">Character</span> (major, minor, seventh and so on). Every place the chord's notes sit on the neck lights up.</li>
 <li>Tap any lit note. The app offers the grips that hold the chord there, within four frets. Tick <span class="ui" data-ui="tchStretch">Allow 5-fret grips</span> to see wider ones.</li>
@@ -114,6 +114,7 @@
 <p class="tip"><span class="ui" data-ui="tchUndo">Undo</span> and <span class="ui" data-ui="tchRedo">Redo</span> step through every change (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd>, with <kbd>Shift</kbd> to redo).</p>
 
 <h2 id="presets">Start from a preset</h2>
+<p>The toolbar above the chords starts every chart: <b>Presets…</b>, <b>New</b>, <b>Open…</b> and <b>Save the chart</b>, then Undo, Redo, Select chords and <b>More ▾</b>. One button at most is white, and it is the next step: Presets while the chart is empty, Save the chart while it has changes you have not saved.</p>
 <p><span class="ui" data-ui="tchPresetBtn">Presets…</span> opens the preset explorer: short forms, cadences and turnarounds, jazz forms, standards, traditional songs, rock and pop forms, soul and neo-soul. Search, or narrow the list by category. Each preset says where it comes from and shows its chords before you use it.</p>
 <figure><img class="on-dark" src="shots/presets.webp" alt="The preset explorer, with the twelve-bar blues in F chosen" loading="lazy"><img class="on-light" src="shots/presets-light.webp" alt="" loading="lazy">
 <figcaption>The preset explorer. Choose a key, triads, sevenths or shells, and how the chords are placed, then Add to the chart or Replace the chart.</figcaption></figure>
@@ -204,15 +205,15 @@
 
 <h2 id="files">Save, open and share</h2>
 <p>Everything stays on your computer. Nothing is uploaded. The chart you are working on is kept in this browser as you go, so it is still there when you reload the page or come back later.</p>
-<p>To start again, press <span class="ui" data-ui="tchNew">New chart</span> (a blank chart, with the grips and the preset explorer as the app opens) or <span class="ui" data-ui="tchClear">Clear chart</span> (the chords go, your choices of grips and preset stay). When the chart has chords, a line under the buttons asks first: <span class="ui" data-ui="tchSureSave">Save it first</span> writes the chart file and then starts over, or go on without saving, or Cancel. Either way, Undo brings the chart back.</p>
-<figure><img class="on-dark" src="shots/file-menu.webp" alt="The File menu open: Save the chart, Open, Import chords, As an étude, and which file is which" loading="lazy"><img class="on-light" src="shots/file-menu-light.webp" alt="" loading="lazy">
-<figcaption>The File menu.</figcaption></figure>
+<p>To start again, press <span class="ui" data-ui="tchNew">New</span> (a blank chart, with the grips and the preset explorer as the app opens) or <span class="ui" data-ui="tchClear">Clear chart</span>, under More (the chords go, your choices of grips and preset stay). When the chart has chords, a line under the buttons asks first: <span class="ui" data-ui="tchSureSave">Save it first</span> writes the chart file and then starts over, or go on without saving, or Cancel. Either way, Undo brings the chart back.</p>
+<figure><img class="on-dark" src="shots/file-menu.webp" alt="The toolbar with More open: Import chords, As an étude, Clear chart, and which file is which" loading="lazy"><img class="on-light" src="shots/file-menu-light.webp" alt="" loading="lazy">
+<figcaption>The toolbar, with More open.</figcaption></figure>
 <ul>
 <li><span class="ui" data-ui="tchSave">Save the chart</span> writes the chart to a chart file (<code>.atchart.md</code>, the format every At-Etudes app reads). <span class="ui" data-ui="tchOpen">Open…</span> reads one back. Multetudes opens the same file with its Notepad's Import and plays each chord in the key you gave it, in that key's mode.</li>
-<li><span class="ui" data-ui="tchImportBtn">Import chords…</span> brings in a chart line (<code>| Fmaj7 Dm7 | Gm7 C7 |</code>), a list of chord names, or an étude from Multetudes (its link or its block). Each chord is placed voice-led on the top strings with a guessed key, which you confirm by tapping a key.</li>
-<li><span class="ui" data-ui="tchEtudeBtn">As an étude…</span> writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or to save as a note RiffRaft plays.</li>
+<li><span class="ui" data-ui="tchImportBtn">Import chords…</span>, under More, brings in a chart line (<code>| Fmaj7 Dm7 | Gm7 C7 |</code>), a list of chord names, or an étude from Multetudes (its link or its block). Each chord is placed voice-led on the top strings with a guessed key, which you confirm by tapping a key.</li>
+<li><span class="ui" data-ui="tchEtudeBtn">As an étude…</span>, under More, writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or to save as a note RiffRaft plays.</li>
 </ul>
-<p class="tip">Two buttons write <code>.atchart.md</code> files. <b>Save the chart</b>, in File, carries the chart. The Notepad's <b>Export</b> carries your notes and practice log, not the chart. To take a chart to Multetudes, use Save the chart.</p>
+<p class="tip">Two buttons write <code>.atchart.md</code> files. <b>Save the chart</b>, in the toolbar, carries the chart. The Notepad's <b>Export</b> carries your notes and practice log, not the chart. To take a chart to Multetudes, use Save the chart.</p>
 <p class="tip">The app works offline. <b>Download</b> saves it as one file you can open from your computer with no connection.</p>
 
 <h2 id="colors">What the colors mean</h2>

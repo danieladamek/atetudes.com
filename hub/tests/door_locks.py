@@ -6067,7 +6067,7 @@ console.log(JSON.stringify(out));
         po0 = page.evaluate("() => document.querySelector('#tchPlayOpts').style.display"); click("#tchPlayMore")
         po1 = page.evaluate("() => document.querySelector('#tchPlayOpts').style.display"); click("#tchPlayMore")
         check(labs8 == ["The progression", "On the neck", "Key", "What comes next", "Stand-ins for this chord"] and fm0 == "none" and fm1 == ""
-              and po0 == "none" and po1 == "" and page.text_content("#tchImportBtn") == "Import chords\u2026"
+              and po0 == "none" and po1 == "" and page.text_content("#tchImportBtn").startswith("Import chords\u2026")
               and page.evaluate("() => document.querySelector('#tchNext').contains(document.querySelector('#tchAdd'))"),
               f"{tag} v1.8: the labeled areas in order; File and Play's \u25be open and shut; one Import, for chords; + Next chord heads What comes next: {labs8} {fm0!r}/{fm1!r} {po0!r}/{po1!r}")
         card4(0)
@@ -6602,6 +6602,26 @@ console.log(JSON.stringify(out));
         und24 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
         check(kept24 == [n24, True] and sure24[0] == "" and f"{n24} chords" in sure24[1] and new24 == [True, 1, "none"] and und24 == n24,
               f"{tag} v1.24: the chart comes back when the app opens again; Clear and New ask in the page, Save it first downloads the chart, and Undo brings it back: {kept24} {sure24} {new24} {und24}")
+        # v1.25 (Daniel 2026-12-22: "the presets and file menu are easy to miss"; the toolbar he approved): one row above the
+        # chords, Presets · New · Open · Save the chart, then Undo · Redo · Select chords · More ▾; at most one white button
+        hot25 = lambda: page.evaluate("() => ['tchPresetBtn', 'tchSave'].map(i => document.getElementById(i).dataset.hot)")
+        vis25 = lambda: page.evaluate("() => [getComputedStyle(document.getElementById('tchEmpty')).display, document.getElementById('tchCards').style.display]")
+        menu25 = lambda: page.evaluate("() => document.getElementById('tchFileMenu').style.display")
+        bar25 = page.eval_on_selector_all("#tchBar button:not(#tchFileMenu button)", "bs => bs.map(b => b.id)")
+        h_saved = hot25()
+        page.evaluate("() => document.querySelector('#tchAddC').click()"); h_edit = hot25()
+        click("#tchFileBtn"); m_open = [menu25(), page.evaluate("() => document.activeElement.id")]
+        page.keyboard.press("Escape"); m_esc = menu25()
+        click("#tchFileBtn"); page.evaluate("() => document.querySelector('#tchCards').click()"); m_out = menu25()
+        click("#tchFileBtn"); click("#tchClear"); m_pick = [menu25(), page.evaluate("() => document.getElementById('tchSure').style.display")]
+        click("#tchSureGo"); h_blank = hot25(); v_blank = vis25()
+        page.keyboard.press("Control+z"); h_back = hot25(); v_back = vis25()
+        page.keyboard.press("Control+z"); n25 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))   # the chord + Add chord put in goes too
+        check(bar25 == ["tchPresetBtn", "tchNew", "tchOpen", "tchSave", "tchUndo", "tchRedo", "tchSelect", "tchFileBtn"]
+              and h_saved == ["false", "false"] and h_edit == ["false", "true"] and m_open == ["", "tchImportBtn"] and m_esc == "none" and m_out == "none"
+              and m_pick == ["none", ""] and h_blank == ["true", "false"] and v_blank == ["block", "none"] and h_back == ["false", "true"] and v_back == ["none", ""] and n25 == n24,
+              f"{tag} v1.25: the toolbar in order; Save the chart turns white with a change, Presets on an empty chart (which says how to start), never both; More opens to its first item and shuts on Esc, a click outside and a choice: "
+              f"{bar25} {h_saved} {h_edit} {m_open} {m_esc} {m_out} {m_pick} {h_blank} {v_blank} {h_back} {v_back} {n25}/{n24}")
         # v1.19.3 (Daniel 2026-12-21, "Is there any reason we don't have these sounding when clicked like in multetudes?"): a tap
         # on a chord in the chart line sounds that chord, its notes as the neck shows them, and only them
         page.evaluate("() => { window.__tn = []; if (!window.__tnOn) { window.__tnOn = true; document.addEventListener('atetudes:note', (e) => window.__tn.push(e.detail.midi)); } }")
