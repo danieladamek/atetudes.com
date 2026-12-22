@@ -441,16 +441,16 @@ html:not([data-theme="light"]) #tchQDia circle[fill="#212126"]{stroke:#FFFFFF;st
 @media (max-width:640px){#tkSvg{width:860px;max-width:none}}
 #tkSvg rect{cursor:pointer}
 #tkDot{display:inline-block;width:11px;height:11px;border-radius:50%;align-self:center;flex:0 0 11px}
-@media (max-width:640px){#tkMode{font-size:12px;padding:2px 8px}}
 #tkMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}
+@media (max-width:640px){#tkHead{flex-wrap:wrap;row-gap:6px}#tkMode{order:9;margin-left:0}}
 #tsTr{display:inline-flex;gap:4px;margin-left:auto;flex:none}
 #tsTr button{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink);line-height:1.5;letter-spacing:0}
 #tsTr button:hover{border-color:var(--ink)}
 #tsTr button:disabled{opacity:.45;cursor:default}
 #tsSvg{width:100%;height:auto;display:block}
 #tsDot{display:inline-block;width:11px;height:11px;border-radius:50%;align-self:center;flex:0 0 11px}
-@media (max-width:640px){#tsMode{font-size:12px;padding:2px 8px}}
 #tsMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}
+@media (max-width:640px){#tsHead{flex-wrap:wrap;row-gap:6px}#tsMode{order:9;margin-left:0}}
 
 #themeBtn{float:right;display:grid;place-items:center;width:34px;height:34px;padding:0;margin:2px 0 0 12px;cursor:pointer;
   border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--ink)}
@@ -767,12 +767,12 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
   </div>
   <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode (untick "then its scale" beside Play for the chord alone). Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. Fill this bar fills the bar the chord is in with two or four chords leading into the next bar's chord (the last bar leads back to the top): the ii–V, the tritone sub, its own ii–V, the backdoor, the ii–V of ii, ii–Vs falling a half step, or each V as its tritone sub; ▶ plays one into its target before you tap it in. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement; as swing grips (the four-note grips of Mickey Baker's jazz guitar book: the root on string 6 as a drop-3, or on string 5 as a drop-2); as neo-soul grips (each seventh takes its 9 in place of its 5); as rock and pop barres (the E-form or A-form barre); as Campfire Chords (open position, where the rule finds a shape); or left for you to place. Grips for the whole chart places every chord on the chart again the same way, as one chain with the least movement, keeping each chord's key and bar. Select a span of chords (click one, then Shift+click another or drag across; click a bar number for its bar; on a phone, Select chords, then tap the first and the last): Substitute… offers runs that start and land where the span does, Simplify… takes it back to the chords it resolves to, Voice-lead them moves it the fewest half steps, and Save these and To the Focus journal take just the span. The scales that hold every note the span sounds are listed; tap one to hear every chord of the span in it. Esc lets the span go. Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. The chart is kept in this browser as you work, so a reload brings it back. The toolbar above the chords holds Presets, New, Open and Save the chart, then Undo, Redo, Select chords and More; the one white button is the next step (Presets on an empty chart, Save the chart while changes are not saved). New, and Clear chart under More, start over, asking first and offering to save. Save the chart writes the chart to a chart file (the family's atchart format); Open reads one back. The Notepad's Export saves your notes, not the chart. Multetudes opens the same file (its notepad's Import) and plays each chord in the key you gave it, in that key's mode. Import chords (under More) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div></div>
 <div class="board">
-  <div class="bh"><span>The chart on the staff</span><span id="tsMode"><i id="tsDot"></i><span id="tsName"></span></span><span id="tsTr" role="group" aria-label="the chart's transport"><button type="button" data-tr="prev" title="previous chord" aria-label="previous chord">⏮</button><button type="button" data-tr="run" title="play the chart" aria-label="play the chart">▶</button><button type="button" data-tr="stop" title="stop" aria-label="stop">⏹</button><button type="button" data-tr="next" title="next chord" aria-label="next chord">⏭</button><button type="button" data-tr="repeat" title="repeat the current bar" aria-label="repeat the current bar" aria-pressed="false">🔁</button></span></div>
+  <div class="bh" id="tsHead"><span>The chart on the staff</span><span id="tsMode"><i id="tsDot"></i><span id="tsName"></span></span><span id="tsTr" role="group" aria-label="the chart's transport"><button type="button" data-tr="prev" title="previous chord" aria-label="previous chord">⏮</button><button type="button" data-tr="run" title="play the chart" aria-label="play the chart">▶</button><button type="button" data-tr="stop" title="stop" aria-label="stop">⏹</button><button type="button" data-tr="next" title="next chord" aria-label="next chord">⏭</button><button type="button" data-tr="repeat" title="repeat the current bar" aria-label="repeat the current bar" aria-pressed="false">🔁</button></span></div>
   <div class="hint info">Every chord of the chart on the staff, four bars to a row, the chord you are on shaded. Guitar is written an octave above where it sounds (the 8 under the clef). Each chord can be in its own key, so there is no key signature: every note carries its own accidental, spelled by its role in the chord, and wears its degree color in the chord's key. Tap a chord to open it.</div>
   <svg id="tsSvg" data-control="tsSvg" role="group" aria-label="the chart on the staff"></svg>
   <div class="legend" id="tsLegend"></div></div>
 <div class="board">
-  <div class="bh"><span>On the keys</span><span id="tkMode"><i id="tkDot"></i><span id="tkName"></span></span><span id="tkTr" role="group" aria-label="the chart's transport"><button type="button" data-tr="prev" title="previous chord" aria-label="previous chord">⏮</button><button type="button" data-tr="run" title="play the chart" aria-label="play the chart">▶</button><button type="button" data-tr="stop" title="stop" aria-label="stop">⏹</button><button type="button" data-tr="next" title="next chord" aria-label="next chord">⏭</button><button type="button" data-tr="repeat" title="repeat the current bar" aria-label="repeat the current bar" aria-pressed="false">🔁</button></span></div>
+  <div class="bh" id="tkHead"><span>On the keys</span><span id="tkMode"><i id="tkDot"></i><span id="tkName"></span></span><span id="tkTr" role="group" aria-label="the chart's transport"><button type="button" data-tr="prev" title="previous chord" aria-label="previous chord">⏮</button><button type="button" data-tr="run" title="play the chart" aria-label="play the chart">▶</button><button type="button" data-tr="stop" title="stop" aria-label="stop">⏹</button><button type="button" data-tr="next" title="next chord" aria-label="next chord">⏭</button><button type="button" data-tr="repeat" title="repeat the current bar" aria-label="repeat the current bar" aria-pressed="false">🔁</button></span></div>
   <div class="hint info">The chord you are on, on a piano from C2 to C6, at the pitch the guitar sounds: each note in its degree color in the chord's key, wearing its role in the chord. While the chart plays, the keys follow the chord that is sounding. A key rings as its note sounds; click any key to hear it.</div>
   <div id="tkWrap" tabindex="0" role="region" aria-label="the keyboard, scrolls sideways"><svg id="tkSvg" data-control="tkSvg" viewBox="0 0 1290 132" role="group" aria-label="the chord on the keys"></svg></div>
   <div class="legend" id="tkLegend"></div></div>
@@ -10361,12 +10361,16 @@ function readAgainst(refPc, pc, ladder = null) {
   return { iv, step, alt, label, fam: FAM[step] };
 }
 
-/** the chord's tones with roles, for grammarRoman: R, then the third, fifth and seventh read off the intervals */
-function rolesOf(ch) {
+/** the chord's tones with roles, for grammarRoman: R, then ONE third, fifth and seventh read off the intervals. With both a
+ *  3 and a ♭3 the ♭3 is the ♯9; beside a perfect 5 a ♭5 is the ♯11 and a ♯5 the ♭13, whatever order the notes come in. A chord
+ *  with no third takes the key's own (`keyThird`), so A with no C or C♯ is vi in C major, not VI, and its ♯5 is a ♭13. */
+function rolesOf(ch, keyThird = null) {
   // a major sixth is the seventh only of a diminished seventh chord (its 𝄫7); over any other triad it is the 6, not a 7
-  const ivs = ch.intervals.map(mod12), dimSeventh = ivs.includes(3) && ivs.includes(6) && !ivs.includes(10) && !ivs.includes(11);
-  const role = (iv) => (iv === 0 ? "R" : [3, 4].includes(iv) ? "3" : [6, 7, 8].includes(iv) ? "5" : [10, 11].includes(iv) || (iv === 9 && dimSeventh) ? "7" : null);
-  return ch.intervals.map((x) => ({ role: role(mod12(x)), pc: mod12(ch.root.pc + x) })).filter((t) => t.role);
+  const ivs = ch.intervals.map(mod12), first = (...xs) => xs.find((x) => ivs.includes(x));
+  const own = first(4, 3), third = own ?? keyThird, fifth = first(7, 6) ?? (own == null ? undefined : first(8)), seventh = first(10, 11);
+  const dimSeventh = seventh === undefined && third === 3 && fifth === 6 && ivs.includes(9);
+  return [["R", 0], ["3", third], ["5", fifth], ["7", dimSeventh ? 9 : seventh]].filter(([, iv]) => iv != null)
+    .map(([role, iv]) => ({ role, pc: mod12(ch.root.pc + iv) }));
 }
 
 /**
@@ -10387,7 +10391,7 @@ function keysHolding(chord, { scales = [...SEVEN, ...SYMMETRIC] } = {}) {
       const degree = pcs.indexOf(ch.root.pc);
       const modeIvs = pcs.map((_, i) => mod12(pcs[(degree + i) % 7] - ch.root.pc));
       out.push({ kind: "seven", tonic, scale, keyName: `${tonic} ${SCALE_NAMES[scale]}`, degree,
-        roman: grammarRoman({ degree, rootPc: ch.root.pc, tones: rolesOf(ch) }), degreeName: null,
+        roman: grammarRoman({ degree, rootPc: ch.root.pc, tones: rolesOf(ch, modeIvs[2]) }), degreeName: null,
         mode: `${ch.root.name} ${MODES[scale][degree]}`, pcs, modeIvs, keyIvs: pcs.map((p) => mod12(p - pcs[0])),
         rootSpelled: notes[degree].name });
     }
@@ -10439,6 +10443,17 @@ function readIn(entry, pc, against = "chord") {
   return readAgainst(entry.pcs[entry.degree], pc, entry.kind === "seven" ? entry.modeIvs : null);
 }
 
+/** a symbol over its bass: a bass other than the root is written as a slash, on the letter of its role above the root */
+function slashed(name, rootName, bassPc) {
+  const rootPc = pcOf(rootName);
+  if (bassPc == null || mod12(bassPc) === rootPc) return name;
+  // the letter is the one the name itself gives the tone: a 6 is A in C (B𝄫 only in C°7), a ♭13 is A♭ and a ♯5 G♯
+  const iv = mod12(bassPc - rootPc), says = (x) => name.includes(x);
+  const role = iv === 3 && says("#9") ? 9 : [3, 4].includes(iv) ? 3 : iv === 6 && says("#11") ? 11 : iv === 8 && !says("#5") && !says("aug") ? 13
+    : [6, 7, 8].includes(iv) ? 5 : iv === 9 && !says("dim7") ? 13 : [9, 10, 11].includes(iv) ? 7 : [1, 2].includes(iv) ? 9 : 11;
+  return `${name}/${spellRole(rootName, role, bassPc)}`;
+}
+
 /**
  * nameStack(rootName, pcs, bassPc?) → symbol | null
  * A stack of tones over a chord root, NAMED BY READ-BACK: reference.mjs's compositeOver assembles a suffix from degree
@@ -10451,10 +10466,62 @@ function nameStack(rootName, pcs, bassPc = null) {
   if (!pcs.map(mod12).includes(rootPc)) throw new Error(`nameStack: the stack has no ${rootName} in it`);
   const { name } = compositeOver(field({ key: rootName, scale: "major" }), 0, pcs);
   if (!name) return null;
-  if (bassPc == null || mod12(bassPc) === rootPc) return name;
-  const iv = mod12(bassPc - rootPc), role = [3, 4].includes(iv) ? 3 : [6, 7, 8].includes(iv) ? 5 : [9, 10, 11].includes(iv) ? 7
-    : [1, 2].includes(iv) ? 9 : 11;
-  return `${name}/${spellRole(rootName, role, bassPc)}`;
+  return slashed(name, rootName, bassPc);
+}
+
+/** the suffix that says every tone of a stack, slot by slot, for the stacks compositeOver has no name for: the third (or its
+ *  suspension), the seventh with the natural extensions stacked on it, the fifth, then each other tone as the add or the
+ *  alteration it is, and the slots left out (no3, no5) */
+function spellOut(rel) {
+  const has = (iv) => rel.includes(iv), said = new Set([0]), say = (...ivs) => ivs.forEach((iv) => said.add(iv));
+  const minor = has(3) && !has(4), third = has(4) || has(3), flat7 = has(10), maj7 = has(11), dim = minor && has(6) && !has(7);
+  const sus = third ? "" : has(5) && !maj7 ? "sus4" : has(2) && !flat7 && !maj7 ? "sus2" : "";
+  let q;
+  say(minor ? 3 : 4);
+  if (dim && flat7) { q = "m7b5"; say(10, 6); }
+  else if (dim && maj7) { q = "mMaj7b5"; say(11, 6); }
+  else if (dim) { q = has(9) ? "dim7" : "dim"; say(6, 9); }
+  else if (minor && maj7) { q = "mMaj7"; say(11); }
+  else if (flat7 || maj7) {
+    const top = has(2) && has(9) ? "13" : has(2) && has(5) && third ? "11" : has(2) ? "9" : "7";
+    q = (minor ? "m" : maj7 ? "maj" : "") + top + sus;
+    say(flat7 ? 10 : 11); if (top !== "7") say(2); if (top === "13") say(9); if (top === "11") say(5); if (sus) say(5);
+  } else if (sus) { q = sus; say(sus === "sus4" ? 5 : 2); }
+  else if (has(9)) { q = minor ? "m6" : "6"; say(9); }
+  else q = minor ? "m" : "";
+  const fifth = has(7) || said.has(6) || has(6) || (has(8) && !minor && third);
+  if (has(7)) say(7);
+  else if (has(6) && !said.has(6)) { q += "b5"; say(6); }
+  else if (has(8) && !minor && third && !said.has(6)) { q = q ? q + "#5" : "aug"; say(8); }
+  const rest = [[1, "b9"], [2, "add9"], [3, "#9"], [5, "add11"], [6, "#11"], [8, "b13"], [9, "add13"]];
+  if (!q) rest.sort(([, a], [, b]) => b.startsWith("add") - a.startsWith("add"));   // Cadd9b9: an accidental never follows the root's letter
+  for (const [iv, x] of rest)
+    if (has(iv) && !said.has(iv)) q += x;
+  const out = (third || sus ? "" : "no3") + (fifth ? "" : "no5");
+  // a triad with nothing but an alteration: C(b9), since Cb9 is a ninth chord on C♭. With a slot left out, that leads: Cno5b9
+  return !/^[b#]/.test(q) ? q + out : out ? out + q : q.replace(/^([b#]\d+)/, "($1)");
+}
+
+/**
+ * nameNotes(rootName, pcs, bassPc?) → { symbol, unsaid } | null
+ * THE NAME OF ANY STACK of two tones or more (Daniel 2026-12-22: "the chord names stayed the same despite my changing the
+ * chords"): nameStack's where it has one, else spelled out tone by tone and, like it, kept only when parseChord reads back
+ * exactly these notes. No chord symbol holds both sevenths, so of the two the ♭7 is named and the 7 is returned in
+ * `unsaid` for the page to say. null: a lone root, which is a chord still being placed.
+ */
+function nameNotes(rootName, pcs, bassPc = null) {
+  const root = pcOf(rootName), plain = nameStack(rootName, pcs, bassPc);
+  const rel = [...new Set(pcs.map((p) => mod12(p - root)))].sort((a, b) => a - b), has = (iv) => rel.includes(iv);
+  // no third and no 5: nothing to be augmented, so the tone above is the ♭13 the neck calls it (A9♭13, not A9♯5)
+  if (plain && !(has(8) && ![3, 4, 6, 7].some(has))) return { symbol: plain, unsaid: [] };
+  if (rel.length < 2) return null;
+  if (rel.includes(10) && rel.includes(11)) {
+    const less = pcs.filter((p) => mod12(p - root) !== 11), bass = bassPc != null && mod12(bassPc - root) === 11 ? null : bassPc;
+    return { symbol: nameNotes(rootName, less, bass).symbol, unsaid: [mod12(root + 11)] };
+  }
+  const symbol = rootName + spellOut(rel), got = parseChord(symbol).pcs.map((p) => mod12(p - root)).sort((a, b) => a - b);
+  if (got.join() !== rel.join()) throw new Error(`nameNotes: ${symbol} reads back as ${got}, not ${rel}`);
+  return { symbol: slashed(symbol, rootName, bassPc), unsaid: [] };
 }
 
 /* ---------------- load-time assertions (golden rule 1) ---------------- */
@@ -10480,6 +10547,11 @@ function nameStack(rootName, pcs, bassPc = null) {
   if (nameStack("Bb", P(["Bb", "D", "F", "A"])) !== "Bbmaj7") fail("B♭ D F A reads back as B♭maj7");
   if (nameStack("Bb", P(["Bb", "D", "F", "A", "C"])) !== "Bbmaj9") fail("B♭ D F A C reads back as B♭maj9");
   if (nameStack("Bb", P(["Bb", "D", "F"]), pcOf("D")) !== "Bb/D") fail("B♭ over D is B♭/D");
+  // Daniel's two chords (2026-12-22): C with 3 7 9 13 and no 5, A with 2 5 ♭7 ♭13 and no 3
+  if (nameNotes("C", P(["C", "E", "A", "D", "B"])).symbol !== "Cmaj13no5") fail("C E B D A is Cmaj13 without its 5");
+  if (nameNotes("A", P(["A", "B", "E", "F", "G"]), pcOf("G")).symbol !== "A9b13no3/G") fail("A B E F G over G is A9♭13 without its 3");
+  const vi = keysHolding({ root: { name: "A", pc: 9 }, pcs: P(["G", "B", "E", "F", "A"]), intervals: [10, 2, 7, 8, 0] }).find((x) => x.keyName === "C major");
+  if (!vi || vi.roman !== "vi7") fail("a chord on A with no 3 is vi7 in C major");
   // the scales that hold a span (the mockup Daniel approved): I–vi–ii–V in C → C major alone; Dm7 G7 full → C major and
   // C melodic minor; as shells (no 5ths) → also C harmonic minor; the minor ii–V–i in C → none
   const sh = (syms) => scalesHolding(syms.flatMap((x) => (Array.isArray(x) ? x.map(pcOf) : parseChord(x).pcs))).map((k) => k.keyName).join(", ");
@@ -10492,7 +10564,7 @@ function nameStack(rootName, pcs, bassPc = null) {
     for (const k of keysHolding(sym))
       if (!parseChord(sym).pcs.every((p) => k.pcs.includes(mod12(p)))) fail(`${sym} in ${k.keyName}: a tone left the key`);
 }
-return { SEVEN, SYMMETRIC, SCALE_NAMES, readAgainst, keysHolding, scalesHolding, readIn, nameStack };
+return { SEVEN, SYMMETRIC, SCALE_NAMES, readAgainst, keysHolding, scalesHolding, readIn, nameStack, nameNotes };
 })();
 
 /* ===== engine/position.mjs ===== */
@@ -14073,7 +14145,7 @@ const { OPEN_MIDI } = __m_engine_field_mjs;
 const { gripsThrough, voiceLead, cagedForms, chordShape, shapeText, buildOn, placeChain, placementsOf, neoOf, barreForms, rockChain, campfire, setsFor, SHELL_SETS, SWING_SETS, NEO_SETS, NFRETS, REACH } = __m_engine_grips_mjs;
 const { STRINGS } = __m_engine_field_mjs;
 const { positionsFor, CATEGORIES } = __m_engine_positions_mjs;
-const { keysHolding, readAgainst, readIn, nameStack, scalesHolding } = __m_engine_key_finder_mjs;
+const { keysHolding, readAgainst, readIn, nameStack, nameNotes, scalesHolding } = __m_engine_key_finder_mjs;
 const { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, substitutionsFor, searchBehind, standInKey, guessKeys, asEtude, etudeChords } = __m_engine_chart_link_mjs;
 const { SONGS, GROUPS, songChart, formChart, styleChart, STYLES, barsOf: songBars, arityOf, fillsToward, spanSubs, simplifySpan, REHARM_LEVELS, ABOUT } = __m_engine_song_forms_mjs;
 const { etudeBlockBody, readEtudeBlock, checkEtude, ETUDE_V, ETUDE_FENCE } = __m_engine_etude_block_mjs;
@@ -14176,10 +14248,10 @@ const SEVENTHS = [
 const LIBRARY = ["", "m", "7", "maj7", "m7"];
 const INV = ["root position", "1st inversion", "2nd inversion", "3rd inversion"];
 
-/** a spelled name in the family's glyphs: Bb → B♭, F# → F♯. A ninth chord without its 5 is written as the ninth chord, as
- * players write it (the 5 is the first tone a grip leaves out; the neo-soul grips leave it for the 9): the name the
+/** a spelled name in the family's glyphs: Bb → B♭, F# → F♯. A ninth or thirteenth chord without its 5 is written whole, as
+ * players write it (the 5 is the first tone a grip leaves out; the neo-soul grips leave it for the 9), and a root and 5 as C5: the name the
  * engine gives (Fmaj9no5, exact to the notes) is what the file keeps */
-const glyph = (name) => name[0] + name.slice(1).replace(/9no5(?=$|\/)/, "9").replace(/bb/g, "𝄫").replace(/##/g, "𝄪").replace(/b/g, "♭").replace(/#/g, "♯");
+const glyph = (name) => name[0] + name.slice(1).replace(/((?<!b)13|9)no5(?=$|\/)/, "$1").replace(/^([A-G][b#]?)no3(?=$|\/)/, "$15").replace(/bb/g, "𝄫").replace(/##/g, "𝄪").replace(/b/g, "♭").replace(/#/g, "♯");
 
 /**
  * roleLabel(rootPc, pc, pcs, entry) → the number a dot wears: its role in the chord. Read on the mode's ladder when a
@@ -14738,7 +14810,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const pentOf = (c) => { const r = pcOf(c.root); return (c.character === "maj" ? [0, 2, 4, 7, 9] : [0, 3, 5, 7, 10]).map((x) => mod12(r + x)); };
     const notesOf = (c) => (placed(c) ? [...baseOf(c), ...c.added.map((a) => at(a.string, a.fret, "added"))].sort((a, b) => a.midi - b.midi) : []);
     const pcsOf = (c) => { const ns = notesOf(c); return ns.length ? [...new Set(ns.map((n) => mod12(n.midi)))] : [...new Set(triad(c).pcs.map(mod12))]; };
-    const nameOf = (c) => { const ns = notesOf(c); if (!ns.length) return triad(c).symbol; try { return nameStack(c.root, pcsOf(c), mod12(ns[0].midi)); } catch (err) { return null; } };
+    /* THE NAME IS WHAT THE NOTES SAY (Daniel 2026-12-22: it "stayed the same despite my changing the chords"): every edited
+     * chord is named from its notes, so the triad it was chosen as is only ever the name of a chord still being placed */
+    const readName = (c, bass = true) => { const ns = notesOf(c); try { return nameNotes(c.root, pcsOf(c), bass ? mod12(ns[0].midi) : null); } catch (err) { return null; } };
+    const nameOf = (c) => { if (!placed(c)) return triad(c).symbol; const n = readName(c); return n && n.symbol; };
+    /** the name as the engines and the file take it: they respell a chord in chord.mjs's canonical form, which has no spelling
+     *  for a major triad with only an alteration on it (C(♭9)), so for those few they are given the triad */
+    const plainly = (sym) => { try { const a = parseChord(sym), b = parseChord(a.symbol); return a.pcs.join() === b.pcs.join() ? sym : a.root.name + (a.bass ? "/" + a.bass.name : ""); } catch (err) { return parseChord(sym).root.name; } };
     const spell = (pc) => ROOTS.find((r) => pcOf(r) === mod12(pc));
     const bare = (name) => name.split("/")[0];
     /** THE OTHER NAMES (Daniel 2026-12-20): every reading of the chord's notes besides its own, each named by the engine's
@@ -14999,15 +15077,15 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
 
     /* ---------------- stand-ins (§5): a layer over a chord, never an edit ---------------- */
     /** the chord's name without its bass: what the catalog reads */
-    const plainOf = (c) => (c.sym ? c.sym : (placed(c) ? nameStack(c.root, pcsOf(c)) : null) || triad(c).symbol);
-    const neighbour = (i) => (i >= 0 && i < chart.length && placed(chart[i]) ? plainOf(chart[i]) : null);
+    const plainOf = (c) => (c.sym ? c.sym : (placed(c) && readName(c, false) || {}).symbol || triad(c).symbol);
+    const neighbour = (i) => (i >= 0 && i < chart.length && placed(chart[i]) ? plainly(plainOf(chart[i])) : null);
     /** a sentence of the engine's, its chord names in the page's glyphs */
     const glyphText = (t) => t.replace(/\b[A-G](?:bb|##|b|#)?[0-9a-z°ø+#]*/g, (m) => glyph(m));
     /** one family made whole: each chord voice-led on the chord's own strings. Forwards from the chord when the family
      *  replaces it; backwards from it when the family ends on it (its ii in front, the chains behind), so the chord you
      *  placed stays as you placed it. Throws when a chord of the family has no grip in reach there. */
     const realise = (c, x) => {
-      const ns = notesOf(c), e = entryOf(c), plain = plainOf(c), ends = x.chords[x.chords.length - 1] === plain;
+      const ns = notesOf(c), e = entryOf(c), plain = plainly(plainOf(c)), ends = x.chords[x.chords.length - 1] === plain;
       const syms = ends ? x.chords.slice(0, -1) : x.chords, made = [];
       let from = ns, cost = 0;
       for (const sy of ends ? [...syms].reverse() : syms) {
@@ -15033,7 +15111,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (!ns.length) return { why: "Place the chord first: its stand-ins are voice-led from its notes." };
       if (twoOnAString(c) || ![3, 4].includes(ns.length) || new Set(ns.map((x) => mod12(x.midi))).size !== ns.length)
         return { why: "Stand-ins are voice-led from the chord, one voice to a string: it needs three or four different notes, one to a string." };
-      const plain = plainOf(c), keep = (list) => list.flatMap((x) => { try { return [realise(c, x)]; } catch (err) { return []; } });
+      const plain = plainly(plainOf(c)), keep = (list) => list.flatMap((x) => { try { return [realise(c, x)]; } catch (err) { return []; } });
       const chains = keep(searchBehind(plain, behind)), same = new Set(chains.map((x) => x.chords.map(plainOf).join(" ")));
       // a catalog family that is one of the chains on offer (back-cycling, two deep) is listed once, under search behind
       return { catalog: keep(substitutionsFor(plain, { key: entryOf(c), next: neighbour(i + 1), prev: neighbour(i - 1) })).filter((x) => fresher(i, x) && !same.has(x.chords.map(plainOf).join(" "))), chains };
@@ -15044,7 +15122,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (!c.sub || !placed(c)) return null;
       if (c.sub.chord) { try { return realise(c, { family: YOURS, chords: [c.sub.chord] }); } catch (err) { return null; } }
       try {
-        const plain = plainOf(c), list = c.sub.depth ? searchBehind(plain, c.sub.depth)
+        const plain = plainly(plainOf(c)), list = c.sub.depth ? searchBehind(plain, c.sub.depth)
           : substitutionsFor(plain, { key: entryOf(c), next: neighbour(i + 1), prev: neighbour(i - 1) });
         const x = list.find((y) => y.family === c.sub.family);
         if (!x) return null;
@@ -15129,7 +15207,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const selRange = () => (sel && sel.a < chart.length && sel.b < chart.length ? [Math.min(sel.a, sel.b), Math.max(sel.a, sel.b)] : null);
     const inSel = (i) => { const r = selRange(); return !!r && i >= r[0] && i <= r[1]; };
     const spanIdx = () => { const r = selRange(); return r ? Array.from({ length: r[1] - r[0] + 1 }, (_, k) => r[0] + k) : chart.map((_, i) => i); };
-    const bareSym = (c) => { const x = symbolAt(c); return x && x.replace(/\/.*$/, "").replace(/no5$/, ""); };
+    const bareSym = (c) => { const x = symbolAt(c); return x && plainly(x).replace(/\/.*$/, "").replace(/no5$/, ""); };
     const cardTap = (i, ev) => {
       if (dragged) { dragged = false; return; }
       spanPanel = null; preview = null;
@@ -15484,7 +15562,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      *  étude's own reader before it is shown, so a chart it would read differently is never written */
     const etudeOut = () => {
       const syms = [];
-      chart.forEach((c, i) => { for (const x of shownAt(i).list) syms.push(parseChord(plainOf(x)).symbol); });
+      chart.forEach((c, i) => { for (const x of shownAt(i).list) syms.push(parseChord(plainly(plainOf(x))).symbol); });
       const fe = entryOf(shownAt(0).list[0]);
       const key = fe && fe.kind === "seven" ? fe : guessKeys(syms).find((k) => k && k.kind === "seven");
       if (!key) return { why: "An étude is in a seven-note key, and no chord of this chart is in one." };
@@ -15519,7 +15597,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         else line(F0 + 10, A0 - 8 + (s - 1) * S, F0 + 10 + N * S, A0 - 8 + (s - 1) * S, "#73737A", (0.8 + (s - 1) * 0.15).toFixed(2));
       }
       if (lo > 1) {
-        const t = vertical ? el("text", { x: A0 - 6, y: F0 + S * 0.68, "text-anchor": "end", "font-size": "10", fill: "#73737A" }, svg)
+        const t = vertical ? el("text", { x: A0 - 10.5, y: F0 + S * 0.68, "text-anchor": "end", "font-size": "10", fill: "#73737A" }, svg)
           : el("text", { x: F0 + 10 + S / 2, y: H - 2, "text-anchor": "middle", "font-size": "10", fill: "#73737A" }, svg);
         t.textContent = `${lo}fr`;
       }
@@ -15678,7 +15756,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         let link = null, linkText = "";
         if (prev) {
           const pl = shownAt(i - 1).list, P = pl[pl.length - 1], F = L ? L.chords[0] : c, PE = entryOf(P), FE = entryOf(F);
-          link = PE && FE && placed(F) && placed(P) ? linkBetween({ chord: symbolOf(P), key: PE }, { chord: symbolOf(F), key: FE }, { sub: L ? L.family : null }) : null;
+          link = PE && FE && placed(F) && placed(P) ? linkBetween({ chord: plainly(symbolOf(P)), key: PE }, { chord: plainly(symbolOf(F)), key: FE }, { sub: L ? L.family : null }) : null;
           linkText = link ? (link.kind === "substitute" ? "" : glyphText(link.text) + " · ") + link.motion.text : rootMotion(symbolOf(P), symbolOf(F)).text;
         }
         // THE CHIP (v1.17): the root's dot, the symbol, the numeral under it — a secondary dominant by its target (V7/ii).
@@ -15806,7 +15884,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchStep").style.display = byId("tchStep").textContent ? "" : "none";
       // the flag: when "the chord" is chosen over a known key, it says so
       byId("tchFlag").textContent = V.L ? `The neck shows ${glyph(plainOf(v))}, the stand-in that plays. Tap “${glyph(plainOf(c))} (the original)” above to change its notes.` : (e && c.guess ? `${glyph(e.keyName)} is a guess from the chords around this one: tap a key under Key to confirm it. ` : "") + (e && c.colour === "chord"
-        ? `Colors read against ${glyph(c.root)} (the chord). Tap “the key” to read them in ${glyph(e.keyName)}.` : "");
+        ? `Colors read against ${glyph(c.root)} (the chord). Tap “the key” to read them in ${glyph(e.keyName)}.` : "")
+        + ((placed(c) && readName(c) || { unsaid: [] }).unsaid.length ? " It holds both the ♭7 and the 7. No chord symbol says both, so its name leaves out the 7." : "");
       byId("tchColour").style.display = e ? "" : "none";
       byId("tchByChord").setAttribute("aria-pressed", String(c.colour === "chord"));
       byId("tchByKey").setAttribute("aria-pressed", String(c.colour === "key"));
@@ -16487,6 +16566,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const base = baseOf(c).filter((n) => !(n.string === s && n.fret === f)).map((n) => ({ string: n.string, fret: n.fret }));
       const written = c.written || before;
       const out = [...outOf(c).filter((n) => !(n.string === s && n.fret === f)), { string: s, fret: f }];
+      if (!base.length) {   // the last note it was placed with: the notes tapped in are the chord now, one to a string
+        const on = c.added.filter((a, i) => c.added.findIndex((b) => b.string === a.string) === i);
+        base.push(...on.map((a) => ({ string: a.string, fret: a.fret }))); c.added = c.added.filter((a) => !on.includes(a));
+      }
       Object.assign(c, { anchor: null, set: null, notes: base, aim: null, out }); delete c.sym;
       recentre(c, written);
       if (plainOf(c) !== before) pulse = true;
@@ -16722,7 +16805,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const first = entryOf(chart[spanIdx()[0]]);
       const keyLine = first && first.kind === "seven" ? `key: ${first.tonic}${first.scale === "major" ? "" : "m"}\n` : "";
       const idx = barsOf().map((b) => b.filter((i) => !selRange() || inSel(i))).filter((b) => b.length);
-      const bars = idx.map((b) => b.map((i) => symbolOf(chart[i])).join(" ")), rows = [];
+      const bars = idx.map((b) => b.map((i) => plainly(symbolOf(chart[i]))).join(" ")), rows = [];
       for (let i = 0; i < bars.length; i += 4) rows.push("| " + bars.slice(i, i + 4).join(" | ") + " |");
       const doc = parseAtchart(`---\natchart: 1\ntitle: Substitute Teacher chart\n${keyLine}---\n\n\`\`\`chart\n${rows.join("\n")}\n\`\`\`\n`);
       /* MODES FROM THE CHART (2026-12-21 — Daniel ruled the Multetudes handoff BY FILE, each chord carrying its key):
@@ -16730,7 +16813,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
        * chart block's order, as [chord, tonic, scale] (null for a chord with no key yet). Only the key: Multetudes
        * derives the mode from it (charter §7), so the file cannot disagree with itself. */
       const flat = idx.flat();
-      const mt = { v: 1, chartKeys: chartKeysFrom(flat.map((i) => symbolOf(chart[i])), flat.map((i) => (chart[i].key ? { tonic: chart[i].key.tonic, scale: chart[i].key.scale } : null))) };
+      const mt = { v: 1, chartKeys: chartKeysFrom(flat.map((i) => plainly(symbolOf(chart[i]))), flat.map((i) => (chart[i].key ? { tonic: chart[i].key.tonic, scale: chart[i].key.scale } : null))) };
       return serializeAtchart(writeApp(writeApp(doc, APP_ID, appBlock()), "multetudes", mt));
     };
     /** the chart as its choices: what the file's app block holds, and what a notepad entry saves (CONFIG_CHANGED.teacher) */
@@ -16782,11 +16865,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       c.built = x.built === true;
       if (typeof x.from === "string" && x.from.length <= 120) c.from = x.from;
       if (x.join === true && i > 0) c.join = true;
-      if (typeof x.written === "string") { try { c.written = parseChord(bare(x.written)).symbol + (x.written.includes("/") ? x.written.slice(x.written.indexOf("/")) : ""); } catch (err) { dropped.push(`${tag}'s written name (${x.written} is not a chord)`); } }
+      if (typeof x.written === "string") { try { c.written = parseChord(plainly(bare(x.written))).symbol + (x.written.includes("/") ? x.written.slice(x.written.indexOf("/")) : ""); } catch (err) { dropped.push(`${tag}'s written name (${x.written} is not a chord)`); } }
       if (Array.isArray(x.notes)) {
         const ns = x.notes.filter(ok2), strings = ns.map((n) => n[0]);
         const pcs = ns.map((n) => mod12(opens[n[0]] + n[1]));
-        if (ns.length >= 2 && ns.length === x.notes.length && new Set(strings).size === strings.length && pcs.includes(pcOf(c.root))) c.notes = ns.map(([s, f]) => ({ string: s, fret: f }));
+        // the notes tapped in count too: a chord edited down to one of its first notes, or whose root was tapped in, is whole (v1.27.1)
+        const more = (Array.isArray(x.added) ? x.added : []).filter(ok2).map((n) => mod12(opens[n[0]] + n[1]));
+        if (ns.length >= 1 && ns.length + more.length >= 2 && ns.length === x.notes.length && new Set(strings).size === strings.length && [...pcs, ...more].includes(pcOf(c.root))) c.notes = ns.map(([s, f]) => ({ string: s, fret: f }));
         else dropped.push(`${tag}'s notes (they must be two or more, one to a string, with the root among them)`);
       } else if (ok2(x.anchor)) {
         const [s, f] = x.anchor;
@@ -16803,12 +16888,12 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         for (const a of x.out) { if (ok2(a) && near(a[1]) && !taken(a[0], a[1])) c.out = [...outOf(c), { string: a[0], fret: a[1] }]; else dropped.push(`${tag}: a note taken out that is not beside the chord`); }
       }
       if (placed(c) && Array.isArray(x.added)) {
-        // each added note was tapped inside the box (spanOf) of the notes before it: read them back nearest first
+        // each added note was tapped beside the notes before it: read them back nearest first, inside a grip's reach
         const rest = x.added.filter((a) => { if (ok2(a)) return true; dropped.push(`${tag}: a tone beside the chord`); return false; });
         for (let grew = true; grew && rest.length;) {
           grew = false;
           for (let k = 0; k < rest.length; k++) {
-            const a = rest[k], { lo, hi } = spanOf(c);
+            const a = rest[k], fr = notesOf(c).map((n) => n.fret), lo = Math.min(...fr) - 4, hi = Math.max(...fr) + 4;   // a note between them may have been taken out
             if (a[1] < lo || a[1] > hi) continue;
             if (!c.added.some((y) => y.string === a[0] && y.fret === a[1])) c.added.push({ string: a[0], fret: a[1] });
             rest.splice(k--, 1); grew = true;
@@ -17013,7 +17098,7 @@ const teacherKeys = {
   controls: ["tkSvg"],
 
   markup: `
-  <div class="bh"><span>On the keys</span><span id="tkMode"><i id="tkDot"></i><span id="tkName"></span></span><span id="tkTr" role="group" aria-label="the chart's transport">${trButtons()}</span></div>
+  <div class="bh" id="tkHead"><span>On the keys</span><span id="tkMode"><i id="tkDot"></i><span id="tkName"></span></span><span id="tkTr" role="group" aria-label="the chart's transport">${trButtons()}</span></div>
   <div class="hint info">The chord you are on, on a piano from C2 to C6, at the pitch the guitar sounds: each note in its degree color in the chord's key, wearing its role in the chord. While the chart plays, the keys follow the chord that is sounding. A key rings as its note sounds; click any key to hear it.</div>
   <div id="tkWrap" tabindex="0" role="region" aria-label="the keyboard, scrolls sideways"><svg id="tkSvg" data-control="tkSvg" viewBox="0 0 1290 132" role="group" aria-label="the chord on the keys"></svg></div>
   <div class="legend" id="tkLegend"></div>`,
@@ -17027,8 +17112,8 @@ const teacherKeys = {
 @media (max-width:640px){#tkSvg{width:860px;max-width:none}}
 #tkSvg rect{cursor:pointer}
 #tkDot{display:inline-block;width:11px;height:11px;border-radius:50%;align-self:center;flex:0 0 11px}
-@media (max-width:640px){#tkMode{font-size:12px;padding:2px 8px}}
-#tkMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}`,
+#tkMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}
+@media (max-width:640px){#tkHead{flex-wrap:wrap;row-gap:6px}#tkMode{order:9;margin-left:0}}`,
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId;
@@ -17129,7 +17214,7 @@ const teacherStaff = {
   controls: ["tsSvg"],
 
   markup: `
-  <div class="bh"><span>The chart on the staff</span><span id="tsMode"><i id="tsDot"></i><span id="tsName"></span></span><span id="tsTr" role="group" aria-label="the chart's transport">${trButtons()}</span></div>
+  <div class="bh" id="tsHead"><span>The chart on the staff</span><span id="tsMode"><i id="tsDot"></i><span id="tsName"></span></span><span id="tsTr" role="group" aria-label="the chart's transport">${trButtons()}</span></div>
   <div class="hint info">Every chord of the chart on the staff, four bars to a row, the chord you are on shaded. Guitar is written an octave above where it sounds (the 8 under the clef). Each chord can be in its own key, so there is no key signature: every note carries its own accidental, spelled by its role in the chord, and wears its degree color in the chord's key. Tap a chord to open it.</div>
   <svg id="tsSvg" data-control="tsSvg" role="group" aria-label="the chart on the staff"></svg>
   <div class="legend" id="tsLegend"></div>`,
@@ -17140,8 +17225,8 @@ const teacherStaff = {
 #tsTr button:disabled{opacity:.45;cursor:default}
 #tsSvg{width:100%;height:auto;display:block}
 #tsDot{display:inline-block;width:11px;height:11px;border-radius:50%;align-self:center;flex:0 0 11px}
-@media (max-width:640px){#tsMode{font-size:12px;padding:2px 8px}}
-#tsMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}`,
+#tsMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}
+@media (max-width:640px){#tsHead{flex-wrap:wrap;row-gap:6px}#tsMode{order:9;margin-left:0}}`,
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId;
@@ -17734,7 +17819,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_teacher_board_mjs.teacherBoard, __m_hub_modules_teacher_keys_mjs.teacherKeys, __m_hub_modules_teacher_staff_mjs.teacherStaff, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.27.0","footer":"The Substitute Teacher · At-Etudes. Works offline; nothing you make leaves this computer."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
+const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.27.1","footer":"The Substitute Teacher · At-Etudes. Works offline; nothing you make leaves this computer."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>

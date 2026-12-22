@@ -15,7 +15,7 @@ import { parseChord, SCALE_STEPS } from "../chord.mjs";
 import { OPEN_MIDI } from "../field.mjs";
 import { COLLECTIONS } from "../collection.mjs";
 import { tetradCandidates } from "../tetrad-voicings.mjs";
-import { keysHolding, readIn, nameStack, SEVEN, SYMMETRIC } from "../key-finder.mjs";
+import { keysHolding, readIn, nameStack, nameNotes, SEVEN, SYMMETRIC } from "../key-finder.mjs";
 import { gripsThrough, voiceLead, chordShape, shapeText, buildOn, spanOf, REACH, setsFor, placeChain, campfire, SHELL_SETS, NFRETS } from "../grips.mjs";
 import { positionsFor, CATEGORIES } from "../positions.mjs";
 import { linkBetween, substitutionsFor, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, searchBehind, standInKey, guessKeys, asEtude, etudeChords } from "../chart-link.mjs";
@@ -69,6 +69,8 @@ test("keys: the plan's worked readings", () => {
   eq(keysHolding("C7", { scales: SYMMETRIC }).map((k) => `${k.keyName}|${k.degreeName}`), ["C half–whole diminished|R"], "C7: C half–whole, on R");
 });
 
+const P1 = (r) => parseChord(r).root.pc;
+
 test("naming by read-back: the symbol reproduces the stack", () => {
   const P = (s) => parseChord(s).pcs;
   for (const r of ROOTS) for (const q of ["", "m", "maj7", "m7", "7", "6", "maj9", "m9", "9", "add9", "sus4", "dim7"]) {
@@ -77,6 +79,33 @@ test("naming by read-back: the symbol reproduces the stack", () => {
     eq([...new Set(parseChord(sym).pcs.map(mod12))].sort((a, b) => a - b), [...new Set(P(r + q).map(mod12))].sort((a, b) => a - b), `${r}${q} → ${sym}: the same tones`);
   }
   eq(nameStack("Bb", P("Bbmaj7").concat(P("C")[0])), "Bbmaj9", "B♭maj7 + C is B♭maj9");
+});
+
+test("a name for every stack: all 2,047 sets of tones over all twelve roots, each read back exactly", () => {
+  let read = 0, both = 0;
+  for (const r of ROOTS) for (let m = 1; m < 2048; m++) {
+    const rel = [0, ...Array.from({ length: 11 }, (_, i) => i + 1).filter((iv) => m >> (iv - 1) & 1)];
+    const n = nameNotes(r, rel.map((iv) => mod12(P1(r) + iv)));
+    const got = parseChord(n.symbol).pcs.map((p) => mod12(p - P1(r))).sort((a, b) => a - b);
+    if (parseChord(n.symbol).root.name !== r) throw new Error(`${n.symbol} is not on ${r}`);
+    const want = rel.includes(10) && rel.includes(11) ? rel.filter((iv) => iv !== 11) : rel;
+    if (got.join() !== want.join()) throw new Error(`${r} ${rel}: ${n.symbol} says ${got}`);
+    if (want.length !== rel.length) { both++; eq(n.unsaid, [mod12(P1(r) + 11)], "the 7 beside a ♭7 is handed back, never dropped in silence"); }
+    read++;
+  }
+  eq([read, both], [2047 * ROOTS.length, 512 * ROOTS.length], "every stack read");
+  const over = (r, ivs, b) => nameNotes(r, ivs.map((x) => mod12(x + P1(r))), mod12(b + P1(r))).symbol;
+  eq([over("C", [0, 2, 4, 9], 9), over("C", [0, 3, 6, 9], 9), over("A", [0, 2, 7, 8, 10], 8), over("C", [0, 4, 8], 8), over("C", [0, 3, 4, 7, 10], 3)],
+    ["C6add9no5/A", "Cdim7/Bbb", "A9b13no3/F", "Caug/G#", "C7#9/D#"], "the bass is spelled as the name says it");
+  eq(nameNotes("C", [0]), null, "a lone root is a chord still being placed");
+});
+
+test("numerals: one third, one fifth, one seventh, whatever order the notes come in", () => {
+  const rn = (root, ivs, key) => keysHolding({ root: { name: root, pc: P1(root) }, intervals: ivs, pcs: ivs.map((x) => mod12(x + P1(root))) }).find((k) => k.keyName === key).roman;
+  eq(rn("A", [10, 2, 7, 8, 0], "C major"), "vi7", "no third: the key's own");
+  eq(rn("A", [10, 2, 8, 0], "C major"), "vi7", "no third and no 5: a ♭13, nothing augmented");
+  eq(rn("G", [0, 5, 7, 10], "C major"), "V7", "G7sus4 is still V7");
+  eq(rn("F", [6, 0, 4, 7], "C major"), "IV", "a ♯11 heard first is not a diminished fifth");
 });
 
 test("grips: every offered grip sounds the tapped note, one note per string, inside the reach", () => {

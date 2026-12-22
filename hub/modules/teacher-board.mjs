@@ -38,7 +38,7 @@ import { OPEN_MIDI } from "../../engine/field.mjs";
 import { gripsThrough, voiceLead, cagedForms, chordShape, shapeText, buildOn, placeChain, placementsOf, neoOf, barreForms, rockChain, campfire, setsFor, SHELL_SETS, SWING_SETS, NEO_SETS, NFRETS, REACH } from "../../engine/grips.mjs";
 import { STRINGS } from "../../engine/field.mjs";
 import { positionsFor, CATEGORIES } from "../../engine/positions.mjs";
-import { keysHolding, readAgainst, readIn, nameStack, scalesHolding } from "../../engine/key-finder.mjs";
+import { keysHolding, readAgainst, readIn, nameStack, nameNotes, scalesHolding } from "../../engine/key-finder.mjs";
 import { linkBetween, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, substitutionsFor, searchBehind, standInKey, guessKeys, asEtude, etudeChords } from "../../engine/chart-link.mjs";
 import { SONGS, GROUPS, songChart, formChart, styleChart, STYLES, barsOf as songBars, arityOf, fillsToward, spanSubs, simplifySpan, REHARM_LEVELS, ABOUT } from "../../engine/song-forms.mjs";
 import { etudeBlockBody, readEtudeBlock, checkEtude, ETUDE_V, ETUDE_FENCE } from "../../engine/etude-block.mjs";
@@ -85,10 +85,10 @@ export const SEVENTHS = [
 export const LIBRARY = ["", "m", "7", "maj7", "m7"];
 const INV = ["root position", "1st inversion", "2nd inversion", "3rd inversion"];
 
-/** a spelled name in the family's glyphs: Bb → B♭, F# → F♯. A ninth chord without its 5 is written as the ninth chord, as
- * players write it (the 5 is the first tone a grip leaves out; the neo-soul grips leave it for the 9): the name the
+/** a spelled name in the family's glyphs: Bb → B♭, F# → F♯. A ninth or thirteenth chord without its 5 is written whole, as
+ * players write it (the 5 is the first tone a grip leaves out; the neo-soul grips leave it for the 9), and a root and 5 as C5: the name the
  * engine gives (Fmaj9no5, exact to the notes) is what the file keeps */
-export const glyph = (name) => name[0] + name.slice(1).replace(/9no5(?=$|\/)/, "9").replace(/bb/g, "𝄫").replace(/##/g, "𝄪").replace(/b/g, "♭").replace(/#/g, "♯");
+export const glyph = (name) => name[0] + name.slice(1).replace(/((?<!b)13|9)no5(?=$|\/)/, "$1").replace(/^([A-G][b#]?)no3(?=$|\/)/, "$15").replace(/bb/g, "𝄫").replace(/##/g, "𝄪").replace(/b/g, "♭").replace(/#/g, "♯");
 
 /**
  * roleLabel(rootPc, pc, pcs, entry) → the number a dot wears: its role in the chord. Read on the mode's ladder when a
@@ -647,7 +647,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const pentOf = (c) => { const r = pcOf(c.root); return (c.character === "maj" ? [0, 2, 4, 7, 9] : [0, 3, 5, 7, 10]).map((x) => mod12(r + x)); };
     const notesOf = (c) => (placed(c) ? [...baseOf(c), ...c.added.map((a) => at(a.string, a.fret, "added"))].sort((a, b) => a.midi - b.midi) : []);
     const pcsOf = (c) => { const ns = notesOf(c); return ns.length ? [...new Set(ns.map((n) => mod12(n.midi)))] : [...new Set(triad(c).pcs.map(mod12))]; };
-    const nameOf = (c) => { const ns = notesOf(c); if (!ns.length) return triad(c).symbol; try { return nameStack(c.root, pcsOf(c), mod12(ns[0].midi)); } catch (err) { return null; } };
+    /* THE NAME IS WHAT THE NOTES SAY (Daniel 2026-12-22: it "stayed the same despite my changing the chords"): every edited
+     * chord is named from its notes, so the triad it was chosen as is only ever the name of a chord still being placed */
+    const readName = (c, bass = true) => { const ns = notesOf(c); try { return nameNotes(c.root, pcsOf(c), bass ? mod12(ns[0].midi) : null); } catch (err) { return null; } };
+    const nameOf = (c) => { if (!placed(c)) return triad(c).symbol; const n = readName(c); return n && n.symbol; };
+    /** the name as the engines and the file take it: they respell a chord in chord.mjs's canonical form, which has no spelling
+     *  for a major triad with only an alteration on it (C(♭9)), so for those few they are given the triad */
+    const plainly = (sym) => { try { const a = parseChord(sym), b = parseChord(a.symbol); return a.pcs.join() === b.pcs.join() ? sym : a.root.name + (a.bass ? "/" + a.bass.name : ""); } catch (err) { return parseChord(sym).root.name; } };
     const spell = (pc) => ROOTS.find((r) => pcOf(r) === mod12(pc));
     const bare = (name) => name.split("/")[0];
     /** THE OTHER NAMES (Daniel 2026-12-20): every reading of the chord's notes besides its own, each named by the engine's
@@ -908,15 +914,15 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
 
     /* ---------------- stand-ins (§5): a layer over a chord, never an edit ---------------- */
     /** the chord's name without its bass: what the catalog reads */
-    const plainOf = (c) => (c.sym ? c.sym : (placed(c) ? nameStack(c.root, pcsOf(c)) : null) || triad(c).symbol);
-    const neighbour = (i) => (i >= 0 && i < chart.length && placed(chart[i]) ? plainOf(chart[i]) : null);
+    const plainOf = (c) => (c.sym ? c.sym : (placed(c) && readName(c, false) || {}).symbol || triad(c).symbol);
+    const neighbour = (i) => (i >= 0 && i < chart.length && placed(chart[i]) ? plainly(plainOf(chart[i])) : null);
     /** a sentence of the engine's, its chord names in the page's glyphs */
     const glyphText = (t) => t.replace(/\b[A-G](?:bb|##|b|#)?[0-9a-z°ø+#]*/g, (m) => glyph(m));
     /** one family made whole: each chord voice-led on the chord's own strings. Forwards from the chord when the family
      *  replaces it; backwards from it when the family ends on it (its ii in front, the chains behind), so the chord you
      *  placed stays as you placed it. Throws when a chord of the family has no grip in reach there. */
     const realise = (c, x) => {
-      const ns = notesOf(c), e = entryOf(c), plain = plainOf(c), ends = x.chords[x.chords.length - 1] === plain;
+      const ns = notesOf(c), e = entryOf(c), plain = plainly(plainOf(c)), ends = x.chords[x.chords.length - 1] === plain;
       const syms = ends ? x.chords.slice(0, -1) : x.chords, made = [];
       let from = ns, cost = 0;
       for (const sy of ends ? [...syms].reverse() : syms) {
@@ -942,7 +948,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (!ns.length) return { why: "Place the chord first: its stand-ins are voice-led from its notes." };
       if (twoOnAString(c) || ![3, 4].includes(ns.length) || new Set(ns.map((x) => mod12(x.midi))).size !== ns.length)
         return { why: "Stand-ins are voice-led from the chord, one voice to a string: it needs three or four different notes, one to a string." };
-      const plain = plainOf(c), keep = (list) => list.flatMap((x) => { try { return [realise(c, x)]; } catch (err) { return []; } });
+      const plain = plainly(plainOf(c)), keep = (list) => list.flatMap((x) => { try { return [realise(c, x)]; } catch (err) { return []; } });
       const chains = keep(searchBehind(plain, behind)), same = new Set(chains.map((x) => x.chords.map(plainOf).join(" ")));
       // a catalog family that is one of the chains on offer (back-cycling, two deep) is listed once, under search behind
       return { catalog: keep(substitutionsFor(plain, { key: entryOf(c), next: neighbour(i + 1), prev: neighbour(i - 1) })).filter((x) => fresher(i, x) && !same.has(x.chords.map(plainOf).join(" "))), chains };
@@ -953,7 +959,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (!c.sub || !placed(c)) return null;
       if (c.sub.chord) { try { return realise(c, { family: YOURS, chords: [c.sub.chord] }); } catch (err) { return null; } }
       try {
-        const plain = plainOf(c), list = c.sub.depth ? searchBehind(plain, c.sub.depth)
+        const plain = plainly(plainOf(c)), list = c.sub.depth ? searchBehind(plain, c.sub.depth)
           : substitutionsFor(plain, { key: entryOf(c), next: neighbour(i + 1), prev: neighbour(i - 1) });
         const x = list.find((y) => y.family === c.sub.family);
         if (!x) return null;
@@ -1038,7 +1044,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const selRange = () => (sel && sel.a < chart.length && sel.b < chart.length ? [Math.min(sel.a, sel.b), Math.max(sel.a, sel.b)] : null);
     const inSel = (i) => { const r = selRange(); return !!r && i >= r[0] && i <= r[1]; };
     const spanIdx = () => { const r = selRange(); return r ? Array.from({ length: r[1] - r[0] + 1 }, (_, k) => r[0] + k) : chart.map((_, i) => i); };
-    const bareSym = (c) => { const x = symbolAt(c); return x && x.replace(/\/.*$/, "").replace(/no5$/, ""); };
+    const bareSym = (c) => { const x = symbolAt(c); return x && plainly(x).replace(/\/.*$/, "").replace(/no5$/, ""); };
     const cardTap = (i, ev) => {
       if (dragged) { dragged = false; return; }
       spanPanel = null; preview = null;
@@ -1393,7 +1399,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      *  étude's own reader before it is shown, so a chart it would read differently is never written */
     const etudeOut = () => {
       const syms = [];
-      chart.forEach((c, i) => { for (const x of shownAt(i).list) syms.push(parseChord(plainOf(x)).symbol); });
+      chart.forEach((c, i) => { for (const x of shownAt(i).list) syms.push(parseChord(plainly(plainOf(x))).symbol); });
       const fe = entryOf(shownAt(0).list[0]);
       const key = fe && fe.kind === "seven" ? fe : guessKeys(syms).find((k) => k && k.kind === "seven");
       if (!key) return { why: "An étude is in a seven-note key, and no chord of this chart is in one." };
@@ -1428,7 +1434,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         else line(F0 + 10, A0 - 8 + (s - 1) * S, F0 + 10 + N * S, A0 - 8 + (s - 1) * S, "#73737A", (0.8 + (s - 1) * 0.15).toFixed(2));
       }
       if (lo > 1) {
-        const t = vertical ? el("text", { x: A0 - 6, y: F0 + S * 0.68, "text-anchor": "end", "font-size": "10", fill: "#73737A" }, svg)
+        const t = vertical ? el("text", { x: A0 - 10.5, y: F0 + S * 0.68, "text-anchor": "end", "font-size": "10", fill: "#73737A" }, svg)
           : el("text", { x: F0 + 10 + S / 2, y: H - 2, "text-anchor": "middle", "font-size": "10", fill: "#73737A" }, svg);
         t.textContent = `${lo}fr`;
       }
@@ -1587,7 +1593,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         let link = null, linkText = "";
         if (prev) {
           const pl = shownAt(i - 1).list, P = pl[pl.length - 1], F = L ? L.chords[0] : c, PE = entryOf(P), FE = entryOf(F);
-          link = PE && FE && placed(F) && placed(P) ? linkBetween({ chord: symbolOf(P), key: PE }, { chord: symbolOf(F), key: FE }, { sub: L ? L.family : null }) : null;
+          link = PE && FE && placed(F) && placed(P) ? linkBetween({ chord: plainly(symbolOf(P)), key: PE }, { chord: plainly(symbolOf(F)), key: FE }, { sub: L ? L.family : null }) : null;
           linkText = link ? (link.kind === "substitute" ? "" : glyphText(link.text) + " · ") + link.motion.text : rootMotion(symbolOf(P), symbolOf(F)).text;
         }
         // THE CHIP (v1.17): the root's dot, the symbol, the numeral under it — a secondary dominant by its target (V7/ii).
@@ -1715,7 +1721,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchStep").style.display = byId("tchStep").textContent ? "" : "none";
       // the flag: when "the chord" is chosen over a known key, it says so
       byId("tchFlag").textContent = V.L ? `The neck shows ${glyph(plainOf(v))}, the stand-in that plays. Tap “${glyph(plainOf(c))} (the original)” above to change its notes.` : (e && c.guess ? `${glyph(e.keyName)} is a guess from the chords around this one: tap a key under Key to confirm it. ` : "") + (e && c.colour === "chord"
-        ? `Colors read against ${glyph(c.root)} (the chord). Tap “the key” to read them in ${glyph(e.keyName)}.` : "");
+        ? `Colors read against ${glyph(c.root)} (the chord). Tap “the key” to read them in ${glyph(e.keyName)}.` : "")
+        + ((placed(c) && readName(c) || { unsaid: [] }).unsaid.length ? " It holds both the ♭7 and the 7. No chord symbol says both, so its name leaves out the 7." : "");
       byId("tchColour").style.display = e ? "" : "none";
       byId("tchByChord").setAttribute("aria-pressed", String(c.colour === "chord"));
       byId("tchByKey").setAttribute("aria-pressed", String(c.colour === "key"));
@@ -2396,6 +2403,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const base = baseOf(c).filter((n) => !(n.string === s && n.fret === f)).map((n) => ({ string: n.string, fret: n.fret }));
       const written = c.written || before;
       const out = [...outOf(c).filter((n) => !(n.string === s && n.fret === f)), { string: s, fret: f }];
+      if (!base.length) {   // the last note it was placed with: the notes tapped in are the chord now, one to a string
+        const on = c.added.filter((a, i) => c.added.findIndex((b) => b.string === a.string) === i);
+        base.push(...on.map((a) => ({ string: a.string, fret: a.fret }))); c.added = c.added.filter((a) => !on.includes(a));
+      }
       Object.assign(c, { anchor: null, set: null, notes: base, aim: null, out }); delete c.sym;
       recentre(c, written);
       if (plainOf(c) !== before) pulse = true;
@@ -2631,7 +2642,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const first = entryOf(chart[spanIdx()[0]]);
       const keyLine = first && first.kind === "seven" ? `key: ${first.tonic}${first.scale === "major" ? "" : "m"}\n` : "";
       const idx = barsOf().map((b) => b.filter((i) => !selRange() || inSel(i))).filter((b) => b.length);
-      const bars = idx.map((b) => b.map((i) => symbolOf(chart[i])).join(" ")), rows = [];
+      const bars = idx.map((b) => b.map((i) => plainly(symbolOf(chart[i]))).join(" ")), rows = [];
       for (let i = 0; i < bars.length; i += 4) rows.push("| " + bars.slice(i, i + 4).join(" | ") + " |");
       const doc = parseAtchart(`---\natchart: 1\ntitle: Substitute Teacher chart\n${keyLine}---\n\n\`\`\`chart\n${rows.join("\n")}\n\`\`\`\n`);
       /* MODES FROM THE CHART (2026-12-21 — Daniel ruled the Multetudes handoff BY FILE, each chord carrying its key):
@@ -2639,7 +2650,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
        * chart block's order, as [chord, tonic, scale] (null for a chord with no key yet). Only the key: Multetudes
        * derives the mode from it (charter §7), so the file cannot disagree with itself. */
       const flat = idx.flat();
-      const mt = { v: 1, chartKeys: chartKeysFrom(flat.map((i) => symbolOf(chart[i])), flat.map((i) => (chart[i].key ? { tonic: chart[i].key.tonic, scale: chart[i].key.scale } : null))) };
+      const mt = { v: 1, chartKeys: chartKeysFrom(flat.map((i) => plainly(symbolOf(chart[i]))), flat.map((i) => (chart[i].key ? { tonic: chart[i].key.tonic, scale: chart[i].key.scale } : null))) };
       return serializeAtchart(writeApp(writeApp(doc, APP_ID, appBlock()), "multetudes", mt));
     };
     /** the chart as its choices: what the file's app block holds, and what a notepad entry saves (CONFIG_CHANGED.teacher) */
@@ -2691,11 +2702,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       c.built = x.built === true;
       if (typeof x.from === "string" && x.from.length <= 120) c.from = x.from;
       if (x.join === true && i > 0) c.join = true;
-      if (typeof x.written === "string") { try { c.written = parseChord(bare(x.written)).symbol + (x.written.includes("/") ? x.written.slice(x.written.indexOf("/")) : ""); } catch (err) { dropped.push(`${tag}'s written name (${x.written} is not a chord)`); } }
+      if (typeof x.written === "string") { try { c.written = parseChord(plainly(bare(x.written))).symbol + (x.written.includes("/") ? x.written.slice(x.written.indexOf("/")) : ""); } catch (err) { dropped.push(`${tag}'s written name (${x.written} is not a chord)`); } }
       if (Array.isArray(x.notes)) {
         const ns = x.notes.filter(ok2), strings = ns.map((n) => n[0]);
         const pcs = ns.map((n) => mod12(opens[n[0]] + n[1]));
-        if (ns.length >= 2 && ns.length === x.notes.length && new Set(strings).size === strings.length && pcs.includes(pcOf(c.root))) c.notes = ns.map(([s, f]) => ({ string: s, fret: f }));
+        // the notes tapped in count too: a chord edited down to one of its first notes, or whose root was tapped in, is whole (v1.27.1)
+        const more = (Array.isArray(x.added) ? x.added : []).filter(ok2).map((n) => mod12(opens[n[0]] + n[1]));
+        if (ns.length >= 1 && ns.length + more.length >= 2 && ns.length === x.notes.length && new Set(strings).size === strings.length && [...pcs, ...more].includes(pcOf(c.root))) c.notes = ns.map(([s, f]) => ({ string: s, fret: f }));
         else dropped.push(`${tag}'s notes (they must be two or more, one to a string, with the root among them)`);
       } else if (ok2(x.anchor)) {
         const [s, f] = x.anchor;
@@ -2712,12 +2725,12 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         for (const a of x.out) { if (ok2(a) && near(a[1]) && !taken(a[0], a[1])) c.out = [...outOf(c), { string: a[0], fret: a[1] }]; else dropped.push(`${tag}: a note taken out that is not beside the chord`); }
       }
       if (placed(c) && Array.isArray(x.added)) {
-        // each added note was tapped inside the box (spanOf) of the notes before it: read them back nearest first
+        // each added note was tapped beside the notes before it: read them back nearest first, inside a grip's reach
         const rest = x.added.filter((a) => { if (ok2(a)) return true; dropped.push(`${tag}: a tone beside the chord`); return false; });
         for (let grew = true; grew && rest.length;) {
           grew = false;
           for (let k = 0; k < rest.length; k++) {
-            const a = rest[k], { lo, hi } = spanOf(c);
+            const a = rest[k], fr = notesOf(c).map((n) => n.fret), lo = Math.min(...fr) - 4, hi = Math.max(...fr) + 4;   // a note between them may have been taken out
             if (a[1] < lo || a[1] > hi) continue;
             if (!c.added.some((y) => y.string === a[0] && y.fret === a[1])) c.added.push({ string: a[0], fret: a[1] });
             rest.splice(k--, 1); grew = true;

@@ -27,7 +27,7 @@ export const teacherKeys = {
   controls: ["tkSvg"],
 
   markup: `
-  <div class="bh"><span>On the keys</span><span id="tkMode"><i id="tkDot"></i><span id="tkName"></span></span><span id="tkTr" role="group" aria-label="the chart's transport">${trButtons()}</span></div>
+  <div class="bh" id="tkHead"><span>On the keys</span><span id="tkMode"><i id="tkDot"></i><span id="tkName"></span></span><span id="tkTr" role="group" aria-label="the chart's transport">${trButtons()}</span></div>
   <div class="hint info">The chord you are on, on a piano from C2 to C6, at the pitch the guitar sounds: each note in its degree color in the chord's key, wearing its role in the chord. While the chart plays, the keys follow the chord that is sounding. A key rings as its note sounds; click any key to hear it.</div>
   <div id="tkWrap" tabindex="0" role="region" aria-label="the keyboard, scrolls sideways"><svg id="tkSvg" data-control="tkSvg" viewBox="0 0 1290 132" role="group" aria-label="the chord on the keys"></svg></div>
   <div class="legend" id="tkLegend"></div>`,
@@ -41,8 +41,8 @@ export const teacherKeys = {
 @media (max-width:640px){#tkSvg{width:860px;max-width:none}}
 #tkSvg rect{cursor:pointer}
 #tkDot{display:inline-block;width:11px;height:11px;border-radius:50%;align-self:center;flex:0 0 11px}
-@media (max-width:640px){#tkMode{font-size:12px;padding:2px 8px}}
-#tkMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}`,
+#tkMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}
+@media (max-width:640px){#tkHead{flex-wrap:wrap;row-gap:6px}#tkMode{order:9;margin-left:0}}`,
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId;

@@ -29,7 +29,7 @@ export const teacherStaff = {
   controls: ["tsSvg"],
 
   markup: `
-  <div class="bh"><span>The chart on the staff</span><span id="tsMode"><i id="tsDot"></i><span id="tsName"></span></span><span id="tsTr" role="group" aria-label="the chart's transport">${trButtons()}</span></div>
+  <div class="bh" id="tsHead"><span>The chart on the staff</span><span id="tsMode"><i id="tsDot"></i><span id="tsName"></span></span><span id="tsTr" role="group" aria-label="the chart's transport">${trButtons()}</span></div>
   <div class="hint info">Every chord of the chart on the staff, four bars to a row, the chord you are on shaded. Guitar is written an octave above where it sounds (the 8 under the clef). Each chord can be in its own key, so there is no key signature: every note carries its own accidental, spelled by its role in the chord, and wears its degree color in the chord's key. Tap a chord to open it.</div>
   <svg id="tsSvg" data-control="tsSvg" role="group" aria-label="the chart on the staff"></svg>
   <div class="legend" id="tsLegend"></div>`,
@@ -40,8 +40,8 @@ export const teacherStaff = {
 #tsTr button:disabled{opacity:.45;cursor:default}
 #tsSvg{width:100%;height:auto;display:block}
 #tsDot{display:inline-block;width:11px;height:11px;border-radius:50%;align-self:center;flex:0 0 11px}
-@media (max-width:640px){#tsMode{font-size:12px;padding:2px 8px}}
-#tsMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}`,
+#tsMode{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field,#fff);padding:3px 12px;font-size:14px;font-weight:bold;color:var(--ink);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-left:10px;min-width:0}
+@media (max-width:640px){#tsHead{flex-wrap:wrap;row-gap:6px}#tsMode{order:9;margin-left:0}}`,
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId;

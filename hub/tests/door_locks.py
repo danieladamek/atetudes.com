@@ -6750,6 +6750,29 @@ console.log(JSON.stringify(out));
         n27 = h27.evaluate("() => document.querySelectorAll('.tchMini button').length"); wide27 = h27.evaluate("() => document.documentElement.scrollWidth")
         t27.close()
         check(small27 == [] and n27 >= 10 and wide27 <= 390, f"{tag} v1.27: on a touch screen the transport and the main buttons are 44 px or more, the page no wider than the phone: {small27} {n27} {wide27}")
+        # v1.27.1 (Daniel 2026-12-22, "The chord names stayed the same despite my changing the chords"): his own bar 2, tapped in
+        # on the neck. The name follows the notes in every place it is written, the numeral takes the key's third when the chord
+        # has none, and a reload gives back the same chord, though none of the notes it was placed with may be left
+        x271 = page.context.browser.new_context(viewport={"width": 1280, "height": 900})
+        n271 = x271.new_page(); n271.goto(page.url.split("#")[0]); n271.wait_for_timeout(400)
+        n271.evaluate("() => { document.getElementById('tchPresetBtn').click(); [...document.querySelectorAll('#tchPxList button')].find(b => /50s/.test(b.textContent)).click(); document.getElementById('tchPUse').click(); }")
+        n271.evaluate("() => document.querySelectorAll('#tchCards button:not(#tchMore)')[1].click()")
+        lit271 = """() => [...document.querySelectorAll('#tchNeck g[data-str]')].filter(e => !e.querySelector('circle').hasAttribute('data-back')).map(e => e.dataset.str + '/' + e.dataset.fret).sort()"""
+        tap271 = """(at) => [...document.querySelectorAll('#tchNeck g[data-str]')].filter(e => e.dataset.str + '/' + e.dataset.fret === at).forEach(e => e.dispatchEvent(new MouseEvent('click', { bubbles: true })))"""
+        want271 = ["1/5", "2/6", "3/4", "4/5", "5/7", "6/3"]
+        for _ in range(2):   # the far notes come into reach once the nearer ones are in
+            for at in want271:
+                if at not in n271.evaluate(lit271): n271.evaluate(tap271, at)
+        for at in [y for y in n271.evaluate(lit271) if y not in want271]: n271.evaluate(tap271, at)
+        read271 = """() => { const v = document.querySelector('#tchCards button:nth-child(2)').textContent; document.querySelector('#tchView [data-view="chart"]').click();
+          const out = [v, document.querySelectorAll('#tchSheet > button')[1].textContent, document.getElementById('tsSvg').textContent, document.getElementById('tchCards').textContent]; document.querySelector('#tchView [data-view="neck"]').click(); return out; }"""
+        got271, name271, rn271 = n271.evaluate(read271), n271.text_content("#tchName"), n271.text_content("#tchRoman")
+        notes271 = n271.evaluate(lit271); n271.reload(); n271.wait_for_timeout(400)
+        n271.evaluate("() => document.querySelectorAll('#tchCards button:not(#tchMore)')[1].click()")
+        back271 = [n271.text_content("#tchName"), n271.evaluate(lit271)]
+        x271.close()
+        check(notes271 == want271 and name271 == "A9\u266d13no3/G" and rn271 == "vi7" and all("A9\u266d13no3/G" in y for y in got271) and back271 == [name271, want271],
+              f"{tag} v1.27.1: an edited chord is named from its notes on the neck, the chart line, the Chart view and the staff, and a reload keeps it: {name271} {rn271} {notes271} {back271}")
         page.evaluate("(c) => c == null ? localStorage.removeItem('atetudes:substitute-teacher:chart') : localStorage.setItem('atetudes:substitute-teacher:chart', c)", kept27)
         # v1.19.3 (Daniel 2026-12-21, "Is there any reason we don't have these sounding when clicked like in multetudes?"): a tap
         # on a chord in the chart line sounds that chord, its notes as the neck shows them, and only them
