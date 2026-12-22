@@ -35,7 +35,7 @@
  */
 import { parseChord, pcOf } from "../../engine/chord.mjs";
 import { OPEN_MIDI } from "../../engine/field.mjs";
-import { gripsThrough, voiceLead, cagedForms, chordShape, shapeText, buildOn, placeChain, rockChain, campfire, setsFor, SHELL_SETS, SWING_SETS, NEO_SETS, NFRETS, REACH } from "../../engine/grips.mjs";
+import { gripsThrough, voiceLead, cagedForms, chordShape, shapeText, buildOn, placeChain, placementsOf, neoOf, barreForms, rockChain, campfire, setsFor, SHELL_SETS, SWING_SETS, NEO_SETS, NFRETS, REACH } from "../../engine/grips.mjs";
 import { STRINGS } from "../../engine/field.mjs";
 import { positionsFor, CATEGORIES } from "../../engine/positions.mjs";
 import { keysHolding, readAgainst, readIn, nameStack, scalesHolding } from "../../engine/key-finder.mjs";
@@ -106,7 +106,7 @@ export const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchBack", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchRegripGo", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchPxEnd", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchRepeat", "tchNew", "tchClear", "tchSure", "tchSureSave", "tchSureGo", "tchSureNo", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
+    "tchPresetBtn", "tchBack", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchPxEnd", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchRepeat", "tchNew", "tchClear", "tchSure", "tchSureSave", "tchSureGo", "tchSureNo", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave",
     "tchPosBtn", "tchPos", "tchPosCats", "tchPosSort", "tchPosList", "tchPosBack", "tchQuick", "tchQPrev", "tchQNext", "tchQClose", "tchQHear", "tchQNeck", "tchQRoot", "tchQChar", "tchQDone"],
 
@@ -147,7 +147,7 @@ export const teacherBoard = {
   <div id="tchSure" data-control="tchSure" role="alertdialog" aria-labelledby="tchSureSay" style="display:none"><span id="tchSureSay"></span>
     <button id="tchSureSave" data-control="tchSureSave" class="tchChip" type="button">Save it first</button><button id="tchSureGo" data-control="tchSureGo" class="tchChip" type="button"></button><button id="tchSureNo" data-control="tchSureNo" class="tchChip" type="button">Cancel</button></div>
   <div id="tchRegripBox" class="tchRow"><label for="tchRegrip" id="tchRegripLab" class="tchGripsLab">Grips for the whole chart</label><select id="tchRegrip" data-control="tchRegrip"></select>
-    <button id="tchRegripGo" data-control="tchRegripGo" class="tchChip" type="button">Place the chart again</button><span id="tchRegripSay" class="tchGripsLab" aria-live="polite"></span></div>
+    <span id="tchRegripSay" class="tchGripsLab" aria-live="polite"></span></div>
   <!-- THE PRESET EXPLORER (v1.18, the mockup Daniel approved 2026-12-20): Presets… opens it over the page. Search and the
        category chips narrow the list; a pick shows its details (usual key, form, where it comes from) and its chart line;
        Advanced adds the reharmonizing slider (engine/song-forms.mjs reharmBars), every added chord dashed and named. -->
@@ -238,10 +238,10 @@ export const teacherBoard = {
       <span class="tchBox" title="this chord, and the mode it makes in its key"><i id="tchDot"></i><span id="tchName"></span> <span id="tchRoman"></span><span id="tchSep">—</span><span id="tchMode"></span></span>
       <span class="tchClock"><span class="clkLab">bpm</span>${bpmField({ id: "tchBpm" })}<label class="chk" title="the click — one state, two views; the Metronome card's Sound is the other"><input type="checkbox" id="tchClick" data-control="tchClick"> metronome</label><span id="tchPulse" aria-hidden="true"></span></span>
       <span class="tchMini" role="group" aria-label="The chart's transport">
-        <button id="tchPrevC" data-control="tchPrevC" type="button" title="previous chord" aria-label="previous chord">⏮</button>
-        <button id="tchRun" data-control="tchRun" type="button" title="play the chart" aria-label="play the chart" aria-pressed="false">▶</button>
+        <button id="tchPrevC" data-control="tchPrevC" type="button" title="previous chord (←)" aria-label="previous chord" aria-keyshortcuts="ArrowLeft">⏮</button>
+        <button id="tchRun" data-control="tchRun" type="button" title="play the chart (Space)" aria-label="play the chart" aria-keyshortcuts="Space" aria-pressed="false">▶</button>
         <button id="tchStop" data-control="tchStop" type="button" title="stop" aria-label="stop">⏹</button>
-        <button id="tchNextC" data-control="tchNextC" type="button" title="next chord" aria-label="next chord">⏭</button>
+        <button id="tchNextC" data-control="tchNextC" type="button" title="next chord (→)" aria-label="next chord" aria-keyshortcuts="ArrowRight">⏭</button>
         <button id="tchRepeat" data-control="tchRepeat" data-tr="repeat" type="button" title="repeat the current bar" aria-label="repeat the current bar" aria-pressed="false">\u{1F501}</button>
       </span>
     </div>
@@ -257,7 +257,7 @@ export const teacherBoard = {
         <button id="tchPosBtn" data-control="tchPosBtn" class="tchChip" type="button" aria-expanded="false" aria-pressed="false" aria-controls="tchPos" title="Other places on the neck for this chord">Change position ▾</button>
         <button id="tchAddC" data-control="tchAddC" class="tchChip" type="button" title="Add a blank chord after this one, to place by hand">+ Add chord</button>
         <button id="tchReset" data-control="tchReset" type="button" title="Clear this chord and place it again on the neck">Place again</button>
-        <button id="tchRemove" data-control="tchRemove" type="button" title="Take this chord out of the chart (Undo brings it back)">Remove chord</button>
+        <button id="tchRemove" data-control="tchRemove" type="button" aria-keyshortcuts="Delete" title="Take this chord out of the chart (Delete; Undo brings it back)">Remove chord</button>
       </span>
     </div>
   <!-- CHANGE POSITION (v1.21, the mockup Daniel approved 2026-12-21): every other place for this chord, from
@@ -289,7 +289,7 @@ export const teacherBoard = {
     <div id="tchFlag"></div>
     </section>
     <section class="tchArea" id="tchAreaKey" aria-label="Key">
-    <div class="tchAreaLab"><i class="tchNum">2</i><b>Key</b><span>every key that holds this chord; ▶ plays it as Play's ▾ says</span></div>
+    <div class="tchAreaLab"><i class="tchNum">2</i><b>Key</b><span id="tchKeySay">every key that holds this chord; ▶ plays the chord, then this scale</span></div>
     <div id="tchKeys" data-control="tchKeys"></div>
     <div id="tchColour" data-control="tchColour" role="group" aria-label="Color reads against">
       <span>Color reads against</span>
@@ -536,8 +536,24 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const d = ctx.doc, byId = ctx.byId, view = d.defaultView;
     fieldDimmer(d, byId("tchNeckWrap"));
     /* ON A PHONE THE CHART COMES FIRST (Daniel 2026-12-20, this app only for now): the metronome and notepad row opens
-     * shut, its one-line summary showing, so the chart is on the first screen; its ▸ opens it. Not remembered. */
+     * shut, its one-line summary showing, so the chart is on the first screen; its ▸ opens it.
+     * WHAT YOU FOLD STAYS FOLDED (v1.26, this app only: the shell itself remembers nothing): each card's fold is kept in this
+     * browser by the card's name and set again when the page opens. A guest (a journal, a guide) and an étude opened from
+     * a link open as they were written, neither reading nor writing it. */
+    const FOLDS = "atetudes:substitute-teacher:folded", foldsKept = !d.getElementById("focusGuest") && !/^#etude=/.test(view.location.hash || "");
+    const foldCards = () => [...d.querySelectorAll(".card, .board")].filter((p) => p.querySelector(":scope > .clpsBtn")).map((p) => {
+      const hd = p.querySelector("h2, .bh span"); return { p, name: hd ? hd.textContent.replace(/\s+/g, " ").replace(/ — .*$/, "").trim() : "" }; });
+    if (foldsKept) d.addEventListener("click", (ev) => {
+      if (!(ev.target.closest && ev.target.closest(".clpsBtn"))) return;
+      view.setTimeout(() => { try { view.localStorage.setItem(FOLDS, JSON.stringify(Object.fromEntries(foldCards().map((x) => [x.name, x.p.classList.contains("clpsd")])))); } catch (err) { /* no storage: folds last as long as the page */ } }, 0);
+    });
     view.setTimeout(() => {
+      let folds = null;
+      if (foldsKept) try { folds = JSON.parse(view.localStorage.getItem(FOLDS)); } catch (err) { folds = null; }
+      if (folds && typeof folds === "object") {
+        for (const { p, name } of foldCards()) if (typeof folds[name] === "boolean" && folds[name] !== p.classList.contains("clpsd")) p.querySelector(":scope > .clpsBtn").click();
+        return;
+      }
       if (!(view.matchMedia && view.matchMedia("(max-width: 600px)").matches)) return;
       const m = byId("metroBtn"), card = m && m.closest(".card, .board"), b = card && card.querySelector(":scope > .clpsBtn");
       if (b && !card.classList.contains("clpsd")) b.click();
@@ -1062,7 +1078,6 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         `${n} chord${n === 1 ? "" : "s"}, ${bars[0] === bars[1] ? `bar ${bars[0]}` : `bars ${bars[0]}–${bars[1]}`}:`;
       for (const b of box.querySelectorAll("button")) { b.style.display = r && !selPending ? "" : "none"; b.setAttribute("aria-pressed", String(b.dataset.span === spanPanel)); }
       byId("tchRegripLab").textContent = r ? "Grips for these chords" : "Grips for the whole chart";
-      byId("tchRegripGo").textContent = r ? "Place them again" : "Place the chart again";
       byId("tchSelect").setAttribute("aria-pressed", String(selMode));
       byId("tchSelect").textContent = selMode ? "Done" : "Select chords";
       const ob = byId("tchSpanOpts"); ob.textContent = ""; ob.style.display = r && spanPanel ? "" : "none";
@@ -1096,7 +1111,35 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       { id: "fire", label: "Campfire Chords" },
     ];
     let regripSay = "", regripAt = null;
-    const symbolAt = (c) => (placed(c) ? nameOf(c) : c.aim || triad(c).symbol);
+    /* a grip that leaves the 5 out can't be read back whole (a shell of B°7 is B, D, A♭; of Bm7♭5 it reads Bm7): the chord it
+     * was placed as stays with it, for as long as its notes are the ones it was placed with (v1.26) */
+    const asOf = (c) => (c.as && c.as.at === gripKey(notesOf(c)) ? c.as.sym : null);
+    const symbolAt = (c) => (placed(c) ? asOf(c) || nameOf(c) : c.aim || triad(c).symbol);
+    /** WHAT THE CHART IS ON NOW (v1.26): the kind of grip every placed chord (of the span, when there is one) is one of, read
+     *  from its notes and never stored; the last one chosen wins a tie. null: more than one kind, or a grip moved by hand */
+    const kindCache = new Map();
+    const kindHas = (kind, sym, notes) => {
+      const id = `${kind}|${sym}|${stretch}`;
+      if (!kindCache.has(id)) {
+        let list = [];
+        try {
+          const n = new Set(parseChord(sym).pcs.map(mod12)).size;
+          if (kind === "rock") list = barreForms(parseChord(sym), { opens });
+          else if (kind === "fire") { const f = campfire(sym, { opens }); list = f ? [f.shape] : []; }
+          else if (kind === "top") list = placementsOf(sym, { sets: [n === 3 ? [3, 2, 1] : [4, 3, 2, 1]], stretch, opens });
+          else if (n >= 4) list = placementsOf(kind === "neo" ? neoOf(sym) : sym, { sets: kind === "swing" ? SWING_SETS : kind === "neo" ? NEO_SETS : SHELL_SETS, kind: kind === "shells" ? "shell" : kind, stretch, opens });
+        } catch (err) { list = []; }
+        kindCache.set(id, new Set(list.map((p) => gripKey(p.notes))));
+      }
+      return kindCache.get(id).has(gripKey(notes));
+    };
+    const gripKey = (ns) => ns.map((n) => `${n.string}/${n.fret}`).sort().join();
+    const gripsNow = () => {
+      const cs = spanIdx().map((i) => chart[i]).filter(placed);
+      if (!cs.length) return null;
+      const ids = [pre.regrip, ...REGRIPS.map((x) => x.id)];
+      return ids.find((k) => cs.every((c) => { const s = bareSym(c); return s && kindHas(k, s, notesOf(c)); })) || null;
+    };
     const regrip = () => {
       // each chord placed as itself: its inversion (the bass after the slash) and a left-out 5 (a shell's) belong to the
       // grip it had, and the new grip decides them again
@@ -1119,6 +1162,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       made.forEach((p, i) => {
         const c = chart[idx[i]], ch = parseChord(p.symbol);
         Object.assign(c, { root: ch.root.name, character: characterOf(p.symbol), notes: p.notes.map((n) => ({ string: n.string, fret: n.fret })), anchor: null, set: null, added: [], out: [], built: false, aim: null });
+        c.as = { sym: p.symbol, at: gripKey(notesOf(c)) };
       });
       const name = REGRIPS.find((x) => x.id === kind).label.replace(/ \(.*$/, "");
       regripSay = `${selRange() ? "These chords are" : "The chart is"} on ${name.toLowerCase().replace("campfire chords", "Campfire Chords")} now${back ? `, each ninth played as its seventh` : ""}. Undo takes it back.`;
@@ -1160,14 +1204,25 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (sg) { pre.tonic = sg.tonic; if (arityOf(sg.id) === 3) pre.chords = "triads"; }   // a song opens in its own key
       pre.set = null; update();
     };
+    /** the explorer's list as the search and the category narrow it; a pick the list no longer shows gives way to its best
+     *  match (v1.26: the button puts in what the search found): a name that holds the words first, then the list's order */
+    const shownEntries = () => {
+      const q = pre.find.trim().toLowerCase();
+      return ["short", ...GROUPS.map((x) => x.id)].flatMap((g) => ENTRIES.filter((e) => e.group === g)).filter((e) => (pre.cat === "all" || e.group === pre.cat) &&
+        (!q || [e.name, ABOUT[e.id].from, ABOUT[e.id].text].join(" ").toLowerCase().includes(q)));
+    };
+    const narrow = () => {
+      const q = pre.find.trim().toLowerCase(), es = shownEntries();
+      if (es.length && !es.some((e) => e.id === pre.form)) pickForm((es.find((e) => q && e.name.toLowerCase().includes(q)) || es[0]).id);
+      else update();
+    };
     const renderExplorer = () => {
       pressed("tchPxMode", "pxmode", pre.adv ? "adv" : "basic");
       pressed("tchPxCats", "cat", pre.cat);
-      const q = pre.find.trim().toLowerCase();
-      const hit = (e) => (pre.cat === "all" || e.group === pre.cat) && (!q || [e.name, ABOUT[e.id].from, ABOUT[e.id].text].join(" ").toLowerCase().includes(q));
+      const shownNow = shownEntries();
       const list = byId("tchPxList"); list.textContent = "";
       for (const g of ["short", ...GROUPS.map((x) => x.id)]) {
-        const es = ENTRIES.filter((e) => e.group === g && hit(e));
+        const es = shownNow.filter((e) => e.group === g);
         if (!es.length) continue;
         list.appendChild(h("div", "tchPxGrp", `${catName(g)} · ${es.length}`));
         for (const e of es) {
@@ -1178,6 +1233,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         }
       }
       if (!list.firstChild) list.appendChild(h("div", "tchPxGrp", "Nothing matches"));
+      for (const id of ["tchPUse", "tchPxEnd", "tchPxReplace", "tchPxHear"]) byId(id).disabled = !shownNow.length;   // nothing found: nothing to put in
       const e = ENTRIES.find((x) => x.id === pre.form), ab = ABOUT[pre.form], sg = songOf();
       byId("tchPxName").textContent = e.name;
       byId("tchPxSub").textContent = `${catName(e.group)} · ${e.n} ${e.unit}` + (sg && sg.order ? ` · ${sg.order.map((x) => x[0]).join("")}` : "");
@@ -1188,6 +1244,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchPxLevel").value = String(pre.level);
       const tk = byId("tchPxTicks"); tk.textContent = "";
       for (const L of REHARM_LEVELS) { const t = h("span", null, L.name); if (L.level === pre.level) { t.style.color = "var(--ink)"; t.style.fontWeight = "bold"; } tk.appendChild(t); }
+      byId("tchKeySay").textContent = `every key that holds this chord; ▶ plays the chord${playScale ? ", then this scale" : ""}`;
       const sty = preStyle(), st = STYLES.find((x) => x.id === pre.style);
       byId("tchPxLevel").disabled = !!sty; byId("tchPxLevel").style.opacity = sty ? "0.4" : "";
       byId("tchPxSay").textContent = sty ? `The slider rests while ${st.name}'s style is on: the style is its own set of rules.`
@@ -1776,7 +1833,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         b.disabled = triadsOnly && (b.dataset.pp === "swing" || b.dataset.pp === "neo");   // four-note grips
       }
       { const rg = byId("tchRegrip"); rg.textContent = "";
-        for (const x of REGRIPS) opt(rg, x.id, x.label, x.id === pre.regrip);
+        const any = chart.some(placed), on = gripsNow();   // v1.26: the menu says what the chart is on; choosing another places it
+        if (!on) { opt(rg, "", any ? "Mixed grips" : "None placed yet", true); rg.firstChild.disabled = true; }
+        for (const x of REGRIPS) opt(rg, x.id, x.label, x.id === on);
+        rg.disabled = !any;
         byId("tchRegripSay").textContent = regripAt === stateKey() ? regripSay : "";   // said only while the chart is as it left it
       }
       let prev;
@@ -2259,6 +2319,38 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       else if (a === "journal") { sayChart(); const fb = byId("focusBtn"); if (fb) fb.click(); }
       else if (a === "clear") { sel = null; selPending = false; spanPanel = null; update(); }
     });
+    /** Delete takes out the chord you are on, or the whole span when one is selected (v1.26); Undo brings it back */
+    const removeSpan = () => {
+      const r = selRange(); if (!r) return;
+      const n = r[1] - r[0] + 1; if (n >= chart.length) { askWipe("clear"); return; }
+      if (!(r[0] > 0 && chart[r[0]].join) && chart[r[1] + 1] && chart[r[1] + 1].join) delete chart[r[1] + 1].join;
+      chart.splice(r[0], n); if (chart[0]) delete chart[0].join;
+      sel = null; selPending = false; spanPanel = null; preview = null;
+      note = `Removed ${n === 1 ? "one chord" : `${n} chords`}. Undo (Ctrl+Z) brings ${n === 1 ? "it" : "them"} back.`; cur = Math.min(r[0], chart.length - 1); update();
+    };
+    /* THE KEYS (v1.26): Space plays and stops the chart, ← → step through its chords, Delete takes one out. A box you type or
+     * choose in keeps its own keys; so does a button reached with Tab (Space presses it). A button last pressed with the
+     * mouse gives Space back to the chart. Not under a panel that covers the page, and not in a Focus journal. */
+    let byMouse = true;
+    d.addEventListener("pointerdown", () => { byMouse = true; }, true);
+    d.addEventListener("keydown", (ev) => { if (ev.key === "Tab") byMouse = false; }, true);
+    d.addEventListener("keydown", (ev) => {
+      if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.defaultPrevented) return;
+      const t = ev.target && ev.target.closest ? ev.target : d.body;
+      if (t.closest('input:not([type="checkbox"]), textarea, select, [contenteditable]') || pre.open || sure || d.getElementById("focusGuest")) return;
+      const k = ev.key;
+      if (k === "ArrowLeft" || k === "ArrowRight") {
+        if (t.closest('[role="region"][tabindex]')) return;   // the keyboard strip scrolls with them
+        ev.preventDefault();
+        if (posState.quick) byId(k === "ArrowLeft" ? "tchQPrev" : "tchQNext").click(); else stepBy(k === "ArrowLeft" ? -1 : 1);
+      } else if (posState.quick) return;
+      else if (k === " ") {
+        if (!byMouse && t.closest('button, a, input, [role="button"], summary')) return;
+        ev.preventDefault(); if (!ev.repeat) { if (running) stopRun(); else startRun(); }
+      } else if (k === "Delete" || k === "Backspace") {
+        ev.preventDefault(); if (selRange()) removeSpan(); else byId("tchRemove").click();
+      }
+    });
     byId("tchRemove").addEventListener("click", () => { if (chart.length < 2) return; const gone = glyph(symbolOf(C()));
       if (!(cur > 0 && C().join) && chart[cur + 1] && chart[cur + 1].join) delete chart[cur + 1].join;   // the bar it started stays a bar
       chart.splice(cur, 1); if (chart[0]) delete chart[0].join;
@@ -2313,8 +2405,12 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     for (const b of byId("tchPxMode").querySelectorAll("button")) b.addEventListener("click", () => { pre.adv = b.dataset.pxmode === "adv"; update(); });
     for (const b of byId("tchPxStyle").querySelectorAll("button")) b.addEventListener("click", () => { pre.style = b.dataset.style; update(); });
     { const cats = byId("tchPxCats");
-      for (const c of CATS) { const b = button(c.name, () => { pre.cat = c.id; update(); }); b.dataset.cat = c.id; cats.appendChild(b); } }
-    byId("tchPxFind").addEventListener("input", (ev) => { pre.find = ev.target.value; render(); });
+      for (const c of CATS) { const b = button(c.name, () => { pre.cat = c.id; narrow(); }); b.dataset.cat = c.id; cats.appendChild(b); } }
+    byId("tchPxFind").addEventListener("input", (ev) => { pre.find = ev.target.value; narrow(); });
+    byId("tchPxFind").addEventListener("keydown", (ev) => {   // Enter goes to the button that puts the match in
+      if (ev.key !== "Enter" || byId("tchPUse").disabled) return;
+      ev.preventDefault(); byId("tchPUse").focus();
+    });
     byId("tchPxLevel").addEventListener("input", (ev) => { pre.level = Number(ev.target.value); update(); });
     byId("tchPxHear").addEventListener("click", hearPreset);
     byId("tchPxReplace").addEventListener("click", () => usePreset(true));
@@ -2329,8 +2425,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       pre.place = b.dataset.pp;
       if (pre.place === "swing" || pre.place === "neo") pre.chords = "sevenths";
       update(); });
-    byId("tchRegrip").addEventListener("change", (ev) => { pre.regrip = ev.target.value; regripSay = ""; update(); });
-    byId("tchRegripGo").addEventListener("click", regrip);
+    byId("tchRegrip").addEventListener("change", (ev) => { pre.regrip = ev.target.value; regrip(); });   // a choice applies at once (v1.26)
     byId("tchPUse").addEventListener("click", () => usePreset(false));
     byId("tchImportBtn").addEventListener("click", () => { impOpen = !impOpen; impSays = ""; update(); });
     byId("tchImpGo").addEventListener("click", bringIn);
@@ -2397,6 +2492,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         ...(outOf(c).length ? { out: outOf(c).map((a) => [a.string, a.fret]) } : {}),
         ...(c.key ? { key: [c.key.tonic, c.key.scale], colour: c.colour } : {}),
         ...(c.aim ? { aim: c.aim } : {}),
+        ...(asOf(c) ? { as: asOf(c) } : {}),
         ...(c.written ? { written: c.written } : {}),
         ...(c.built ? { built: true } : {}),
         ...(c.from ? { from: c.from } : {}),
@@ -2467,6 +2563,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         if (k) { c.key = { tonic: k.tonic, scale: k.scale }; c.colour = x.colour === "chord" ? "chord" : "key"; c.guess = x.guess === true; }
         else dropped.push(`${tag}: ${x.key.join(" ")} does not hold it`);
       }
+      if (typeof x.as === "string" && placed(c)) { try { const p = parseChord(x.as), set = p.pcs.map(mod12); if (notesOf(c).every((n) => set.includes(mod12(n.midi)))) c.as = { sym: p.symbol, at: gripKey(notesOf(c)) }; } catch (err) { dropped.push(`${tag}'s name (${x.as} is not a chord)`); } }
       return c;
     };
     /** an app block (a file's, or a notepad entry's) → the chords it holds, each choice checked; what does not hold is named in dropped */

@@ -107,10 +107,14 @@ export function linkBetween(prev, cur, { sub = null } = {}) {
 
 /* ---------------- the substitution catalog ---------------- */
 
-/** a chord on a root a given interval above `rootName`, its root spelled on the letter of `role`, its quality a suffix */
+/** THE PLAYER'S SPELLING (song-forms' bar fills have it; the stand-ins since 2026-12-22): a root the letter rule spells F♭,
+ *  C♭, E♯ or B♯ is written E, B, F or C — F7's tritone sub is B7, not C♭7 */
+const PLAIN = { Fb: "E", Cb: "B", "E#": "F", "B#": "C" };
+export const plainRoot = (sym) => sym.replace(/^([A-G](?:bb|##|b|#)?)/, (r) => PLAIN[r] || r);
+/** a chord on a root a given interval above `rootName`, its root spelled on the letter of `role` (plainly), its quality a suffix */
 function on(rootName, iv, role, suffix) {
   const name = spellRole(rootName, role, mod12(pcOf(rootName) + iv));
-  return parseChord(name + suffix).symbol;
+  return parseChord(plainRoot(name) + suffix).symbol;
 }
 const shared = (a, b) => [...new Set(parsed(a).pcs.map(mod12))].filter((p) => parsed(b).pcs.map(mod12).includes(p)).length;
 
@@ -404,6 +408,8 @@ export function resolveRomans(form, tonic, chords = "sevenths") {
   const subs = substitutionsFor("C7", { next: "Fmaj7", prev: "Gm7", key: K("C7", "F") });
   const fam = (f) => subs.find((s) => s.family === f);
   if (fam("Tritone substitution").chords.join() !== "Gb7" || fam("Tritone substitution").shared !== 2) fail("C7's tritone sub is G♭7, sharing two tones");
+  const f7 = substitutionsFor("F7", { next: "Bb7", key: K("F7", "Bb") }).find((s) => s.family === "Tritone substitution");
+  if (f7.chords.join() !== "B7" || standInKey("B7", K("F7", "Bb")).keyName !== "E major") fail(`F7's tritone sub is written B7, in E major: ${f7.chords}`);
   if (fam("Its ii, in front")) fail("the ii is already in front of this C7; it must not be offered again");
   if (fam("Back-cycling (fourths behind)").chords.join(" ") !== "D7 G7 C7") fail("back-cycling into C7 is D7 G7 C7");
   if (fam("Diminished").chords.join() !== "Edim7" || fam("Diminished").shared !== 3) fail("C7's diminished stand-in is E°7, three shared");

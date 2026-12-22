@@ -6258,7 +6258,7 @@ console.log(JSON.stringify(out));
               f"{tag} v1.13: a chart of triads cannot take four-note grips: {off13}")
         names13 = lambda: [page.evaluate(f"() => {{ document.querySelector('#tchCards button:nth-child({i + 1})').click(); return document.querySelector('#tchName').textContent; }}") for i in range(n13)]
         before13 = names13()
-        choose("#tchRegrip", "rock"); click("#tchRegripGo")
+        choose("#tchRegrip", "rock")   # v1.26: a choice applies at once
         say13 = page.text_content("#tchRegripSay")
         after13 = names13(); notes13 = placed(0, n13)
         lows13 = [max(int(n.split("/")[0]) for n in g) for g in notes13]
@@ -6622,6 +6622,49 @@ console.log(JSON.stringify(out));
               and m_pick == ["none", ""] and h_blank == ["true", "false"] and v_blank == ["block", "none"] and h_back == ["false", "true"] and v_back == ["none", ""] and n25 == n24,
               f"{tag} v1.25: the toolbar in order; Save the chart turns white with a change, Presets on an empty chart (which says how to start), never both; More opens to its first item and shuts on Esc, a click outside and a choice: "
               f"{bar25} {h_saved} {h_edit} {m_open} {m_esc} {m_out} {m_pick} {h_blank} {v_blank} {h_back} {v_back} {n25}/{n24}")
+        # v1.26 (Daniel 2026-12-22, the usability review's quick fixes, "Quick fixes, then new layout"): the search picks its
+        # match and Enter goes to the button that puts it in; the grips menu says what the chart is on and places it at once,
+        # shell to shell-less without losing a chord; F7's tritone sub is B7; Space, the arrows and Delete; folds are kept
+        kept26 = page.evaluate("() => [localStorage.getItem('atetudes:substitute-teacher:chart'), localStorage.getItem('atetudes:substitute-teacher:folded')]")
+        p26 = page.context.new_page(); p26.goto(page.url.split("#")[0]); p26.wait_for_timeout(400)
+        e26 = p26.evaluate
+        c26 = lambda s: e26("(s) => document.querySelector(s).click()", s)
+        n26 = lambda: len(p26.query_selector_all("#tchCards button:not(#tchMore)"))
+        at26 = lambda: int(re.search(r"chord (\d+) of", p26.text_content("#tchWhich")).group(1))
+        run26 = lambda: p26.get_attribute("#tchRun", "aria-pressed")
+        on26 = lambda: e26("() => document.getElementById('tchRegrip').value")
+        c26("#tchPresetBtn"); p26.fill("#tchPxFind", "zzz"); none26 = p26.is_disabled("#tchPxReplace")
+        p26.fill("#tchPxFind", "jazz blues"); pick26 = p26.text_content("#tchPxName")
+        p26.press("#tchPxFind", "Enter"); foc26 = e26("() => document.activeElement.id"); c26("#tchPxReplace")
+        check(none26 and pick26 == "Jazz blues" and foc26 == "tchPUse" and n26() == 15 and "Jazz blues" in p26.text_content("#tchFrom"),
+              f"{tag} v1.26: the preset search picks what it finds, and Enter goes to its button: {none26} {pick26!r} {foc26} {n26()}")
+        was26 = on26(); seen26 = []
+        for k in ("swing", "shells", "neo", "rock", "fire", "top"):
+            p26.select_option("#tchRegrip", k); seen26.append((k, on26(), p26.text_content("#tchRegripSay").split(" ")[0]))
+        c26("#tchCards button:nth-child(7)"); dim26 = p26.text_content("#tchName")
+        check(was26 == "top" and all(a == b and s == "The" for a, b, s in seen26) and dim26.startswith("Bdim7"),
+              f"{tag} v1.26: the grips menu names what the chart is on, each kind placed from the one before, B dim7 still whole after the shells: {was26} {seen26} {dim26!r}")
+        c26("#tchCards button:nth-child(1)")
+        sub26 = p26.text_content("#tchSubList > div > button b")
+        check(sub26.startswith("B7 "), f"{tag} v1.26: F7's tritone substitution is written B7: {sub26!r}")
+        e26("() => { document.activeElement.blur(); document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }")
+        k26 = [at26()]
+        for k in ("ArrowRight", "ArrowRight", "ArrowLeft"): p26.keyboard.press(k); k26.append(at26())
+        p26.keyboard.press("Space"); k26.append(run26()); p26.keyboard.press("Space"); k26.append(run26())
+        p26.keyboard.press("Delete"); k26.append(n26()); p26.keyboard.press("Control+z"); k26.append(n26())
+        e26("() => [2, 4].forEach((n, i) => document.querySelector(`#tchCards button:nth-child(${n})`).dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: i === 1 })))")
+        p26.keyboard.press("Delete"); k26.append(n26()); p26.keyboard.press("Control+z"); k26.append(n26())
+        e26("() => document.querySelector('#tchBpm').focus()"); p26.keyboard.press("ArrowRight"); p26.keyboard.press("Delete"); k26.append(n26())
+        p26.keyboard.press("Tab"); e26("() => document.querySelector('#tchUndo').focus()"); p26.keyboard.press("Space"); k26.append(run26())
+        check(k26 == [1, 2, 3, 2, "true", "false", 14, 15, 12, 15, 15, "false"],
+              f"{tag} v1.26: the arrows step, Space plays and stops, Delete takes out a chord or a span and Undo brings it back; a box and a button reached with Tab keep their own keys: {k26}")
+        shut26 = "() => document.getElementById('tkSvg').closest('.board').classList.contains('clpsd')"
+        f0_26 = e26(shut26); e26("() => document.getElementById('tkSvg').closest('.board').querySelector(':scope > .clpsBtn').click()"); p26.wait_for_timeout(80)
+        q26 = page.context.new_page(); q26.goto(page.url.split("#")[0]); q26.wait_for_timeout(400); f1_26 = q26.evaluate(shut26); q26.close()
+        check(f0_26 is False and f1_26 is True, f"{tag} v1.26: a card folded stays folded when the app opens again: {f0_26} {f1_26}")
+        p26.close()
+        page.evaluate("""([c, f]) => { const put = (k, v) => v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+          put('atetudes:substitute-teacher:chart', c); put('atetudes:substitute-teacher:folded', f); }""", kept26)
         # v1.19.3 (Daniel 2026-12-21, "Is there any reason we don't have these sounding when clicked like in multetudes?"): a tap
         # on a chord in the chart line sounds that chord, its notes as the neck shows them, and only them
         page.evaluate("() => { window.__tn = []; if (!window.__tnOn) { window.__tnOn = true; document.addEventListener('atetudes:note', (e) => window.__tn.push(e.detail.midi)); } }")
