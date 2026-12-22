@@ -163,7 +163,8 @@
           "#tchFileBtn"
         ]
       ],
-      "target": "#tchAreaChart"
+      "target": ".board:has(#tchView)",
+      "max": 390
     },
     {
       "name": "chart-view",
