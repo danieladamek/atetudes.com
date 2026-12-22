@@ -226,7 +226,7 @@ DATA = {"keydata": KEYDATA, "keys": KEYS, "sets": sets_meta, "neck": NECK, "fam"
 # neck, then the five boxes, then the practice log. What the page teaches is unchanged and said in this order: a pentatonic
 # box you know, plus two notes, is a mode; the same notes heard from the other home are another. The page is an OUTPUT:
 # fixes go here, never in the published file.
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -257,7 +257,6 @@ __THEME_CSS__
   background:var(--field,#fff);color:var(--ink);cursor:pointer;letter-spacing:0;text-transform:none;font-weight:normal}
 .mini button:hover{border-color:var(--ink)}
 .mini button[aria-pressed="true"]{background:var(--ink);color:var(--onink,#fff);border-color:var(--ink)}
-.mini button.playing{color:var(--gray)}
 .mxLab{font-size:12px;color:var(--gray);width:36px}
 .mxVal{font-size:13px;width:30px;text-align:right}
 .mxTop{align-items:center} .mxTop select{margin-left:4px} .row2.mxTop>.rowEnd{align-items:center}
@@ -322,7 +321,15 @@ __THEME_CSS__
 .panel{flex:1;min-width:0;font-size:13px;line-height:21px}
 .pctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-bottom:10px}
 .pctl .chk{margin:0}
-.pctl .hear{display:flex;align-items:center;gap:8px}
+/* under a box's mode name: the home it is heard from, one switch in two halves; then the two ways to play it */
+.boxbar{display:flex;align-items:center;gap:8px 18px;margin:4px 0 14px}
+.boxbar button{position:relative;min-height:32px!important}   /* a finger gets 44px, below; the button stays the size it reads best */
+.boxbar .hear{display:inline-flex;gap:0;flex:0 0 auto}
+.boxbar .hear button{min-width:80px;margin:0;border-radius:0} .boxbar .hear button:first-child{border-radius:8px 0 0 8px} .boxbar .hear button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.plays{display:inline-flex;gap:2px;flex:0 0 auto}
+.plays button{font:inherit;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:7px;padding:0 11px;border:0;border-radius:999px;background:none;color:var(--ink);cursor:pointer}
+.plays button:hover{background:var(--line)} .plays svg{fill:currentColor;flex:none} .plays .halt{display:none}
+.plays .playing{background:var(--ink)!important;color:var(--onink,#fff)} .plays .playing .go{display:none} .plays .playing .halt{display:inline}
 .panel .ln{margin-top:7px;min-height:21px}
 .panel .ln .chip{margin-right:3px;vertical-align:middle}
 .panel .ln.out{opacity:.35}
@@ -337,8 +344,9 @@ __THEME_CSS__
   #boxSeg{flex:1 1 100%} #boxSeg button{flex:1 1 0;min-width:0;padding:5px 0} #boxSeg button small{display:block;margin:0}
   .headclock{flex:1 1 100%} #npTitle{max-width:100%}
 }
-@media (max-width:480px){.board .bh.readhead .readbox{flex:1 1 100%;font-size:13.5px}}
+@media (max-width:480px){.boxbar{justify-content:space-between;gap:8px;margin-top:8px}.board .bh.readhead .readbox{flex:1 1 100%;font-size:13.5px}}
 @media (pointer:coarse){.seg button,.mini button,.transport button,.legend button,.card select,.headclock .clk-bpm,.chk{min-height:44px}
+  .boxbar button::after{content:"";position:absolute;inset:-6px 0}
   .mini button{min-width:44px;font-size:14px}.legend button{min-width:36px}}
 __STAGE_CSS__
 </style>
@@ -643,22 +651,22 @@ function buildSlots() {
   for (let i = 0; i < 5; i++) {
     const row = make("div", "board boxrow"), head = make("div", "bh readhead"), title = make("span", "boxtitle"), read = make("div", "readbox"), text = make("span", "readtext");
     read.append(text);
-    const mini = make("span", "mini"), up = make("button", "", "▶ ↑"), down = make("button", "", "▶ ↓");
-    up.dataset.act = "up"; down.dataset.act = "down";
-    up.title = "play this box, low to high"; down.title = "play this box, high to low";
-    up.setAttribute("aria-label", up.title); down.setAttribute("aria-label", down.title);
-    mini.append(up, down);
-    head.append(title, read, make("span", "headspace"), mini);
-    const body = make("div", "boxbody"), fig = make("div", "boxfig"), panel = make("div", "panel"), ctl = make("div", "pctl"), lines = make("div");
-    const hear = make("div", "hear"), seg = make("div", "seg");
-    const homes = ["C", "A"].map((root) => { const b = make("button"); b.dataset.act = "root"; b.dataset.root = root; seg.append(b);
+    head.append(title, read);
+    /* under the mode's name: whose home it is heard from, and the two ways to play it (Daniel, 2026-12-22) */
+    const bar = make("div", "boxbar"), seg = make("div", "seg hear"), plays = make("div", "plays");
+    seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "hear this box from"); plays.setAttribute("role", "group"); plays.setAttribute("aria-label", "play this box");
+    const homes = ["C", "A"].map((root) => { const b = make("button"); b.dataset.act = "root"; b.dataset.root = root; b.title = "hear this box from this home"; seg.append(b);
       b.addEventListener("click", () => { boxState[slot.num].root = root; updateBox(slot.num); if (droneSrc === slot.num) syncDrone(); }); return b; });
-    hear.append(make("span", "lab", "hear it from"), seg);
+    const [up, down] = [["up", "Up", "low to high"], ["down", "Down", "high to low"]].map(([act, word, way]) => {
+      const b = make("button"), g = el("svg", { viewBox: "0 0 10 10", width: 10, height: 10, "aria-hidden": "true" }, b);
+      el("path", { class: "go", d: "M1.5 .6 9.3 5 1.5 9.4Z" }, g); el("path", { class: "halt", d: "M1 1H9V9H1Z" }, g);
+      b.append(word); b.dataset.act = act; b.title = "play this box, " + way; b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", "false"); plays.append(b); return b; });
+    bar.append(seg, plays);
+    const body = make("div", "boxbody"), fig = make("div", "boxfig"), panel = make("div", "panel"), ctl = make("div", "pctl"), lines = make("div");
     const chk = (act, words, title) => { const l = make("label", "chk"), c = make("input"); c.type = "checkbox"; c.dataset.act = act; l.title = title; l.append(c, " " + words); ctl.append(l); return c; };
-    ctl.append(hear);
     const melt = chk("melt", "mode tones", "this box with or without its two mode tones; what plays follows"), drone = chk("drone", "drone", "hold this box's home note; one drone at a time");
-    panel.append(ctl, lines); body.append(fig, panel); row.append(head, body);
-    const about = make("div", "hint info"); about.textContent = "One box, large, with where its home note and its two mode tones fall. Hear it from the other home to see the same shape change its numbers and colors, or take the mode tones out and play only the pentatonic you know. ▶ ↑ and ▶ ↓ play it on the metronome's tempo; pressing again stops.";
+    panel.append(ctl, lines); body.append(fig, panel); row.append(head, bar, body);
+    const about = make("div", "hint info"); about.textContent = "One box, large, with where its home note and its two mode tones fall. Choose the other home, under the mode's name, to see the same shape change its numbers and colors, or take the mode tones out and play only the pentatonic you know. Up and Down play it low to high or high to low, on the metronome's tempo; pressing again stops.";
     row.append(about);
     const slot = { row, title, text, up, down, fig, lines, homes, melt, drone, num: 0, dots: [], svg: null };
     melt.addEventListener("change", () => { boxState[slot.num].melt = melt.checked; updateBox(slot.num); if (walk && walk.num === slot.num) rewalk(); });
@@ -833,7 +841,7 @@ function flash({ num, d }, ms) {   // one thing moves: the ring on the note that
 function paintPlay() {
   const touring = !!(walk && walk.tour), b = $("tourBtn");
   b.classList.toggle("playing", touring); b.dataset.on = String(touring);
-  for (const s of slots) for (const [btn, dir] of [[s.up, 1], [s.down, -1]]) btn.classList.toggle("playing", !!walk && !walk.tour && walk.num === s.num && walk.dir === dir);
+  for (const s of slots) for (const [btn, dir] of [[s.up, 1], [s.down, -1]]) { const on = !!walk && !walk.tour && walk.num === s.num && walk.dir === dir; btn.classList.toggle("playing", on); btn.setAttribute("aria-pressed", String(on)); }
   $("repeatBtn").setAttribute("aria-pressed", String(state.repeat));
   awake("tour", !!walk);
 }

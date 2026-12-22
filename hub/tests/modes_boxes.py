@@ -29,9 +29,9 @@ def check(ok, msg):
 # every key x mode, by the page's own buttons; the lit box moves too. Returns the problems, and how many notes were read.
 SWEEP = """() => {
   const bad = [], hex = (l) => DATA.fam[l.replace(/[b#]/g, "")]; let notes = 0, base = null;
-  const boxes = () => [...document.querySelectorAll(".card, .board, #neck, #neckSvg, #caption, #capAdd, .mini button, .keytile, #keySel, .keysay, #setSeg button, #meltSeg, #legend, #fieldDim, .boxfig svg, .pctl, footer")]
+  const boxes = () => [...document.querySelectorAll(".card, .board, #neck, #neckSvg, #caption, #capAdd, .mini button, .keytile, #keySel, .keysay, #setSeg button, #meltSeg, #legend, #fieldDim, .boxfig svg, .boxbar, .boxbar button, .pctl, footer")]
     .map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top + scrollY), Math.round(r.left), Math.round(r.width), Math.round(r.height)].join(); });
-  const cut = () => [...document.querySelectorAll(".readtext, .capname, .home b, .keysay b, #boxSeg button, #setSeg button, #setSeg .nm")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
+  const cut = () => [...document.querySelectorAll(".readtext, .boxbar button, .capname, .home b, .keysay b, #boxSeg button, #setSeg button, #setSeg .nm")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
   const seen = (g) => { const m = g.querySelector(".mk"); return [g.__rec.s, g.__rec.f, m.tagName, m.getAttribute("fill"), g.querySelector(".lb").textContent].join(); };
   for (let k = 0; k < 12; k++) for (let m = 0; m < 8; m++) for (const melt of ["out", "in"]) {
     const sel = document.querySelector("#keySel"); sel.selectedIndex = k; sel.dispatchEvent(new Event("change", { bubbles: true })); document.querySelectorAll("#setSeg button")[m].click();
@@ -96,6 +96,17 @@ def main():
         check(pg.evaluate("met.on") and pg.text_content("#metroBtn") == "Stop", "metronome ticked: the click plays with the box")
         pg.click("#stopBtn")
         check(pg.evaluate("[!!walk, met.on, METRO.running]") == [False, False, False], "⏹ stops the box, the click and the clock")
+
+        # a box's own row, right under its mode's name: whose home, and Up and Down, each its own stop (Daniel, 2026-12-22)
+        row = pg.locator("#boxes .boxrow").nth(1)
+        check(row.evaluate("r => { const d = r.querySelector('.boxbar').getBoundingClientRect().top - r.querySelector('.readbox').getBoundingClientRect().bottom; return d >= 0 && d < 24; }"), "major and minor sit just below the box's mode name")
+        for act, way in (("up", 1), ("down", -1)):
+            b = row.locator(f"[data-act={act}]"); b.click()
+            check(pg.evaluate("[walk.num, walk.dir]") == [order[1], way] and b.get_attribute("aria-pressed") == "true" and b.locator(".halt").is_visible(), f"{act} plays the box and shows stop")
+            b.click(); check(pg.evaluate("!walk") and b.get_attribute("aria-pressed") == "false", f"{act} again stops it")
+        pg.locator("#setSeg button").nth(3).click(); before = row.locator(".readchord").text_content(); row.locator("[data-root=A]").click()
+        check(row.locator(".readchord").text_content() != before and pg.evaluate("state.root") == "C", "minor changes this box's name, and only this box")
+        row.locator("[data-root=C]").click()
 
         got = pg.evaluate("""() => { HOST.apply({ key: "G", set: 2, root: "C", bpm: 140 }); const old = JSON.stringify(HOST.snapshot()), first = dispNum(state.cur);
           HOST.apply({ key: "D", set: 1, root: "A", bpm: 90, tones: false, box: 4, boxes: { box2: "C in" } }); return [old, first, JSON.stringify(HOST.snapshot())]; }""")
