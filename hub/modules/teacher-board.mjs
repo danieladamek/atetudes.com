@@ -2840,15 +2840,19 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const first = entryOf(chart[spanIdx()[0]]);
       const keyLine = first && first.kind === "seven" ? `key: ${first.tonic}${first.scale === "major" ? "" : "m"}\n` : "";
       const idx = barsOf().map((b) => b.filter((i) => !selRange() || inSel(i))).filter((b) => b.length);
-      const bars = idx.map((b) => b.map((i) => plainly(symbolOf(chart[i]))).join(" ")), rows = [];
+      /* THE CHORDS THE CHART PLAYS (2026-12-22 — Daniel: edits made here "didn't port to Multetudes"): a chord whose stand-in
+       * is on plays the stand-in (its chords, one or several, in the original's place), so the chart block and Multetudes'
+       * keys say those, as "As an étude" already does; the app block below still keeps the original and its stand-in */
+      const played = (i) => shownAt(i).list;
+      const bars = idx.map((b) => b.flatMap((i) => played(i).map((x) => plainly(symbolOf(x)))).join(" ")), rows = [];
       for (let i = 0; i < bars.length; i += 4) rows.push("| " + bars.slice(i, i + 4).join(" | ") + " |");
       const doc = parseAtchart(`---\natchart: 1\ntitle: Substitute Teacher chart\n${keyLine}---\n\n\`\`\`chart\n${rows.join("\n")}\n\`\`\`\n`);
       /* MODES FROM THE CHART (2026-12-21 — Daniel ruled the Multetudes handoff BY FILE, each chord carrying its key):
        * Multetudes reads only its own entry (format §2.6), so the chart writes one for it — each chord's key, in the
        * chart block's order, as [chord, tonic, scale] (null for a chord with no key yet). Only the key: Multetudes
        * derives the mode from it (charter §7), so the file cannot disagree with itself. */
-      const flat = idx.flat();
-      const mt = { v: 1, chartKeys: chartKeysFrom(flat.map((i) => plainly(symbolOf(chart[i]))), flat.map((i) => (chart[i].key ? { tonic: chart[i].key.tonic, scale: chart[i].key.scale } : null))) };
+      const flat = idx.flat().flatMap(played);
+      const mt = { v: 1, chartKeys: chartKeysFrom(flat.map((x) => plainly(symbolOf(x))), flat.map((x) => (x.key ? { tonic: x.key.tonic, scale: x.key.scale } : null))) };
       if (tuning) doc.meta = { ...doc.meta, tuning: sparse() };   // the instrument's own key (format §2.1); absent means standard
       return serializeAtchart(writeApp(writeApp(doc, APP_ID, appBlock()), "multetudes", mt));
     };

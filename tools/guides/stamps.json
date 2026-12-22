@@ -106,7 +106,7 @@
   "version": "build 2085c43d5c33"
  },
  "substitute-teacher": {
-  "app_sha": "2a5066eb72cbf00eab391f2869700b341cc33925c5b452f10d912cc0ac363e87",
+  "app_sha": "722e968bb788d86c95ada0e9f756300fca0a3a71cf156ef1b552e2e6cb711cfd",
   "shots": {
    "barry-harris": "1c2545137393e74e460f825619ec961b102fdd1c17fbab816247af9e2a1fbc8c",
    "barry-harris-light": "3513446f3ea60753283111801688f0fb7dcfdc4687f44acc859782f0381c07e2",
@@ -134,8 +134,8 @@
    "on-the-neck-light": "d0c1d5dc5036f6afabb02c0f1dca5d024016bb11fd4ba49244ac7333054d5618",
    "phone": "62214ca22198f747dd3f8064c97c1a2eeb6f4e872bcb8fbd1d49016c23b9bbac",
    "phone-light": "79a14eceb28b008b4e7903841c697737eb2f6d66f2720faadd67444a1b48719e",
-   "practice-log": "3d723c8fa391da3ae4f3996a7952738ee2ee9fc8c658f1cc7b3a2cb59dbb545a",
-   "practice-log-light": "4db498d4f221938f853281a56be82d467c10957abf353124d65d7b32adb69eca",
+   "practice-log": "9c8c26733a731f7aee7936a60218490db587becf74a888869cdf1c143cdc0e5e",
+   "practice-log-light": "3e63fef6823f1efb7cbd78ec1174cb7b4f2f7cab5bbea2177333619c23e1c346",
    "presets": "cc2924454e07bdaaf1a1bf2f44b20978202fce5e10713f2094a6885bc769f7c5",
    "presets-advanced": "909e8fdd195b5a5b667da2c10ef89a0c8ef537595fc4df5913543ae850b0470a",
    "presets-advanced-light": "fba19518372d0017f3147efe6def1a812038e12c97647a791f8f829ec3de27d7",
@@ -159,7 +159,7 @@
    "what-next": "55d630774a55374dad65e97a21b2049b23542ea503f3605b2b1f9d2291d857e3",
    "what-next-light": "3936d32e9a5e575c3c74a604c02473cf6bed65367fcff52de3f04fdda7f63abd"
   },
-  "version": "1.29.0"
+  "version": "1.29.1"
  },
  "tetrad-voice-leading": {
   "app_sha": "d2b9859a45a5eee6503b1716adfcc95279b68fa59e9b7e1d4bcc233ed0599af2",
