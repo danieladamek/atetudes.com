@@ -376,6 +376,8 @@ export default {
      * *"put the focus button in the same place on every application"*: it left Settings for the end of the Notepad's row. */
     /* v1.1.27 (2026-12-19, Daniel — *"Don't see a Focus journal in there yet"* in Substitute Teacher): the journal takes
      * Substitute Teacher's études as guests (hub/focus-guests.mjs GUESTS). */
+    /* v1.2.3 (2026-12-22, Daniel picked it from the Substitute Teacher review): opened on #open-chart, the page greets with
+     * one Open your chart button, the end of Substitute Teacher's Open in Multetudes (progression-card). */
     /* v1.2.2 (2026-12-21, Daniel: "I should be able to include 7th's right?" — r113137 on Em in C refused the 7): a
      * figure's 7 over a chord that holds no seventh sounds the key's 7th from the field, as 9, 11 and 13 do
      * (selection.mjs stepOf). */
@@ -388,7 +390,7 @@ export default {
      * the chart on (Progression card): each chord plays and lights the key the chart gave it — its field, its mode named
      * in the readout, its chip's roman — through progression.mjs keyAt, in every board and the walk. The window stays the
      * home key's position (the window law); a whole-tone or diminished key, or a chord edited away, falls back by name. */
-    blurb: "one tool that holds many études · v1.2.2",
+    blurb: "one tool that holds many études · v1.2.3",
     footer: "A hub door built from hub/doors/multetudes.door.mjs · At-Etudes. " +
       "Color is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes; under Modes from the chart, against each chord's own key. " +
       "The bracket right of the string numbers is the figure's order (child 3b).",

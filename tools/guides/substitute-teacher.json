@@ -72,22 +72,47 @@
     {
       "name": "on-the-neck",
       "start": "example",
-      "target": "#tchAreaBuild"
+      "target": "#tchAreaBuild",
+      "steps": [
+        [
+          "click",
+          "#tchPanels [data-panel=\"next\"]"
+        ]
+      ],
+      "max": 620
     },
     {
       "name": "keys",
       "start": "example",
-      "target": "#tchAreaKey"
+      "target": "#tchAreaKey",
+      "steps": [
+        [
+          "click",
+          "#tchPanels [data-panel=\"key\"]"
+        ]
+      ]
     },
     {
       "name": "what-next",
       "start": "example",
-      "target": "#tchNext"
+      "target": "#tchNext",
+      "steps": [
+        [
+          "click",
+          "#tchPanels [data-panel=\"next\"]"
+        ]
+      ]
     },
     {
       "name": "stand-ins",
       "start": "example",
-      "target": "#tchSubs"
+      "target": "#tchSubs",
+      "steps": [
+        [
+          "click",
+          "#tchPanels [data-panel=\"subs\"]"
+        ]
+      ]
     },
     {
       "name": "change-position",
@@ -95,7 +120,7 @@
       "steps": [
         [
           "click",
-          "#tchPosBtn"
+          "#tchPanels [data-panel=\"pos\"]"
         ]
       ],
       "target": "#tchPos",
@@ -165,6 +190,17 @@
       ],
       "target": ".board:has(#tchView)",
       "max": 390
+    },
+    {
+      "name": "chord-menu",
+      "start": "example",
+      "steps": [
+        [
+          "click",
+          "#tchChordBtn"
+        ]
+      ],
+      "target": "#tchChordMenu"
     },
     {
       "name": "chart-view",

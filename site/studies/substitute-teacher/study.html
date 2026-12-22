@@ -211,26 +211,32 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
 .tchBarG{display:flex;flex-wrap:wrap;gap:6px}
 #tchBarR{position:relative}
 #tchBar button{white-space:nowrap}
-#tchFileMenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:2px;min-width:250px;max-width:min(320px,90vw);padding:6px;border:1px solid var(--line);border-radius:9px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.45)}
-#tchFileMenu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font:inherit;font-size:13px;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;white-space:normal}
-#tchFileMenu button:hover,#tchFileMenu button:focus-visible{background:var(--field,#fff)}
-#tchFileMenu small{color:var(--gray);font-size:11.5px}
+#tchFileMenu{right:0}
+#tchChordR{position:relative}
+#tchChordMenu{left:0}
+.tchMenu{position:absolute;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:2px;min-width:250px;max-width:min(320px,90vw);padding:6px;border:1px solid var(--line);border-radius:9px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.tchMenu label{padding:7px 10px;margin:0;font-size:13px;color:var(--ink)}
+.tchMenu button:disabled{opacity:.45;cursor:default}
+.tchMenu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font:inherit;font-size:13px;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;white-space:normal}
+.tchMenu button:hover,.tchMenu button:focus-visible{background:var(--field,#fff)}
+.tchMenu small{color:var(--gray);font-size:11.5px}
 #tchFileSay{border-top:1px solid var(--edge);margin-top:4px;padding:7px 10px 3px;font-size:11.5px;color:var(--gray);line-height:1.35}
 #tchEmpty{border:1px dashed var(--line);border-radius:8px;padding:18px 16px;color:var(--gray);font-size:14px;text-align:center;margin:4px 0}
 #tchEmpty b{color:var(--ink)}
 .tchRow>div{flex:0 1 auto}
-.tchStretch{margin:0 0 6px}.tchJoinLab{margin:0 0 6px}
 .tchBarG>button,#tchColour button,#tchGrips button,#tchKeys button,#tchView button,#tchLook button,#tchOrient button,#tchTabs button,#tchOpts button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-#tchView,#tchLook,#tchOrient,#tchTabs,#tchPChords,#tchPPlace{display:flex;gap:4px;flex-wrap:wrap}
-#tchView{gap:0;flex-wrap:nowrap;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-#tchView button{flex:1;border:0;border-radius:0;padding:10px 0;font-size:15px;letter-spacing:.04em;background:transparent}
-#tchView button+button{border-left:1px solid var(--line)}
+#tchView,#tchPanels,#tchLook,#tchOrient,#tchTabs,#tchPChords,#tchPPlace{display:flex;gap:4px;flex-wrap:wrap}
+#tchView,#tchPanels{gap:0;flex-wrap:nowrap;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#tchView button,#tchPanels button{flex:1;border:0;border-radius:0;padding:10px 0;font-size:15px;letter-spacing:.04em;background:transparent}
+#tchView button+button,#tchPanels button+button{border-left:1px solid var(--line)}
+#tchPanels{margin:14px 0 12px}
+#tchPanels button{font:inherit;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap}
 #tchPresetBtn,#tchPChords button,#tchPPlace button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchPresetBtn[aria-expanded="true"],#tchPChords button[aria-pressed="true"],#tchPPlace button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
-#tchView button[aria-pressed="true"]{background:var(--ink);color:var(--card);font-weight:bold}
+#tchView button[aria-pressed="true"],#tchPanels button[aria-pressed="true"]{background:var(--ink);color:var(--card);font-weight:bold}
 #tchImport,#tchEtude{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
 /* THE PRESET EXPLORER (v1.18): over the page, a scrim behind it */
-#tchPos{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+#tchPos{margin:0}
 .tchPosHd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
 .tchPosHd b{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 #tchPosSort{margin-left:auto}
@@ -337,7 +343,7 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
 .tchMini button:disabled{opacity:.45;cursor:default}
 #tchChartMini{margin-left:auto}
 @media (max-width:760px){.tchNeckHead{flex-wrap:wrap}.tchNeckHead .tchBox{flex:1 1 100%;order:5}.tchClock{margin-left:0}.tchMini{margin-left:auto}}
-.tchHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:10px 0 2px}
+.tchHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 2px}
 #tchName{color:var(--ink)}
 #tchName.tchPulse{animation:tchPulse .6s ease-out}
 @keyframes tchPulse{0%{opacity:.3}100%{opacity:1}}
@@ -350,8 +356,8 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
 #tchAlso{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;font-size:12.5px;font-weight:normal;letter-spacing:normal;text-transform:none;color:var(--gray)}
 #tchRoman{font-weight:600;color:var(--ink)}
 #tchMode{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
-.tchTr{margin-left:0}
-#tchStep{font-size:13px;color:var(--gray);margin:2px 0 6px;min-height:2.9em;line-height:1.45}
+.tchTr{display:contents}
+#tchStep{font-size:13px;color:var(--gray);margin:2px 0 6px;line-height:1.45}
 #tchNeckWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 #tchNeck{width:100%;min-width:720px;height:auto;display:block}
 #tchNeck [data-tap]{cursor:pointer}
@@ -365,18 +371,18 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
 #tchKeys>div>button:first-child{text-align:left;font-weight:bold;border-color:transparent;background:transparent}
 #tchKeys>div>span:nth-child(3){color:var(--gray);font-size:13px}
 #tchKeys svg{display:block;max-width:100%;height:auto}
-#tchNext{margin:12px 0 4px;padding-top:8px;border-top:1px solid var(--edge)}
 #tchOpts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #tchOpts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:112px}
 #tchOpts small{color:var(--gray);font-size:11.5px}
 #tchWhy{font-size:12.5px;color:var(--gray);margin-top:6px}
 #tchSure{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 10px;padding:8px 12px;border:1px solid var(--ink);border-radius:8px;font-size:13px;color:var(--ink)}
 #tchSays{font-size:12.5px;color:var(--gray);margin-top:6px;line-height:1.45}
-#tchSubs{margin:12px 0 4px;padding-top:8px;border-top:1px solid var(--edge)}
 #tchSubOn,#tchBehind,#tchPlayOpts,#tchAsk{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-#tchSubOn,#tchPlayOpts,#tchAsk{font-size:12.5px;color:var(--gray);margin:0 0 6px;gap:6px}
+#tchPlayOpts,#tchAsk{font-size:12.5px;color:var(--gray);margin:0 0 6px;gap:6px}
+#tchSubOn{flex-wrap:nowrap}
 #tchPlayOpts{margin:8px 0}#tchPlayOpts .tchFrom{margin-left:10px}
 #tchSubOn button,#tchPlayOpts button,#tchAsk button,#tchBehind button,#tchSubList button,#tchBehindList button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#tchSubOn button{padding:2px 9px;font-size:12.5px;white-space:nowrap}
 #tchSubOn button[aria-pressed="true"],#tchPlayOpts button[aria-pressed="true"],#tchBehind button[aria-pressed="true"],#tchSubList>div>button[aria-pressed="true"],#tchBehindList>div>button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 #tchSubList,#tchBehindList{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
 #tchSubList>div,#tchBehindList>div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:stretch}
@@ -386,17 +392,20 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
 .tchBehindRow{align-items:center;font-size:12.5px;color:var(--gray);margin:8px 0 0}
 #tchSubWhy{font-size:12.5px;color:var(--gray);margin-top:6px}
 #tchCards i{font-style:normal;font-size:11.5px;color:var(--gray)}
-#tchSheet,#tchLib{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px;margin-top:6px}
+#tchSheet,#tchLib{display:grid;gap:14px 10px;margin-top:6px}
+#tchSheet{gap:18px 0}
 #tchLib{grid-template-columns:repeat(5,minmax(0,1fr))}
 #tchSheet>button,#tchLib>button{font:inherit;background:none;border:1px solid transparent;border-radius:9px;padding:6px 4px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 #tchSheet>button:hover,#tchSheet>button:focus-visible,#tchLib>button:hover,#tchLib>button:focus-visible{border-color:var(--line)}
-#tchSheet>button>i{font-style:normal;font-size:11px;color:var(--gray);align-self:flex-start}
+#tchSheet>button>i{font-style:normal;font-size:11px;color:var(--gray);align-self:flex-start;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tchSheet>button>b,#tchLib>button>b{font-size:16px}
 #tchSheet>button>small,#tchLib>button>small{font-size:11px;color:var(--gray);text-align:center}
-#tchSheet>button>em{font-style:normal;font-size:11.5px;color:var(--ink);align-self:flex-start}
+#tchSheet>button em{font-style:normal;color:var(--ink)}
 #tchSheet svg,#tchLib svg{width:100%;max-width:170px;height:auto;display:block}
 #tchLib>h3{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--gray);font-weight:bold}
-@media (max-width:600px){#tchKeys>div{grid-template-columns:1fr auto 44px}#tchKeys>div>span:nth-child(3),#tchKeys svg{grid-column:1/-1}#tchKeys>div>button:last-child{grid-column:3;grid-row:1}#tchBar{gap:6px}.tchBarG>button{padding:5px 9px}#tchFileMenu{right:auto;left:0}#tchCards,#tchSheet{grid-template-columns:repeat(2,minmax(0,1fr))}#tchLib{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ON A TOUCH SCREEN (v1.27, review item 13): the transport and every main button is at least 44 px, a fingertip */
+@media (pointer:coarse){.tchMini button,#tchBar button,.tchMenu button,.tchMenu label,#tchView button,#tchPanels button,.tchTr select,.tchTr button,.tchChip,#tchKeys button,#tchTabs button,#tchOpts button,#tchColour button,#tchGrips button,#tchPosCats button,.tchPxTog button,#tchBehind button,#tchSubList button,#tchOrient button,#tchPUse,#tchPxList button,#tchPxCats button,#tchRegrip,#tchBpm{min-height:44px}.tchMini button{min-width:44px;font-size:14px}.tchTr button{min-width:44px}.tchMenu label{display:flex;align-items:center}#tchSubOn button{min-height:36px}}
+@media (max-width:600px){#tchPanels button{flex:1 1 auto;font-size:13px;letter-spacing:0;padding:10px 4px}#tchKeys>div{grid-template-columns:1fr auto 44px}#tchKeys>div>span:nth-child(3),#tchKeys svg{grid-column:1/-1}#tchKeys>div>button:last-child{grid-column:3;grid-row:1}#tchBar{gap:6px}.tchBarG>button{padding:5px 9px}#tchFileMenu{right:auto;left:0}#tchLib{grid-template-columns:repeat(3,minmax(0,1fr))}}
 html:not([data-theme="light"]) #tchKeys rect[data-fam="5"]{stroke:#FFFFFF;stroke-width:1.5px}
 html:not([data-theme="light"]) #tchNeck rect[stroke-dasharray]{stroke:#C6C6CD}
 html:not([data-theme="light"]) #tchNeck circle[data-back]{fill:#0B0B0E}
@@ -551,14 +560,14 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
       <button id="tchPresetBtn" data-control="tchPresetBtn" type="button" aria-expanded="false">Presets…</button>
       <button id="tchNew" data-control="tchNew" class="tchChip" type="button" title="Start a new chart: the chords go, and the grips and the preset explorer go back to how the app opens">New</button>
       <button id="tchOpen" data-control="tchOpen" class="tchChip" type="button" title="Open a chart file (.atchart.md)">Open…</button>
-      <button id="tchSave" data-control="tchSave" class="tchChip" type="button" title="Download the chart as a chart file: the file Multetudes' Import opens, each chord in its key">Save the chart</button>
+      <button id="tchSave" data-control="tchSave" class="tchChip" type="button" title="Download the chart as a chart file: the file Multetudes' Import opens, each chord in its key">Save the chart</button><button id="tchMulti" data-control="tchMulti" type="button" title="Save the chart, then open Multetudes in a new tab with one button to open it">Open in Multetudes</button>
     </div>
     <div class="tchBarG" id="tchBarR">
       <button id="tchUndo" data-control="tchUndo" class="tchChip" type="button" aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
       <button id="tchRedo" data-control="tchRedo" class="tchChip" type="button" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">Redo</button>
       <button id="tchSelect" data-control="tchSelect" class="tchChip" type="button" aria-pressed="false" title="Select a run of chords: tap the first, then the last (with a mouse, Shift+click or drag across)">Select chords</button>
       <button id="tchFileBtn" data-control="tchFileBtn" class="tchChip" type="button" aria-expanded="false" aria-controls="tchFileMenu" aria-haspopup="true">More ▾</button>
-      <div id="tchFileMenu" role="group" aria-label="More for the chart">
+      <div class="tchMenu" id="tchFileMenu" role="group" aria-label="More for the chart">
         <button id="tchImportBtn" data-control="tchImportBtn" type="button" aria-expanded="false">Import chords…<small>a chart line, chord names, or a Multetudes étude</small></button>
         <button id="tchEtudeBtn" data-control="tchEtudeBtn" type="button" aria-expanded="false">As an étude…<small>the chart as a Multetudes étude block</small></button>
         <button id="tchClear" data-control="tchClear" type="button" title="Take every chord out of the chart, keeping your choices of grips and preset">Clear chart<small>take every chord out (asks first)</small></button>
@@ -644,7 +653,7 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
     <textarea id="tchEtudeText" rows="7" readonly spellcheck="false" aria-label="The étude block"></textarea>
     <div class="tchRow"><button id="tchEtudeCopy" data-control="tchEtudeCopy" type="button">Copy the block</button><button id="tchEtudeSave" data-control="tchEtudeSave" type="button">Save as a note</button></div>
   </div>
-  <div id="tchEmpty">Start from a <b>preset</b>, <b>open</b> a chart, or <b>add a chord</b> on the neck below.</div>
+  <div id="tchEmpty">Start from a <b>preset</b>, <b>open</b> a chart, or <b>tap a lit note</b> on the neck below.</div>
   <div id="tchCards" data-control="tchCards" role="list" aria-label="The chords of the chart"></div>
   <div id="tchSpan" data-control="tchSpan" class="tchRow" aria-live="polite"><span id="tchSpanLab" class="tchGripsLab"></span>
     <button type="button" class="tchChip" data-span="subs">Substitute…</button><button type="button" class="tchChip" data-span="simp">Simplify…</button>
@@ -673,18 +682,43 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
     <!-- THE SECOND LINE (v1.24, Daniel 2026-12-21: "a stable two lines at the top to keep from adding a new line when longer
          chords or alternatives appear"): where the chord sits in the chart, and its other names, on one line that scrolls
          sideways rather than wrapping; the header above it never wraps on a desktop -->
-    <div class="tchNeckSub"><span id="tchWhich"></span><span id="tchAlso" data-control="tchAlso" aria-live="polite" title="other names for these notes: tap one to hear them from that root"></span></div>
+    <div class="tchNeckSub"><span id="tchSubOn" data-control="tchSubOn" role="group" aria-label="The chart plays"><button type="button" data-subon="false">the original</button><button type="button" data-subon="true">the stand-in</button><span id="tchSubParts"></span></span><span id="tchWhich"></span><span id="tchAlso" data-control="tchAlso" aria-live="polite" title="other names for these notes: tap one to hear them from that root"></span></div>
+    <div id="tchNeckWrap"><svg id="tchNeck" data-control="tchNeck" role="group" aria-label="the neck"></svg></div>
+    <div class="legend" id="tchLegend"></div>
+    <div id="tchFlag"></div>
+    <!-- ONE WORKSPACE AROUND THE NECK (v1.27, the usability review Daniel picked 2026-12-22): the neck first, the chord's own
+         controls under it, then four tabs (Position, Key, Next chord, Stand-ins), one open at a time, so whatever is tapped
+         the neck that answers is just above it. The rarely used buttons sit in Chord ▾ -->
+    <div id="tchStep"></div>
     <div class="tchHead">
       <span class="transport tchTr">
+        <select id="tchRoot" data-control="tchRoot" aria-label="Root" title="Root"></select>
+        <select id="tchChar" data-control="tchChar" aria-label="Character" title="Character"></select>
         <button id="tchPlay" data-control="tchPlay" class="primary" type="button" title="Hear this chord (and its scale, if ticked)">Hear it</button>
         <label class="chk" title="Untick to hear only the chord"><input type="checkbox" id="tchThenScale" data-control="tchThenScale"> then its scale</label>
         <button id="tchPlayMore" data-control="tchPlayMore" class="tchChip" type="button" aria-expanded="false" aria-controls="tchPlayOpts" aria-label="What Hear it plays">▾</button>
-        <button id="tchPosBtn" data-control="tchPosBtn" class="tchChip" type="button" aria-expanded="false" aria-pressed="false" aria-controls="tchPos" title="Other places on the neck for this chord">Change position ▾</button>
-        <button id="tchAddC" data-control="tchAddC" class="tchChip" type="button" title="Add a blank chord after this one, to place by hand">+ Add chord</button>
-        <button id="tchReset" data-control="tchReset" type="button" title="Clear this chord and place it again on the neck">Place again</button>
-        <button id="tchRemove" data-control="tchRemove" type="button" aria-keyshortcuts="Delete" title="Take this chord out of the chart (Delete; Undo brings it back)">Remove chord</button>
       </span>
+      <span id="tchChordR"><button id="tchChordBtn" data-control="tchChordBtn" class="tchChip" type="button" aria-expanded="false" aria-controls="tchChordMenu">Chord ▾</button>
+        <div id="tchChordMenu" class="tchMenu" role="group" aria-label="This chord" style="display:none">
+          <button id="tchReset" data-control="tchReset" type="button">Place again<small>clear it and place it on the neck by hand</small></button>
+          <button id="tchDup" data-control="tchDup" type="button">Duplicate<small>a copy right after it</small></button>
+          <button id="tchEarlier" data-control="tchEarlier" type="button">Move earlier<small>trade places with the chord before</small></button>
+          <button id="tchLater" data-control="tchLater" type="button">Move later<small>trade places with the chord after</small></button>
+          <label class="chk tchJoinLab"><input type="checkbox" id="tchJoin" data-control="tchJoin"> In the same bar as the chord before</label>
+          <label class="chk tchStretch"><input type="checkbox" id="tchStretch" data-control="tchStretch"> Allow 5-fret grips (default is 4)</label>
+          <button id="tchRemove" data-control="tchRemove" type="button" aria-keyshortcuts="Delete">Remove chord<small>Delete; Undo brings it back</small></button>
+        </div></span>
     </div>
+    <div id="tchPlayOpts" data-control="tchPlayOpts" role="group" aria-label="What Play plays">
+      <span>Play</span><button type="button" data-pscale="false">the chord</button><button type="button" data-pscale="true">the chord, then its scale</button>
+      <span class="tchFrom">the scale from</span><button type="button" data-pfrom="chord">the chord's root</button><button type="button" data-pfrom="key">the key's root</button>
+    </div>
+    <div id="tchAsk" data-control="tchAsk" role="group" aria-label="What the change means"><span id="tchAskSay"></span><button type="button" data-ask="just">Just this chord</button><button type="button" data-ask="all">Move the whole chart</button><button type="button" data-ask="sub">Make it a stand-in</button></div>
+    <div id="tchPanels" data-control="tchPanels" role="group" aria-label="Choices for this chord"><button type="button" data-panel="pos">Position</button><button type="button" data-panel="key">Key</button><button type="button" data-panel="next">Next chord</button><button type="button" data-panel="subs">Stand-ins</button></div>
+    <section id="tchAreaPos" class="tchPane" aria-label="Position">
+      <div class="tchGripsBox"><span class="tchGripsLab">Strings</span><div id="tchGrips" data-control="tchGrips"></div></div>
+    <div id="tchCagedBox" class="tchRow"><span class="tchGripsLab">CAGED</span><div id="tchCaged" data-control="tchCaged" role="group" aria-label="The chord's CAGED forms"></div>
+      <label class="chk tchGrow"><input type="checkbox" id="tchGrow" data-control="tchGrow"> Grow the pentatonic box into the mode</label><span id="tchCagedSay" class="tchGripsLab"></span></div>
   <!-- CHANGE POSITION (v1.21, the mockup Daniel approved 2026-12-21): every other place for this chord, from
        engine/positions.mjs, in four kinds; a tap tries it in the chart (undoable), and the one you had stays marked -->
   <div id="tchPosHome"><div id="tchPos" data-control="tchPos" role="region" aria-label="Change position" style="display:none">
@@ -694,27 +728,9 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
     <div id="tchPosList" data-control="tchPosList"></div>
     <div id="tchPosFoot"><span id="tchPosSay">Tap one to hear it and try it in the chart; the one you had stays marked until you leave.</span> <button id="tchPosBack" data-control="tchPosBack" class="tchChip" type="button">↺ Back to the one you had</button></div>
   </div></div>
-    <div id="tchPlayOpts" data-control="tchPlayOpts" role="group" aria-label="What Play plays">
-      <span>Play</span><button type="button" data-pscale="false">the chord</button><button type="button" data-pscale="true">the chord, then its scale</button>
-      <span class="tchFrom">the scale from</span><button type="button" data-pfrom="chord">the chord's root</button><button type="button" data-pfrom="key">the key's root</button>
-    </div>
-    <div class="tchRow tchBuildRow">
-      <div><label for="tchRoot">Root</label><select id="tchRoot" data-control="tchRoot"></select></div>
-      <div><label for="tchChar">Character</label><select id="tchChar" data-control="tchChar"></select></div>
-      <div class="tchGripsBox"><span class="tchGripsLab">Strings</span><div id="tchGrips" data-control="tchGrips"></div></div>
-      <label class="chk tchStretch"><input type="checkbox" id="tchStretch" data-control="tchStretch"> Allow 5-fret grips (default is 4)</label>
-      <label class="chk tchJoinLab"><input type="checkbox" id="tchJoin" data-control="tchJoin"> In the same bar as the chord before</label>
-    </div>
-    <div id="tchCagedBox" class="tchRow"><span class="tchGripsLab">CAGED</span><div id="tchCaged" data-control="tchCaged" role="group" aria-label="The chord's CAGED forms"></div>
-      <label class="chk tchGrow"><input type="checkbox" id="tchGrow" data-control="tchGrow"> Grow the pentatonic box into the mode</label><span id="tchCagedSay" class="tchGripsLab"></span></div>
-    <div id="tchAsk" data-control="tchAsk" role="group" aria-label="What the change means"><span id="tchAskSay"></span><button type="button" data-ask="just">Just this chord</button><button type="button" data-ask="all">Move the whole chart</button><button type="button" data-ask="sub">Make it a stand-in</button></div>
-    <div id="tchStep"></div>
-    <div id="tchNeckWrap"><svg id="tchNeck" data-control="tchNeck" role="group" aria-label="the neck"></svg></div>
-    <div class="legend" id="tchLegend"></div>
-    <div id="tchFlag"></div>
     </section>
-    <section class="tchArea" id="tchAreaKey" aria-label="Key">
-    <div class="tchAreaLab"><i class="tchNum">2</i><b>Key</b><span id="tchKeySay">every key that holds this chord; ▶ plays the chord, then this scale</span></div>
+    <section class="tchPane" id="tchAreaKey" aria-label="Key">
+    <div class="tchAreaLab"><span id="tchKeySay">every key that holds this chord; ▶ plays the chord, then this scale</span></div>
     <div id="tchKeys" data-control="tchKeys"></div>
     <div id="tchColour" data-control="tchColour" role="group" aria-label="Color reads against">
       <span>Color reads against</span>
@@ -722,20 +738,20 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
       <button type="button" data-colour="key" id="tchByKey">the key</button>
     </div>
     </section>
-    <section id="tchNext" data-control="tchNext" class="tchArea" aria-label="What comes next">
-      <div class="tchAreaLab"><i class="tchNum">3</i><b>What comes next</b></div>
+    <section id="tchNext" data-control="tchNext" class="tchPane" aria-label="What comes next">
+      <div class="tchAreaLab"><b>What comes next</b></div>
       <div class="tchRow"><button id="tchAdd" data-control="tchAdd" class="tchChip" type="button">+ Next chord</button><span class="tchGripsLab">a blank chord to place by hand, or choose one from this chord:</span></div>
       <div id="tchTabs" role="group" aria-label="Where the next chord comes from"></div>
       <div id="tchOpts"></div>
       <div id="tchWhy"></div>
     </section>
-    <section id="tchSubs" data-control="tchSubs" class="tchArea">
+    <section id="tchSubs" data-control="tchSubs" class="tchPane">
       <div class="tchAreaLab"><b>Stand-ins for this chord</b><span>what could play in its place</span></div>
-      <div id="tchSubOn" data-control="tchSubOn" role="group" aria-label="The chart plays"><span>The chart plays</span><button type="button" data-subon="false">the original</button><button type="button" data-subon="true">the stand-in</button></div>
       <div id="tchSubList"></div>
       <div class="tchRow tchBehindRow"><span>Search behind: the chains that land on this chord,</span><div id="tchBehind" data-control="tchBehind" role="group" aria-label="How far back"><button type="button" data-behind="1">1</button><button type="button" data-behind="2">2</button><button type="button" data-behind="3">3</button><button type="button" data-behind="4">4</button></div><span>deep</span></div>
       <div id="tchBehindList"></div>
       <div id="tchSubWhy"></div>
+    </section>
     </section>
     <div id="tchSays"></div>
   </div>
@@ -14146,6 +14162,16 @@ const CHARACTERS = [
   { id: "sus2", label: "sus2", suffix: "sus2" },
   { id: "sus4", label: "sus4", suffix: "sus4" },
 ];
+/** the seventh and sixth chords the Character menu asks for by name (v1.27, review item 7): their tones are parseChord's */
+const SEVENTHS = [
+  { id: "7", label: "dominant 7", suffix: "7" },
+  { id: "maj7", label: "major 7", suffix: "maj7" },
+  { id: "m7", label: "minor 7", suffix: "m7" },
+  { id: "m7b5", label: "minor 7♭5", suffix: "m7b5" },
+  { id: "dim7", label: "diminished 7", suffix: "dim7" },
+  { id: "6", label: "major 6", suffix: "6" },
+  { id: "m6", label: "minor 6", suffix: "m6" },
+];
 /** the chord library's columns: the qualities a player reaches for first (each has a shape under the rule for every root) */
 const LIBRARY = ["", "m", "7", "maj7", "m7"];
 const INV = ["root position", "1st inversion", "2nd inversion", "3rd inversion"];
@@ -14179,11 +14205,11 @@ const teacherBoard = {
   requires: { surface: "substitute-teacher" },
   mount_point: "boards",
   order: 10,
-  controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchOpen",
+  controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchMulti", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchBack", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchAddC", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchPxEnd", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchRepeat", "tchNew", "tchClear", "tchSure", "tchSureSave", "tchSureGo", "tchSureNo", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
+    "tchPresetBtn", "tchBack", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchChordBtn", "tchDup", "tchEarlier", "tchLater", "tchPanels", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchPxEnd", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchRepeat", "tchNew", "tchClear", "tchSure", "tchSureSave", "tchSureGo", "tchSureNo", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave",
-    "tchPosBtn", "tchPos", "tchPosCats", "tchPosSort", "tchPosList", "tchPosBack", "tchQuick", "tchQPrev", "tchQNext", "tchQClose", "tchQHear", "tchQNeck", "tchQRoot", "tchQChar", "tchQDone"],
+    "tchPos", "tchPosCats", "tchPosSort", "tchPosList", "tchPosBack", "tchQuick", "tchQPrev", "tchQNext", "tchQClose", "tchQHear", "tchQNeck", "tchQRoot", "tchQChar", "tchQDone"],
 
   markup: `
   <div class="bh"><span>The chart</span></div>
@@ -14201,14 +14227,14 @@ const teacherBoard = {
       <button id="tchPresetBtn" data-control="tchPresetBtn" type="button" aria-expanded="false">Presets…</button>
       <button id="tchNew" data-control="tchNew" class="tchChip" type="button" title="Start a new chart: the chords go, and the grips and the preset explorer go back to how the app opens">New</button>
       <button id="tchOpen" data-control="tchOpen" class="tchChip" type="button" title="Open a chart file (.atchart.md)">Open…</button>
-      <button id="tchSave" data-control="tchSave" class="tchChip" type="button" title="Download the chart as a chart file: the file Multetudes' Import opens, each chord in its key">Save the chart</button>
+      <button id="tchSave" data-control="tchSave" class="tchChip" type="button" title="Download the chart as a chart file: the file Multetudes' Import opens, each chord in its key">Save the chart</button><button id="tchMulti" data-control="tchMulti" type="button" title="Save the chart, then open Multetudes in a new tab with one button to open it">Open in Multetudes</button>
     </div>
     <div class="tchBarG" id="tchBarR">
       <button id="tchUndo" data-control="tchUndo" class="tchChip" type="button" aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
       <button id="tchRedo" data-control="tchRedo" class="tchChip" type="button" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">Redo</button>
       <button id="tchSelect" data-control="tchSelect" class="tchChip" type="button" aria-pressed="false" title="Select a run of chords: tap the first, then the last (with a mouse, Shift+click or drag across)">Select chords</button>
       <button id="tchFileBtn" data-control="tchFileBtn" class="tchChip" type="button" aria-expanded="false" aria-controls="tchFileMenu" aria-haspopup="true">More ▾</button>
-      <div id="tchFileMenu" role="group" aria-label="More for the chart">
+      <div class="tchMenu" id="tchFileMenu" role="group" aria-label="More for the chart">
         <button id="tchImportBtn" data-control="tchImportBtn" type="button" aria-expanded="false">Import chords…<small>a chart line, chord names, or a Multetudes étude</small></button>
         <button id="tchEtudeBtn" data-control="tchEtudeBtn" type="button" aria-expanded="false">As an étude…<small>the chart as a Multetudes étude block</small></button>
         <button id="tchClear" data-control="tchClear" type="button" title="Take every chord out of the chart, keeping your choices of grips and preset">Clear chart<small>take every chord out (asks first)</small></button>
@@ -14294,7 +14320,7 @@ const teacherBoard = {
     <textarea id="tchEtudeText" rows="7" readonly spellcheck="false" aria-label="The étude block"></textarea>
     <div class="tchRow"><button id="tchEtudeCopy" data-control="tchEtudeCopy" type="button">Copy the block</button><button id="tchEtudeSave" data-control="tchEtudeSave" type="button">Save as a note</button></div>
   </div>
-  <div id="tchEmpty">Start from a <b>preset</b>, <b>open</b> a chart, or <b>add a chord</b> on the neck below.</div>
+  <div id="tchEmpty">Start from a <b>preset</b>, <b>open</b> a chart, or <b>tap a lit note</b> on the neck below.</div>
   <div id="tchCards" data-control="tchCards" role="list" aria-label="The chords of the chart"></div>
   <div id="tchSpan" data-control="tchSpan" class="tchRow" aria-live="polite"><span id="tchSpanLab" class="tchGripsLab"></span>
     <button type="button" class="tchChip" data-span="subs">Substitute…</button><button type="button" class="tchChip" data-span="simp">Simplify…</button>
@@ -14323,18 +14349,43 @@ const teacherBoard = {
     <!-- THE SECOND LINE (v1.24, Daniel 2026-12-21: "a stable two lines at the top to keep from adding a new line when longer
          chords or alternatives appear"): where the chord sits in the chart, and its other names, on one line that scrolls
          sideways rather than wrapping; the header above it never wraps on a desktop -->
-    <div class="tchNeckSub"><span id="tchWhich"></span><span id="tchAlso" data-control="tchAlso" aria-live="polite" title="other names for these notes: tap one to hear them from that root"></span></div>
+    <div class="tchNeckSub"><span id="tchSubOn" data-control="tchSubOn" role="group" aria-label="The chart plays"><button type="button" data-subon="false">the original</button><button type="button" data-subon="true">the stand-in</button><span id="tchSubParts"></span></span><span id="tchWhich"></span><span id="tchAlso" data-control="tchAlso" aria-live="polite" title="other names for these notes: tap one to hear them from that root"></span></div>
+    <div id="tchNeckWrap"><svg id="tchNeck" data-control="tchNeck" role="group" aria-label="the neck"></svg></div>
+    <div class="legend" id="tchLegend"></div>
+    <div id="tchFlag"></div>
+    <!-- ONE WORKSPACE AROUND THE NECK (v1.27, the usability review Daniel picked 2026-12-22): the neck first, the chord's own
+         controls under it, then four tabs (Position, Key, Next chord, Stand-ins), one open at a time, so whatever is tapped
+         the neck that answers is just above it. The rarely used buttons sit in Chord ▾ -->
+    <div id="tchStep"></div>
     <div class="tchHead">
       <span class="transport tchTr">
+        <select id="tchRoot" data-control="tchRoot" aria-label="Root" title="Root"></select>
+        <select id="tchChar" data-control="tchChar" aria-label="Character" title="Character"></select>
         <button id="tchPlay" data-control="tchPlay" class="primary" type="button" title="Hear this chord (and its scale, if ticked)">Hear it</button>
         <label class="chk" title="Untick to hear only the chord"><input type="checkbox" id="tchThenScale" data-control="tchThenScale"> then its scale</label>
         <button id="tchPlayMore" data-control="tchPlayMore" class="tchChip" type="button" aria-expanded="false" aria-controls="tchPlayOpts" aria-label="What Hear it plays">▾</button>
-        <button id="tchPosBtn" data-control="tchPosBtn" class="tchChip" type="button" aria-expanded="false" aria-pressed="false" aria-controls="tchPos" title="Other places on the neck for this chord">Change position ▾</button>
-        <button id="tchAddC" data-control="tchAddC" class="tchChip" type="button" title="Add a blank chord after this one, to place by hand">+ Add chord</button>
-        <button id="tchReset" data-control="tchReset" type="button" title="Clear this chord and place it again on the neck">Place again</button>
-        <button id="tchRemove" data-control="tchRemove" type="button" aria-keyshortcuts="Delete" title="Take this chord out of the chart (Delete; Undo brings it back)">Remove chord</button>
       </span>
+      <span id="tchChordR"><button id="tchChordBtn" data-control="tchChordBtn" class="tchChip" type="button" aria-expanded="false" aria-controls="tchChordMenu">Chord ▾</button>
+        <div id="tchChordMenu" class="tchMenu" role="group" aria-label="This chord" style="display:none">
+          <button id="tchReset" data-control="tchReset" type="button">Place again<small>clear it and place it on the neck by hand</small></button>
+          <button id="tchDup" data-control="tchDup" type="button">Duplicate<small>a copy right after it</small></button>
+          <button id="tchEarlier" data-control="tchEarlier" type="button">Move earlier<small>trade places with the chord before</small></button>
+          <button id="tchLater" data-control="tchLater" type="button">Move later<small>trade places with the chord after</small></button>
+          <label class="chk tchJoinLab"><input type="checkbox" id="tchJoin" data-control="tchJoin"> In the same bar as the chord before</label>
+          <label class="chk tchStretch"><input type="checkbox" id="tchStretch" data-control="tchStretch"> Allow 5-fret grips (default is 4)</label>
+          <button id="tchRemove" data-control="tchRemove" type="button" aria-keyshortcuts="Delete">Remove chord<small>Delete; Undo brings it back</small></button>
+        </div></span>
     </div>
+    <div id="tchPlayOpts" data-control="tchPlayOpts" role="group" aria-label="What Play plays">
+      <span>Play</span><button type="button" data-pscale="false">the chord</button><button type="button" data-pscale="true">the chord, then its scale</button>
+      <span class="tchFrom">the scale from</span><button type="button" data-pfrom="chord">the chord's root</button><button type="button" data-pfrom="key">the key's root</button>
+    </div>
+    <div id="tchAsk" data-control="tchAsk" role="group" aria-label="What the change means"><span id="tchAskSay"></span><button type="button" data-ask="just">Just this chord</button><button type="button" data-ask="all">Move the whole chart</button><button type="button" data-ask="sub">Make it a stand-in</button></div>
+    <div id="tchPanels" data-control="tchPanels" role="group" aria-label="Choices for this chord"><button type="button" data-panel="pos">Position</button><button type="button" data-panel="key">Key</button><button type="button" data-panel="next">Next chord</button><button type="button" data-panel="subs">Stand-ins</button></div>
+    <section id="tchAreaPos" class="tchPane" aria-label="Position">
+      <div class="tchGripsBox"><span class="tchGripsLab">Strings</span><div id="tchGrips" data-control="tchGrips"></div></div>
+    <div id="tchCagedBox" class="tchRow"><span class="tchGripsLab">CAGED</span><div id="tchCaged" data-control="tchCaged" role="group" aria-label="The chord's CAGED forms"></div>
+      <label class="chk tchGrow"><input type="checkbox" id="tchGrow" data-control="tchGrow"> Grow the pentatonic box into the mode</label><span id="tchCagedSay" class="tchGripsLab"></span></div>
   <!-- CHANGE POSITION (v1.21, the mockup Daniel approved 2026-12-21): every other place for this chord, from
        engine/positions.mjs, in four kinds; a tap tries it in the chart (undoable), and the one you had stays marked -->
   <div id="tchPosHome"><div id="tchPos" data-control="tchPos" role="region" aria-label="Change position" style="display:none">
@@ -14344,27 +14395,9 @@ const teacherBoard = {
     <div id="tchPosList" data-control="tchPosList"></div>
     <div id="tchPosFoot"><span id="tchPosSay">Tap one to hear it and try it in the chart; the one you had stays marked until you leave.</span> <button id="tchPosBack" data-control="tchPosBack" class="tchChip" type="button">↺ Back to the one you had</button></div>
   </div></div>
-    <div id="tchPlayOpts" data-control="tchPlayOpts" role="group" aria-label="What Play plays">
-      <span>Play</span><button type="button" data-pscale="false">the chord</button><button type="button" data-pscale="true">the chord, then its scale</button>
-      <span class="tchFrom">the scale from</span><button type="button" data-pfrom="chord">the chord's root</button><button type="button" data-pfrom="key">the key's root</button>
-    </div>
-    <div class="tchRow tchBuildRow">
-      <div><label for="tchRoot">Root</label><select id="tchRoot" data-control="tchRoot"></select></div>
-      <div><label for="tchChar">Character</label><select id="tchChar" data-control="tchChar"></select></div>
-      <div class="tchGripsBox"><span class="tchGripsLab">Strings</span><div id="tchGrips" data-control="tchGrips"></div></div>
-      <label class="chk tchStretch"><input type="checkbox" id="tchStretch" data-control="tchStretch"> Allow 5-fret grips (default is 4)</label>
-      <label class="chk tchJoinLab"><input type="checkbox" id="tchJoin" data-control="tchJoin"> In the same bar as the chord before</label>
-    </div>
-    <div id="tchCagedBox" class="tchRow"><span class="tchGripsLab">CAGED</span><div id="tchCaged" data-control="tchCaged" role="group" aria-label="The chord's CAGED forms"></div>
-      <label class="chk tchGrow"><input type="checkbox" id="tchGrow" data-control="tchGrow"> Grow the pentatonic box into the mode</label><span id="tchCagedSay" class="tchGripsLab"></span></div>
-    <div id="tchAsk" data-control="tchAsk" role="group" aria-label="What the change means"><span id="tchAskSay"></span><button type="button" data-ask="just">Just this chord</button><button type="button" data-ask="all">Move the whole chart</button><button type="button" data-ask="sub">Make it a stand-in</button></div>
-    <div id="tchStep"></div>
-    <div id="tchNeckWrap"><svg id="tchNeck" data-control="tchNeck" role="group" aria-label="the neck"></svg></div>
-    <div class="legend" id="tchLegend"></div>
-    <div id="tchFlag"></div>
     </section>
-    <section class="tchArea" id="tchAreaKey" aria-label="Key">
-    <div class="tchAreaLab"><i class="tchNum">2</i><b>Key</b><span id="tchKeySay">every key that holds this chord; ▶ plays the chord, then this scale</span></div>
+    <section class="tchPane" id="tchAreaKey" aria-label="Key">
+    <div class="tchAreaLab"><span id="tchKeySay">every key that holds this chord; ▶ plays the chord, then this scale</span></div>
     <div id="tchKeys" data-control="tchKeys"></div>
     <div id="tchColour" data-control="tchColour" role="group" aria-label="Color reads against">
       <span>Color reads against</span>
@@ -14372,20 +14405,20 @@ const teacherBoard = {
       <button type="button" data-colour="key" id="tchByKey">the key</button>
     </div>
     </section>
-    <section id="tchNext" data-control="tchNext" class="tchArea" aria-label="What comes next">
-      <div class="tchAreaLab"><i class="tchNum">3</i><b>What comes next</b></div>
+    <section id="tchNext" data-control="tchNext" class="tchPane" aria-label="What comes next">
+      <div class="tchAreaLab"><b>What comes next</b></div>
       <div class="tchRow"><button id="tchAdd" data-control="tchAdd" class="tchChip" type="button">+ Next chord</button><span class="tchGripsLab">a blank chord to place by hand, or choose one from this chord:</span></div>
       <div id="tchTabs" role="group" aria-label="Where the next chord comes from"></div>
       <div id="tchOpts"></div>
       <div id="tchWhy"></div>
     </section>
-    <section id="tchSubs" data-control="tchSubs" class="tchArea">
+    <section id="tchSubs" data-control="tchSubs" class="tchPane">
       <div class="tchAreaLab"><b>Stand-ins for this chord</b><span>what could play in its place</span></div>
-      <div id="tchSubOn" data-control="tchSubOn" role="group" aria-label="The chart plays"><span>The chart plays</span><button type="button" data-subon="false">the original</button><button type="button" data-subon="true">the stand-in</button></div>
       <div id="tchSubList"></div>
       <div class="tchRow tchBehindRow"><span>Search behind: the chains that land on this chord,</span><div id="tchBehind" data-control="tchBehind" role="group" aria-label="How far back"><button type="button" data-behind="1">1</button><button type="button" data-behind="2">2</button><button type="button" data-behind="3">3</button><button type="button" data-behind="4">4</button></div><span>deep</span></div>
       <div id="tchBehindList"></div>
       <div id="tchSubWhy"></div>
+    </section>
     </section>
     <div id="tchSays"></div>
   </div>
@@ -14414,26 +14447,32 @@ const teacherBoard = {
 .tchBarG{display:flex;flex-wrap:wrap;gap:6px}
 #tchBarR{position:relative}
 #tchBar button{white-space:nowrap}
-#tchFileMenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:2px;min-width:250px;max-width:min(320px,90vw);padding:6px;border:1px solid var(--line);border-radius:9px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.45)}
-#tchFileMenu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font:inherit;font-size:13px;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;white-space:normal}
-#tchFileMenu button:hover,#tchFileMenu button:focus-visible{background:var(--field,#fff)}
-#tchFileMenu small{color:var(--gray);font-size:11.5px}
+#tchFileMenu{right:0}
+#tchChordR{position:relative}
+#tchChordMenu{left:0}
+.tchMenu{position:absolute;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:2px;min-width:250px;max-width:min(320px,90vw);padding:6px;border:1px solid var(--line);border-radius:9px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.tchMenu label{padding:7px 10px;margin:0;font-size:13px;color:var(--ink)}
+.tchMenu button:disabled{opacity:.45;cursor:default}
+.tchMenu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font:inherit;font-size:13px;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;white-space:normal}
+.tchMenu button:hover,.tchMenu button:focus-visible{background:var(--field,#fff)}
+.tchMenu small{color:var(--gray);font-size:11.5px}
 #tchFileSay{border-top:1px solid var(--edge);margin-top:4px;padding:7px 10px 3px;font-size:11.5px;color:var(--gray);line-height:1.35}
 #tchEmpty{border:1px dashed var(--line);border-radius:8px;padding:18px 16px;color:var(--gray);font-size:14px;text-align:center;margin:4px 0}
 #tchEmpty b{color:var(--ink)}
 .tchRow>div{flex:0 1 auto}
-.tchStretch{margin:0 0 6px}.tchJoinLab{margin:0 0 6px}
 .tchBarG>button,#tchColour button,#tchGrips button,#tchKeys button,#tchView button,#tchLook button,#tchOrient button,#tchTabs button,#tchOpts button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-#tchView,#tchLook,#tchOrient,#tchTabs,#tchPChords,#tchPPlace{display:flex;gap:4px;flex-wrap:wrap}
-#tchView{gap:0;flex-wrap:nowrap;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-#tchView button{flex:1;border:0;border-radius:0;padding:10px 0;font-size:15px;letter-spacing:.04em;background:transparent}
-#tchView button+button{border-left:1px solid var(--line)}
+#tchView,#tchPanels,#tchLook,#tchOrient,#tchTabs,#tchPChords,#tchPPlace{display:flex;gap:4px;flex-wrap:wrap}
+#tchView,#tchPanels{gap:0;flex-wrap:nowrap;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#tchView button,#tchPanels button{flex:1;border:0;border-radius:0;padding:10px 0;font-size:15px;letter-spacing:.04em;background:transparent}
+#tchView button+button,#tchPanels button+button{border-left:1px solid var(--line)}
+#tchPanels{margin:14px 0 12px}
+#tchPanels button{font:inherit;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap}
 #tchPresetBtn,#tchPChords button,#tchPPlace button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchPresetBtn[aria-expanded="true"],#tchPChords button[aria-pressed="true"],#tchPPlace button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
-#tchView button[aria-pressed="true"]{background:var(--ink);color:var(--card);font-weight:bold}
+#tchView button[aria-pressed="true"],#tchPanels button[aria-pressed="true"]{background:var(--ink);color:var(--card);font-weight:bold}
 #tchImport,#tchEtude{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
 /* THE PRESET EXPLORER (v1.18): over the page, a scrim behind it */
-#tchPos{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+#tchPos{margin:0}
 .tchPosHd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
 .tchPosHd b{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 #tchPosSort{margin-left:auto}
@@ -14540,7 +14579,7 @@ const teacherBoard = {
 .tchMini button:disabled{opacity:.45;cursor:default}
 #tchChartMini{margin-left:auto}
 @media (max-width:760px){.tchNeckHead{flex-wrap:wrap}.tchNeckHead .tchBox{flex:1 1 100%;order:5}.tchClock{margin-left:0}.tchMini{margin-left:auto}}
-.tchHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:10px 0 2px}
+.tchHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 2px}
 #tchName{color:var(--ink)}
 #tchName.tchPulse{animation:tchPulse .6s ease-out}
 @keyframes tchPulse{0%{opacity:.3}100%{opacity:1}}
@@ -14553,8 +14592,8 @@ const teacherBoard = {
 #tchAlso{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;font-size:12.5px;font-weight:normal;letter-spacing:normal;text-transform:none;color:var(--gray)}
 #tchRoman{font-weight:600;color:var(--ink)}
 #tchMode{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
-.tchTr{margin-left:0}
-#tchStep{font-size:13px;color:var(--gray);margin:2px 0 6px;min-height:2.9em;line-height:1.45}
+.tchTr{display:contents}
+#tchStep{font-size:13px;color:var(--gray);margin:2px 0 6px;line-height:1.45}
 #tchNeckWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 #tchNeck{width:100%;min-width:720px;height:auto;display:block}
 #tchNeck [data-tap]{cursor:pointer}
@@ -14568,18 +14607,18 @@ const teacherBoard = {
 #tchKeys>div>button:first-child{text-align:left;font-weight:bold;border-color:transparent;background:transparent}
 #tchKeys>div>span:nth-child(3){color:var(--gray);font-size:13px}
 #tchKeys svg{display:block;max-width:100%;height:auto}
-#tchNext{margin:12px 0 4px;padding-top:8px;border-top:1px solid var(--edge)}
 #tchOpts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #tchOpts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:112px}
 #tchOpts small{color:var(--gray);font-size:11.5px}
 #tchWhy{font-size:12.5px;color:var(--gray);margin-top:6px}
 #tchSure{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 10px;padding:8px 12px;border:1px solid var(--ink);border-radius:8px;font-size:13px;color:var(--ink)}
 #tchSays{font-size:12.5px;color:var(--gray);margin-top:6px;line-height:1.45}
-#tchSubs{margin:12px 0 4px;padding-top:8px;border-top:1px solid var(--edge)}
 #tchSubOn,#tchBehind,#tchPlayOpts,#tchAsk{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-#tchSubOn,#tchPlayOpts,#tchAsk{font-size:12.5px;color:var(--gray);margin:0 0 6px;gap:6px}
+#tchPlayOpts,#tchAsk{font-size:12.5px;color:var(--gray);margin:0 0 6px;gap:6px}
+#tchSubOn{flex-wrap:nowrap}
 #tchPlayOpts{margin:8px 0}#tchPlayOpts .tchFrom{margin-left:10px}
 #tchSubOn button,#tchPlayOpts button,#tchAsk button,#tchBehind button,#tchSubList button,#tchBehindList button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#tchSubOn button{padding:2px 9px;font-size:12.5px;white-space:nowrap}
 #tchSubOn button[aria-pressed="true"],#tchPlayOpts button[aria-pressed="true"],#tchBehind button[aria-pressed="true"],#tchSubList>div>button[aria-pressed="true"],#tchBehindList>div>button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 #tchSubList,#tchBehindList{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
 #tchSubList>div,#tchBehindList>div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:stretch}
@@ -14589,17 +14628,20 @@ const teacherBoard = {
 .tchBehindRow{align-items:center;font-size:12.5px;color:var(--gray);margin:8px 0 0}
 #tchSubWhy{font-size:12.5px;color:var(--gray);margin-top:6px}
 #tchCards i{font-style:normal;font-size:11.5px;color:var(--gray)}
-#tchSheet,#tchLib{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px;margin-top:6px}
+#tchSheet,#tchLib{display:grid;gap:14px 10px;margin-top:6px}
+#tchSheet{gap:18px 0}
 #tchLib{grid-template-columns:repeat(5,minmax(0,1fr))}
 #tchSheet>button,#tchLib>button{font:inherit;background:none;border:1px solid transparent;border-radius:9px;padding:6px 4px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 #tchSheet>button:hover,#tchSheet>button:focus-visible,#tchLib>button:hover,#tchLib>button:focus-visible{border-color:var(--line)}
-#tchSheet>button>i{font-style:normal;font-size:11px;color:var(--gray);align-self:flex-start}
+#tchSheet>button>i{font-style:normal;font-size:11px;color:var(--gray);align-self:flex-start;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tchSheet>button>b,#tchLib>button>b{font-size:16px}
 #tchSheet>button>small,#tchLib>button>small{font-size:11px;color:var(--gray);text-align:center}
-#tchSheet>button>em{font-style:normal;font-size:11.5px;color:var(--ink);align-self:flex-start}
+#tchSheet>button em{font-style:normal;color:var(--ink)}
 #tchSheet svg,#tchLib svg{width:100%;max-width:170px;height:auto;display:block}
 #tchLib>h3{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--gray);font-weight:bold}
-@media (max-width:600px){#tchKeys>div{grid-template-columns:1fr auto 44px}#tchKeys>div>span:nth-child(3),#tchKeys svg{grid-column:1/-1}#tchKeys>div>button:last-child{grid-column:3;grid-row:1}#tchBar{gap:6px}.tchBarG>button{padding:5px 9px}#tchFileMenu{right:auto;left:0}#tchCards,#tchSheet{grid-template-columns:repeat(2,minmax(0,1fr))}#tchLib{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ON A TOUCH SCREEN (v1.27, review item 13): the transport and every main button is at least 44 px, a fingertip */
+@media (pointer:coarse){.tchMini button,#tchBar button,.tchMenu button,.tchMenu label,#tchView button,#tchPanels button,.tchTr select,.tchTr button,.tchChip,#tchKeys button,#tchTabs button,#tchOpts button,#tchColour button,#tchGrips button,#tchPosCats button,.tchPxTog button,#tchBehind button,#tchSubList button,#tchOrient button,#tchPUse,#tchPxList button,#tchPxCats button,#tchRegrip,#tchBpm{min-height:44px}.tchMini button{min-width:44px;font-size:14px}.tchTr button{min-width:44px}.tchMenu label{display:flex;align-items:center}#tchSubOn button{min-height:36px}}
+@media (max-width:600px){#tchPanels button{flex:1 1 auto;font-size:13px;letter-spacing:0;padding:10px 4px}#tchKeys>div{grid-template-columns:1fr auto 44px}#tchKeys>div>span:nth-child(3),#tchKeys svg{grid-column:1/-1}#tchKeys>div>button:last-child{grid-column:3;grid-row:1}#tchBar{gap:6px}.tchBarG>button{padding:5px 9px}#tchFileMenu{right:auto;left:0}#tchLib{grid-template-columns:repeat(3,minmax(0,1fr))}}
 ${STAGE} #tchKeys rect[data-fam="5"]{stroke:#FFFFFF;stroke-width:1.5px}
 ${STAGE} #tchNeck rect[stroke-dasharray]{stroke:#C6C6CD}
 ${STAGE} #tchNeck circle[data-back]{fill:#0B0B0E}
@@ -14645,6 +14687,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     /* WHAT PLAY PLAYS (Daniel 2026-12-20): the chord alone, or the chord then its scale; the scale from the chord's root
      * (its mode: D Dorian on Dm7 in C) or from the key's root (the key's own scale, tonic to tonic, over the chord) */
     let playScale = true, scaleFrom = "chord";
+    let panel = "pos", chordOpen = false;   // the open tab under the neck, and Chord ▾ (v1.27)
     let playOpen = false, fileOpen = false, savedKey = null;   // savedKey: the chart as it was last saved or opened (v1.25)   // the ▾ beside Play and the File menu (2026-12-20 layout: grouped, labeled areas)
     let ask = null;   // the quiet bar after a root or character change: { i, field, was, d, fresh }
     const YOURS = "Your stand-in";   // the family name of a stand-in the player made by changing a chord
@@ -14723,9 +14766,27 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       return out;
     };
     const symbolOf = (c) => nameOf(c) || triad(c).symbol;
+    /** WHAT THE CHORD IS (v1.27): the Character menu's entry for it, read from its name; null for a chord the menu has no
+     *  name for (an F9, a cluster), which the menu then shows as built */
+    const suffixOf = (c) => { const n = placed(c) ? asOf(c) || nameOf(c) : c.aim || triad(c).symbol; return n ? bare(n).replace(/^[A-G](b|#)?/, "").replace(/no5$/, "") : null; };
+    const qualityOf = (c) => { const x = suffixOf(c); return [...CHARACTERS, ...SEVENTHS].find((q) => q.suffix === x) || null; };
+    const fillChars = (sel, c) => {
+      sel.textContent = "";
+      const q = qualityOf(c), x = suffixOf(c);
+      if (!q) { opt(sel, "", x ? `${glyph("C" + x).slice(1)} (as built)` : "as built", true); sel.firstChild.disabled = true; }
+      for (const [label, list] of [["Triads", CHARACTERS], ["Sevenths and sixths", SEVENTHS]]) {
+        const g = d.createElement("optgroup"); g.label = label; sel.appendChild(g);
+        for (const y of list) opt(g, y.id, y.label, !!q && y.id === q.id);
+      }
+    };
     /** the stack as the key finder reads a chord: its root, its pitch classes, its intervals */
     const stackOf = (c) => { const pcs = pcsOf(c), r = triad(c).root; return { root: r, pcs, intervals: pcs.map((p) => mod12(p - r.pc)), symbol: symbolOf(c) }; };
-    const keysOf = (c) => keysHolding(stackOf(c));
+    const heldBy = new Map();   // the keys a chord's notes lie in, worked out once for each chord (asked many times a drawing)
+    const keysOf = (c) => {
+      const s = stackOf(c), k = `${s.root.name}|${s.pcs.join()}|${s.symbol}`;
+      if (!heldBy.has(k)) heldBy.set(k, Object.freeze(keysHolding(s)));
+      return heldBy.get(k);
+    };
     const entryOf = (c) => (c.key ? keysOf(c).find((k) => k.tonic === c.key.tonic && k.scale === c.key.scale) || null : null);
     const twoOnAString = (c) => { const ns = notesOf(c); return ns.some((n, i) => ns.findIndex((m) => m.string === n.string) !== i); };
     /** the dot's colour family: its degree in the chord's key, or against the chord root when there is no key or "the chord" is chosen */
@@ -14763,7 +14824,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     };
 
     const drawNeck = () => {
-      const c = C(), svg = byId("tchNeck"); svg.textContent = "";
+      const { c, L } = onNeck(), taps = !L, svg = byId("tchNeck"); svg.textContent = "";
       const W = G.X0 + G.FW * NFRETS + 12, H = sy(6) + 34;
       // at a phone's width, once the chord is placed, the neck is a window of six frets around it (as Chromatetudes' is);
       // before that the whole neck scrolls sideways, so any note can be tapped
@@ -14786,7 +14847,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       }
       if (!base.length) {
         // steps 1–2: every tone of the triad, everywhere; the tapped one (if any) ringed while its grips are chosen
-        const tones = new Set(triad(c).pcs.map(mod12));
+        const tones = new Set((c.pick && c.aim ? parseChord(c.aim) : triad(c)).pcs.map(mod12));
         for (let s = 1; s <= 6; s++) for (let f = 0; f <= NFRETS; f++)
           if (tones.has(mod12(opens[s] + f)))
             dot(svg, c, { string: s, fret: f }, { tap: "anchor", ring: !!(c.anchor && c.anchor.string === s && c.anchor.fret === f) });
@@ -14802,13 +14863,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         const inKey = new Set(form && !(grow && e) ? pentOf(c) : e.pcs);   // under a CAGED form: its pentatonic, grown into the mode on request
         const faint = el("g", { "data-nct": "", style: "opacity:var(--nct,1);transition:opacity .15s" }, svg);
         for (let s = 1; s <= 6; s++) for (let f = lo; f <= hi; f++)
-          if (inKey.has(mod12(opens[s] + f)) && !here.has(`${s}/${f}`)) dot(faint, c, { string: s, fret: f }, { faint: true, tap: "add" });
+          if (inKey.has(mod12(opens[s] + f)) && !here.has(`${s}/${f}`)) dot(faint, c, { string: s, fret: f }, { faint: true, tap: taps ? "add" : null });
       }
       const prevNotes = cur > 0 ? new Set(notesOf(chart[cur - 1]).map((n) => `${n.string}/${n.fret}`)) : null;
       const moved = c.built && prevNotes ? ns.filter((n) => !prevNotes.has(`${n.string}/${n.fret}`)) : [];
-      const moving = new Set([...(preview || []), ...(preview ? [] : moved)].map((m) => `${m.string}/${m.fret}`));
-      for (const n of outOf(c)) dot(svg, c, n, { faint: true, tap: "back" });   // taken out: faint, a tap brings it back
-      for (const n of ns) dot(svg, c, n, { tap: n.from === "added" ? "remove" : "drop", ring: moving.has(`${n.string}/${n.fret}`) });
+      const moving = new Set((!taps ? [] : preview || moved).map((m) => `${m.string}/${m.fret}`));
+      for (const n of outOf(c)) dot(svg, c, n, { faint: true, tap: taps ? "back" : null });   // taken out: faint, a tap brings it back
+      for (const n of ns) dot(svg, c, n, { tap: !taps ? null : n.from === "added" ? "remove" : "drop", ring: moving.has(`${n.string}/${n.fret}`) });
     };
 
     /* ---------------- the next chord (§2) ---------------- */
@@ -14993,6 +15054,16 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     };
     /** what chart position i presents: the stand-in's chords while its layer is on, else the chord itself */
     const shownAt = (i) => { const c = chart[i], L = c.sub && c.subOn ? layerOf(i) : null; return { L, list: L ? L.chords : [c] }; };
+    /* THE NECK SHOWS THE CHORD THAT PLAYS (v1.27, review item 4): while a stand-in is on, its chord is drawn and named (the
+     * one sounding while the chart runs, else the one chosen beside the switch); its notes are read, not tapped */
+    let part = { i: -1, j: 0 };
+    const onNeck = () => {
+      const { L, list } = shownAt(cur);
+      if (!L) return { L: null, c: C(), j: 0 };
+      const S = running ? runList() : [], now = S.length ? S[step % S.length] : null;
+      const j = now && now.i === cur ? now.j : part.i === cur ? Math.min(part.j, list.length - 1) : 0;
+      return { L, c: list[j], j };
+    };
     /** a layer that no longer derives (a neighbour changed, the chord was re-placed) is dropped, and the page says so */
     const settle = () => {
       chart.forEach((c, i) => { if (c.sub && !layerOf(i)) { note = `Chord ${i + 1}'s stand-in (${c.sub.family}) no longer follows from the chord and its neighbours, so it was taken off.`; c.sub = null; c.subOn = true; } });
@@ -15485,14 +15556,31 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       }
       byId("tchLibSay").textContent = libSay;
       if (look === "chart") {
+        /* FOUR BARS A ROW (v1.27, review item 9; Spec §7 rule 4: every row is four bars, justified): a bar's chords share its
+         * width, and the numbers are the bars'. On a phone two bars a row, a bar of three chords or more taking the row.
+         * 60 columns a bar, so one to six chords divide it evenly */
         sheet.textContent = "";
+        const bars = barsOf(), slim = !!(view.matchMedia && view.matchMedia("(max-width: 600px)").matches), across = slim ? 2 : 4, seat = new Map();
+        { let row = 1, col = 0;
+          bars.forEach((bar) => {
+            const all = bar.flatMap((i) => shownAt(i).list.map((x, j) => `${i}/${j}`)), n = all.length, wide = slim && n > 2 ? 2 : 1;
+            if (col + wide > across) { row += 1; col = 0; }
+            const span = Math.max(1, Math.floor((60 * wide) / n));
+            all.forEach((k, m) => seat.set(k, { row, from: col * 60 + 1 + m * span, span: m === n - 1 ? 60 * wide - m * span : span, end: m === n - 1, last: col + wide === across }));
+            col += wide;
+          }); }
+        sheet.style.gridTemplateColumns = `repeat(${across * 60},minmax(0,1fr))`;
         let prevShown = null;
         chart.forEach((orig, i) => { const { L, list } = shownAt(i); list.forEach((c, j) => {
           const b = button("", () => quickOpen(i));   // v1.21: a tap opens the quick editor (Open on the neck › is in it)
           const prev = prevShown, e = entryOf(c), pe = prev && entryOf(prev);
           prevShown = c;
-          if (pe && e && !(pe.tonic === e.tonic && pe.scale === e.scale)) b.appendChild(h("em", null, `→ ${glyph(e.keyName)}`));
-          b.appendChild(h("i", null, String(i + 1) + (L ? "abcdefghi"[j] : "") + (L && j === 0 ? ` · ${L.family} for ${glyph(plainOf(orig))}` : "")));
+          const ps = posOf(i), sit = seat.get(`${i}/${j}`), first = ps.k === 0 && j === 0;
+          b.style.gridRow = String(sit.row); b.style.gridColumn = `${sit.from} / span ${sit.span}`;
+          b.appendChild(h("i", null, [first ? String(ps.bar + 1) : "", L && j === 0 ? `${L.family} for ${glyph(plainOf(orig))}` : ""].filter(Boolean).join(" · ") || "\u00a0"));
+          // one line above the chord for all of it, so the names stand level across the row: the bar, the stand-in, a new key
+          if (pe && e && !(pe.tonic === e.tonic && pe.scale === e.scale)) b.lastChild.appendChild(h("em", null, `${first ? " " : ""}→ ${glyph(e.keyName)}`));
+          b.lastChild.title = b.lastChild.textContent.trim();
           b.appendChild(h("b", null, glyph(L ? plainOf(c) : symbolOf(c))));
           const ns = notesOf(c);
           if (ns.length) {
@@ -15501,13 +15589,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
             b.appendChild(svg);
           } else b.appendChild(h("small", null, "not placed yet"));
           b.appendChild(h("small", null, e ? `${numeral(e)} · ${glyph(e.keyName)}` : "no key yet"));
-          if (j === 0) { const sb = h("small", null, barText(i)); sb.className = "tchBarN"; b.appendChild(sb); }
-          if (j === 0 && posOf(i).k === 0) { b.style.borderLeft = "2px solid var(--gray)"; b.style.borderRadius = "0"; }   // the bar line, before each bar's first chord
-          b.setAttribute("aria-label", `Chord ${i + 1}${L ? ` (${L.family}, ${j + 1} of ${list.length})` : ""}, ${symbolOf(c)}: edit it`);
+          if (sit.end && (sit.last || i === chart.length - 1)) { b.style.borderRight = "2px solid var(--gray)"; b.style.borderRadius = "0"; }
+          if (first) { b.style.borderLeft = "2px solid var(--gray)"; b.style.borderRadius = "0"; }   // the bar line, before each bar's first chord
+          b.setAttribute("aria-label", `Chord ${i + 1}, ${barText(i)}${L ? ` (${L.family}, ${j + 1} of ${list.length})` : ""}, ${symbolOf(c)}: edit it`);
           /* THE CHART VIEW FOLLOWS (Daniel 2026-12-20: "animate the chart view", "open a chord to edit from there"): the chord
            * you are on is ringed and says a tap edits it; while the chart plays, the sounding chord is ringed and a bar under
            * it fills beat by beat, and the view keeps it in sight */
-          const snd = running ? runList()[step % Math.max(1, runList().length)] : null, sounding = !!(snd && snd.i === i && snd.x === c);
+          const snd = running ? runList()[step % Math.max(1, runList().length)] : null, sounding = !!(snd && snd.i === i && snd.j === j);
           if (sounding || (!running && i === cur && j === 0)) { b.style.borderColor = "var(--ink)"; b.dataset.on = "true"; }
           if (sounding) {
             const track = h("span"); track.style.cssText = "display:block;width:100%;height:3px;background:var(--line);border-radius:2px;overflow:hidden";
@@ -15659,6 +15747,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         const hot = (b, on) => { b.style.background = on ? "var(--ink)" : ""; b.style.color = on ? "var(--ground)" : ""; b.style.borderColor = on ? "var(--ink)" : ""; b.style.fontWeight = on ? "600" : ""; b.dataset.hot = String(on); };
         hot(byId("tchPresetBtn"), blank); hot(byId("tchSave"), unsaved);
         byId("tchSave").title = unsaved ? "Changes not saved yet. Download the chart as a chart file: the file Multetudes' Import opens" : "Download the chart as a chart file: the file Multetudes' Import opens, each chord in its key";
+        byId("tchMulti").disabled = blank;
         byId("tchEmpty").style.display = blank ? "" : "none"; byId("tchCards").style.display = blank ? "none" : ""; }
       byId("tchWhich").textContent = `chord ${cur + 1} of ${chart.length}` + (c.from ? ` · from ${c.from}` : "");
       { const bk = byId("tchBack"); bk.style.display = backTo && page === "neck" ? "" : "none"; bk.textContent = backTo === "library" ? "\u2039 Back to the library" : "\u2039 Back to the chart"; }
@@ -15667,16 +15756,25 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (page === "chart") { drawSheet(); return; }
       const sr = byId("tchRoot"); sr.textContent = "";
       for (const r of ROOTS) opt(sr, r, glyph(r), pcOf(r) === pcOf(c.root));
-      const sc = byId("tchChar"); sc.textContent = "";
-      for (const x of CHARACTERS) opt(sc, x.id, x.label, x.id === c.character);
+      const sc = byId("tchChar");
+      fillChars(sc, c);
+      for (const x of [sr, sc]) x.disabled = !!shownAt(cur).L;   // the stand-in shows: the original's root and character wait
       byId("tchStretch").checked = stretch;
+      // Chord ▾ and the four tabs (v1.27)
+      byId("tchChordMenu").style.display = chordOpen ? "" : "none";
+      byId("tchChordBtn").setAttribute("aria-expanded", String(chordOpen)); byId("tchChordBtn").textContent = chordOpen ? "Chord ▴" : "Chord ▾";
+      byId("tchDup").disabled = !placed(c); byId("tchEarlier").disabled = cur === 0; byId("tchLater").disabled = cur >= chart.length - 1;
+      pressed("tchPanels", "panel", panelNow());
+      for (const b of byId("tchPanels").querySelectorAll("button")) b.disabled = !base.length && b.dataset.panel !== "pos";
+      for (const [id, k] of [["tchAreaPos", "pos"], ["tchAreaKey", "key"], ["tchNext", "next"], ["tchSubs", "subs"]]) byId(id).style.display = panelNow() === k ? "" : "none";
       { const j = byId("tchJoin"), pb = cur > 0 ? barsOf().find((b) => b.includes(cur - 1)) : null;
         j.checked = cur > 0 && posOf(cur).k > 0; j.disabled = cur === 0 || (!j.checked && pb.length >= PER_BAR); }
       const nm = nameOf(c);
-      byId("tchName").textContent = glyph(nm || triad(c).symbol);
+      const V = onNeck(), v = V.c, ve = entryOf(v);   // the chord on the neck: this one, or the stand-in playing for it
+      byId("tchName").textContent = V.L ? glyph(plainOf(v)) : glyph(c.pick && c.aim ? c.aim : nm || triad(c).symbol);
       if (pulse) { const t = byId("tchName"); t.classList.remove("tchPulse"); void t.offsetWidth; t.classList.add("tchPulse"); pulse = false; }
       const also = byId("tchAlso"); also.textContent = "";
-      if (base.length) {
+      if (base.length && !V.L) {
         const rd = readingsOf(c);
         if (c.written) also.appendChild(h("b", null, `${glyph(c.written)} without its root`));
         if (rd.roots.length || rd.over.length) also.appendChild(h("span", null, "also"));
@@ -15687,26 +15785,27 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         for (const o of rd.over) also.appendChild(h("span", null, glyph(o)));
       }
       also.style.display = also.childNodes.length ? "" : "none";
-      byId("tchRoman").textContent = numeral(e);
-      byId("tchMode").textContent = e ? `${glyph(e.mode)} · in ${glyph(e.keyName)}` : "";
-      byId("tchSep").style.display = e ? "" : "none";
-      { const dt = byId("tchDot"), f = dotOf(c); dt.style.background = f ? FAM_COLOR[f] : "transparent"; dt.style.boxShadow = f === "5" ? "0 0 0 1.5px var(--ink)" : ""; }
+      byId("tchRoman").textContent = numeral(ve);
+      byId("tchMode").textContent = ve ? `${glyph(ve.mode)} · in ${glyph(ve.keyName)}` : "";
+      byId("tchSep").style.display = ve ? "" : "none";
+      { const dt = byId("tchDot"), f = dotOf(v); dt.style.background = f ? FAM_COLOR[f] : "transparent"; dt.style.boxShadow = f === "5" ? "0 0 0 1.5px var(--ink)" : ""; }
       // the family's legend under the neck, naming the centre the colors read against now
       { const lg = byId("tchLegend"); lg.innerHTML = legendHTML(); const w = lg.querySelector(".legend-words");
-        if (w) w.textContent = `color = function against ${e && c.colour === "key" ? `the key, ${glyph(e.keyName)}` : `the chord's root, ${glyph(c.root)}`}`; }
-      byId("tchPlay").textContent = twoOnAString(c) ? "Arpeggiate" : "Hear it";
+        if (w) w.textContent = `color = function against ${ve && v.colour === "key" ? `the key, ${glyph(ve.keyName)}` : `the chord's root, ${glyph(v.root)}`}`; }
+      byId("tchPlay").textContent = twoOnAString(v) ? "Arpeggiate" : "Hear it";
       byId("tchPlay").disabled = !base.length;
       byId("tchReset").disabled = !(c.anchor || c.notes);
       byId("tchRemove").disabled = chart.length < 2;
       byId("tchAdd").disabled = !base.length;
       byId("tchUndo").disabled = !past.length;
       byId("tchRedo").disabled = !future.length;
-      const chosen = c.anchor && c.set && !c.notes && grips(c).length > 1 ? `Strings ${c.set.join("-")} chosen: tap another set under the neck to change. ` : "";
-      byId("tchStep").textContent = base.length ? (!e ? `3 · ${chosen}Choose a key: every key that holds the chord is listed.` : "4 · Tap the key's faint notes to bring them in, a chord note to take it out. The chord is kept in the chart line: + Add chord places the next by hand, or choose one below.")
-        : !c.anchor ? `1 · Tap any lit note to build ${glyph(triad(c).symbol)} there.` : `2 · Choose a grip through string ${c.anchor.string}, fret ${c.anchor.fret}.`;
-      if (c.aim && nm !== c.aim) byId("tchStep").textContent += ` The preset asks for ${glyph(c.aim)}: ${base.length ? "bring in the rest from the key" : "place the triad, then bring in the rest from the key"}.`;
+      const chosen = c.anchor && c.set && !c.notes && grips(c).length > 1 ? `Strings ${c.set.join("-")} chosen: tap another set under Position to change. ` : "";
+      byId("tchStep").textContent = base.length ? (!e ? `3 · ${chosen}Choose a key: the Key tab lists every key that holds the chord.` : "")
+        : !c.anchor ? `1 · Tap any lit note to build ${glyph(c.pick && c.aim ? c.aim : triad(c).symbol)} there${c.pick && c.aim ? ", or choose a place under Position" : ""}.` : `2 · Choose a grip through string ${c.anchor.string}, fret ${c.anchor.fret}.`;
+      if (c.aim && nm !== c.aim && !c.pick) byId("tchStep").textContent += `${e && base.length ? "" : " "}The preset asks for ${glyph(c.aim)}: ${base.length ? "bring in the rest from the key" : "place the triad, then bring in the rest from the key"}.`;
+      byId("tchStep").style.display = byId("tchStep").textContent ? "" : "none";
       // the flag: when "the chord" is chosen over a known key, it says so
-      byId("tchFlag").textContent = (e && c.guess ? `${glyph(e.keyName)} is a guess from the chords around this one: tap a key below to confirm it. ` : "") + (e && c.colour === "chord"
+      byId("tchFlag").textContent = V.L ? `The neck shows ${glyph(plainOf(v))}, the stand-in that plays. Tap “${glyph(plainOf(c))} (the original)” above to change its notes.` : (e && c.guess ? `${glyph(e.keyName)} is a guess from the chords around this one: tap a key under Key to confirm it. ` : "") + (e && c.colour === "chord"
         ? `Colors read against ${glyph(c.root)} (the chord). Tap “the key” to read them in ${glyph(e.keyName)}.` : "");
       byId("tchColour").style.display = e ? "" : "none";
       byId("tchByChord").setAttribute("aria-pressed", String(c.colour === "chord"));
@@ -15761,7 +15860,6 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchThenScale").checked = playScale;   // in plain sight beside Play (Daniel: "how to play a chord without the scale")
       byId("tchPrevC").disabled = chart.length < 2;   // ⏮ ⏭ wrap round the chart (v1.24, as Multetudes' do)
       byId("tchNextC").disabled = chart.length < 2;
-      byId("tchAddC").disabled = !placed(C());   // a blank chord after this one (Daniel: "next chord from the build view")
       for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pfrom]")) { b.setAttribute("aria-pressed", String(scaleFrom === b.dataset.pfrom)); b.disabled = !playScale || !e; }
       byId("tchPlayOpts").querySelector('[data-pfrom="key"]').textContent = e ? `the key's root (${glyph(e.tonic)})` : "the key's root";
       byId("tchPlayOpts").querySelector('[data-pfrom="chord"]').textContent = `the chord's root (${glyph(c.root)})`;
@@ -15784,7 +15882,6 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       }
 
       // the next chord (§2)
-      byId("tchNext").style.display = base.length ? "" : "none";
       const tabs = byId("tchTabs"); tabs.textContent = "";
       for (const [id, label] of [["key", "In the key"], ["borrowed", "Borrowed"], ["pivot", "Change key"], ["build", "Build on"], ["fill", "Fill this bar"], ["fresh", "Start fresh"]]) {
         const b = button(label, () => { tab = id; preview = null; update(); });
@@ -15813,13 +15910,17 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       }
 
       // stand-ins (§5): the catalog and search behind, each a layer the chart can play instead of the chord
-      byId("tchSubs").style.display = base.length ? "" : "none";
       const L = c.sub ? layerOf(cur) : null;
       byId("tchSubOn").style.display = L ? "" : "none";
-      for (const b of byId("tchSubOn").querySelectorAll("button")) b.setAttribute("aria-pressed", String(String(c.subOn) === b.dataset.subon));
+      for (const b of byId("tchSubOn").querySelectorAll("[data-subon]")) b.setAttribute("aria-pressed", String(String(c.subOn) === b.dataset.subon));
       if (L) {   // the switch names both sides (Daniel 2026-12-20: which one plays was not clear)
         byId("tchSubOn").querySelector('[data-subon="false"]').textContent = `${glyph(plainOf(c))} (the original)`;
         byId("tchSubOn").querySelector('[data-subon="true"]').textContent = `${L.chords.map((x) => glyph(plainOf(x))).join(" ")} (the stand-in)`;
+        const ps = byId("tchSubParts"); ps.textContent = "";   // a stand-in of several chords: which of them the neck shows
+        ps.style.cssText = "display:inline-flex;gap:4px;margin-left:6px";
+        if (V.L && V.L.chords.length > 1) V.L.chords.forEach((x, j) => {
+          const b = button(glyph(plainOf(x)), () => { part = { i: cur, j }; render(); hush(); soundChord(0, x); });
+          b.setAttribute("aria-pressed", String(V.j === j)); b.setAttribute("aria-label", `Show ${plainOf(x)} on the neck`); ps.appendChild(b); });
       }
       pressed("tchBehind", "behind", String(behind));
       const sl = byId("tchSubList"), bl = byId("tchBehindList"), sw = byId("tchSubWhy"); sl.textContent = ""; bl.textContent = ""; sw.textContent = "";
@@ -15852,7 +15953,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (base.length) { const n = keysOf(c).length; says.push(`${n} key${n === 1 ? "" : "s"} hold${n === 1 ? "s" : ""} ${glyph(nm || triad(c).symbol)}: ` +
         ns.map((x) => `${labelIn(c, mod12(x.midi))} on string ${x.string}`).join(" · ") + "."); }
       if (L) { const sn = L.chords.map((x) => glyph(plainOf(x))).join(" "), on = glyph(plainOf(c));
-        says.push(c.subOn ? `${sn} plays in place of ${on}; the neck still shows ${on}. Tap “${on} (the original)” to hear it again.`
+        says.push(c.subOn ? `${sn} plays in place of ${on}, and the neck shows it. Tap “${on} (the original)” to hear and change ${on} again.`
           : `${on} plays; its stand-in ${sn} is set aside. Tap “${sn} (the stand-in)” to hear it.`); }
       if (note) says.push(note);
       byId("tchSays").textContent = says.join(" ");
@@ -15946,14 +16047,14 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      * with its distance from the chord before. A tap tries one in the chart (an ordinary change: Undo takes it back) and
      * sounds it; the chord as it was when you started stays marked "you had", with Back to the one you had, until you leave
      * the chord. The same panel sits under the neck's Hear it, or in the quick editor a chord tap opens in the Chart view. */
-    let posState = { open: false, quick: false, cat: "all", sort: "near", had: null };
+    let posState = { quick: false, cat: "all", sort: "near", had: null };
     /** an option's words in the family's glyphs: only the tone names take them (b7 → ♭7), never the words (bass, barre) */
     const posText = (t) => t.replace(/(^|[\s(,])(bb|b|#)(\d{1,2})(?=[\s,)]|$)/g, (m, a, acc, n) => a + { bb: "𝄫", b: "♭", "#": "♯" }[acc] + n);
     const posKey = (ns) => ns.map((n) => `${n.string}/${n.fret}`).sort().join();
     const posList = (c = C(), i = cur) => {
       // the chord as named when you started trying (a shell tried is still that chord); a shell's "no5" is the grip's, not the chord's
       const named = posState.had && posState.had.i === i ? posState.had.chord : c;
-      const prev = i > 0 ? chart[i - 1] : null, sym = bare(symbolOf(named)).replace(/no5$/, "");
+      const prev = i > 0 ? chart[i - 1] : null, sym = bare(!placed(named) && named.aim ? named.aim : symbolOf(named)).replace(/no5$/, "");
       const now = placed(c) && !twoOnAString(c) ? notesOf(c).map((n) => ({ string: n.string, fret: n.fret })) : null;
       const before = prev && placed(prev) && !twoOnAString(prev) ? notesOf(prev).map((n) => ({ string: n.string, fret: n.fret })) : null;
       const w = posState.had && posState.had.i === i && placed(posState.had.chord) ? baseOf(posState.had.chord).map((n) => ({ string: n.string, fret: n.fret })) : null;
@@ -15993,6 +16094,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       bd.style.cssText = "font-size:11px;line-height:1;padding:2px 7px;border-radius:999px;" + (badge ? "border:1px solid var(--ink);color:var(--ink)" : "border:1px solid transparent");
       b.appendChild(bd);
       const svg = onStage(diagram(o.notes, (pc) => famIn(c, pc), (pc) => labelIn(c, pc), true));
+      svg.removeAttribute("role"); svg.setAttribute("aria-hidden", "true");   // the button's own label says it all
       svg.style.cssText = "width:100%;max-width:150px;height:auto;display:block";
       b.appendChild(svg);
       const tag = h("span", null, posText(o.tag));
@@ -16007,20 +16109,17 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       b.addEventListener("click", () => posApply(o));
       return b;
     };
+    const panelNow = () => (baseOf(C()).length ? panel : "pos");   // a chord not placed yet has only its positions to choose from
     const renderPos = () => {
-      const panel = byId("tchPos"), home = byId(posState.quick ? "tchQPosHome" : "tchPosHome");
-      if (panel.parentNode !== home) home.appendChild(panel);
-      panel.style.border = posState.quick ? "0" : ""; panel.style.padding = posState.quick ? "8px 0 0" : "";
-      const show = posState.quick || (posState.open && page === "neck");
-      panel.style.display = show ? "" : "none";
-      const pb = byId("tchPosBtn");
-      pb.setAttribute("aria-expanded", String(posState.open)); pb.setAttribute("aria-pressed", String(posState.open));
-      pb.textContent = posState.open ? "Change position ▴" : "Change position ▾";
+      const box = byId("tchPos"), home = byId(posState.quick ? "tchQPosHome" : "tchPosHome");
+      if (box.parentNode !== home) home.appendChild(box);
+      const show = posState.quick || (page === "neck" && panelNow() === "pos");
+      box.style.display = show ? "" : "none";
       byId("tchQuick").style.display = posState.quick ? "" : "none";
       if (posState.had && (posState.had.i !== cur || posState.had.i >= chart.length)) posState.had = null;
       if (!show) return;
       const c = C(), p = posList(), prev = cur > 0 ? chart[cur - 1] : null, prevName = prev ? glyph(symbolOf(prev)) : "";
-      byId("tchPosTitle").textContent = `Change position · ${glyph(symbolOf(c))}`;
+      byId("tchPosTitle").textContent = `Change position · ${glyph(symbolOf(c))}${!posState.quick && shownAt(cur).L ? ", the original" : ""}`;
       const near = byId("tchPosSort").querySelector('[data-psort="near"]');
       near.textContent = p && p.from === "before" ? `nearest to ${prevName}` : "nearest";
       pressed("tchPosSort", "psort", posState.sort);
@@ -16031,7 +16130,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         b.setAttribute("aria-pressed", String(posState.cat === k)); b.disabled = !n && k !== "all";
       }
       if (posState.cat !== "all" && !opts.some((o) => o.cat === posState.cat)) posState.cat = "all";
-      const list = byId("tchPosList"); list.textContent = "";
+      const list = byId("tchPosList");
+      const at = {}, whose = `${cur}`, same = list.dataset.for === whose;   // a row keeps its place while you try its positions
+      for (const g of list.querySelectorAll("[data-cat]")) at[g.dataset.cat] = g.scrollLeft;
+      list.dataset.for = whose; list.textContent = "";
       const hadKey = posState.had ? posKey(placed(posState.had.chord) ? baseOf(posState.had.chord) : []) : null;
       if (!opts.length) { const e = h("p", null, `No other place for ${glyph(symbolOf(c))} inside the reach.`); e.style.cssText = "color:var(--gray);font-size:13px"; list.appendChild(e); }
       for (const cat of CATEGORIES) {
@@ -16042,10 +16144,14 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         const hd = h("div", null, cat); hd.style.cssText = "font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);margin:12px 0 6px";
         const say = h("span", null, ` · ${POS_SAY[cat]}`); say.style.cssText = "text-transform:none;letter-spacing:0"; hd.appendChild(say);
         list.appendChild(hd);
-        const grid = h("div"); grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px";
+        /* ONE ROW A KIND (v1.27, review item 1): each kind scrolls sideways, so all four are in reach under the neck; a kind
+         * chosen by itself lays all of its positions out */
+        const row = posState.cat === "all", grid = h("div");
+        grid.style.cssText = row ? "display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch" : "display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px";
         grid.dataset.cat = cat;
-        for (const o of here) grid.appendChild(posCard(o, c, p, prevName, hadKey));
+        for (const o of here) { const k = posCard(o, c, p, prevName, hadKey); if (row) k.style.flex = "0 0 136px"; grid.appendChild(k); }
         list.appendChild(grid);
+        if (row && same && at[cat]) grid.scrollLeft = at[cat];
       }
       byId("tchPosBack").style.display = posState.had ? "" : "none";
       if (!posState.quick) return;
@@ -16065,7 +16171,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       byId("tchQTag").textContent = mine ? posText(mine.tag) : ns.length ? "as you placed it" : "";
       byId("tchQHear").disabled = !ns.length;
       const sr = byId("tchQRoot"); sr.textContent = ""; for (const r of ROOTS) opt(sr, r, glyph(r), pcOf(r) === pcOf(c.root));
-      const sc = byId("tchQChar"); sc.textContent = ""; for (const x of CHARACTERS) opt(sc, x.id, x.label, x.id === c.character);
+      const sc = byId("tchQChar"); fillChars(sc, c);
     };
     const quickOpen = (i) => { cur = i; posState.quick = true; posState.had = null; update(); view.requestAnimationFrame(() => { const q = byId("tchQClose"); if (q && q.focus) q.focus(); }); };
     const quickShut = () => { posState.quick = false; posState.had = null; hush(); update();
@@ -16088,7 +16194,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
             }) };
         }) };
       });
-      const msg = { cur, running, repeat, sounding: snd ? { i: snd.i, j: Math.max(0, shownAt(snd.i).list.indexOf(snd.x)) } : null, bars: barsOf(), chords };
+      const msg = { cur, running, repeat, sounding: snd ? { i: snd.i, j: snd.j } : null, bars: barsOf(), chords };
       const k = JSON.stringify(msg);
       if (k !== saidView) { saidView = k; announce(d, TEACHER_VIEW, msg); }
     };
@@ -16149,14 +16255,15 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (!placed(c)) return [];
       const { k, n } = posOf(i), mine = share(k, n, meter), list = shownAt(i).list;
       // a stand-in shares its chord's beats among its own chords (a whole bar each when its chord has the bar alone)
-      return list.map((x, j) => ({ i, x, beats: n === 1 ? meter : Math.max(1, share(j, list.length, mine)) }));
+      return list.map((x, j) => ({ i, j, x, beats: n === 1 ? meter : Math.max(1, share(j, list.length, mine)) }));
     });
     const soundBar = () => {
       const L = runList(); if (!L.length) { stopRun(); return; }
       step = step % L.length;
       const { i, x } = L[step];
-      if (cur !== i) { cur = i; preview = null; update(); } else if (page === "chart") render(); else sayView();   // the sheet follows a stand-in's chords too; so do the staff and keys
+      // the chord sounds first, then the page is drawn: drawing takes a tenth of a second and would drag behind the click
       for (const n of notesOf(x)) announce(d, NOTE, { midi: n.midi, dur: L[step].beats * 60 / bpm * 0.95 });
+      if (cur !== i) { cur = i; preview = null; update(); } else render();   // the neck, the sheet, the staff and the keys follow a stand-in's chords too
     };
     /* ▶ grays while the chart runs, as the family's mini does; ⏹ stops it (v1.17) */
     const showRun = () => {
@@ -16213,7 +16320,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const gEl = ev.target.closest && ev.target.closest("[data-tap]");
       if (!gEl) return;
       const c = C(), s = Number(gEl.dataset.str), f = Number(gEl.dataset.fret), kind = gEl.dataset.tap;
-      if (kind === "anchor") {
+      if (kind === "anchor" && c.pick && c.aim) {   // a seventh asked for by name (v1.27): its most compact grip through that note
+        const list = (posList() || { options: [] }).options.filter((o) => o.cat !== "Fuller" && o.notes.some((n) => n.string === s && n.fret === f));
+        const span = (o) => { const fr = o.notes.map((n) => n.fret); return Math.max(...fr) - Math.min(...fr); };
+        const g0 = list.sort((a, b) => b.notes.length - a.notes.length || span(a) - span(b))[0];
+        if (!g0) { note = `No grip of ${glyph(c.aim)} within reach through string ${s}, fret ${f}. Tap another lit note, or choose one under Position.`; render(); return; }
+        place(c, c.aim, g0.notes); note = "";
+      } else if (kind === "anchor") {
         Object.assign(c, { anchor: { string: s, fret: f }, set: null, notes: null, added: [], key: null, colour: "key", sub: null, subOn: true }); delete c.written; delete c.out; note = "";
         const g0 = compact(grips(c));
         if (g0) c.set = [...g0.set];   // the most compact grip at once (Daniel 2026-12-20: a tap that waits feels dead); the others stay listed to switch
@@ -16281,6 +16394,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       return true;
     };
     const change = (field, value) => {
+      if (field === "root" && !placed(C()) && C().pick && C().aim) { const c = C(), x = suffixOf(c); c.root = value; c.aim = value + x; note = ""; update(); return; }   // a seventh not placed yet keeps its character
       const c = C(), was = { ...c, added: c.added.map((a) => ({ ...a })) };
       c[field] = value;
       Object.assign(c, { sub: null, subOn: true, aim: null }); delete c.sym; delete c.written;   // the name is read back from the notes again
@@ -16292,6 +16406,51 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const what = glyph(triad(c).symbol);
       restart();
       if (placed(was)) { note = `${what} has no grip in reach on those strings, so it is placed again by hand.`; render(); }
+    };
+    /** notes placed as the chord they were asked for: the name kept with them while they stand (asOf), when the read-back differs */
+    const place = (c, sym, notes) => {
+      Object.assign(c, { anchor: null, set: null, notes: notes.map((n) => ({ string: n.string, fret: n.fret })), added: [], aim: null, character: characterOf(sym) });
+      delete c.out; delete c.written; delete c.sym; delete c.pick; delete c.as;
+      if (bare(nameOf(c) || "") !== sym) c.as = { sym, at: gripKey(c.notes) };
+      if (c.key && !keysOf(c).some((k) => k.tonic === c.key.tonic && k.scale === c.key.scale)) c.key = null;
+    };
+    /** THE CHARACTER MENU (v1.27, review item 7): a triad to a triad keeps the road above (change). To or from a seventh, each
+     *  tone moves on its own string to the same tone of the new chord (the 3rd to the 3rd, the 7th to the 7th), a triad lets
+     *  the 7th go; where a tone is missing, or the hand could not hold it, the nearest place for the new chord is taken */
+    const chooseCharacter = (id) => {
+      const c = C(), q = [...CHARACTERS, ...SEVENTHS].find((x) => x.id === id), from = qualityOf(c); if (!q) return;
+      if (!SEVENTHS.includes(q) && !SEVENTHS.includes(from)) { change("character", id); return; }
+      const sym = c.root + q.suffix;
+      if (!placed(c)) {
+        Object.assign(c, { character: characterOf(sym), anchor: null, set: null, aim: SEVENTHS.includes(q) ? sym : null });
+        if (c.aim) c.pick = true; else delete c.pick;
+        note = ""; update(); return;
+      }
+      const was = JSON.parse(JSON.stringify(c)), ns = notesOf(c), now = parseChord(sym).pcs.map(mod12);
+      const old = from ? parseChord(c.root + from.suffix).pcs.map(mod12) : null;
+      let made = null;
+      if (old && !twoOnAString(c)) {
+        made = ns.flatMap((n) => {
+          const i = old.indexOf(mod12(n.midi)); if (i < 0) return [{ string: n.string, fret: -1 }];
+          if (i >= now.length) return [];
+          let dd = mod12(now[i] - old[i]); if (dd > 6) dd -= 12; return [{ string: n.string, fret: n.fret + dd }];
+        });
+        const got = new Set(made.map((n) => mod12(opens[n.string] + n.fret))), fr = made.map((n) => n.fret).filter((x) => x > 0);
+        const whole = now.every((p, i) => got.has(p) || (i === 2 && now.length === 4 && !ns.some((n) => old.indexOf(mod12(n.midi)) === 2)));   // a shell stays a shell
+        if (!whole || made.length < 3 || !made.every((n) => n.fret >= 0 && n.fret <= NFRETS) || (fr.length && Math.max(...fr) - Math.min(...fr) > (stretch ? 4 : 3))) made = null;
+      }
+      if (!made) {
+        const at0 = ns.map((n) => ({ string: n.string, fret: n.fret })), strings = new Set(at0.map((n) => n.string));
+        const mean = (l) => l.reduce((t, n) => t + n.fret, 0) / l.length, share = (o) => o.notes.filter((n) => strings.has(n.string)).length;
+        const list = positionsFor(sym, { stretch, opens }).options.filter((o) => o.cat !== "Fuller" && o.notes.length >= Math.min(4, now.length));
+        list.sort((a, b) => Math.round(Math.abs(mean(a.notes) - mean(at0))) - Math.round(Math.abs(mean(b.notes) - mean(at0))) || share(b) - share(a));
+        if (!list.length) { note = `${glyph(sym)} has no grip in reach.`; render(); return; }
+        made = list[0].notes;
+      }
+      Object.assign(c, { sub: null, subOn: true });
+      place(c, sym, made); note = ""; preview = null; pulse = true;
+      ask = { i: cur, field: "character", was, d: null, fresh: true };
+      update(); soundChord();
     };
     /* THE ASK AFTER A CHANGE (Daniel 2026-12-20; a quiet bar, never a pop-up): a new root moved only this chord, and the
      * bar under its name offers the other two readings. Ignoring it is "Just this chord"; it goes at the next change. */
@@ -16357,9 +16516,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       }
       if (c.key && !keysOf(c).some((k) => k.tonic === c.key.tonic && k.scale === c.key.scale)) c.key = null;
     };
-    const restart = () => { delete C().written; delete C().out; Object.assign(C(), { anchor: null, set: null, notes: null, added: [], key: null, colour: "key", sub: null, subOn: true }); note = ""; preview = null; update(); };
+    const restart = () => { delete C().written; delete C().out; delete C().pick; C().aim = null; Object.assign(C(), { anchor: null, set: null, notes: null, added: [], key: null, colour: "key", sub: null, subOn: true }); note = ""; preview = null; update(); };
     byId("tchRoot").addEventListener("change", (ev) => change("root", ev.target.value));
-    byId("tchChar").addEventListener("change", (ev) => change("character", ev.target.value));
+    byId("tchChar").addEventListener("change", (ev) => chooseCharacter(ev.target.value));
     byId("tchJoin").addEventListener("change", (ev) => { if (ev.target.checked) C().join = true; else delete C().join; update(); });
     byId("tchGrow").addEventListener("change", (ev) => { grow = ev.target.checked; update(); });
     byId("tchStretch").addEventListener("change", (ev) => {
@@ -16440,7 +16599,6 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const r = t.dataset.tr;
       if (r === "prev") stepBy(-1); else if (r === "next") stepBy(1); else if (r === "stop") stopRun(); else if (r === "run") (running ? stopRun() : startRun()); else if (r === "repeat") toggleRepeat();
     });
-    byId("tchAddC").addEventListener("click", addNext);
     byId("tchStop").addEventListener("click", () => stopRun());
     byId("tchRepeat").addEventListener("click", toggleRepeat);
     listen(d, TEACHER_TR, (m) => {   // the staff's and keys' transport (v1.24): the same five, answered here
@@ -16458,6 +16616,25 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     byId("tchFileMenu").addEventListener("click", (ev) => { if (ev.target.closest && ev.target.closest("button")) { fileOpen = false; render(); } });
     d.addEventListener("click", (ev) => { if (fileOpen && !byId("tchBarR").contains(ev.target)) { fileOpen = false; render(); } });
     byId("tchBarR").addEventListener("keydown", (ev) => { if (ev.key === "Escape" && fileOpen) { fileOpen = false; render(); byId("tchFileBtn").focus(); } });
+    /* CHORD ▾ (v1.27): a choice, a click outside it or Esc closes it; a tick leaves it open. It opens inside the page */
+    byId("tchChordBtn").addEventListener("click", () => {
+      chordOpen = !chordOpen; render(); if (!chordOpen) return;
+      const m = byId("tchChordMenu"), room = d.documentElement.clientWidth - 12 - byId("tchChordR").getBoundingClientRect().left - m.offsetWidth;
+      m.style.left = `${Math.min(0, room)}px`;
+      const f = m.querySelector("button:not(:disabled)"); if (f) f.focus();
+    });
+    byId("tchChordMenu").addEventListener("click", (ev) => { if (ev.target.closest && ev.target.closest("button")) { chordOpen = false; render(); } });
+    d.addEventListener("click", (ev) => { if (chordOpen && !byId("tchChordR").contains(ev.target)) { chordOpen = false; render(); } });
+    byId("tchChordR").addEventListener("keydown", (ev) => { if (ev.key === "Escape" && chordOpen) { chordOpen = false; render(); byId("tchChordBtn").focus(); } });
+    byId("tchDup").addEventListener("click", () => { const c = JSON.parse(JSON.stringify(C())); c.built = false; insert(c); });
+    /** two neighbours trade places; the bars stay as they were (the join belongs to the place, not the chord) */
+    const trade = (i) => {
+      const a = chart[i], b = chart[i + 1], ja = a.join, jb = b.join; if (!a || !b) return;
+      chart[i] = b; chart[i + 1] = a;
+      for (const [x, j] of [[b, ja], [a, jb]]) { if (j) x.join = true; else delete x.join; x.built = false; }
+    };
+    byId("tchEarlier").addEventListener("click", () => { if (cur < 1) return; trade(cur - 1); cur -= 1; note = ""; preview = null; update(); });
+    byId("tchLater").addEventListener("click", () => { if (cur >= chart.length - 1) return; trade(cur); cur += 1; note = ""; preview = null; update(); });
     byId("tchRun").addEventListener("click", () => (running ? stopRun() : startRun()));
     byId("tchAdd").addEventListener("click", addNext);
     for (const b of byId("tchAsk").querySelectorAll("button")) b.addEventListener("click", () => {
@@ -16469,7 +16646,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pscale]")) b.addEventListener("click", () => { playScale = b.dataset.pscale === "true"; update(); });
     byId("tchThenScale").addEventListener("change", (ev) => { playScale = ev.target.checked; update(); });
     for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pfrom]")) b.addEventListener("click", () => { scaleFrom = b.dataset.pfrom; update(); });
-    for (const b of byId("tchSubOn").querySelectorAll("button")) b.addEventListener("click", () => { C().subOn = b.dataset.subon === "true"; update(); });
+    for (const b of byId("tchSubOn").querySelectorAll("[data-subon]")) b.addEventListener("click", () => { C().subOn = b.dataset.subon === "true"; update(); });
     for (const b of byId("tchBehind").querySelectorAll("button")) b.addEventListener("click", () => { behind = Number(b.dataset.behind); update(); });
     byId("tchByChord").addEventListener("click", () => { C().colour = "chord"; update(); });
     byId("tchByKey").addEventListener("click", () => { C().colour = "key"; update(); });
@@ -16519,8 +16696,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     // THE LIBRARY IS ITS OWN VIEW (Daniel 2026-12-20: "the library is to choose from"): Neck · Chart · Library
     for (const b of byId("tchView").querySelectorAll("button")) b.addEventListener("click", () => {
       const v = b.dataset.view; page = v === "neck" ? "neck" : "chart"; if (v !== "neck") look = v === "library" ? "library" : "chart"; backTo = null; posState.quick = false; update(); });
-    byId("tchPosBtn").addEventListener("click", () => { posState.open = !posState.open; posState.had = null; update();
-      if (posState.open) view.requestAnimationFrame(() => { const pn = byId("tchPos"); if (pn && pn.scrollIntoView) pn.scrollIntoView({ block: "nearest", behavior: "smooth" }); }); });
+    for (const b of byId("tchPanels").querySelectorAll("button")) b.addEventListener("click", () => { panel = b.dataset.panel; posState.had = null; preview = null; render(); });
     for (const b of byId("tchPosCats").querySelectorAll("button")) b.addEventListener("click", () => { posState.cat = b.dataset.pcat; render(); });
     for (const b of byId("tchPosSort").querySelectorAll("button")) b.addEventListener("click", () => { posState.sort = b.dataset.psort; render(); });
     byId("tchPosBack").addEventListener("click", posBack);
@@ -16532,7 +16708,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     byId("tchQHear").addEventListener("click", () => { hush(); soundChord(); });
     byId("tchQNeck").addEventListener("click", () => { posState.quick = false; posState.had = null; look = "chart"; toNeck(); });
     byId("tchQRoot").addEventListener("change", (ev) => change("root", ev.target.value));
-    byId("tchQChar").addEventListener("change", (ev) => change("character", ev.target.value));
+    byId("tchQChar").addEventListener("change", (ev) => chooseCharacter(ev.target.value));
     byId("tchBack").addEventListener("click", () => {
       page = "chart"; look = backTo || "chart"; backTo = null; update();
       view.requestAnimationFrame(() => { const on = d.querySelector(look === "chart" ? '#tchSheet [data-on="true"]' : "#tchLib"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "center", behavior: "smooth" }); });
@@ -16566,7 +16742,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         ...(c.added.length ? { added: c.added.map((a) => [a.string, a.fret]) } : {}),
         ...(outOf(c).length ? { out: outOf(c).map((a) => [a.string, a.fret]) } : {}),
         ...(c.key ? { key: [c.key.tonic, c.key.scale], colour: c.colour } : {}),
-        ...(c.aim ? { aim: c.aim } : {}),
+        ...(c.aim ? { aim: c.aim, ...(c.pick ? { pick: true } : {}) } : {}),
         ...(asOf(c) ? { as: asOf(c) } : {}),
         ...(c.written ? { written: c.written } : {}),
         ...(c.built ? { built: true } : {}),
@@ -16582,6 +16758,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       d.body.appendChild(a); a.click(); a.remove();
       view.setTimeout(() => view.URL.revokeObjectURL(a.href), 1000);
     };
+    /* OPEN IN MULTETUDES (v1.27, review item 6): the file stays the only way across (charter §8). The chart is saved, Multetudes
+     * opens in a new tab on #open-chart, a word that carries nothing of the chart, and greets with one button that opens the file */
+    byId("tchMulti").addEventListener("click", () => {
+      byId("tchSave").click();
+      const at = view.location, here = /^http/.test(at.protocol) && /\/studies\/substitute-teacher\/study\.html$/.test(at.pathname);
+      view.open(`${here ? ".." : "https://atetudes.com/studies"}/multetudes/study.html#open-chart`, "_blank", "noopener");
+    });
     byId("tchSave").addEventListener("click", () => { download(`${chart.map(symbolOf).slice(0, 4).join("-").replace(/[^A-Za-z0-9#-]+/g, "_")}.atchart.md`, fileText()); savedKey = stateKey(); render(); keepChart(); });
     byId("tchOpen").addEventListener("click", () => byId("tchFileIn").click());
     byId("tchFileIn").addEventListener("change", (ev) => {
@@ -16595,7 +16778,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const tag = `chord ${i + 1}`;
       if (!x || typeof x.root !== "string" || !/^[A-G](b|#)?$/.test(x.root) || !CHARACTERS.some((k) => k.id === x.character)) { dropped.push(`${tag} (no root and character this board knows)`); return null; }
       const c = fresh(x.root); c.character = x.character;
-      if (typeof x.aim === "string") { try { c.aim = parseChord(x.aim).symbol; } catch (err) { dropped.push(`${tag}'s aim (${x.aim} is not a chord)`); } }
+      if (typeof x.aim === "string") { try { c.aim = parseChord(x.aim).symbol; if (x.pick === true) c.pick = true; } catch (err) { dropped.push(`${tag}'s aim (${x.aim} is not a chord)`); } }
       c.built = x.built === true;
       if (typeof x.from === "string" && x.from.length <= 120) c.from = x.from;
       if (x.join === true && i > 0) c.join = true;
@@ -16793,7 +16976,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
 };
 
 if (REACH !== 3) throw new Error("teacher-board: the plan's reach is four frets (REACH 3); grips.mjs says otherwise");
-return { ROOTS, CHARACTERS, LIBRARY, glyph, roleLabel, teacherBoard };
+return { ROOTS, CHARACTERS, SEVENTHS, LIBRARY, glyph, roleLabel, teacherBoard };
 })();
 
 /* ===== hub/modules/teacher-keys.mjs ===== */
@@ -17551,7 +17734,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_teacher_board_mjs.teacherBoard, __m_hub_modules_teacher_keys_mjs.teacherKeys, __m_hub_modules_teacher_staff_mjs.teacherStaff, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.26.0","footer":"The Substitute Teacher · At-Etudes. Works offline; nothing you make leaves this computer."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
+const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.27.0","footer":"The Substitute Teacher · At-Etudes. Works offline; nothing you make leaves this computer."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>

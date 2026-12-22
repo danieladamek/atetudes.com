@@ -40,7 +40,7 @@
     <article class="guide">
 <p class="kicker">User guide</p>
 <h1>The Substitute Teacher</h1>
-<p class="guide-for" data-version="1.26.0">Written for The Substitute Teacher v1.26.0. The guide's pictures and examples are taken from that version of the app.</p>
+<p class="guide-for" data-version="1.27.0">Written for The Substitute Teacher v1.27.0. The guide's pictures and examples are taken from that version of the app.</p>
 <div class="guide-bar"><a href="/studies/substitute-teacher/">Open The Substitute Teacher</a> <a href="/studies/substitute-teacher/study.html" download="substitute-teacher.html">Download</a> <a href="#example">Jump to the complete example</a> <button type="button" data-guide-pdf hidden>Save as PDF</button></div>
 <p class="lead">The Substitute Teacher builds a chord chart on the guitar neck, one chord at a time, each chord in its own key. Start from a song form or from a single chord, let the app voice-lead each chord into the next, try the stand-ins a jazz player would reach for, and keep the chart as a file.</p>
 <nav class="toc" aria-label="In this guide"><ol>
@@ -65,13 +65,17 @@
 <p>The page has three parts. At the top, the <b>Metronome</b> and the <b>Notepad</b>. In the middle, <b>The Chart</b>, which is where the work happens. At the bottom, the <b>Practice log</b>, where saved notes are kept.</p>
 <figure><img class="on-dark" src="shots/top-row.webp" alt="The metronome and the notepad, side by side" loading="lazy"><img class="on-light" src="shots/top-row-light.webp" alt="" loading="lazy">
 <figcaption>The metronome and the notepad. A saved note keeps the whole chart with it.</figcaption></figure>
-<p>The Chart card opens on three tabs: <span class="ui" data-ui="tchView">Neck</span>, <span class="ui">Chart</span> and <span class="ui">Library</span>. The Neck tab is where you build. It is made of these panels, top to bottom:</p>
+<p>The Chart card opens on three tabs: <span class="ui" data-ui="tchView">Neck</span>, <span class="ui">Chart</span> and <span class="ui">Library</span>. The Neck tab is where you build. It has two parts:</p>
 <ul>
 <li><b>The progression</b>: every chord of the chart in order, bar by bar.</li>
-<li><b>1 · On the neck</b>: the chord you are working on, on a full fretboard.</li>
-<li><b>2 · Key</b>: every key that holds that chord.</li>
-<li><b>3 · What comes next</b>: the chords that could follow it.</li>
-<li><b>Stand-ins for this chord</b>: what could play in its place.</li>
+<li><b>On the neck</b>: the chord you are working on, on a full fretboard, with its controls right under it.</li>
+</ul>
+<p>Under the neck, <span class="ui" data-ui="tchPanels">four tabs</span> hold the choices for that chord. One is open at a time, so the neck that answers your tap is always just above it:</p>
+<ul>
+<li><b>Position</b>: the other places on the neck for this chord.</li>
+<li><b>Key</b>: every key that holds it.</li>
+<li><b>Next chord</b>: the chords that could follow it.</li>
+<li><b>Stand-ins</b>: what could play in its place.</li>
 </ul>
 <figure><img class="on-dark" src="shots/progression.webp" alt="The progression: twelve chord chips across twelve bars" loading="lazy"><img class="on-light" src="shots/progression-light.webp" alt="" loading="lazy">
 <figcaption>The progression, here the twelve-bar blues in F. Each chip is one chord; the small line under it is its role in its key. Tap a chip to hear it and to work on it.</figcaption></figure>
@@ -79,27 +83,28 @@
 <h2 id="first-chord">Build your first chord</h2>
 <p>A new chart starts with one blank chord, waiting on the neck. Until it has a chord, the chart says how to begin: start from a preset, open a chart, or add a chord on the neck.</p>
 <ol>
-<li>Pick a <span class="ui" data-ui="tchRoot">Root</span> and a <span class="ui" data-ui="tchChar">Character</span> (major, minor, seventh and so on). Every place the chord's notes sit on the neck lights up.</li>
-<li>Tap any lit note. The app offers the grips that hold the chord there, within four frets. Tick <span class="ui" data-ui="tchStretch">Allow 5-fret grips</span> to see wider ones.</li>
-<li>Choose a grip. It is placed, and the chord takes its place in the progression.</li>
+<li>Pick a <span class="ui" data-ui="tchRoot">Root</span> and a <span class="ui" data-ui="tchChar">Character</span> under the neck: a triad, a seventh or a sixth. Every place the chord's notes sit on the neck lights up.</li>
+<li>Tap any lit note. The most compact grip through that note is placed at once, within four frets, and the chord takes its place in the progression.</li>
+<li>For another grip, open the <b>Position</b> tab. A triad lists its string sets there first. Tick <span class="ui" data-ui="tchStretch">Allow 5-fret grips</span> in <span class="ui" data-ui="tchChordBtn">Chord ▾</span> to see wider ones.</li>
 </ol>
-<p>A major or minor chord also offers its five <span class="ui" data-ui="tchCaged">CAGED</span> forms. Each places that shape with its pentatonic box faint around it. Tick <span class="ui" data-ui="tchGrow">Grow the pentatonic box into the mode</span> to fill the box out to the whole scale of the key.</p>
+<p>The Character menu always says what the chord is now, so an F7 reads “dominant 7”. Choose another and each note moves on its own string to the same tone of the new chord, or the chord takes the nearest place when the hand could not hold it.</p>
+<p>In the Position tab, a major or minor chord also offers its five <span class="ui" data-ui="tchCaged">CAGED</span> forms. Each places that shape with its pentatonic box faint around it. Tick <span class="ui" data-ui="tchGrow">Grow the pentatonic box into the mode</span> to fill the box out to the whole scale of the key.</p>
 <figure class="guide-live" data-guide-live="try-first-chord" data-app="substitute-teacher" data-cards="neck" data-etude="{&quot;accents&quot;:true,&quot;bpm&quot;:120,&quot;chart&quot;:null,&quot;click&quot;:true,&quot;clickLevel&quot;:0.8,&quot;clickVoice&quot;:&quot;beep&quot;,&quot;meter&quot;:4,&quot;sub&quot;:1,&quot;teacher&quot;:{&quot;chords&quot;:[{&quot;character&quot;:&quot;maj&quot;,&quot;root&quot;:&quot;C&quot;}],&quot;preset&quot;:{&quot;adv&quot;:false,&quot;chords&quot;:&quot;sevenths&quot;,&quot;form&quot;:&quot;I-vi-ii-V&quot;,&quot;level&quot;:0,&quot;place&quot;:&quot;led&quot;,&quot;regrip&quot;:&quot;swing&quot;,&quot;set&quot;:null,&quot;style&quot;:&quot;none&quot;,&quot;tonic&quot;:&quot;F&quot;},&quot;stretch&quot;:false,&quot;v&quot;:1}}">
 <div class="live-poster"><img class="on-dark" src="shots/try-first-chord.webp" alt="The neck with every C major chord tone lit" loading="lazy"><img class="on-light" src="shots/try-first-chord-light.webp" alt="" loading="lazy"></div>
 <div class="live-seat"></div>
-<figcaption><button type="button" class="live-go" hidden>Try it here</button><span>C major, before a grip is chosen: every lit note is a place to start. Try it here: tap a note, then a grip.</span></figcaption></figure>
+<figcaption><button type="button" class="live-go" hidden>Try it here</button><span>C major, before a grip is chosen: every lit note is a place to start. Try it here: tap a note, then change the grip under Position.</span></figcaption></figure>
 <p class="tip">Press <span class="ui" data-ui="tchPlay">Hear it</span> to play the chord, then its scale. Untick <span class="ui" data-ui="tchThenScale">then its scale</span> to hear the chord alone.</p>
 
 <h2 id="key">Choose the chord's key</h2>
-<p>Every chord can belong to more than one key. Once the chord is placed, the <b>Key</b> panel lists every key that holds it, with the chord's role there (V7, ii7…) and the mode its root makes in that key. Tap a key to choose it; ▶ plays the chord and then that mode.</p>
-<figure><img class="on-dark" src="shots/keys.webp" alt="The Key panel: five keys that hold F7, each with its mode" loading="lazy"><img class="on-light" src="shots/keys-light.webp" alt="" loading="lazy">
+<p>Every chord can belong to more than one key. Once the chord is placed, the <b>Key</b> tab lists every key that holds it, with the chord's role there (V7, ii7…) and the mode its root makes in that key. Tap a key to choose it; ▶ plays the chord and then that mode.</p>
+<figure><img class="on-dark" src="shots/keys.webp" alt="The Key tab: five keys that hold F7, each with its mode" loading="lazy"><img class="on-light" src="shots/keys-light.webp" alt="" loading="lazy">
 <figcaption>F7 belongs to five keys. In B♭ major it is the V7 and its root makes F Mixolydian.</figcaption></figure>
 <p>With a key chosen, the neck shows the key's other notes faintly around the grip. Tap a faint note to add it to the chord; tap a chord note to take it out. The chord is renamed from its notes as you go. The <b>faint notes</b> slider under the neck sets how strongly they show.</p>
 <figure><img class="on-dark" src="shots/on-the-neck.webp" alt="On the neck: an F7 grip with the notes of its key faint around it" loading="lazy"><img class="on-light" src="shots/on-the-neck-light.webp" alt="" loading="lazy">
 <figcaption>On the neck. The header names the chord, its role and its key; the strip on the right plays the chart.</figcaption></figure>
 
 <h2 id="next">Add the next chord</h2>
-<p>Press <span class="ui" data-ui="tchAdd">+ Next chord</span> for a blank chord to place by hand, or choose one in <b>What comes next</b>. Its tabs say where the next chord comes from:</p>
+<p>Press <span class="ui" data-ui="tchAdd">+ Next chord</span> in the <b>Next chord</b> tab for a blank chord after this one, or choose a chord there. The <b>+</b> at the end of the progression adds a blank chord at the end of the chart. The buttons in the tab say where the next chord comes from:</p>
 <ul>
 <li><b>In the key</b>: the other chords of this chord's key.</li>
 <li><b>Borrowed</b>: chords borrowed from the parallel minor.</li>
@@ -110,11 +115,15 @@
 </ul>
 <figure><img class="on-dark" src="shots/what-next.webp" alt="What comes next: the chords of the key, each with how many voices move" loading="lazy"><img class="on-light" src="shots/what-next-light.webp" alt="" loading="lazy">
 <figcaption>Each choice says how far the hand moves to get there: the number of voices that move, and the half steps they travel.</figcaption></figure>
-<p>A chord on three or four strings is voice-led into the next, so the hand moves as little as it can. A full shape is followed by the library's shape nearest it. Tick <span class="ui" data-ui="tchJoin">In the same bar as the chord before</span> to put two or more chords in one bar.</p>
+<p>A chord on three or four strings is voice-led into the next, so the hand moves as little as it can. A full shape is followed by the library's shape nearest it. Tick <span class="ui" data-ui="tchJoin">In the same bar as the chord before</span> in <b>Chord ▾</b> to put two or more chords in one bar.</p>
+<h3>Move, copy or remove a chord</h3>
+<p><span class="ui" data-ui="tchChordBtn">Chord ▾</span>, beside Hear it, holds what you do to the chord as a whole: <span class="ui" data-ui="tchReset">Place again</span> clears it to place by hand, <span class="ui" data-ui="tchDup">Duplicate</span> puts a copy after it, <span class="ui" data-ui="tchEarlier">Move earlier</span> and <span class="ui" data-ui="tchLater">Move later</span> trade places with its neighbor while the bars stay as they are, and <span class="ui" data-ui="tchRemove">Remove chord</span> takes it out.</p>
+<figure><img class="on-dark" src="shots/chord-menu.webp" alt="Chord ▾ open: place again, duplicate, move earlier, move later, same bar, 5-fret grips, remove" loading="lazy"><img class="on-light" src="shots/chord-menu-light.webp" alt="" loading="lazy">
+<figcaption>Chord ▾, open.</figcaption></figure>
 <p class="tip"><span class="ui" data-ui="tchUndo">Undo</span> and <span class="ui" data-ui="tchRedo">Redo</span> step through every change (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd>, with <kbd>Shift</kbd> to redo).</p>
 
 <h2 id="presets">Start from a preset</h2>
-<p>The toolbar above the chords starts every chart: <b>Presets…</b>, <b>New</b>, <b>Open…</b> and <b>Save the chart</b>, then Undo, Redo, Select chords and <b>More ▾</b>. One button at most is white, and it is the next step: Presets while the chart is empty, Save the chart while it has changes you have not saved.</p>
+<p>The toolbar above the chords starts every chart: <b>Presets…</b>, <b>New</b>, <b>Open…</b>, <b>Save the chart</b> and <b>Open in Multetudes</b>, then Undo, Redo, Select chords and <b>More ▾</b>. One button at most is white, and it is the next step: Presets while the chart is empty, Save the chart while it has changes you have not saved.</p>
 <p><span class="ui" data-ui="tchPresetBtn">Presets…</span> opens the preset explorer: short forms, cadences and turnarounds, jazz forms, standards, traditional songs, rock and pop forms, soul and neo-soul. Search, or narrow the list by category; the first match is picked as you type, and <kbd>Enter</kbd> takes you to the button that puts it in. Each preset says where it comes from and shows its chords before you use it.</p>
 <figure><img class="on-dark" src="shots/presets.webp" alt="The preset explorer, with the twelve-bar blues in F chosen" loading="lazy"><img class="on-light" src="shots/presets-light.webp" alt="" loading="lazy">
 <figcaption>The preset explorer. Choose a key, triads, sevenths or shells, and how the chords are placed, then Add to the chart or Replace the chart.</figcaption></figure>
@@ -135,7 +144,7 @@
 <p class="tip">Already have a chart and want it in a different grip? <span class="ui" data-ui="tchRegrip">Grips for the whole chart</span> says what the chart is on now, or <b>Mixed grips</b>. Choose another and every chord is placed again at once as one chain with the least movement, keeping its key and its bar.</p>
 
 <h2 id="position">Change position</h2>
-<p>Beside <b>Hear it</b>, <span class="ui" data-ui="tchPosBtn">Change position ▾</span> lists every other place on the neck for the chord you are on, each with how far it sits from the chord before. Its tabs sort them into four kinds:</p>
+<p>The <b>Position</b> tab lists every other place on the neck for the chord you are on, each with how far it sits from the chord before. They come in four kinds, each a row that scrolls sideways; choose one kind to lay all of it out:</p>
 <ul>
 <li><b>Positions</b>: the same grip, somewhere else on the neck.</li>
 <li><b>String sets</b>: the chord on another group of strings.</li>
@@ -147,10 +156,10 @@
 <figcaption>Change position for the F7 in bar 1 of the example.</figcaption></figure>
 
 <h2 id="stand-ins">Stand-ins: what could play instead</h2>
-<p>Under the panels, <b>Stand-ins for this chord</b> lists what could take the chord's place, by family: the tritone substitution, its ii in front, the diminished, the backdoor, the parallel minor and more. Each says why it works, how many tones it shares, and how many half steps it moves through to the next chord. ▶ plays it.</p>
+<p>The <b>Stand-ins</b> tab lists what could take the chord's place, by family: the tritone substitution, its ii in front, the diminished, the backdoor, the parallel minor and more. Each says why it works, how many tones it shares, and how many half steps it moves through to the next chord. ▶ plays it.</p>
 <figure><img class="on-dark" src="shots/stand-ins.webp" alt="Stand-ins for F7, each with its reason and a play button" loading="lazy"><img class="on-light" src="shots/stand-ins-light.webp" alt="" loading="lazy">
 <figcaption>Stand-ins for the F7 in bar 1. Search behind finds the chains that land on the chord, one to four chords deep.</figcaption></figure>
-<p>Choosing a stand-in does not erase the original. A stand-in is a layer: the chart keeps both, and <b>The chart plays</b> switch says which one you hear. <b>Search behind</b> finds the chains of chords that land on this one, one to four deep.</p>
+<p>Choosing a stand-in does not erase the original. A stand-in is a layer: the chart keeps both. The neck shows the one that plays, and the <span class="ui" data-ui="tchSubOn">switch</span> beside its name goes between the original and the stand-in. To change the original’s notes, switch back to it. A stand-in of two or more chords has a button for each, so you can read them one at a time. <b>Search behind</b> finds the chains of chords that land on this one, one to four deep.</p>
 
 <h2 id="span">Work on a run of chords</h2>
 <p>Select a span: click one chord, then <kbd>Shift</kbd>+click another, or drag across them. Click a bar number to take its whole bar. On a phone, press <span class="ui" data-ui="tchSelect">Select chords</span>, then tap the first and the last. With a span selected:</p>
@@ -163,10 +172,10 @@
 <p>The scales that hold every note of the span are listed under it; tap one to hear every chord of the span in it. <kbd>Esc</kbd> lets the span go.</p>
 
 <h2 id="views">The Chart and Library views</h2>
-<p><b>Chart</b> shows every chord as a grid diagram, bar by bar, the way a chord chart is printed. The neck can stand vertical or lie horizontal.</p>
-<figure><img class="on-dark" src="shots/chart-view.webp" alt="The Chart view: the blues as twelve chord diagrams" loading="lazy"><img class="on-light" src="shots/chart-view-light.webp" alt="" loading="lazy">
+<p><b>Chart</b> shows every chord as a grid diagram, four bars to a row and numbered by bar, the way a chord chart is printed. On a phone it sets two bars to a row. The neck can stand vertical or lie horizontal.</p>
+<figure><img class="on-dark" src="shots/chart-view.webp" alt="The Chart view: the blues as twelve chord diagrams, four bars to a row" loading="lazy"><img class="on-light" src="shots/chart-view-light.webp" alt="" loading="lazy">
 <figcaption>The Chart view of the example: one diagram for each chord.</figcaption></figure>
-<p>Tap a chord in the Chart view to open its quick editor: its diagram, <span class="ui" data-ui="tchQHear">▶ Hear it</span>, its root and character, and Change position, without leaving the chart. <span class="ui" data-ui="tchQPrev">‹ chord</span> and <span class="ui" data-ui="tchQNext">chord ›</span> step along the chart; <span class="ui" data-ui="tchQNeck">Open on the neck ›</span> takes the chord to the Neck tab for the full set of tools.</p>
+<p>Tap a chord in the Chart view to open its quick editor: its diagram, <span class="ui" data-ui="tchQHear">▶ Hear it</span>, its root and character, and its other positions, without leaving the chart. <span class="ui" data-ui="tchQPrev">‹ chord</span> and <span class="ui" data-ui="tchQNext">chord ›</span> step along the chart; <span class="ui" data-ui="tchQNeck">Open on the neck ›</span> takes the chord to the Neck tab for the full set of tools.</p>
 <figure><img class="on-dark" src="shots/quick-editor.webp" alt="The quick editor for the second chord of the example" loading="lazy"><img class="on-light" src="shots/quick-editor-light.webp" alt="" loading="lazy">
 <figcaption>The quick editor, opened by a tap on the second chord in the Chart view.</figcaption></figure>
 <p><b>Library</b> shows a shape for every root and quality. Tap one to add it to the chart.</p>
@@ -210,11 +219,11 @@
 <figure><img class="on-dark" src="shots/file-menu.webp" alt="The toolbar with More open: Import chords, As an étude, Clear chart, and which file is which" loading="lazy"><img class="on-light" src="shots/file-menu-light.webp" alt="" loading="lazy">
 <figcaption>The toolbar, with More open.</figcaption></figure>
 <ul>
-<li><span class="ui" data-ui="tchSave">Save the chart</span> writes the chart to a chart file (<code>.atchart.md</code>, the format every At-Etudes app reads). <span class="ui" data-ui="tchOpen">Open…</span> reads one back. Multetudes opens the same file with its Notepad's Import and plays each chord in the key you gave it, in that key's mode.</li>
+<li><span class="ui" data-ui="tchSave">Save the chart</span> writes the chart to a chart file (<code>.atchart.md</code>, the format every At-Etudes app reads). <span class="ui" data-ui="tchOpen">Open…</span> reads one back. <span class="ui" data-ui="tchMulti">Open in Multetudes</span> saves the file and opens Multetudes in a new tab, where one <b>Open your chart</b> button asks for it: choose the newest file in your downloads. Multetudes makes it the progression and plays each chord in the key you gave it, in that key's mode.</li>
 <li><span class="ui" data-ui="tchImportBtn">Import chords…</span>, under More, brings in a chart line (<code>| Fmaj7 Dm7 | Gm7 C7 |</code>), a list of chord names, or an étude from Multetudes (its link or its block). Each chord is placed voice-led on the top strings with a guessed key, which you confirm by tapping a key.</li>
 <li><span class="ui" data-ui="tchEtudeBtn">As an étude…</span>, under More, writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or to save as a note RiffRaft plays.</li>
 </ul>
-<p class="tip">Two buttons write <code>.atchart.md</code> files. <b>Save the chart</b>, in the toolbar, carries the chart. The Notepad's <b>Export</b> carries your notes and practice log, not the chart. To take a chart to Multetudes, use Save the chart.</p>
+<p class="tip">Two buttons write <code>.atchart.md</code> files. <b>Save the chart</b>, in the toolbar, carries the chart. The Notepad's <b>Export</b> carries your notes and practice log, not the chart. To take a chart to Multetudes, use Open in Multetudes or Save the chart.</p>
 <p class="tip">The app works offline. <b>Download</b> saves it as one file you can open from your computer with no connection.</p>
 
 <h2 id="colors">What the colors mean</h2>

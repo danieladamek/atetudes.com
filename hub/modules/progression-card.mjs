@@ -144,6 +144,28 @@ export const progressionCard = {
      * other pages carry it, host-conformance §4.3). */
     { const im = d.getElementById("importMsg"), row = d.querySelector("#noteCol .padmsgs");
       if (im && row) { im.style.margin = "0"; row.appendChild(im); } }
+    /* THE GREETING (v1.2.3, 2026-12-22 — Daniel's go on the Substitute Teacher review, item 6): Substitute Teacher's Open in
+     * Multetudes saves the chart and opens this page on #open-chart. The word carries nothing of the chart: the file is the
+     * one way across (charter §8). One large button opens it, through the notepad's own Import; Not now, or a file
+     * chosen, puts the greeting away, and a reload does not bring it back. */
+    if (d.defaultView.location.hash === "#open-chart") {
+      const win = d.defaultView, seat = d.querySelector(".cardrow");
+      try { win.history.replaceState(null, "", win.location.pathname + win.location.search); } catch { /* a page opened from a file keeps its address */ }
+      const box = d.createElement("section"); box.id = "openChart"; box.setAttribute("aria-label", "Open your chart");
+      box.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px;padding:16px 18px;border:1px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink)";
+      const say = d.createElement("div"); say.style.cssText = "flex:1 1 260px;font-size:14px;line-height:1.45";
+      const hd = d.createElement("b"); hd.textContent = "Your chart from Substitute Teacher is saved.";
+      say.append(hd, d.createElement("br"), d.createTextNode("Open it here: it is the newest file in your downloads, and its name ends in .atchart.md. It becomes the progression."));
+      const btn = (t, css) => { const b = d.createElement("button"); b.type = "button"; b.textContent = t; b.style.cssText = `font:inherit;cursor:pointer;border-radius:9px;min-height:44px;${css}`; return b; };
+      const go = btn("Open your chart", "font-size:17px;font-weight:bold;padding:12px 24px;border:1px solid var(--ink);background:var(--ink);color:var(--onink,#fff)");
+      const no = btn("Not now", "font-size:14px;padding:8px 14px;border:1px solid var(--line);background:transparent;color:var(--ink)");
+      const file = () => d.getElementById("importFile");
+      go.addEventListener("click", () => file().click());
+      no.addEventListener("click", () => box.remove());
+      d.addEventListener("change", (e) => { if (e.target === file() && e.target.files && e.target.files[0]) box.remove(); }, true);
+      box.append(say, go, no);
+      if (seat) { seat.parentNode.insertBefore(box, seat); go.focus({ preventScroll: true }); }
+    }
     d.addEventListener("change", async (e) => {
       if (!e.target || e.target.id !== "importFile") return;
       const f = e.target.files && e.target.files[0];

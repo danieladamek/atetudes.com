@@ -3453,6 +3453,19 @@ console.log(JSON.stringify(out));
                   f"{tag} untick it and A7 plays in the home key: {sorted(m_off)} {mp.inner_text('#pgModesNote')!r}")
             m_fr2 = mp.inner_text("#roLine").split("frets ")[1][:5] if "frets " in mp.inner_text("#roLine") else "?"
             check(m_fr and m_fr == m_fr2, f"{tag} the position holds still while the key changes: frets {m_fr!r} then {m_fr2!r}")
+            # THE GREETING (v1.2.3): opened on #open-chart the page offers one button, which opens the file through Import; a
+            # reload does not bring it back, and a page opened plainly never shows it
+            mg = mctx.new_page(); mg.on("pageerror", lambda e: m_err.append(str(e)))
+            g_plain = mp.evaluate("() => [...document.querySelectorAll('button')].some(b => b.textContent === 'Open your chart')")
+            mg.goto(page_uri + "#open-chart"); mg.wait_for_selector("#openChart")
+            with mg.expect_file_chooser() as _fc:
+                mg.click("#openChart button >> nth=0")
+            _fc.value.set_files(str(mfc)); mg.wait_for_timeout(1800)
+            g_done = [mg.evaluate("() => [...document.querySelectorAll('button')].some(b => b.textContent === 'Open your chart')"), mg.inner_text("#importMsg")[:26], mg.get_attribute("#tlScroll", "data-tlline")]
+            mg.reload(); mg.wait_for_selector("#cards", state="attached"); g_again = mg.evaluate("() => [...document.querySelectorAll('button')].some(b => b.textContent === 'Open your chart')")
+            mg.close()
+            check(not g_plain and g_done == [False, "Opened the chart: 5 chords", "Dm7 G7 Cmaj7 A7 Bdim7"] and not g_again,
+                  f"{tag} v1.2.3: #open-chart greets with Open your chart, which opens the file as the progression, once: {g_plain} {g_done} {g_again}")
             # a notepad's export (Substitute Teacher's Notepad, 2026-12-21 — Daniel imported one and saw nothing): its chart is
             # empty, so the import says the file has no chords and names the button that writes a chart
             mfe = BUILD / "_notes_only.atchart.md"
@@ -6061,12 +6074,12 @@ console.log(JSON.stringify(out));
         check("Dm7 plays; its stand-in " in page.text_content("#tchSays"), f"{tag} v1.4: the original chosen again, the page says so")
         page.evaluate("() => document.querySelector('#tchSubList > div > button:first-child').click()")
         # v1.8 (Daniel 2026-12-20: related controls together, labeled): the areas in order, the File menu and Play's \u25be
-        labs8 = page.eval_on_selector_all(".tchArea > .tchAreaLab b", "bs => bs.map(b => b.textContent)")
+        labs8 = page.eval_on_selector_all(".tchArea > .tchAreaLab b, .tchPane > .tchAreaLab b", "bs => bs.map(b => b.textContent)")
         fm0 = page.evaluate("() => document.querySelector('#tchFileMenu').style.display"); click("#tchFileBtn")
         fm1 = page.evaluate("() => document.querySelector('#tchFileMenu').style.display"); click("#tchFileBtn")
         po0 = page.evaluate("() => document.querySelector('#tchPlayOpts').style.display"); click("#tchPlayMore")
         po1 = page.evaluate("() => document.querySelector('#tchPlayOpts').style.display"); click("#tchPlayMore")
-        check(labs8 == ["The progression", "On the neck", "Key", "What comes next", "Stand-ins for this chord"] and fm0 == "none" and fm1 == ""
+        check(labs8 == ["The progression", "On the neck", "What comes next", "Stand-ins for this chord"] and fm0 == "none" and fm1 == ""
               and po0 == "none" and po1 == "" and page.text_content("#tchImportBtn").startswith("Import chords\u2026")
               and page.evaluate("() => document.querySelector('#tchNext').contains(document.querySelector('#tchAdd'))"),
               f"{tag} v1.8: the labeled areas in order; File and Play's \u25be open and shut; one Import, for chords; + Next chord heads What comes next: {labs8} {fm0!r}/{fm1!r} {po0!r}/{po1!r}")
@@ -6082,11 +6095,14 @@ console.log(JSON.stringify(out));
         page.keyboard.press("Control+Shift+z")
         check(page.text_content("#tchName") == "G\u266dmaj7", f"{tag} v1.3: Ctrl+Shift+Z does it again")
         click("#tchUndo")
-        choose("#tchChar", "min")
+        # v1.27: the menu says "major 7" for an Fmaj7, so minor means the triad Fm and minor 7 is asked for by name (until
+        # then the menu read "major", and minor gave FmMaj7)
+        choose("#tchChar", "min"); tri27 = [page.text_content("#tchName"), len(neck_notes()), set(neck_notes()) - set(f_notes)]
+        click("#tchUndo"); choose("#tchChar", "m7")
         fm = neck_notes(); moved = sorted(set(fm) - set(f_notes))
         labs = page.eval_on_selector_all('#tchNeck [data-tap="drop"]', "gs => gs.map(g => g.dataset.lab)")
-        check(page.text_content("#tchName") == "FmMaj7" and len(moved) == 1 and sorted(labs) == sorted(["R", "5", "7", "\u266d3"]),
-              f"{tag} v1.3: major to minor moves only the 3rd, a fret down on its string; the 7th stays: {page.text_content('#tchName')!r} {fm} {labs}")
+        check(page.text_content("#tchName") == "Fm7" and len(moved) == 2 and sorted(labs) == sorted(["R", "5", "\u266d7", "\u266d3"]) and tri27[0].startswith("Fm") and tri27[1] == 3 and len(tri27[2]) == 1,
+              f"{tag} v1.3/v1.27: major 7 to minor 7 moves only the 3rd and the 7th, each a fret down on its string; to minor, the 7th goes: {tri27} {page.text_content('#tchName')!r} {fm} {labs}")
         click("#tchUndo")
         # v1.5 (Daniel 2026-12-20, "a quiet bar"): after a root change the bar offers Just this chord, Move the whole chart,
         # Make it a stand-in; ignoring it keeps the change to this chord and the bar goes at the next step
@@ -6103,7 +6119,7 @@ console.log(JSON.stringify(out));
         choose("#tchRoot", "Ab")
         click('#tchAsk button[data-ask="sub"]')
         n4 = names4()
-        check(n4[0].startswith("A\u266dmaj7 Your stand-in for Fmaj7") and page.text_content("#tchName") == "Fmaj7" and " plays in place of Fmaj7" in page.text_content("#tchSays"),
+        check(n4[0].startswith("A\u266dmaj7 Your stand-in for Fmaj7") and page.text_content("#tchName") == "A\u266dmaj7" and " plays in place of Fmaj7" in page.text_content("#tchSays"),
               f"{tag} v1.5: Make it a stand-in puts Fmaj7 back with A\u266dmaj7 over it: {n4[0]!r}")
         click("#tchUndo"); click("#tchUndo")
         choose("#tchRoot", "G"); card4(1)
@@ -6158,7 +6174,7 @@ console.log(JSON.stringify(out));
         check(page.text_content("#tchName") == "Fmaj7" and neck_notes() == f_notes, f"{tag} v1.9: Undo brings Fmaj7 back")
         click('#tchView button[data-view="library"]'); click('#tchLibDo button[data-libdo="sub"]')
         page.evaluate("() => document.querySelector('#tchLib > button:nth-of-type(50)').click()")   # Am7
-        check(page.text_content("#tchName") == "Fmaj7" and "Am7 plays in place of Fmaj7" in page.text_content("#tchSays") and "Your stand-in" in names4()[0]
+        check(page.text_content("#tchName") == "Am7" and "Am7 plays in place of Fmaj7" in page.text_content("#tchSays") and "Your stand-in" in names4()[0]
               and len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n9,
               f"{tag} v1.9: stand-in lays Am7 over Fmaj7, voice-led from it: {names4()[0]!r} {page.text_content('#tchSays')[-80:]!r}")
         click("#tchUndo")
@@ -6360,9 +6376,9 @@ console.log(JSON.stringify(out));
         page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({n16})').click()")
         page.evaluate("() => document.querySelector('#tchNextC').click()"); last16 = on_at()
         page.evaluate(f"() => document.querySelector('#tchCards button:nth-child({n16})').click()")
-        page.evaluate("() => document.querySelector('#tchAddC').click()"); add16 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
+        page.evaluate("() => document.querySelector('#tchAdd').click()"); add16 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))
         click("#tchUndo")
-        check(prev16 == n16 - 1 and at16 == 1 and back16 == 0 and last16 == 0 and add16 == n16 + 1, f"{tag} v1.16/v1.24: ⏭ and ⏮ walk the chart and wrap round it (⏮ on the first goes to the last, ⏭ on the last to the first), + Add chord adds one: {prev16} {at16} {back16} {last16} {n16}->{add16}")
+        check(prev16 == n16 - 1 and at16 == 1 and back16 == 0 and last16 == 0 and add16 == n16 + 1, f"{tag} v1.16/v1.24: ⏭ and ⏮ walk the chart and wrap round it (⏮ on the first goes to the last, ⏭ on the last to the first), + Next chord adds one (v1.27: the one + beside the chart line's): {prev16} {at16} {back16} {last16} {n16}->{add16}")
         page.evaluate("() => document.querySelector('#tchCards button:nth-child(2)').click()")
         click('#tchView button[data-view="chart"]')
         on16 = page.eval_on_selector_all("#tchSheet > button", "bs => bs.map((b, i) => b.dataset.on === 'true' ? i : -1).filter(i => i >= 0)")
@@ -6524,12 +6540,13 @@ console.log(JSON.stringify(out));
         check(bk21 == [pos21["nowKey"], "none"] and un21 == pos21["nowKey"] and only21 == ["Positions"] and nx21.startswith("Chord 4 of ") and esc21 == "none",
               f"{tag} v1.21: Back to the one you had and Undo restore it; a kind narrows the list; ‹ › step; Esc closes: {bk21} {un21} {only21} {nx21!r} {esc21}")
         click('#tchView button[data-view="neck"]')
-        click("#tchPosBtn")
-        nk21 = page.evaluate("() => [document.getElementById('tchPos').style.display, document.getElementById('tchPos').parentNode.id, document.querySelectorAll('#tchPosList [data-now]').length, document.getElementById('tchPosBtn').getAttribute('aria-expanded')]")
-        click("#tchPosBtn")
-        shut21 = page.evaluate("() => document.getElementById('tchPos').style.display")
+        click('#tchPanels [data-panel="pos"]')
+        nk21 = page.evaluate("() => [document.getElementById('tchPos').style.display, document.getElementById('tchPos').parentNode.id, document.querySelectorAll('#tchPosList [data-now]').length, document.querySelector('#tchPanels [data-panel=pos]').getAttribute('aria-pressed')]")
+        click('#tchPanels [data-panel="key"]')
+        shut21 = page.evaluate("() => document.getElementById('tchAreaPos').style.display")
+        click('#tchPanels [data-panel="pos"]')
         check(nk21 == ["", "tchPosHome", 1, "true"] and shut21 == "none",
-              f"{tag} v1.21: the neck's Change position opens the same panel under Hear it, and shuts: {nk21} {shut21}")
+              f"{tag} v1.21: the neck's Position tab holds the same panel (v1.27), and another tab puts it away: {nk21} {shut21}")
         # v1.23 (Daniel 2026-12-21, "add the staff and keys views to substitute teacher collapsable of course"): the chart on the
         # staff (every chord a column, its notes the neck's, the chord you are on shaded once) and the chord on the keys (the
         # same notes, at sounding pitch); a tap on a staff column opens that chord and the keys follow; each card collapses
@@ -6609,7 +6626,7 @@ console.log(JSON.stringify(out));
         menu25 = lambda: page.evaluate("() => document.getElementById('tchFileMenu').style.display")
         bar25 = page.eval_on_selector_all("#tchBar button:not(#tchFileMenu button)", "bs => bs.map(b => b.id)")
         h_saved = hot25()
-        page.evaluate("() => document.querySelector('#tchAddC').click()"); h_edit = hot25()
+        page.evaluate("() => document.querySelector('#tchAdd').click()"); h_edit = hot25()
         click("#tchFileBtn"); m_open = [menu25(), page.evaluate("() => document.activeElement.id")]
         page.keyboard.press("Escape"); m_esc = menu25()
         click("#tchFileBtn"); page.evaluate("() => document.querySelector('#tchCards').click()"); m_out = menu25()
@@ -6617,7 +6634,7 @@ console.log(JSON.stringify(out));
         click("#tchSureGo"); h_blank = hot25(); v_blank = vis25()
         page.keyboard.press("Control+z"); h_back = hot25(); v_back = vis25()
         page.keyboard.press("Control+z"); n25 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))   # the chord + Add chord put in goes too
-        check(bar25 == ["tchPresetBtn", "tchNew", "tchOpen", "tchSave", "tchUndo", "tchRedo", "tchSelect", "tchFileBtn"]
+        check(bar25 == ["tchPresetBtn", "tchNew", "tchOpen", "tchSave", "tchMulti", "tchUndo", "tchRedo", "tchSelect", "tchFileBtn"]
               and h_saved == ["false", "false"] and h_edit == ["false", "true"] and m_open == ["", "tchImportBtn"] and m_esc == "none" and m_out == "none"
               and m_pick == ["none", ""] and h_blank == ["true", "false"] and v_blank == ["block", "none"] and h_back == ["false", "true"] and v_back == ["none", ""] and n25 == n24,
               f"{tag} v1.25: the toolbar in order; Save the chart turns white with a change, Presets on an empty chart (which says how to start), never both; More opens to its first item and shuts on Esc, a click outside and a choice: "
@@ -6665,6 +6682,75 @@ console.log(JSON.stringify(out));
         p26.close()
         page.evaluate("""([c, f]) => { const put = (k, v) => v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
           put('atetudes:substitute-teacher:chart', c); put('atetudes:substitute-teacher:folded', f); }""", kept26)
+        # v1.27 (Daniel 2026-12-22, "I like all of these"): the neck first and its choices in four tabs under it, one open;
+        # Chord \u25be duplicates and moves, the bars standing; the Character menu knows sevenths; the Chart view sets four bars a
+        # row; a stand-in of two chords is read chord by chord; Open in Multetudes saves the file and opens a page that is told
+        # nothing of the chart; on a touch screen the main controls are a fingertip high
+        kept27 = page.evaluate("() => localStorage.getItem('atetudes:substitute-teacher:chart')")
+        p27 = page.context.new_page(); p27.goto(page.url.split("#")[0]); p27.wait_for_timeout(400)
+        e27 = p27.evaluate
+        c27 = lambda s: e27("(s) => document.querySelector(s).click()", s)
+        line27 = lambda: e27("() => [...document.querySelectorAll('#tchCards button:not(#tchMore) b')].map(b => b.textContent.split(' ')[0])")
+        bars27 = lambda: e27("() => [...document.querySelectorAll('#tchCards .tchBarN')].map(b => b.textContent)")
+        lit27 = lambda: e27("() => [...document.querySelectorAll('#tchNeck g[data-str]')].filter(g => !g.querySelector('circle').hasAttribute('data-back')).map(g => g.dataset.str + '/' + g.dataset.lab).sort()")
+        c27("#tchNew") if e27("() => document.getElementById('tchEmpty').style.display") == "none" else None
+        c27("#tchSureGo") if e27("() => document.getElementById('tchSure').style.display") != "none" else None
+        p27.select_option("#tchChar", "7"); p27.select_option("#tchRoot", "F")
+        ask27 = [p27.text_content("#tchName"), e27("() => [...new Set([...document.querySelectorAll('#tchNeck [data-tap]')].map(g => g.dataset.lab))].sort().join()"),
+                 e27("() => [...document.querySelectorAll('#tchPanels button')].filter(b => b.disabled).length")]
+        e27("() => document.querySelector('#tchNeck [data-tap=\"anchor\"][data-str=\"6\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))")
+        q27 = [(p27.text_content("#tchName"), lit27())]
+        for k in ("m7b5", "maj7", "maj", "7"):
+            p27.select_option("#tchChar", k); q27.append((p27.text_content("#tchName"), lit27(), e27("() => document.getElementById('tchChar').value") == k))
+        check(ask27 == ["F7", "3,5,R,\u266d7", 3] and [x[0] for x in q27] == ["F7", "Fm7\u266d5", "Fmaj7", "F", "F7"] and all(x[2] for x in q27[1:])
+              and {x.split("/")[1] for x in q27[1][1]} == {"R", "\u266d3", "\u266d5", "\u266d7"} and {x.split("/")[1] for x in q27[3][1]} == {"R", "3", "5"} and q27[0][1] == q27[4][1],
+              f"{tag} v1.27: a seventh is asked for by name, placed by one tap, and changed tone by tone on its own strings: {ask27} {q27}")
+        c27("#tchPresetBtn"); p27.fill("#tchPxFind", "jazz blues"); c27("#tchPxReplace")
+        open27 = lambda: e27("() => ['tchAreaPos', 'tchAreaKey', 'tchNext', 'tchSubs'].map(i => getComputedStyle(document.getElementById(i)).display !== 'none')")
+        tabs27 = []
+        for k in ("pos", "key", "next", "subs"):
+            c27(f'#tchPanels [data-panel="{k}"]'); tabs27.append(open27())
+        above27 = e27("() => { const t = i => document.getElementById(i).getBoundingClientRect().top; return t('tchNeck') < t('tchRoot') && t('tchRoot') < t('tchPanels') && t('tchPanels') < t('tchSubs'); }")
+        c27('#tchPanels [data-panel="pos"]')
+        rows27 = e27("() => [...document.querySelectorAll('#tchPosList [data-cat]')].map(g => { const t = [...g.children].map(b => b.offsetTop); return Math.max(...t) - Math.min(...t); })")
+        check(tabs27 == [[i == j for j in range(4)] for i in range(4)] and above27 and len(rows27) == 4 and max(rows27) == 0,
+              f"{tag} v1.27: neck, controls, then four tabs with one open; each kind of position is one row: {tabs27} {above27} {rows27}")
+        l0, b0_27 = line27(), bars27()
+        c27("#tchCards button:nth-child(4)"); c27("#tchEarlier"); l1, b1_27 = line27(), bars27()
+        c27("#tchLater"); l2 = line27(); c27("#tchDup"); l3 = line27(); c27("#tchUndo"); c27("#tchUndo"); c27("#tchUndo"); l4 = line27()
+        c27("#tchChordBtn"); mo27 = e27("() => [document.getElementById('tchChordMenu').style.display, document.activeElement.id]"); p27.keyboard.press("Escape")
+        mo27 += e27("() => [document.getElementById('tchChordMenu').style.display, document.activeElement.id]")
+        check(l1 == l0[:2] + [l0[3], l0[2]] + l0[4:] and b1_27 == b0_27 and l2 == l0 and l3 == l0[:4] + [l0[3]] + l0[4:] and l4 == l0 and mo27 == ["", "tchReset", "none", "tchChordBtn"],
+              f"{tag} v1.27: Chord \u25be moves a chord earlier and later with the bars standing, duplicates it, and Undo undoes each: {l1[:5]} {l3[:6]} {mo27}")
+        c27("#tchCards button:nth-child(1)")
+        e27("() => [...document.querySelectorAll('#tchSubList > div > button:first-child')].find(b => b.querySelector('i').textContent === 'Its ii, in front').click()")
+        s0 = [p27.text_content("#tchName"), lit27()]; c27("#tchSubParts button:nth-child(2)"); s1 = [p27.text_content("#tchName"), lit27(), p27.is_disabled("#tchRoot")]
+        c27('#tchSubOn [data-subon="false"]'); s2 = [p27.text_content("#tchName"), p27.is_disabled("#tchRoot"), len(p27.query_selector_all("#tchNeck [data-tap]")) > 0]; c27('#tchSubOn [data-subon="true"]')
+        check(s0[0] == "Cm7" and s1[0].startswith("F7") and s0[1] != s1[1] and s1[2] and s2[0].startswith("F7") and s2[1:] == [False, True],
+              f"{tag} v1.27: the neck reads a two-chord stand-in one chord at a time, and the original is one tap away: {s0} {s1} {s2}")
+        c27('#tchView [data-view="chart"]')
+        grid27 = e27("""() => { const by = {}; for (const b of document.querySelectorAll('#tchSheet > button')) { const y = Math.round(b.getBoundingClientRect().top); (by[y] = by[y] || []).push(b); }
+          return Object.keys(by).map(Number).sort((a, b) => a - b).map(y => by[y]).map(r => [r.map(b => parseInt(b.querySelector('i').textContent)).filter(Boolean), Math.round(r[0].getBoundingClientRect().left - document.getElementById('tchSheet').getBoundingClientRect().left),
+            Math.round(document.getElementById('tchSheet').getBoundingClientRect().right - r[r.length - 1].getBoundingClientRect().right)]); }""")
+        check([g[0] for g in grid27] == [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]] and all(abs(g[1]) <= 1 and abs(g[2]) <= 1 for g in grid27),
+              f"{tag} v1.27: the Chart view sets four bars a row, full width, numbered by bar: {grid27}")
+        c27('#tchView [data-view="neck"]')
+        e27("() => { window.__op = []; window.open = (...a) => { window.__op.push(a); return null; }; }")
+        with p27.expect_download() as _dl27:
+            c27("#tchMulti")
+        got27 = Path(_dl27.value.path()).read_text(); op27 = e27("() => window.__op")
+        check("chartKeys" in got27 and op27 == [["https://atetudes.com/studies/multetudes/study.html#open-chart", "_blank", "noopener"]],
+              f"{tag} v1.27: Open in Multetudes saves the chart file and opens a page whose address carries nothing of the chart: {op27}")
+        p27.close()
+        t27 = page.context.browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+        h27 = t27.new_page(); h27.goto(page.url.split("#")[0]); h27.wait_for_timeout(400)
+        h27.evaluate("() => { document.getElementById('tchPresetBtn').click(); document.getElementById('tchPUse').click(); }")
+        small27 = h27.evaluate("""() => [...document.querySelectorAll('.tchMini button, #tchBar button, #tchView button, #tchPanels button, .tchTr button, .tchTr select, #tchChordBtn')].filter(e => e.offsetParent)
+          .map(e => [e.id || e.textContent, e.offsetWidth, e.offsetHeight]).filter(x => x[2] < 44 || x[1] < 40)""")
+        n27 = h27.evaluate("() => document.querySelectorAll('.tchMini button').length"); wide27 = h27.evaluate("() => document.documentElement.scrollWidth")
+        t27.close()
+        check(small27 == [] and n27 >= 10 and wide27 <= 390, f"{tag} v1.27: on a touch screen the transport and the main buttons are 44 px or more, the page no wider than the phone: {small27} {n27} {wide27}")
+        page.evaluate("(c) => c == null ? localStorage.removeItem('atetudes:substitute-teacher:chart') : localStorage.setItem('atetudes:substitute-teacher:chart', c)", kept27)
         # v1.19.3 (Daniel 2026-12-21, "Is there any reason we don't have these sounding when clicked like in multetudes?"): a tap
         # on a chord in the chart line sounds that chord, its notes as the neck shows them, and only them
         page.evaluate("() => { window.__tn = []; if (!window.__tnOn) { window.__tnOn = true; document.addEventListener('atetudes:note', (e) => window.__tn.push(e.detail.midi)); } }")
@@ -6735,15 +6821,16 @@ console.log(JSON.stringify(out));
         card = page.eval_on_selector_all(f"#tchCards button:nth-child({at3 + 3})", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))")[0]
         check(card.startswith("G\u266d7 Tritone substitution for C7") and len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs")) == n_before,
               f"{tag} the card plays G\u266d7 and names the chord it stands in for; no chord is added: {card!r}")
-        check(page.text_content("#tchName") == "C7/E" and "G\u266d7 plays in place of C7" in page.text_content("#tchSays"),
-              f"{tag} the neck keeps the original: {page.text_content('#tchName')!r}")
+        # until v1.27 this said the neck kept the original: the defect the review named (item 4), pinned by its test
+        check(page.text_content("#tchName") == "G\u266d7" and "G\u266d7 plays in place of C7" in page.text_content("#tchSays") and page.eval_on_selector_all("#tchNeck g[data-str]", "gs => gs.length > 3 && gs.every(g => !g.hasAttribute('data-tap'))"),
+              f"{tag} v1.27: the neck shows the stand-in that plays, its notes read and not tapped: {page.text_content('#tchName')!r}")
         click('#tchSubOn button[data-subon="false"]')
         card_o = page.eval_on_selector_all(f"#tchCards button:nth-child({at3 + 3})", "bs => bs.map(b => [...b.children].map(c => c.textContent).join(' '))")[0]
         check(card_o.startswith("C7/E  V7") and "stand-in set aside: Tritone substitution" in card_o, f"{tag} the original, chosen again, plays: {card_o!r}")
         click('#tchSubOn button[data-subon="true"]')
         click('#tchView button[data-view="chart"]')
         sheet = page.eval_on_selector_all("#tchSheet > button > i", "is => is.map(i => i.textContent)")
-        check(f"{at3 + 3}a \u00b7 Tritone substitution for C7" in sheet, f"{tag} the chart view draws the stand-in in the chord's place: {sheet[-5:]}")
+        check(any("\u00b7 Tritone substitution for C7" in x for x in sheet), f"{tag} the chart view draws the stand-in in the chord's place: {sheet[-5:]}")
         click('#tchView button[data-view="neck"]')
         # the file keeps the layer by name; a family that no longer follows is dropped, by name
         with page.expect_download() as _dl5:
@@ -6839,6 +6926,22 @@ console.log(JSON.stringify(out));
             if page.get_attribute(_b, "aria-expanded") != "true": click(_b)
         page.evaluate("() => document.querySelector('#tchSubList > div > button:first-child').click()")   # a stand-in taken, for the sweep: its card line and pressed row
         check(page.eval_on_selector_all('#tchCards button[data-sub="true"]', "bs => bs.length") == 1, f"{tag} the first chord carries a stand-in going into the sweep")
+        # v1.27: a neck showing a stand-in is not tapped, so the sweep reads three things: another chord's positions, drawn with
+        # the key's 5th (the black note the stage re-points), and its stand-in on; then the first chord, its own set aside
+        at27 = page.evaluate("""() => {
+          const n = document.querySelectorAll('#tchCards button:not(#tchMore)').length, black = () => [...document.querySelectorAll('#tchPos circle')].filter(c => c.getAttribute('fill') === '#212126').length;
+          let k = 2;
+          for (; k <= n; k++) {
+            document.querySelector('#tchPanels [data-panel="pos"]').click();
+            document.querySelector(`#tchCards button:nth-child(${k})`).click();
+            if (black() && document.querySelector('#tchSubList').children.length) break;
+          }
+          if (k > n) return null;
+          document.querySelector('#tchSubList > div > button:first-child').click();
+          document.querySelector('#tchPanels [data-panel="subs"]').click();
+          document.querySelector('#tchCards button:nth-child(1)').click(); document.querySelector('#tchSubOn [data-subon="false"]').click();
+          return [k, document.querySelectorAll('#tchNeck [data-tap]').length, black(), document.querySelectorAll('#tchGrips button').length, document.querySelectorAll('#tchCards button[data-sub="true"]').length]; }""")
+        check(at27 is not None and all(x > 0 for x in at27), f"{tag} v1.27: the neck, the positions, the grips and a playing stand-in are all drawn going into the sweep: {at27}")
 
     # ---------------- 4. no orphan selector ---------------------------------
     # AFTER HOURS (2026-12-17): html[data-theme="light"] is the reader's choice of theme, not content — the sweep runs in
