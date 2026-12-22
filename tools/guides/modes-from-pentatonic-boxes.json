@@ -3,8 +3,9 @@
  "example": {
   "steps": [
    [
-    "click",
-    "#keySeg button:text-is('G')"
+    "select",
+    "#keySel",
+    "G"
    ],
    [
     "click",
@@ -25,12 +26,48 @@
   {
    "name": "top",
    "start": "default",
-   "target": "#keySeg"
+   "target": "#centricity"
   },
   {
-   "name": "caption",
+   "name": "fourth",
    "start": "default",
-   "target": "#setSeg"
+   "steps": [
+    [
+     "click",
+     "#setSeg button:has-text('dominant')"
+    ]
+   ],
+   "target": "#centricity"
+  },
+  {
+   "name": "pentatonic",
+   "start": "default",
+   "steps": [
+    [
+     "click",
+     "#setSeg button:has-text('Dorian')"
+    ],
+    [
+     "click",
+     "#meltSeg [data-melt='out']"
+    ]
+   ],
+   "target": "#centricity"
+  },
+  {
+   "name": "neck",
+   "start": "default",
+   "steps": [
+    [
+     "click",
+     "#setSeg button:has-text('Dorian')"
+    ],
+    [
+     "click",
+     "#boxSeg button:nth-child(3)"
+    ]
+   ],
+   "target": "#neckBoard"
   },
   {
    "name": "box",
@@ -43,7 +80,7 @@
    "steps": [
     [
      "click",
-     "#meltBtn"
+     "#meltSeg [data-melt='out']"
     ]
    ],
    "target": "#boxes > .boxrow:nth-child(1)"
@@ -52,7 +89,7 @@
    "name": "phone",
    "start": "example",
    "width": 390,
-   "target": "#boxes > .boxrow:nth-child(1)",
+   "target": "#neckBoard",
    "max": 1000
   },
   {
@@ -74,7 +111,7 @@
      "Tomorrow: the same, from memory."
     ]
    ],
-   "target": "div:has(> #noteCol)"
+   "target": "#notepadCard"
   },
   {
    "name": "practice-log",
@@ -95,7 +132,7 @@
      "Tomorrow: the same, from memory."
     ]
    ],
-   "target": ".board:has(#histList)"
+   "target": "#logBoard"
   },
   {
    "name": "journal",

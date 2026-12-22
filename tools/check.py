@@ -39,6 +39,7 @@ def main():
         ("focus-apps", ["python3", "hub/tests/focus_apps.py"]),   # 261217: one journal, études of every app, live and saved
         ("foot", ["python3", "hub/tests/neck_foot.py"]),   # 261120: the sequence above the legend, still through every chord
         ("key-colours", ["python3", "hub/tests/key_colours.py"]),   # 261218: every lit note in the three early studies wears its degree in the KEY
+        ("modes-boxes", ["python3", "hub/tests/modes_boxes.py"]),   # 261222: Modes from Pentatonic Boxes, neck = box = data in every key and mode, and nothing moves
         ("space", ["python3", "hub/tests/space_play.py"]),   # 261222: the space bar starts and stops, in every app with a play control
         ("color-spelling", ["python3", "tools/color_spelling.py"]),   # 261218: "color", never "colour", in what a visitor reads (Daniel)
     ("parity", ["python3", "hub/tests/player_parity.py"]),   # 261121: the player plays what Multetudes plays, every object
