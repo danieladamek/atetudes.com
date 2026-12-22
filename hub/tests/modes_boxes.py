@@ -31,20 +31,22 @@ SWEEP = """() => {
   const bad = [], hex = (l) => DATA.fam[l.replace(/[b#]/g, "")]; let notes = 0, base = null;
   const boxes = () => [...document.querySelectorAll(".card, .board, #neck, #neckSvg, #caption, #capAdd, .mini button, .keytile, #keySel, .keysay, #setSeg button, #meltSeg, #legend, #fieldDim, .boxfig svg, .pctl, footer")]
     .map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top + scrollY), Math.round(r.left), Math.round(r.width), Math.round(r.height)].join(); });
-  const cut = () => [...document.querySelectorAll(".readtext, .capname, .home b, .keysay b, #boxSeg button, #setSeg button")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
+  const cut = () => [...document.querySelectorAll(".readtext, .capname, .home b, .keysay b, #boxSeg button, #setSeg button, #setSeg .nm")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
   const seen = (g) => { const m = g.querySelector(".mk"); return [g.__rec.s, g.__rec.f, m.tagName, m.getAttribute("fill"), g.querySelector(".lb").textContent].join(); };
-  for (let k = 0; k < 12; k++) for (let m = 0; m < 6; m++) for (const melt of ["out", "in"]) {
+  for (let k = 0; k < 12; k++) for (let m = 0; m < 8; m++) for (const melt of ["out", "in"]) {
     const sel = document.querySelector("#keySel"); sel.selectedIndex = k; sel.dispatchEvent(new Event("change", { bubbles: true })); document.querySelectorAll("#setSeg button")[m].click();
     document.querySelectorAll("#boxSeg button")[(k + m) % 5].click(); document.querySelector(`#meltSeg [data-melt="${melt}"]`).click();
     const at = [state.key, m, melt].join(" "), shown = (g) => getComputedStyle(g.closest(".added") || g).display !== "none";
     const lit = [...document.querySelectorAll("#neckSvg .dot")].filter((g) => !g.closest("[data-nct]") && shown(g)).map(seen).sort();
     const box = [...document.querySelectorAll("#boxes .boxrow.cur .dot")].filter(shown).map(seen).sort();
-    const root = m < 3 ? "C" : "A", data = kd().boxes[state.cur].sets[m % 3].dots.filter((d) => melt === "in" || d.kind === "pent")
+    const root = m < 4 ? "C" : "A", data = kd().boxes[state.cur].sets[m % 4].dots.filter((d) => melt === "in" || d.kind === "pent")
       .map((d) => [d.s, d.f, d.kind === "pent" ? "rect" : "circle", hex(d[root].lab), d[root].lab].join()).sort();
     if (lit.join("|") !== data.join("|")) bad.push(at + ": the neck's lit notes are not the box's");
     if (box.join("|") !== data.join("|")) bad.push(at + ": the box is not its data");
-    const home = m < 3 ? kd().maj : kd().min, r = [...document.querySelectorAll("#neckSvg .dot")].filter((g) => shown(g) && g.querySelector(".lb").textContent === "R");
+    const home = m < 4 ? kd().maj : kd().min, r = [...document.querySelectorAll("#neckSvg .dot")].filter((g) => shown(g) && g.querySelector(".lb").textContent === "R");
     if (document.querySelector("#keyHome").textContent !== home || !r.length || r.some((g) => g.__rec.note !== home)) bad.push(at + ": the red tile is not the home on the neck");
+    const pcs = [...new Set(kd().field.filter(([s, f, t]) => kd().tones[t].kind[m % 4]).map(([s, f, t]) => kd().tones[t].note))];
+    if (pcs.length !== 7 || new Set(pcs.map((x) => x[0])).size !== 7) bad.push(at + ": not seven letters, " + pcs);
     if (sel.selectedOptions[0].textContent !== `${kd().maj} major / ${kd().min} minor`) bad.push(at + ": the list does not name both homes");
     notes += lit.length;
     const now = boxes(); if (base && now.join("|") !== base.join("|")) bad.push(at + ": something moved, " + now.findIndex((x, i) => x !== base[i])); base = base || now;
@@ -65,16 +67,16 @@ def main():
             pg.goto(PAGE.as_uri()); pg.wait_for_timeout(300)
             check(pg.evaluate("document.documentElement.scrollWidth") <= width, f"{width}: the page is wider than the screen")
             got = pg.evaluate(SWEEP)
-            check(got["notes"] > 1800, f"{width}: the sweep read only {got['notes']} notes")
+            check(got["notes"] > 2400, f"{width}: the sweep read only {got['notes']} notes")
             check(not got["bad"], f"{width}: {len(got['bad'])} problems, first {got['bad'][:3]}")
 
         seen = "() => [...document.querySelectorAll('#neckSvg .dot')].map(g => [g.__rec.s, g.__rec.f].join()).sort().join('|')"
         words = "() => document.querySelector('#neckRead').textContent + [...document.querySelectorAll('#neckSvg .lb')].map(t => t.textContent).join('')"
         pg = br.new_page(); pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.goto(PAGE.as_uri()); pg.wait_for_timeout(300)
-        for i in range(3):
+        for i in range(4):
             pg.locator("#setSeg button").nth(i).click(); a, aw = pg.evaluate(seen), pg.evaluate(words)
-            pg.locator("#setSeg button").nth(i + 3).click(); b, bw = pg.evaluate(seen), pg.evaluate(words)
+            pg.locator("#setSeg button").nth(i + 4).click(); b, bw = pg.evaluate(seen), pg.evaluate(words)
             check(a == b and aw != bw, f"pair {i}: one above the other must be the same places with other numbers")
 
         pg.evaluate("() => { window.heard = []; const f = flash; flash = (v, ms) => { if (v.d) heard.push([v.num, v.d.kind, performance.now()]); f(v, ms); }; }")

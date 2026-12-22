@@ -29,6 +29,17 @@
    "target": "#centricity"
   },
   {
+   "name": "fourth",
+   "start": "default",
+   "steps": [
+    [
+     "click",
+     "#setSeg button:has-text('dominant')"
+    ]
+   ],
+   "target": "#centricity"
+  },
+  {
    "name": "pentatonic",
    "start": "default",
    "steps": [

@@ -55,6 +55,22 @@ def dot_side(lab):
     assert off <= 5, f"degree {lab}: the print palette ({printed}) is not the Spec's {color}"
     return {"lab": lab, "color": color, "dark": lab in mp.LIGHT_MARKS}
 
+# ---------------- the fourth column (Daniel, 2026-12-22: "extend this beyond the Major scale") ----------------
+# A pentatonic leaves two gaps, and each can be filled two ways: 4 or #4, 7 or b7. That is four modes from each home. The
+# print edition (modes_pent) draws the three that belong to a major scale; the fourth, #4 with b7, is melodic minor.
+GAPS = ((5, 6), (11, 10))              # the two gaps, from the major home: 4 or #4, 7 or b7
+SETS_PC = mp.SETS_PC + [({6}, {10})]
+assert sorted((min(a), min(b)) for a, b in SETS_PC) == sorted((a, b) for a in GAPS[0] for b in GAPS[1]), "the columns are not every way to fill the gaps"
+MEL_MINOR = [0, 2, 3, 5, 7, 9, 11]
+PARENT = 7                             # its tonic: a 5th above the major home (E melodic minor for A)
+_mel = frozenset((PARENT + d) % 12 for d in MEL_MINOR)
+assert (PARENT + MEL_MINOR[3]) % 12 == 0 and (PARENT + MEL_MINOR[1]) % 12 == 9, "Lydian dominant is the 4th mode, Dorian b2 the 2nd"
+MODE_PCS = {**mp.MODE_PCS, "Lydian dominant": set(_mel), "Dorian b2": set(_mel)}
+TOP = mp.TOP + [("Lydian dominant", "IV7 of melodic minor", "#4", "b7", "#11 · b7")]
+BOT = mp.BOT + [("Dorian b2", "ii-7 of melodic minor", "6", "b2", "b9 · 13")]
+for (red, gold), top, bot in zip(SETS_PC, TOP, BOT):      # the numbers on the buttons are the notes' own, from each home
+    assert (mp.IVL_C[min(red)], mp.IVL_C[min(gold)], mp.IVL_A[min(red)], mp.IVL_A[min(gold)]) == (*top[2:4], *bot[2:4]), f"{top[0]} / {bot[0]}: wrong added degrees"
+
 # ---------------- per-key derivation (assertions re-run per key) ----------------
 OPENS = mp.OPENS
 PENT_DEG = [0, 2, 4, 7, 9]            # major-pent degrees: R 2 3 5 6
@@ -73,8 +89,8 @@ def derive_key(key):
     ivl_C = tr(mp.IVL_C)               # labels vs the major root
     ivl_A = tr(mp.IVL_A)               # labels vs the relative-minor root
     sets_pc = [({(p + pc0) % 12 for p in r}, {(p + pc0) % 12 for p in g})
-               for r, g in mp.SETS_PC]
-    mode_pcs = {m: {(p + pc0) % 12 for p in s} for m, s in mp.MODE_PCS.items()}
+               for r, g in SETS_PC]
+    mode_pcs = {m: {(p + pc0) % 12 for p in s} for m, s in MODE_PCS.items()}
 
     def spp(o):
         fs = [f for f in range(0, 19) if (o + f) % 12 in pent]
@@ -118,7 +134,7 @@ def derive_key(key):
                                      "midi": o + f, "note": keymap[pc],
                                      "C": dot_side(ivl_C[pc]), "A": dot_side(ivl_A[pc])})
                         sounded.add(pc)
-            for table in (mp.TOP, mp.BOT):
+            for table in (TOP, BOT):
                 mode = table[si][0]
                 assert sounded == mode_pcs[mode], f"{key} box {num} {mode}: wrong window"
             for kind in ("red", "gold"):
@@ -143,7 +159,7 @@ def derive_key(key):
         boxes[num] = {"window": window, "sets": sets}
     order = sorted(boxes, key=lambda n: boxes[n]["window"][0])
     # THE WHOLE NECK (2026-12-22): every place the pentatonic and the mode tones fall, frets 0 to NECK. `tones` says what
-    # each is once per key, with its kind in each of the three sets (null = not in that mode); `field` is [string, fret, tone].
+    # each is once per key, with its kind in each of the four sets (null = not in that mode); `field` is [string, fret, tone].
     tones, seat = [], {}
     for pc in sorted(pent | set().union(*(r | g for r, g in sets_pc)), key=lambda q: (q - pc0) % 12):
         seat[pc] = len(tones)
@@ -158,8 +174,8 @@ def derive_key(key):
                 t = at[(d["s"], d["f"])]
                 assert (t["note"], t["C"], t["A"], t["kind"][si]) == (d["note"], d["C"], d["A"], d["kind"]), \
                     f"{key} box {num} set {si}: the neck disagrees at string {d['s']} fret {d['f']}"
-    for si in range(3):
-        for table in (mp.TOP, mp.BOT):
+    for si in range(len(SETS_PC)):
+        for table in (TOP, BOT):
             assert {(OPENS[s] + f) % 12 for s, f, t in field if tones[t]["kind"][si]} == mode_pcs[table[si][0]], \
                 f"{key} set {si}: the neck is not the mode"
     return {"maj": key, "min": keymap[(pc0 + 9) % 12],
@@ -189,13 +205,13 @@ for num in KEYDATA["C"]["boxes"]:
     box = [tuple(sorted(per_s[s])) for s in range(6)]
     my_shapes.add(shape_of(box))
 assert my_shapes == mp_shapes, "C-key regression failed: shapes differ from the book"
-print(f"derived {len(KEYS)} keys x 5 boxes x 3 sets, all asserted; "
+print(f"derived {len(KEYS)} keys x 5 boxes x {len(SETS_PC)} sets, all asserted; "
       f"C-key shapes match the book ({len(mp_shapes)}/5)")
 
 sets_meta = []
-for si in range(3):
-    m, fn, rd, gd, tn = mp.TOP[si]
-    mm, mfn, mrd, mgd, mtn = mp.BOT[si]
+for si in range(len(SETS_PC)):
+    m, fn, rd, gd, tn = TOP[si]
+    mm, mfn, mrd, mgd, mtn = BOT[si]
     sets_meta.append({
         "C": {"mode": m, "func": fn, "adds": [dot_side(rd), dot_side(gd)], "tens": tn},
         "A": {"mode": mm, "func": mfn, "adds": [dot_side(mrd), dot_side(mgd)], "tens": mtn},
@@ -257,10 +273,11 @@ __THEME_CSS__
 .keytile select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:16px}
 .keytile:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .keysay{font-size:13px;line-height:18px;color:var(--gray)} .keysay b{display:block;color:var(--ink);white-space:nowrap}
-#setSeg{display:grid;grid-template-columns:78px repeat(3,minmax(0,1fr));gap:6px}
+#setSeg{display:grid;grid-template-columns:78px repeat(4,minmax(0,1fr));gap:6px}
 #setSeg .home{font-size:11px;line-height:1.3;color:var(--gray);align-self:center}
 #setSeg .home b{display:block;font-size:13px;color:var(--ink);white-space:nowrap}
-#setSeg button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;font-size:13px;font-weight:600}
+#setSeg button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;padding:8px 2px;font-size:13px;line-height:16px;font-weight:600}
+#setSeg .nm{display:flex;flex-direction:column;justify-content:center;min-height:32px} #setSeg .nm small{font-size:11.5px;line-height:14px;font-weight:600}
 #setSeg button.same{border-color:var(--ink)}
 .chips{display:inline-flex;gap:4px}
 .chip{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;font-size:10.5px;font-weight:700;line-height:1;color:#fff}
@@ -310,10 +327,11 @@ __THEME_CSS__
 .panel .ln.out{opacity:.35}
 .panel .muted{color:var(--gray)}
 .boxrow.cur{border-color:var(--gray)}
-@media (max-width:900px){.cent{grid-template-columns:1fr}.modesrow{grid-template-columns:1fr!important}}
+@media (max-width:900px){.cent{grid-template-columns:minmax(0,1fr)}.modesrow{grid-template-columns:1fr!important}}
 @media (max-width:760px){.boxbody{flex-direction:column;align-items:stretch;gap:10px}.boxfig{flex:none}}
 @media (max-width:600px){
-  #setSeg{grid-template-columns:62px repeat(3,minmax(0,1fr))} #setSeg button{font-size:12px}
+  #setSeg{grid-template-columns:repeat(4,minmax(0,1fr))} #setSeg button{font-size:12.5px} #setSeg .home{grid-column:1/-1;display:flex;gap:4px;align-items:baseline;font-size:12px} #setSeg .home+button~.home{margin-top:4px}
+  #caption .capname{font-size:20px} #caption .fn{font-size:12px;margin-left:6px}
   #caption .sum{gap:6px} #caption .part .chips{gap:2px} #caption .tile{width:32px} #caption .tile .chip{width:28px;height:28px}
   #boxSeg{flex:1 1 100%} #boxSeg button{flex:1 1 0;min-width:0;padding:5px 0} #boxSeg button small{display:block;margin:0}
   .headclock{flex:1 1 100%} #npTitle{max-width:100%}
@@ -371,8 +389,8 @@ __METRONOME_ROWS__    <!-- ===== /hub/modules/metronome-card.mjs ===== -->
       <div>
         <div class="lab">Home</div>
         <div class="keyrow"><div class="keytile"><span id="keyHome" aria-hidden="true"></span><select id="keySel" aria-label="Key, by its major and its minor home" title="choose the key"></select></div>
-          <div class="keysay"><b id="keyPair"></b>one set of boxes, two homes</div></div>
-        <div class="lab">Mode, and the two notes it adds</div>
+          <div class="keysay"><b id="keyPair"></b>one pentatonic, two homes</div></div>
+        <div class="lab">Mode, and the two notes it adds to the pentatonic</div>
         <div class="seg" id="setSeg"></div>
         <div class="sameline">One above the other: the same notes on the neck, heard from a different home.</div>
       </div>
@@ -386,7 +404,7 @@ __METRONOME_ROWS__    <!-- ===== /hub/modules/metronome-card.mjs ===== -->
         <div class="seg" id="meltSeg"><button data-melt="out">pentatonic only</button><button data-melt="in">with the mode tones</button></div>
       </div>
     </div>
-    <div class="hint info">Every mode is a pentatonic scale you already know, plus two notes. The red tile is home. Tap it to pick a key: the five boxes of that major pentatonic, which is also its relative minor's, appear on the neck. Pick a mode to see which two notes turn those boxes into it. Then compare the mode directly above or below: nothing moves on the neck, but the home note changes, on the red tile too, so every note changes its number and its color. <b>Pentatonic only</b> takes the two notes away again, on the neck, in the boxes and in what plays.</div>
+    <div class="hint info">Every mode is a pentatonic scale you already know, plus two notes. The red tile is home. Tap it to pick a key: the five boxes of that major pentatonic, which is also its relative minor's, appear on the neck. Pick a mode to see which two notes turn those boxes into it. There are four, because the pentatonic leaves two gaps and each can be filled two ways: 4 or #4, 7 or b7. The first three are modes of a major scale. The fourth, <b>Lydian dominant</b> or <b>Dorian b2</b> from the minor home, is the sound of melodic minor in the same five boxes. Then compare the mode directly above or below: nothing moves on the neck, but the home note changes, on the red tile too, so every note changes its number and its color. <b>Pentatonic only</b> takes the two notes away again, on the neck, in the boxes and in what plays.</div>
   </div>
 </div>
 <div class="board" id="neckBoard">
@@ -887,7 +905,8 @@ $("keySel").addEventListener("change", (e) => { state.key = e.target.value; buil
 for (const root of ["C", "A"]) {
   const home = make("div", "home"), name = make("b"); name.dataset.root = root; home.append("from", name); $("setSeg").append(home);
   DATA.sets.forEach((s, i) => {
-    const b = make("button", "", s[root].mode), chips = make("span", "chips");
+    const b = make("button"), chips = make("span", "chips"), name = make("span", "nm"), [first, ...more] = s[root].mode.split(" ");
+    name.append(first); if (more.length) name.append(" ", make("small", "", more.join(" "))); b.append(name);
     b.dataset.set = i; b.dataset.root = root; chips.append(...s[root].adds.map((d) => chip(d, "ci"))); b.append(chips);
     b.addEventListener("click", () => {
       const sameNotes = state.set === i; state.set = i; state.root = root;
@@ -1032,7 +1051,7 @@ focusSeam({ doc: document, app: HOST.app, v: HOST.version, title: "Modes from Pe
   stop: () => { stopWalk(); if (met.on) metroToggle(); if (droneSrc !== null) setDroneSrc(droneSrc); },
   name: (d) => `${d.root === "A" ? DATA.keydata[d.key].min : DATA.keydata[d.key].maj} ${DATA.sets[d.set][d.root].mode} from the pentatonic boxes`,
   say: (d) => { const k = DATA.keydata[d.key], m = DATA.sets[d.set][d.root], home = d.root === "A" ? k.min : k.maj, deg = (l) => l.replace("b", "♭").replace("#", "♯").replace("2", "2nd").replace("3", "3rd").replace(/([4-7])$/, "$1th");
-    return (`These are the five pentatonic boxes of ${k.maj} major and ${k.min} minor, in order up the neck. Adding the ${deg(m.adds[0].lab)} and the ${deg(m.adds[1].lab)} to each box turns it into ${home} ${m.mode}. ` +
+    return (`These are the five pentatonic boxes of ${k.maj} major and ${k.min} minor, in order up the neck. Adding the ${deg(m.adds[0].lab)} and the ${deg(m.adds[1].lab)} to each box turns it into ${home} ${m.mode.replace("b2", "♭2")}. ` +
       `Squares are the pentatonic you already know; circles are the two added mode tones. Colors show each note’s function against ${home}. It is set at ${d.bpm} beats a minute, played in eighth notes.`).replace(/([A-G])b\b/g, "$1♭").replace(/([A-G])#/g, "$1♯"); },
   cards: [1, 2, 3, 4, 5].map((n) => ({ id: "box-" + n, title: "Box " + n, hint: "the box, its notes and its play buttons", chosen: n === 1,
       find: () => [...document.querySelectorAll("#boxes .boxrow")].find((r) => r.querySelector(".boxtitle").textContent === "Box " + n) }))
@@ -1085,5 +1104,5 @@ out = "Modes_From_Pentatonics_Interactive.html"
 with open(out, "w") as f:
     f.write(html)
 n_dots = sum(len(b["sets"][s]["dots"]) for k in KEYDATA.values()
-             for b in k["boxes"].values() for s in range(3))
+             for b in k["boxes"].values() for s in range(len(SETS_PC)))
 print(f"{out}: {len(html)/1e6:.2f} MB · 12 keys · {n_dots} dots emitted, and a neck of {NECK} frets per key")

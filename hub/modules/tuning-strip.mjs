@@ -4,7 +4,7 @@
  * into its own collapsable item?" — then "let's default the tuning to its collapsed form." Night 58's move
  * for the mixer rows (mixer-strip.mjs), made again: the two tuning rows left the neck board with their ids,
  * their messages and their state (rule 10 — all three sites together). The neck board still WIRES them by
- * id — field-board.mjs paints the steppers and the names and owns the tuning in its configuration, because
+ * id — hub/tuning-editor.mjs paints the steppers and the names, and the board owns the tuning in its configuration, because
  * the tuning is the field's fact (night 44); this board owns only the markup, the look and its summary.
  *
  * THE CARD LOADS SHUT (`collapsed: true`, the shell's declared start-collapsed — used by this board only).
@@ -25,7 +25,7 @@ export const UNNAMED_TUNING = "custom";
 export const tuningStrip = {
   id: "tuning-strip",
   layer: "surface",
-  requires: { surface: "multetudes" },
+  requires: { surface: ["multetudes", "substitute-teacher"] },   // Substitute Teacher since 2026-12-22 (Daniel)
   mount_point: "boards",
   order: 18.2,
   collapsed: true,
@@ -54,7 +54,7 @@ export const tuningStrip = {
     <div id="fdTuneNames" data-control="fdTuneNames"></div>
   </div>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">Retune the six strings for this étude; the neck and the sound follow. Step any string a semitone down or up, or all six together; the named row sets a whole tuning in one click, and standard is always one click back. A step that would cross the next string or leave its six-semitone range doesn't happen — it says why, under that string. Shut, the card's line names the tuning, so an altered neck is never hidden.</div>`,
+  <div class="hint info">Retune the six strings; the neck and the sound follow. Step any string a semitone down or up, or all six together; the named row sets a whole tuning in one click, and standard is always one click back. A step that would cross the next string or leave its six-semitone range doesn't happen — it says why, under that string. Shut, the card's line names the tuning, so an altered neck is never hidden.</div>`,
 
   styles: `
 .fd-tunerow{display:flex;gap:9px;align-items:center;padding:8px 2px 2px;font-size:12px;color:var(--gray);flex-wrap:wrap}

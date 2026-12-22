@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Multetudes · At-Etudes</title>
 <!-- BUILT FILE. Door "multetudes", lock {"field":true,"notepad":true,"audio":true,"surface":"multetudes"}.
-     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/position.mjs, engine/string-run.mjs, engine/role.mjs, engine/selection.mjs, engine/atchart.mjs, engine/structures.mjs, engine/reference.mjs, engine/progression.mjs, engine/etude-timeline.mjs, hub/space-play.mjs, hub/modules/etude-walk.mjs, engine/tunings.mjs, engine/shared-config.mjs, engine/gamut.mjs, hub/field-dimmer.mjs, hub/mini.mjs, hub/bpm-field.mjs, hub/clock.mjs, engine/degree-palette.mjs, hub/palette.mjs, hub/legend.mjs, hub/motif.mjs, hub/readout.mjs, hub/brand.mjs, hub/marks.mjs, hub/object-of-tones.mjs, hub/stage.mjs, hub/modules/field-board.mjs, hub/etude-record.mjs, hub/embed-fit.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/notes-record.mjs, hub/focus-seam.mjs, hub/focus-guests.mjs, hub/focus-elements.mjs, engine/markdown.mjs, hub/prose-editor.mjs, engine/etude-prose.mjs, engine/focus-journal.mjs, hub/modules/focus-journal.mjs, engine/numeral.mjs, hub/lexicon.mjs, hub/modules/harmony-card.mjs, hub/modules/keys-board.mjs, engine/metronome.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, hub/modules/mixer-strip.mjs, hub/modules/neck-readout.mjs, engine/notepad.mjs, engine/palette.mjs, engine/notepad-surface.mjs, hub/modules/notepad-card.mjs, engine/etude-describe.mjs, hub/modules/presets-card.mjs, hub/modules/progression-card.mjs, hub/modules/staff-board.mjs, hub/modules/theme-switch.mjs, engine/chart-line.mjs, hub/modules/timeline-strip.mjs, hub/modules/tuning-strip.mjs, hub/card-shell.mjs, hub/shell.mjs
+     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/position.mjs, engine/string-run.mjs, engine/role.mjs, engine/selection.mjs, engine/atchart.mjs, engine/structures.mjs, engine/reference.mjs, engine/progression.mjs, engine/etude-timeline.mjs, hub/space-play.mjs, hub/modules/etude-walk.mjs, engine/tunings.mjs, hub/tuning-editor.mjs, engine/shared-config.mjs, engine/gamut.mjs, hub/field-dimmer.mjs, hub/mini.mjs, hub/bpm-field.mjs, hub/clock.mjs, engine/degree-palette.mjs, hub/palette.mjs, hub/legend.mjs, hub/motif.mjs, hub/readout.mjs, hub/brand.mjs, hub/marks.mjs, hub/object-of-tones.mjs, hub/stage.mjs, hub/modules/field-board.mjs, hub/etude-record.mjs, hub/embed-fit.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/notes-record.mjs, hub/focus-seam.mjs, hub/focus-guests.mjs, hub/focus-elements.mjs, engine/markdown.mjs, hub/prose-editor.mjs, engine/etude-prose.mjs, engine/focus-journal.mjs, hub/modules/focus-journal.mjs, engine/numeral.mjs, hub/lexicon.mjs, hub/modules/harmony-card.mjs, hub/modules/keys-board.mjs, engine/metronome.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, hub/modules/mixer-strip.mjs, hub/modules/neck-readout.mjs, engine/notepad.mjs, engine/palette.mjs, engine/notepad-surface.mjs, hub/modules/notepad-card.mjs, engine/etude-describe.mjs, hub/modules/presets-card.mjs, hub/modules/progression-card.mjs, hub/modules/staff-board.mjs, hub/modules/theme-switch.mjs, engine/chart-line.mjs, hub/modules/timeline-strip.mjs, hub/modules/tuning-strip.mjs, hub/card-shell.mjs, hub/shell.mjs
      Regenerate: node hub/tools/build.mjs multetudes
      (What the lock does NOT reach is deliberately unnamed here — a file that
       names its pruned modules still contains their names.) -->
@@ -1096,7 +1096,7 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
     <div id="fdTuneNames" data-control="fdTuneNames"></div>
   </div>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">Retune the six strings for this étude; the neck and the sound follow. Step any string a semitone down or up, or all six together; the named row sets a whole tuning in one click, and standard is always one click back. A step that would cross the next string or leave its six-semitone range doesn't happen — it says why, under that string. Shut, the card's line names the tuning, so an altered neck is never hidden.</div></div>
+  <div class="hint info">Retune the six strings; the neck and the sound follow. Step any string a semitone down or up, or all six together; the named row sets a whole tuning in one click, and standard is always one click back. A step that would cross the next string or leave its six-semitone range doesn't happen — it says why, under that string. Shut, the card's line names the tuning, so an altered neck is never hidden.</div></div>
 <div class="board">
   <!-- A SEVENTH VIEW OF THE TRANSPORT (night 62, 261014b — Daniel, ruled: "a second view is what I intended";
        "the user can start and stop wherever they are"): hub/mini.mjs's cluster mounted in this board's header,
@@ -8938,6 +8938,109 @@ function steppedAll(tuning, dir) {
 return { STANDARD_NAME, NAMED_TUNINGS, SPELLING_OVERRIDES, totalOffsets, nameOf, readTuning, shiftWords, describeTuning, openLabel, canStep, stepped, canStepAll, steppedAll };
 })();
 
+/* ===== hub/tuning-editor.mjs ===== */
+const __m_hub_tuning_editor_mjs = (() => {
+const { STRINGS } = __m_engine_field_mjs;
+const { NAMED_TUNINGS, nameOf, readTuning, describeTuning, openLabel, canStep, stepped, canStepAll, steppedAll, totalOffsets, STANDARD_NAME } = __m_engine_tunings_mjs;
+/* tuning-editor.mjs — THE TUNING CARD'S EDITOR: the steppers, the named row, the global pair and the refusals.
+ *
+ * Written in hub/modules/field-board.mjs (night 47, the 261009 injection) and moved here 2026-12-22, unchanged, when Daniel
+ * asked for "the alternate tuning controls just like they are in multitudes" in Substitute Teacher: one editor, two boards.
+ * The card (hub/modules/tuning-strip.mjs) owns the markup and the look; the board that calls this owns the tuning.
+ *
+ *   tuningEditor(doc, byId, { get, set }) → paint()
+ *     get() → the live tuning, offsets from standard by string, or null for standard
+ *     set(tuning) → the board takes a tuning that differs from the live one (null = standard) and repaints
+ *
+ * Six cells, one per string 6 → 1: a down step, the open string's name (spelled by the direction of its move — item 1's
+ * rule), an up step; a moved string wears ONE cue, the underline, and its offset beside the string number. A step that
+ * would cross a neighbour or leave the window is inert (aria-disabled, the reason in its title) and, when attempted, says
+ * why under the cell — there, not in a toast. The named row is tunings.mjs's table, read forward by a click and backward
+ * by nameOf, which also lights the matching name. `standard` is one click from anywhere. A GLOBAL pair after the name moves
+ * all six from where they are (canStepAll — refused whole, naming the string that ran out); the name field reads
+ * exact-first then by shape ("drop D, a whole step down" — describeTuning, the one wording; the shape-matched name's button
+ * wears data-shifted and the same words in its title); a label prefers the name's own spelling on an exact match
+ * (openLabel — open D's F♯).
+ */
+
+
+function tuningEditor(d, byId, { get, set }) {
+  let tuneWhy = {};   // string → the reason shown under its cell after an attempt
+  const he = (t, a, parent) => { const e = d.createElement(t); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };   // an HTML element
+  const setTuning = (next) => {
+    const t = next && !STRINGS.every((s) => totalOffsets(next)[s] === 0) ? totalOffsets(next) : null;
+    if (JSON.stringify(totalOffsets(t)) === JSON.stringify(totalOffsets(get()))) return;
+    tuneWhy = {};
+    set(t);
+  };
+  const paintTuning = () => {
+    const host = byId("fdTuning"), names = byId("fdTuneNames"), nameEl = byId("fdTuneName");
+    if (!host) return;
+    host.textContent = ""; names.textContent = "";
+    const t = totalOffsets(get());
+    for (const s of STRINGS) {
+      const cell = he("span", { class: "fd-tune", "data-string": s }, host);
+      const ctl = he("span", { class: "fd-tunectl" }, cell);
+      for (const dir of [-1, 1]) {
+        const r = canStep(get(), s, dir);
+        const b = he("button", { type: "button", "data-string": s, "data-step": dir > 0 ? "up" : "down",
+          "aria-label": `string ${s} ${dir > 0 ? "up" : "down"} a semitone`, "aria-disabled": r.ok ? "false" : "true",
+          title: r.ok ? `string ${s} ${dir > 0 ? "up" : "down"} a semitone` : r.reason }, ctl);
+        b.textContent = dir > 0 ? "+" : "−";
+        b.addEventListener("click", () => {
+          const rr = canStep(get(), s, dir);
+          if (!rr.ok) { tuneWhy = { [s]: rr.reason }; paintTuning(); return; }   // inert, and says why, there
+          setTuning(stepped(get(), s, dir));
+        });
+        if (dir < 0) {
+          const name = he("span", { class: "fd-open", "data-string": s, "data-moved": t[s] !== 0 ? "true" : "false",
+            "data-offset": t[s] }, ctl);
+          name.textContent = openLabel(get(), s);   // the name's own spelling on an exact match, else the direction rule
+        }
+      }
+      const under = he("span", { class: "fd-tunestr" }, cell);
+      under.textContent = `string ${s}` + (t[s] ? ` ${t[s] > 0 ? "+" : ""}${t[s]}` : "");
+      if (tuneWhy[s]) { const why = he("span", { class: "fd-tunewhy", "data-role": "refusal", "data-string": s }, cell); why.textContent = tuneWhy[s]; }
+    }
+    const current = nameOf(get()), reading = readTuning(get()), said = describeTuning(get());
+    nameEl.textContent = said;
+    nameEl.setAttribute("data-named", reading ? "true" : "false");
+    nameEl.setAttribute("data-shift", reading ? String(reading.shift) : "");
+    const shiftedFrom = reading && reading.shift !== 0 ? reading.name : null;
+    const nameBtn = (name, offsets, title) => {
+      const b = he("button", { type: "button", "data-tuning": name, class: current === name ? "on" : "",
+        "data-shifted": shiftedFrom === name ? "true" : "false",
+        title: shiftedFrom === name ? `${said} — back to ${name}` : title }, names);
+      b.textContent = name;
+      b.addEventListener("click", () => setTuning(offsets));
+    };
+    nameBtn(STANDARD_NAME, null, "every string back to standard");
+    for (const n of NAMED_TUNINGS)
+      nameBtn(n.name, n.offsets, `retune to ${n.name}: ${STRINGS.map((s) => openLabel(n.offsets, s)).join(" ")}`);
+    // THE GLOBAL PAIR: all six together, from where they are
+    const all = byId("fdTuneAll"); all.textContent = "";
+    const actl = he("span", { class: "fd-tunectl" }, all);
+    for (const dir of [-1, 1]) {
+      const r = canStepAll(get(), dir);
+      const b = he("button", { type: "button", "data-string": "all", "data-step": dir > 0 ? "up" : "down",
+        "aria-label": `all strings ${dir > 0 ? "up" : "down"} a semitone`, "aria-disabled": r.ok ? "false" : "true",
+        title: r.ok ? `all strings ${dir > 0 ? "up" : "down"} a semitone` : r.reason }, actl);
+      b.textContent = dir > 0 ? "+" : "−";
+      b.addEventListener("click", () => {
+        const rr = canStepAll(get(), dir);
+        if (!rr.ok) { tuneWhy = { all: rr.reason }; paintTuning(); return; }   // refused whole, and says which string
+        setTuning(steppedAll(get(), dir));
+      });
+      if (dir < 0) { const mark = he("span", { class: "fd-open", "data-string": "all", "data-moved": "false" }, actl); mark.textContent = "all"; }
+    }
+    const under = he("span", { class: "fd-tunestr" }, all); under.textContent = "all strings";
+    if (tuneWhy.all) { const why = he("span", { class: "fd-tunewhy", "data-role": "refusal", "data-string": "all" }, all); why.textContent = tuneWhy.all; }
+  };
+  return paintTuning;
+}
+return { tuningEditor };
+})();
+
 /* ===== engine/shared-config.mjs ===== */
 const __m_engine_shared_config_mjs = (() => {
 /* shared-config.mjs — THE FAMILY'S SHARED CONFIG VOCABULARY (night 41, 261005).
@@ -10135,7 +10238,8 @@ return { STAGE, STAGE_TOKENS, stageBodyCss, THEME_KEY, THEME_BOOT, wireThemeTogg
 /* ===== hub/modules/field-board.mjs ===== */
 const __m_hub_modules_field_board_mjs = (() => {
 const { field, notesOn, OPEN_MIDI, STRINGS } = __m_engine_field_mjs;
-const { NAMED_TUNINGS, nameOf, readTuning, describeTuning, openLabel, canStep, stepped, canStepAll, steppedAll, totalOffsets, STANDARD_NAME } = __m_engine_tunings_mjs;
+const { tuningEditor } = __m_hub_tuning_editor_mjs;
+const { totalOffsets } = __m_engine_tunings_mjs;
 const { pentatonicBreak, describeGamut } = __m_engine_gamut_mjs;
 const { inGamut } = __m_engine_position_mjs;
 const { SHARED } = __m_engine_shared_config_mjs;
@@ -10200,6 +10304,7 @@ const { stageSvg, STAGE } = __m_hub_stage_mjs;
  * and the design-translating set change are unchanged from children 2–3a and
  * keep their mutation proofs (bite 10–15).
  */
+
 
 
 
@@ -10584,89 +10689,9 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
       return e;
     };
 
-    /* THE EDITOR (night 47). Six cells, one per string 6 → 1: a down step, the open
-     * string's name (spelled by the direction of its move — item 1's rule), an up step;
-     * a moved string wears ONE cue, the underline, and its offset beside the string number.
-     * A step that would cross a neighbour or leave the window is inert (aria-disabled, the
-     * reason in its title) and, when attempted, says why under the cell — there, not in a
-     * toast. The named row is tunings.mjs's table, read forward by a click and backward by
-     * nameOf, which also lights the matching name. `standard` is one click from anywhere.
-     * THE 261009 INJECTION: a GLOBAL pair after the name moves all six from where they are
-     * (canStepAll — refused whole, naming the string that ran out); the name field reads
-     * exact-first then by shape ("drop D, a whole step down" — describeTuning, the one wording;
-     * the shape-matched name's button wears data-shifted and the same words in its title);
-     * a label prefers the name's own spelling on an exact match (openLabel — open D's F♯). */
-    let tuneWhy = {};   // string → the reason shown under its cell after an attempt
-    const he = (t, a, parent) => { const e = d.createElement(t); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };   // an HTML element (the board's `el` is SVG)
-    const setTuning = (next) => {
-      const t = next && !STRINGS.every((s) => totalOffsets(next)[s] === 0) ? totalOffsets(next) : null;
-      if (JSON.stringify(totalOffsets(t)) === JSON.stringify(totalOffsets(cfg.tuning))) return;
-      cfg = { ...cfg, tuning: t }; tuneWhy = {};
-      push();
-    };
-    const paintTuning = () => {
-      const host = byId("fdTuning"), names = byId("fdTuneNames"), nameEl = byId("fdTuneName");
-      if (!host) return;
-      host.textContent = ""; names.textContent = "";
-      const t = totalOffsets(cfg.tuning), opens = curB.fld.opens;
-      for (const s of STRINGS) {
-        const cell = he("span", { class: "fd-tune", "data-string": s }, host);
-        const ctl = he("span", { class: "fd-tunectl" }, cell);
-        for (const dir of [-1, 1]) {
-          const r = canStep(cfg.tuning, s, dir);
-          const b = he("button", { type: "button", "data-string": s, "data-step": dir > 0 ? "up" : "down",
-            "aria-label": `string ${s} ${dir > 0 ? "up" : "down"} a semitone`, "aria-disabled": r.ok ? "false" : "true",
-            title: r.ok ? `string ${s} ${dir > 0 ? "up" : "down"} a semitone` : r.reason }, ctl);
-          b.textContent = dir > 0 ? "+" : "−";
-          b.addEventListener("click", () => {
-            const rr = canStep(cfg.tuning, s, dir);
-            if (!rr.ok) { tuneWhy = { [s]: rr.reason }; paintTuning(); return; }   // inert, and says why, there
-            setTuning(stepped(cfg.tuning, s, dir));
-          });
-          if (dir < 0) {
-            const name = he("span", { class: "fd-open", "data-string": s, "data-moved": t[s] !== 0 ? "true" : "false",
-              "data-offset": t[s] }, ctl);
-            name.textContent = openLabel(cfg.tuning, s);   // the name's own spelling on an exact match, else the direction rule
-          }
-        }
-        const under = he("span", { class: "fd-tunestr" }, cell);
-        under.textContent = `string ${s}` + (t[s] ? ` ${t[s] > 0 ? "+" : ""}${t[s]}` : "");
-        if (tuneWhy[s]) { const why = he("span", { class: "fd-tunewhy", "data-role": "refusal", "data-string": s }, cell); why.textContent = tuneWhy[s]; }
-      }
-      const current = nameOf(cfg.tuning), reading = readTuning(cfg.tuning), said = describeTuning(cfg.tuning);
-      nameEl.textContent = said;
-      nameEl.setAttribute("data-named", reading ? "true" : "false");
-      nameEl.setAttribute("data-shift", reading ? String(reading.shift) : "");
-      const shiftedFrom = reading && reading.shift !== 0 ? reading.name : null;
-      const nameBtn = (name, offsets, title) => {
-        const b = he("button", { type: "button", "data-tuning": name, class: current === name ? "on" : "",
-          "data-shifted": shiftedFrom === name ? "true" : "false",
-          title: shiftedFrom === name ? `${said} — back to ${name}` : title }, names);
-        b.textContent = name;
-        b.addEventListener("click", () => setTuning(offsets));
-      };
-      nameBtn(STANDARD_NAME, null, "every string back to standard");
-      for (const n of NAMED_TUNINGS)
-        nameBtn(n.name, n.offsets, `retune to ${n.name}: ${STRINGS.map((s) => openLabel(n.offsets, s)).join(" ")}`);
-      // THE GLOBAL PAIR: all six together, from where they are
-      const all = byId("fdTuneAll"); all.textContent = "";
-      const actl = he("span", { class: "fd-tunectl" }, all);
-      for (const dir of [-1, 1]) {
-        const r = canStepAll(cfg.tuning, dir);
-        const b = he("button", { type: "button", "data-string": "all", "data-step": dir > 0 ? "up" : "down",
-          "aria-label": `all strings ${dir > 0 ? "up" : "down"} a semitone`, "aria-disabled": r.ok ? "false" : "true",
-          title: r.ok ? `all strings ${dir > 0 ? "up" : "down"} a semitone` : r.reason }, actl);
-        b.textContent = dir > 0 ? "+" : "−";
-        b.addEventListener("click", () => {
-          const rr = canStepAll(cfg.tuning, dir);
-          if (!rr.ok) { tuneWhy = { all: rr.reason }; paintTuning(); return; }   // refused whole, and says which string
-          setTuning(steppedAll(cfg.tuning, dir));
-        });
-        if (dir < 0) { const mark = he("span", { class: "fd-open", "data-string": "all", "data-moved": "false" }, actl); mark.textContent = "all"; }
-      }
-      const under = he("span", { class: "fd-tunestr" }, all); under.textContent = "all strings";
-      if (tuneWhy.all) { const why = he("span", { class: "fd-tunewhy", "data-role": "refusal", "data-string": "all" }, all); why.textContent = tuneWhy.all; }
-    };
+    /* THE EDITOR (night 47) — the steppers, the names and the refusals — is hub/tuning-editor.mjs since 2026-12-22, when
+     * Substitute Teacher took the same card: one editor, two boards. This board still owns the tuning (the field's fact). */
+    const paintTuning = tuningEditor(d, byId, { get: () => cfg.tuning, set: (tuning) => { cfg = { ...cfg, tuning }; push(); } });
 
     const build = () => {
       /* the centre's SOURCE (260914): material on centreMaterialRef — the
@@ -19741,7 +19766,7 @@ const { CONFIG_CHANGED, listen } = __m_hub_bus_mjs;
  * into its own collapsable item?" — then "let's default the tuning to its collapsed form." Night 58's move
  * for the mixer rows (mixer-strip.mjs), made again: the two tuning rows left the neck board with their ids,
  * their messages and their state (rule 10 — all three sites together). The neck board still WIRES them by
- * id — field-board.mjs paints the steppers and the names and owns the tuning in its configuration, because
+ * id — hub/tuning-editor.mjs paints the steppers and the names, and the board owns the tuning in its configuration, because
  * the tuning is the field's fact (night 44); this board owns only the markup, the look and its summary.
  *
  * THE CARD LOADS SHUT (`collapsed: true`, the shell's declared start-collapsed — used by this board only).
@@ -19761,7 +19786,7 @@ const UNNAMED_TUNING = "custom";
 const tuningStrip = {
   id: "tuning-strip",
   layer: "surface",
-  requires: { surface: "multetudes" },
+  requires: { surface: ["multetudes", "substitute-teacher"] },   // Substitute Teacher since 2026-12-22 (Daniel)
   mount_point: "boards",
   order: 18.2,
   collapsed: true,
@@ -19790,7 +19815,7 @@ const tuningStrip = {
     <div id="fdTuneNames" data-control="fdTuneNames"></div>
   </div>
   <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
-  <div class="hint info">Retune the six strings for this étude; the neck and the sound follow. Step any string a semitone down or up, or all six together; the named row sets a whole tuning in one click, and standard is always one click back. A step that would cross the next string or leave its six-semitone range doesn't happen — it says why, under that string. Shut, the card's line names the tuning, so an altered neck is never hidden.</div>`,
+  <div class="hint info">Retune the six strings; the neck and the sound follow. Step any string a semitone down or up, or all six together; the named row sets a whole tuning in one click, and standard is always one click back. A step that would cross the next string or leave its six-semitone range doesn't happen — it says why, under that string. Shut, the card's line names the tuning, so an altered neck is never hidden.</div>`,
 
   styles: `
 .fd-tunerow{display:flex;gap:9px;align-items:center;padding:8px 2px 2px;font-size:12px;color:var(--gray);flex-wrap:wrap}

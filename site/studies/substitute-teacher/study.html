@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Substitute Teacher · At-Etudes</title>
 <!-- BUILT FILE. Door "substitute-teacher", lock {"surface":"substitute-teacher","notepad":true,"audio":true}.
-     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/metronome.mjs, hub/bpm-field.mjs, engine/degree-palette.mjs, hub/stage.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, engine/atchart.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/tunings.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/modules/notepad-card.mjs, engine/triad-voicings.mjs, engine/grips.mjs, engine/positions.mjs, engine/role.mjs, engine/reference.mjs, engine/collection.mjs, engine/numeral.mjs, engine/key-finder.mjs, engine/position.mjs, engine/selection.mjs, engine/progression.mjs, engine/chart-link.mjs, engine/song-forms.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/focus-seam.mjs, hub/teacher-view.mjs, hub/palette.mjs, hub/field-dimmer.mjs, hub/legend.mjs, hub/modules/teacher-board.mjs, hub/modules/teacher-keys.mjs, hub/modules/teacher-staff.mjs, hub/modules/theme-switch.mjs, hub/card-shell.mjs, hub/shell.mjs
+     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/metronome.mjs, hub/bpm-field.mjs, engine/degree-palette.mjs, hub/stage.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, engine/atchart.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/tunings.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/modules/notepad-card.mjs, engine/triad-voicings.mjs, engine/grips.mjs, engine/retune.mjs, hub/tuning-editor.mjs, engine/positions.mjs, engine/role.mjs, engine/reference.mjs, engine/collection.mjs, engine/numeral.mjs, engine/key-finder.mjs, engine/position.mjs, engine/selection.mjs, engine/progression.mjs, engine/chart-link.mjs, engine/song-forms.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/modules/tuning-strip.mjs, hub/focus-seam.mjs, hub/teacher-view.mjs, hub/palette.mjs, hub/field-dimmer.mjs, hub/legend.mjs, hub/modules/teacher-board.mjs, hub/modules/teacher-keys.mjs, hub/modules/teacher-staff.mjs, hub/modules/theme-switch.mjs, hub/card-shell.mjs, hub/shell.mjs
      Regenerate: node hub/tools/build.mjs substitute-teacher
      (What the lock does NOT reach is deliberately unnamed here — a file that
       names its pruned modules still contains their names.) -->
@@ -198,6 +198,35 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
   #logCol{width:auto;padding-right:0;order:2}
   #noteCol{padding-left:0;order:1;margin-bottom:12px}
 }
+
+.fd-tunerow{display:flex;gap:9px;align-items:center;padding:8px 2px 2px;font-size:12px;color:var(--gray);flex-wrap:wrap}
+.fd-tunerow+.fd-tunerow{border-top:1px solid var(--line);margin-top:7px}
+.fd-lab2{font-size:12px;color:var(--gray)}
+/* the cells (item 5, 261009): the between-cell gap was 10px against a 2px within-cell gap
+ * and still failed — a cell is ~98px and 10px is a third of one button, so the eye read an
+ * even run of boxes and bound each − to the nearest letter. Proximity has to beat rhythm at
+ * this scale: the between-cell gap is now most of a button; no ink (a divider would fight the
+ * wrap at 390 and add an object the strip does not need) — measured both ways, see the run note */
+.fd-tuning{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:flex-start}
+.fd-tune{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.fd-tune .fd-tunectl{display:inline-flex;align-items:center;gap:2px}
+.fd-tune button{font:inherit;font-size:14px;line-height:1;min-width:30px;min-height:30px;padding:0;border:1px solid var(--line);
+  border-radius:6px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
+.fd-tune button:hover{border-color:var(--ink)}
+.fd-tune button[aria-disabled="true"]{color:var(--gray);border-color:var(--edge);cursor:not-allowed}
+.fd-tune .fd-open{min-width:34px;text-align:center;font-size:14px;font-weight:600;color:var(--ink)}
+.fd-tune .fd-open[data-moved="true"]{text-decoration:underline;text-underline-offset:3px}
+.fd-tune .fd-tunestr{font-size:10.5px;color:var(--gray)}
+.fd-tune .fd-tunewhy{font-size:11px;color:var(--gray);max-width:150px;text-align:center;min-height:0}
+.fd-tunename{font-size:12.5px;font-weight:600;color:var(--ink)}
+.fd-tunename[data-shift]:not([data-shift="0"]):not([data-shift=""]){font-weight:500}
+.fd-tuneall{margin-left:14px}
+.fd-tuneall .fd-open{font-size:11.5px;font-weight:500;color:var(--gray)}
+#fdTuneNames{display:flex;flex-wrap:wrap;gap:6px}
+#fdTuneNames button{font:inherit;font-size:12.5px;padding:5px 9px;
+  border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink)}
+#fdTuneNames button.on{background:var(--ink);color:var(--onink,#fff);border-color:var(--ink)}
+#fdTuneNames button[data-shifted="true"]{border-style:dashed}
 
 .tchRow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;margin-bottom:8px}
 .tchArea{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:0 0 12px}
@@ -776,6 +805,30 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
     <div id="tchLib"></div>
   </div>
   <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode (untick "then its scale" beside Play for the chord alone). Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. Fill this bar fills the bar the chord is in with two or four chords leading into the next bar's chord (the last bar leads back to the top): the ii–V, the tritone sub, its own ii–V, the backdoor, the ii–V of ii, ii–Vs falling a half step, or each V as its tritone sub; ▶ plays one into its target before you tap it in. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement; as swing grips (the four-note grips of Mickey Baker's jazz guitar book: the root on string 6 as a drop-3, or on string 5 as a drop-2); as neo-soul grips (each seventh takes its 9 in place of its 5); as rock and pop barres (the E-form or A-form barre); as Campfire Chords (open position, where the rule finds a shape); or left for you to place. Grips for the whole chart places every chord on the chart again the same way, as one chain with the least movement, keeping each chord's key and bar. Select a span of chords (click one, then Shift+click another or drag across; click a bar number for its bar; on a phone, Select chords, then tap the first and the last): Substitute… offers runs that start and land where the span does, Simplify… takes it back to the chords it resolves to, Voice-lead them moves it the fewest half steps, and Save these and To the Focus journal take just the span. The scales that hold every note the span sounds are listed; tap one to hear every chord of the span in it. Esc lets the span go. Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. The chart is kept in this browser as you work, so a reload brings it back. The toolbar above the chords holds Presets, New, Open and Save the chart, then Undo, Redo, Select chords and More; the one white button is the next step (Presets on an empty chart, Save the chart while changes are not saved). New, and Clear chart under More, start over, asking first and offering to save. Save the chart writes the chart to a chart file (the family's atchart format); Open reads one back. The Notepad's Export saves your notes, not the chart. Multetudes opens the same file (its notepad's Import) and plays each chord in the key you gave it, in that key's mode. Import chords (under More) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div></div>
+<div class="board clpsd">
+  <div class="bh"><span>Tuning</span></div>
+  <span class="clpsum" id="tnSum"></span>
+  <!-- THE STRING LABELS ARE THE EDITOR (night 47, alternate tunings item 2 — Daniel's
+       wireframe). ITS OWN SURFACE, layout (a): measured first (rule 4), at 390 px the whole
+       neck SVG renders 150 px wide and a set square 2.8 × 2.6 px — nothing drawn inside that
+       SVG is a touch control there, so the six steppers live in this HTML row, which keeps
+       full-size targets at every width; the set squares stay exactly as they are (their
+       390 px defect is filed, not made worse). Each label reads the open string by the
+       direction of its move (open-string.mjs); a move that would cross a neighbour is inert
+       at the point of the move and says why, there (tunings.mjs canStep) — never a toast,
+       never a silent clamp, never the throw. (261012b: the rows moved here from the neck
+       board, ids unchanged.) -->
+  <div class="fd-railrow fd-tunerow">
+    <div class="fd-tuning" id="fdTuning" data-control="fdTuning"></div>
+    <span class="fd-tunename" id="fdTuneName" data-control="fdTuneName"></span>
+    <span class="fd-tune fd-tuneall" id="fdTuneAll" data-control="fdTuneAll"></span>
+  </div>
+  <div class="fd-railrow fd-tunerow">
+    <span class="fd-lab2">named</span>
+    <div id="fdTuneNames" data-control="fdTuneNames"></div>
+  </div>
+  <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
+  <div class="hint info">Retune the six strings; the neck and the sound follow. Step any string a semitone down or up, or all six together; the named row sets a whole tuning in one click, and standard is always one click back. A step that would cross the next string or leave its six-semitone range doesn't happen — it says why, under that string. Shut, the card's line names the tuning, so an altered neck is never hidden.</div></div>
 <div class="board">
   <div class="bh" id="tsHead"><span>The chart on the staff</span><span id="tsMode"><i id="tsDot"></i><span id="tsName"></span></span><span id="tsTr" role="group" aria-label="the chart's transport"><button type="button" data-tr="prev" title="previous chord" aria-label="previous chord">⏮</button><button type="button" data-tr="run" title="play the chart" aria-label="play the chart">▶</button><button type="button" data-tr="stop" title="stop" aria-label="stop">⏹</button><button type="button" data-tr="next" title="next chord" aria-label="next chord">⏭</button><button type="button" data-tr="repeat" title="repeat the current bar" aria-label="repeat the current bar" aria-pressed="false">🔁</button></span></div>
   <div class="hint info">Every chord of the chart on the staff, four bars to a row, the chord you are on shaded. Guitar is written an octave above where it sounds (the 8 under the clef). Each chord can be in its own key, so there is no key signature: every note carries its own accidental, spelled by its role in the chord, and wears its degree color in the chord's key. Tap a chord to open it.</div>
@@ -9353,7 +9406,217 @@ function cagedForms(chord, { opens = OPEN_MIDI } = {}) {
   // Campfire Chords: G, C, D in open position (F too, as the first-fret barre); A♭ has none there and goes up the neck
   if (["G", "C", "D"].some((x) => !campfire(x).open) || campfire("Ab").open) fail("G, C and D are open chords; A♭ is not");
 }
-return { REACH, NFRETS, spanOf, setsFor, gripsThrough, voiceLead, fingersOf, chordShape, shapeText, buildOn, SHELL_SETS, placementsOf, placeChain, SWING_SETS, NEO_SETS, neoOf, barreForms, rockChain, campfire, cagedForms };
+return { REACH, NFRETS, spanOf, setsFor, gripsThrough, voiceLead, barreFromBass, fingersOf, splitFret, chordShape, shapeText, buildOn, SHELL_SETS, placementsOf, placeChain, SWING_SETS, NEO_SETS, neoOf, barreForms, rockChain, campfire, cagedForms };
+})();
+
+/* ===== engine/retune.mjs ===== */
+const __m_engine_retune_mjs = (() => {
+const { STRINGS, OPEN_MIDI, opensOf } = __m_engine_field_mjs;
+const { NFRETS, REACH, spanOf, fingersOf, barreFromBass, splitFret } = __m_engine_grips_mjs;
+/* retune.mjs — A PLACED CHORD, WHEN THE GUITAR IS RETUNED UNDER IT (Substitute Teacher v1.28, Daniel 2026-12-22: "add the
+ * alternate tuning controls just like they are in multitudes to the substitute teacher").
+ *
+ * Multetudes derives every fret from the field, so a retune moves its frets and nothing else. A Substitute Teacher chord
+ * is the notes the player chose, so the same promise (the music stays, the frets follow) is kept here by rule:
+ *
+ *   KEEP   every note stays on its string at its own pitch: its fret moves against the string. Kept when every fret is on
+ *          the neck and the hand still holds it: no wider than the reach (or than it already was), no more than four
+ *          fingers (or than it already took).
+ *   FIND   else the nearest grip that sounds the same tones, one to a string, inside the reach and four fingers
+ *          (open strings only from a place at the nut, as grips.mjs THE SHAPE has it). Ranked:
+ *          as many notes; the same bass; a barre a hand can lay (grips.mjs barreFromBass, splitFret); the fewest half
+ *          steps moved, voice for voice from the top; the smallest shift of the hand; the lowest place.
+ *   null   no such grip: the caller says so and leaves the chord to place by hand. Never a clamp, never a dropped tone.
+ *
+ * Pure: no DOM, no state. The tunings are the caller's (tunings.mjs, field.mjs opensOf). Load-time assertions at the foot.
+ */
+
+
+const mod12 = (x) => ((x % 12) + 12) % 12;
+const lowFirst = (ns) => [...ns].sort((a, b) => b.string - a.string);
+const onePerString = (ns) => new Set(ns.map((n) => n.string)).size === ns.length;
+const meanFret = (ns) => ns.reduce((a, n) => a + n.fret, 0) / ns.length;
+/** muted strings between the lowest and the highest that sound */
+const gaps = (ns) => { const s = ns.map((n) => n.string); return Math.max(...s) - Math.min(...s) + 1 - ns.length; };
+
+/** a note at its own pitch on its own string under another tuning; null when that is off the neck */
+function refret(note, from, to, nfrets = NFRETS) {
+  const fret = note.fret + from[note.string] - to[note.string];
+  return fret < 0 || fret > nfrets ? null : { string: note.string, fret };
+}
+
+/** the nearest grip under `to` that sounds the tones of `notes` (sounding midis, one to a string), or null */
+function nearestGrip(notes, to, { stretch = false, nfrets = NFRETS } = {}) {
+  const pcs = [...new Set(notes.map((n) => mod12(n.midi)))], reach = REACH + (stretch ? 1 : 0);
+  const old = [...notes].sort((a, b) => a.midi - b.midi), bass = mod12(old[0].midi), open = gaps(notes);
+  let best = null;
+  const less = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
+  for (let lo = 0; lo + reach <= nfrets; lo++) {
+    const at = STRINGS.map((s) => {
+      const out = [];
+      for (let f = lo; f <= lo + reach; f++) if (pcs.includes(mod12(to[s] + f))) out.push(f);
+      return out;
+    });
+    const walk = (i, acc) => {
+      if (acc.length + STRINGS.length - i < pcs.length || acc.length > old.length) return;
+      if (i === STRINGS.length) {
+        if (!pcs.every((p) => acc.some((n) => mod12(n.midi) === p)) || spanOf(acc) > reach || fingersOf(acc) > 4 || gaps(acc) > open) return;
+        const up = [...acc].sort((a, b) => a.midi - b.midi);
+        let travel = 0;
+        for (let k = 1; k <= up.length; k++) travel += Math.abs(up[up.length - k].midi - old[old.length - k].midi);
+        const score = [old.length - acc.length, mod12(up[0].midi) === bass ? 0 : 1, splitFret(acc) || !barreFromBass(acc) ? 1 : 0,
+          travel, Math.abs(meanFret(acc) - meanFret(old)), meanFret(acc)];
+        if (!best || less(score, best.score)) best = { score, notes: acc.map((n) => ({ string: n.string, fret: n.fret })) };
+        return;
+      }
+      walk(i + 1, acc);
+      for (const f of at[i]) walk(i + 1, [...acc, { string: STRINGS[i], fret: f, midi: to[STRINGS[i]] + f }]);
+    };
+    walk(0, []);
+  }
+  return best && best.notes;
+}
+
+/**
+ * retuneChord({ notes, added }, from, to, { stretch, nfrets }) → { how: "same" | "kept" | "moved", notes, added } | null
+ * `notes` one to a string ({ string, fret }); `added` the notes tapped in beside them. "moved" folds the added notes into
+ * the grip it found.
+ */
+function retuneChord({ notes, added = [] }, from, to, { stretch = false, nfrets = NFRETS } = {}) {
+  const all = [...notes, ...added], pick = (n) => ({ string: n.string, fret: n.fret });
+  if (all.every((n) => from[n.string] === to[n.string])) return { how: "same", notes: notes.map(pick), added: added.map(pick) };
+  const sounding = (ns, opens) => ns.map((n) => ({ ...pick(n), midi: opens[n.string] + n.fret }));
+  const kept = notes.map((n) => refret(n, from, to, nfrets)), keptMore = added.map((n) => refret(n, from, to, nfrets));
+  if ([...kept, ...keptMore].every(Boolean)) {
+    // two notes on one string are an arpeggio: the hand holds the grip, not every note at once
+    const hand = onePerString(all), was = lowFirst(hand ? all : notes), is = lowFirst(hand ? [...kept, ...keptMore] : kept);
+    if (spanOf(is) <= Math.max(REACH + (stretch ? 1 : 0), spanOf(was)) && fingersOf(is) <= Math.max(4, fingersOf(was)))
+      return { how: "kept", notes: kept, added: keptMore };
+  }
+  const found = nearestGrip(sounding(all, from), to, { stretch, nfrets });
+  if (!found) return null;
+  const pcs = (ns, opens) => [...new Set(sounding(ns, opens).map((n) => mod12(n.midi)))].sort((a, b) => a - b).join();
+  if (pcs(found, to) !== pcs(all, from)) throw new Error("retune: the grip found is not the same chord");
+  return { how: "moved", notes: found, added: [] };
+}
+
+/* ---------------- load-time assertions (golden rule 1) ---------------- */
+{
+  const fail = (m) => { throw new Error("retune: " + m); };
+  const dropD = opensOf({ 6: -2 }), text = (r) => STRINGS.map((s) => { const n = r.notes.find((x) => x.string === s); return n ? n.fret : "x"; }).join("");
+  const shape = (t) => ({ notes: STRINGS.map((s, i) => (t[i] === "x" ? null : { string: s, fret: +t[i] })).filter(Boolean) });
+  const G = retuneChord(shape("320003"), OPEN_MIDI, dropD), C = retuneChord(shape("x32010"), OPEN_MIDI, dropD);
+  if (!C || C.how !== "same" || text(C) !== "x32010") fail("C never touches string 6, so drop D leaves it alone");
+  const Gm7 = retuneChord(shape("3x333x"), OPEN_MIDI, dropD);
+  if (!Gm7 || Gm7.how !== "kept" || text(Gm7) !== "5x333x") fail(`the swing Gm7 keeps its notes in drop D as 5x333x, found ${Gm7 && text(Gm7)}`);
+  if (!G || dropD[6] + G.notes[0].fret !== 43) fail("G keeps its low G in drop D");
+  const F = retuneChord(shape("133211"), OPEN_MIDI, dropD);
+  if (!F || F.how !== "moved" || fingersOf(F.notes) > 4 || spanOf(F.notes) > REACH || F.notes.length !== 6) fail("the F barre has no hand in drop D, so it takes the nearest grip of F");
+}
+return { refret, nearestGrip, retuneChord };
+})();
+
+/* ===== hub/tuning-editor.mjs ===== */
+const __m_hub_tuning_editor_mjs = (() => {
+const { STRINGS } = __m_engine_field_mjs;
+const { NAMED_TUNINGS, nameOf, readTuning, describeTuning, openLabel, canStep, stepped, canStepAll, steppedAll, totalOffsets, STANDARD_NAME } = __m_engine_tunings_mjs;
+/* tuning-editor.mjs — THE TUNING CARD'S EDITOR: the steppers, the named row, the global pair and the refusals.
+ *
+ * Written in hub/modules/field-board.mjs (night 47, the 261009 injection) and moved here 2026-12-22, unchanged, when Daniel
+ * asked for "the alternate tuning controls just like they are in multitudes" in Substitute Teacher: one editor, two boards.
+ * The card (hub/modules/tuning-strip.mjs) owns the markup and the look; the board that calls this owns the tuning.
+ *
+ *   tuningEditor(doc, byId, { get, set }) → paint()
+ *     get() → the live tuning, offsets from standard by string, or null for standard
+ *     set(tuning) → the board takes a tuning that differs from the live one (null = standard) and repaints
+ *
+ * Six cells, one per string 6 → 1: a down step, the open string's name (spelled by the direction of its move — item 1's
+ * rule), an up step; a moved string wears ONE cue, the underline, and its offset beside the string number. A step that
+ * would cross a neighbour or leave the window is inert (aria-disabled, the reason in its title) and, when attempted, says
+ * why under the cell — there, not in a toast. The named row is tunings.mjs's table, read forward by a click and backward
+ * by nameOf, which also lights the matching name. `standard` is one click from anywhere. A GLOBAL pair after the name moves
+ * all six from where they are (canStepAll — refused whole, naming the string that ran out); the name field reads
+ * exact-first then by shape ("drop D, a whole step down" — describeTuning, the one wording; the shape-matched name's button
+ * wears data-shifted and the same words in its title); a label prefers the name's own spelling on an exact match
+ * (openLabel — open D's F♯).
+ */
+
+
+function tuningEditor(d, byId, { get, set }) {
+  let tuneWhy = {};   // string → the reason shown under its cell after an attempt
+  const he = (t, a, parent) => { const e = d.createElement(t); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };   // an HTML element
+  const setTuning = (next) => {
+    const t = next && !STRINGS.every((s) => totalOffsets(next)[s] === 0) ? totalOffsets(next) : null;
+    if (JSON.stringify(totalOffsets(t)) === JSON.stringify(totalOffsets(get()))) return;
+    tuneWhy = {};
+    set(t);
+  };
+  const paintTuning = () => {
+    const host = byId("fdTuning"), names = byId("fdTuneNames"), nameEl = byId("fdTuneName");
+    if (!host) return;
+    host.textContent = ""; names.textContent = "";
+    const t = totalOffsets(get());
+    for (const s of STRINGS) {
+      const cell = he("span", { class: "fd-tune", "data-string": s }, host);
+      const ctl = he("span", { class: "fd-tunectl" }, cell);
+      for (const dir of [-1, 1]) {
+        const r = canStep(get(), s, dir);
+        const b = he("button", { type: "button", "data-string": s, "data-step": dir > 0 ? "up" : "down",
+          "aria-label": `string ${s} ${dir > 0 ? "up" : "down"} a semitone`, "aria-disabled": r.ok ? "false" : "true",
+          title: r.ok ? `string ${s} ${dir > 0 ? "up" : "down"} a semitone` : r.reason }, ctl);
+        b.textContent = dir > 0 ? "+" : "−";
+        b.addEventListener("click", () => {
+          const rr = canStep(get(), s, dir);
+          if (!rr.ok) { tuneWhy = { [s]: rr.reason }; paintTuning(); return; }   // inert, and says why, there
+          setTuning(stepped(get(), s, dir));
+        });
+        if (dir < 0) {
+          const name = he("span", { class: "fd-open", "data-string": s, "data-moved": t[s] !== 0 ? "true" : "false",
+            "data-offset": t[s] }, ctl);
+          name.textContent = openLabel(get(), s);   // the name's own spelling on an exact match, else the direction rule
+        }
+      }
+      const under = he("span", { class: "fd-tunestr" }, cell);
+      under.textContent = `string ${s}` + (t[s] ? ` ${t[s] > 0 ? "+" : ""}${t[s]}` : "");
+      if (tuneWhy[s]) { const why = he("span", { class: "fd-tunewhy", "data-role": "refusal", "data-string": s }, cell); why.textContent = tuneWhy[s]; }
+    }
+    const current = nameOf(get()), reading = readTuning(get()), said = describeTuning(get());
+    nameEl.textContent = said;
+    nameEl.setAttribute("data-named", reading ? "true" : "false");
+    nameEl.setAttribute("data-shift", reading ? String(reading.shift) : "");
+    const shiftedFrom = reading && reading.shift !== 0 ? reading.name : null;
+    const nameBtn = (name, offsets, title) => {
+      const b = he("button", { type: "button", "data-tuning": name, class: current === name ? "on" : "",
+        "data-shifted": shiftedFrom === name ? "true" : "false",
+        title: shiftedFrom === name ? `${said} — back to ${name}` : title }, names);
+      b.textContent = name;
+      b.addEventListener("click", () => setTuning(offsets));
+    };
+    nameBtn(STANDARD_NAME, null, "every string back to standard");
+    for (const n of NAMED_TUNINGS)
+      nameBtn(n.name, n.offsets, `retune to ${n.name}: ${STRINGS.map((s) => openLabel(n.offsets, s)).join(" ")}`);
+    // THE GLOBAL PAIR: all six together, from where they are
+    const all = byId("fdTuneAll"); all.textContent = "";
+    const actl = he("span", { class: "fd-tunectl" }, all);
+    for (const dir of [-1, 1]) {
+      const r = canStepAll(get(), dir);
+      const b = he("button", { type: "button", "data-string": "all", "data-step": dir > 0 ? "up" : "down",
+        "aria-label": `all strings ${dir > 0 ? "up" : "down"} a semitone`, "aria-disabled": r.ok ? "false" : "true",
+        title: r.ok ? `all strings ${dir > 0 ? "up" : "down"} a semitone` : r.reason }, actl);
+      b.textContent = dir > 0 ? "+" : "−";
+      b.addEventListener("click", () => {
+        const rr = canStepAll(get(), dir);
+        if (!rr.ok) { tuneWhy = { all: rr.reason }; paintTuning(); return; }   // refused whole, and says which string
+        setTuning(steppedAll(get(), dir));
+      });
+      if (dir < 0) { const mark = he("span", { class: "fd-open", "data-string": "all", "data-moved": "false" }, actl); mark.textContent = "all"; }
+    }
+    const under = he("span", { class: "fd-tunestr" }, all); under.textContent = "all strings";
+    if (tuneWhy.all) { const why = he("span", { class: "fd-tunewhy", "data-role": "refusal", "data-string": "all" }, all); why.textContent = tuneWhy.all; }
+  };
+  return paintTuning;
+}
+return { tuningEditor };
 })();
 
 /* ===== engine/positions.mjs ===== */
@@ -13782,6 +14045,109 @@ function fromFragment(hash) {
 return { LINK_KEY, linkable, toFragment, fromFragment };
 })();
 
+/* ===== hub/modules/tuning-strip.mjs ===== */
+const __m_hub_modules_tuning_strip_mjs = (() => {
+const { describeTuning } = __m_engine_tunings_mjs;
+const { CONFIG_CHANGED, listen } = __m_hub_bus_mjs;
+/* tuning-strip.mjs — THE TUNING CARD: the strings' tuning, as a board of its own under the neck (261012b).
+ *
+ * Daniel, 261012, from a screenshot of the live neck: "How hard would it be to peel off the guitar tuning
+ * into its own collapsable item?" — then "let's default the tuning to its collapsed form." Night 58's move
+ * for the mixer rows (mixer-strip.mjs), made again: the two tuning rows left the neck board with their ids,
+ * their messages and their state (rule 10 — all three sites together). The neck board still WIRES them by
+ * id — hub/tuning-editor.mjs paints the steppers and the names, and the board owns the tuning in its configuration, because
+ * the tuning is the field's fact (night 44); this board owns only the markup, the look and its summary.
+ *
+ * THE CARD LOADS SHUT (`collapsed: true`, the shell's declared start-collapsed — used by this board only).
+ * A shut card must never hide an altered neck (CC-1): its one-line summary names the LIVE tuning —
+ * "Tuning · standard", "Tuning · drop D", "Tuning · custom" — in the words #fdTuneName shows (tunings.mjs
+ * describeTuning, the one wording), rewritten on every announced tuning: a restored entry, a preset, an
+ * imported file, a stepper. Ruled (Daniel, 261012, "correct"): a non-standard tuning does NOT open the card.
+ * 261012d (Daniel): the card says "Tuning" ONCE — the header names it, so the summary is the name alone ("standard",
+ * "drop D", "custom") and the steppers row lost its "tuning" label; the "named" label stays (it says something the
+ * header does not).
+ */
+
+
+/** the summary's word for a tuning that matches no name, exactly or by shape — exported so the gate reads it (rule 6) */
+const UNNAMED_TUNING = "custom";
+
+const tuningStrip = {
+  id: "tuning-strip",
+  layer: "surface",
+  requires: { surface: ["multetudes", "substitute-teacher"] },   // Substitute Teacher since 2026-12-22 (Daniel)
+  mount_point: "boards",
+  order: 18.2,
+  collapsed: true,
+  controls: ["fdTuning", "fdTuneNames", "fdTuneName", "fdTuneAll"],
+
+  markup: `
+  <div class="bh"><span>Tuning</span></div>
+  <span class="clpsum" id="tnSum"></span>
+  <!-- THE STRING LABELS ARE THE EDITOR (night 47, alternate tunings item 2 — Daniel's
+       wireframe). ITS OWN SURFACE, layout (a): measured first (rule 4), at 390 px the whole
+       neck SVG renders 150 px wide and a set square 2.8 × 2.6 px — nothing drawn inside that
+       SVG is a touch control there, so the six steppers live in this HTML row, which keeps
+       full-size targets at every width; the set squares stay exactly as they are (their
+       390 px defect is filed, not made worse). Each label reads the open string by the
+       direction of its move (open-string.mjs); a move that would cross a neighbour is inert
+       at the point of the move and says why, there (tunings.mjs canStep) — never a toast,
+       never a silent clamp, never the throw. (261012b: the rows moved here from the neck
+       board, ids unchanged.) -->
+  <div class="fd-railrow fd-tunerow">
+    <div class="fd-tuning" id="fdTuning" data-control="fdTuning"></div>
+    <span class="fd-tunename" id="fdTuneName" data-control="fdTuneName"></span>
+    <span class="fd-tune fd-tuneall" id="fdTuneAll" data-control="fdTuneAll"></span>
+  </div>
+  <div class="fd-railrow fd-tunerow">
+    <span class="fd-lab2">named</span>
+    <div id="fdTuneNames" data-control="fdTuneNames"></div>
+  </div>
+  <!-- the ⓘ (261013): what this card is for and how to use it — the review sheet is the run note -->
+  <div class="hint info">Retune the six strings; the neck and the sound follow. Step any string a semitone down or up, or all six together; the named row sets a whole tuning in one click, and standard is always one click back. A step that would cross the next string or leave its six-semitone range doesn't happen — it says why, under that string. Shut, the card's line names the tuning, so an altered neck is never hidden.</div>`,
+
+  styles: `
+.fd-tunerow{display:flex;gap:9px;align-items:center;padding:8px 2px 2px;font-size:12px;color:var(--gray);flex-wrap:wrap}
+.fd-tunerow+.fd-tunerow{border-top:1px solid var(--line);margin-top:7px}
+.fd-lab2{font-size:12px;color:var(--gray)}
+/* the cells (item 5, 261009): the between-cell gap was 10px against a 2px within-cell gap
+ * and still failed — a cell is ~98px and 10px is a third of one button, so the eye read an
+ * even run of boxes and bound each − to the nearest letter. Proximity has to beat rhythm at
+ * this scale: the between-cell gap is now most of a button; no ink (a divider would fight the
+ * wrap at 390 and add an object the strip does not need) — measured both ways, see the run note */
+.fd-tuning{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:flex-start}
+.fd-tune{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.fd-tune .fd-tunectl{display:inline-flex;align-items:center;gap:2px}
+.fd-tune button{font:inherit;font-size:14px;line-height:1;min-width:30px;min-height:30px;padding:0;border:1px solid var(--line);
+  border-radius:6px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
+.fd-tune button:hover{border-color:var(--ink)}
+.fd-tune button[aria-disabled="true"]{color:var(--gray);border-color:var(--edge);cursor:not-allowed}
+.fd-tune .fd-open{min-width:34px;text-align:center;font-size:14px;font-weight:600;color:var(--ink)}
+.fd-tune .fd-open[data-moved="true"]{text-decoration:underline;text-underline-offset:3px}
+.fd-tune .fd-tunestr{font-size:10.5px;color:var(--gray)}
+.fd-tune .fd-tunewhy{font-size:11px;color:var(--gray);max-width:150px;text-align:center;min-height:0}
+.fd-tunename{font-size:12.5px;font-weight:600;color:var(--ink)}
+.fd-tunename[data-shift]:not([data-shift="0"]):not([data-shift=""]){font-weight:500}
+.fd-tuneall{margin-left:14px}
+.fd-tuneall .fd-open{font-size:11.5px;font-weight:500;color:var(--gray)}
+#fdTuneNames{display:flex;flex-wrap:wrap;gap:6px}
+#fdTuneNames button{font:inherit;font-size:12.5px;padding:5px 9px;
+  border:1px solid var(--line);border-radius:6px;background:var(--field,#fff);cursor:pointer;color:var(--ink)}
+#fdTuneNames button.on{background:var(--ink);color:var(--onink,#fff);border-color:var(--ink)}
+#fdTuneNames button[data-shifted="true"]{border-style:dashed}`,
+
+  mount(ctx) {
+    const d = ctx.doc, sum = ctx.byId("tnSum");
+    /* the summary is a VIEW of the announced tuning (rule 10) — the same reading #fdTuneName shows; a
+     * hand-stepped tuning that matches no name, exactly or by shape, is "custom" */
+    const say = (t) => { sum.textContent = describeTuning(t) || UNNAMED_TUNING; };
+    say(null);
+    listen(d, CONFIG_CHANGED, (m) => { if (m && typeof m === "object" && "tuning" in m) say(m.tuning); });
+  },
+};
+return { UNNAMED_TUNING, tuningStrip };
+})();
+
 /* ===== hub/focus-seam.mjs ===== */
 const __m_hub_focus_seam_mjs = (() => {
 /* focus-seam.mjs — WHAT EVERY APP BRINGS TO A focus JOURNAL (261217, Daniel: études "only from multetudes. Is that
@@ -14151,7 +14517,10 @@ return { legendHTML };
 /* ===== hub/modules/teacher-board.mjs ===== */
 const __m_hub_modules_teacher_board_mjs = (() => {
 const { parseChord, pcOf } = __m_engine_chord_mjs;
-const { OPEN_MIDI } = __m_engine_field_mjs;
+const { opensOf } = __m_engine_field_mjs;
+const { totalOffsets, describeTuning } = __m_engine_tunings_mjs;
+const { retuneChord, refret } = __m_engine_retune_mjs;
+const { tuningEditor } = __m_hub_tuning_editor_mjs;
 const { gripsThrough, voiceLead, cagedForms, chordShape, shapeText, buildOn, placeChain, placementsOf, neoOf, barreForms, rockChain, campfire, setsFor, SHELL_SETS, SWING_SETS, NEO_SETS, NFRETS, REACH } = __m_engine_grips_mjs;
 const { STRINGS } = __m_engine_field_mjs;
 const { positionsFor, CATEGORIES } = __m_engine_positions_mjs;
@@ -14162,6 +14531,7 @@ const { etudeBlockBody, readEtudeBlock, checkEtude, ETUDE_V, ETUDE_FENCE } = __m
 const { fromFragment } = __m_engine_etude_link_mjs;
 const { parseAtchart, serializeAtchart, writeApp, readApp } = __m_engine_atchart_mjs;
 const { chartKeysFrom } = __m_engine_progression_mjs;
+const { UNNAMED_TUNING } = __m_hub_modules_tuning_strip_mjs;
 const { NOTE, MIXER, CONFIG_CHANGED, CLOCK, CLOCK_STATE, BEAT, announce, listen } = __m_hub_bus_mjs;
 const { focusSeam } = __m_hub_focus_seam_mjs;
 const { TEACHER_VIEW, TEACHER_PICK, TEACHER_TR, spellByRole } = __m_hub_teacher_view_mjs;
@@ -14207,6 +14577,10 @@ const { stageSvg, STAGE } = __m_hub_stage_mjs;
  *
  * Nothing here places a note: every note comes from the engine's grips and shapes, the key's pitch classes, or a tap.
  */
+
+
+
+
 
 
 
@@ -14768,7 +15142,15 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (b && !card.classList.contains("clpsd")) b.click();
     }, 0);
     byId("tchFileIn").setAttribute("accept", ".md,.atchart.md,text/markdown,text/plain");
-    const opens = OPEN_MIDI;   // the default tuning: this door offers no tuning control yet
+    /* THE TUNING (v1.28, Daniel 2026-12-22: "add the alternate tuning controls just like they are in multitudes"): offsets from
+     * standard by string, null = standard, as Multetudes' field keeps it; `opens` is what every note, grip and shape reads.
+     * The card and its editor are Multetudes' own (tuning-strip.mjs, hub/tuning-editor.mjs); the chart follows by retune() */
+    let tuning = null, opens = opensOf({});
+    const setOpens = (t) => { const o = totalOffsets(t); tuning = Object.values(o).some((x) => x) ? o : null; opens = opensOf(o); };
+    /** the file's shape of a tuning (atchart-format §2.1): the moved strings only; null for standard */
+    const sparse = () => (tuning ? Object.fromEntries(Object.entries(tuning).filter(([, x]) => x)) : null);
+    const tuningName = () => describeTuning(tuning) || `${UNNAMED_TUNING} tuning`;
+    const readTuningIn = (t) => { try { opensOf(t || {}); return t && typeof t === "object" ? t : null; } catch (err) { return undefined; } };   // undefined: not a tuning this neck takes
 
     /* THE CHOICES — the whole of the state; everything shown is derived from these.
      * A chord: { root, character, anchor, set, notes, added, key, colour }. A placed chord has EITHER a grip (anchor + set:
@@ -15364,7 +15746,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      *  from its notes and never stored; the last one chosen wins a tie. null: more than one kind, or a grip moved by hand */
     const kindCache = new Map();
     const kindHas = (kind, sym, notes) => {
-      const id = `${kind}|${sym}|${stretch}`;
+      const id = `${kind}|${sym}|${stretch}|${Object.values(opens).join()}`;
       if (!kindCache.has(id)) {
         let list = [];
         try {
@@ -15523,7 +15905,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       try { syms = etudeChords(snap).filter(Boolean); } catch (err) { return { why: `${label} was not read: ${err.message}.` }; }
       if (!syms.length) return { why: `${label} names no chord.` };
       const keys = snap && typeof snap.key === "string" ? { tonic: snap.key, scale: typeof snap.scale === "string" ? snap.scale : "major" } : null;
-      return { syms, keys, bad: flagged.map((f) => f.key), from: label };
+      return { syms, keys, bad: flagged.map((f) => f.key), from: label, tuning: snap && snap.tuning ? snap.tuning : null, etude: true };
     };
     /** a pasted text → { syms, keys, bad, from } or { why } */
     const chordsFromText = (text) => {
@@ -15568,13 +15950,18 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const bringIn = () => {
       const got = chordsFromText(byId("tchImpText").value);
       if (got.why) { impSays = got.why; update(); return; }
-      const made = importChords(got);
       const blank = chart.length === 1 && !placed(chart[0]) && !chart[0].anchor;
+      // an étude brings its tuning to an empty chart; a chart with chords keeps its own, and says so
+      const its = readTuningIn(got.tuning); let kept = "";
+      if (got.etude && its !== undefined && JSON.stringify(totalOffsets(its)) !== JSON.stringify(totalOffsets(tuning))) {
+        if (blank) setOpens(its); else kept = ` The étude is in ${describeTuning(its) || "its own"} tuning; this chart stays in ${tuningName()}.`;
+      }
+      const made = importChords(got);
       if (blank) { chart = made; cur = 0; } else { chart.splice(cur + 1, 0, ...made); cur += 1; }
       const nG = made.filter((c) => c.guess).length, nU = made.filter((c) => !placed(c)).length, n = made.length;
       note = `Brought in ${n} chord${n === 1 ? "" : "s"} from ${got.from}` + (got.bad.length ? `; not read: ${got.bad.join(", ")}` : "")
         + (nG ? `; ${nG === n ? "every" : nG} key ${nG === 1 && nG !== n ? "is" : "is"} a guess from the chords around it: tap a key to confirm` : "")
-        + (nU ? `; ${nU} to place by hand` : "") + ".";
+        + (nU ? `; ${nU} to place by hand` : "") + "." + kept;
       impSays = ""; impOpen = false; preview = null; update(); soundChord();
     };
 
@@ -15587,7 +15974,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       const fe = entryOf(shownAt(0).list[0]);
       const key = fe && fe.kind === "seven" ? fe : guessKeys(syms).find((k) => k && k.kind === "seven");
       if (!key) return { why: "An étude is in a seven-note key, and no chord of this chart is in one." };
-      const snap = asEtude(syms, key), bad = checkEtude(snap);
+      const snap = { ...asEtude(syms, key), ...(tuning ? { tuning: sparse() } : {}) }, bad = checkEtude(snap);
       if (bad.length) return { why: `The étude would refuse: ${bad.map((b) => b.reason).join("; ")}.` };
       // read back by Multetudes' own reader (chart-link etudeChords: progression.mjs and chordAt, as the étude plays it)
       let read; try { read = etudeChords({ ...snap, tones: syms.some((x) => parseChord(x).pcs.length > 3) ? [1, 3, 5, 7] : [1, 3, 5] }); } catch (err) { read = [err.message]; }
@@ -15714,10 +16101,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         return;
       }
       // the library: every root × the first qualities, each the open-chord rule's shape; a tap adds it to the chart.
-      // Drawn when shown, and kept (its shapes are the slow part); redrawn only when the orientation changes
-      if (lib.dataset.orient === orient) return;
-      lib.textContent = ""; lib.dataset.orient = orient;
-      if (!libraryCache) libraryCache = ROOTS.map((r) => LIBRARY.map((q) => { const ch = parseChord(r + q); return { ch, shape: chordShape(ch, { opens }) }; }));
+      // Drawn when shown, and kept (its shapes are the slow part); redrawn only when the orientation or the tuning changes
+      const drawn = `${orient}|${Object.values(opens).join()}`;
+      if (lib.dataset.drawn === drawn) return;
+      lib.textContent = ""; lib.dataset.drawn = drawn;
+      const tuned = Object.values(opens).join();
+      if (!libraryCache || libraryCache.tuned !== tuned) libraryCache = ROOTS.map((r) => LIBRARY.map((q) => { const ch = parseChord(r + q); return { ch, shape: chordShape(ch, { opens }) }; }));
+      libraryCache.tuned = tuned;
       ROOTS.forEach((r, ri) => {
         lib.appendChild(h("h3", null, glyph(r)));
         for (const { ch, shape } of libraryCache[ri]) {
@@ -15837,7 +16227,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
 
     const render = () => {
       const c = C(), base = baseOf(c), e = entryOf(c), ns = notesOf(c);
-      renderPreset(); renderPos(); sayView();
+      renderPreset(); renderPos(); sayView(); paintTuning();
       byId("tchNeckView").style.display = page === "neck" ? "" : "none";
       byId("tchChartView").style.display = page === "chart" ? "" : "none";
       pressed("tchView", "view", page === "chart" && look === "library" ? "library" : page); pressed("tchLook", "look", look); pressed("tchOrient", "orient", orient);
@@ -15855,10 +16245,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         byId("tchSave").title = unsaved ? "Changes not saved yet. Download the chart as a chart file: the file Multetudes' Import opens" : "Download the chart as a chart file: the file Multetudes' Import opens, each chord in its key";
         byId("tchMulti").disabled = blank;
         byId("tchEmpty").style.display = blank ? "" : "none"; byId("tchCards").style.display = blank ? "none" : ""; }
-      byId("tchWhich").textContent = `chord ${cur + 1} of ${chart.length}` + (c.from ? ` · from ${c.from}` : "");
+      byId("tchWhich").textContent = `chord ${cur + 1} of ${chart.length}` + (c.from ? ` · from ${c.from}` : "") + (tuning ? ` · ${tuningName()}` : "");
       { const bk = byId("tchBack"); bk.style.display = backTo && page === "neck" ? "" : "none"; bk.textContent = backTo === "library" ? "\u2039 Back to the library" : "\u2039 Back to the chart"; }
       { const fr = [...new Set(chart.map((x) => x.from).filter(Boolean))];
-        byId("tchFrom").textContent = fr.length ? `from ${fr.join(" + ")}` : "every chord, in order"; }
+        byId("tchFrom").textContent = (fr.length ? `from ${fr.join(" + ")}` : "every chord, in order") + (tuning ? ` · ${tuningName()}` : ""); }
       if (page === "chart") { drawSheet(); return; }
       const sr = byId("tchRoot"); sr.textContent = "";
       for (const r of ROOTS) opt(sr, r, glyph(r), pcOf(r) === pcOf(c.root));
@@ -16146,19 +16536,19 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     /* THE NOTEPAD (2026-12-19, Daniel: "in line with the rest"): the chart is announced as this board's configuration, so a
      * saved note keeps it (hub/etude-record.mjs absorbs CONFIG_CHANGED whole), and Restore étude announces it back. Said
      * only when it changes; a message equal to the last said is this board's own echo. */
-    let said = "";
+    let said = "", saidTuning = "";
     /* the preset panel's choices ride the note too (the whole bench comes back, hub/etude-record.mjs): not the file's */
     const presetOf = () => ({ form: pre.form, tonic: pre.tonic, chords: pre.chords, place: pre.place, set: pre.set, regrip: pre.regrip, adv: pre.adv, level: pre.level, style: pre.style });
     const sayChart = () => {
-      const s = JSON.stringify({ ...appBlock(), preset: presetOf() });
-      if (s !== said) { said = s; announce(d, CONFIG_CHANGED, { teacher: JSON.parse(s) }); }
+      const s = JSON.stringify({ ...appBlock(), preset: presetOf() }), t = JSON.stringify(tuning);
+      if (s !== said || t !== saidTuning) { said = s; saidTuning = t; announce(d, CONFIG_CHANGED, { teacher: JSON.parse(s), tuning: JSON.parse(t) }); }
     };
     /* UNDO (Daniel 2026-12-20: "a revert everywhere", and Ctrl+Z). Every change to the chart is one step: the whole chart
      * (and the stretch) as it stood is kept, up to fifty steps, while the page is open; a step that only moves between
      * cards is none. Undo takes the chart back, Redo forward; a new change after an Undo drops what Redo held. */
     let past = [], future = [], lastKey = null, lastSnap = null;
-    const snap = () => ({ chart: JSON.parse(JSON.stringify(chart)), cur, stretch, grow });
-    const stateKey = () => JSON.stringify({ chart, stretch, grow });
+    const snap = () => ({ chart: JSON.parse(JSON.stringify(chart)), cur, stretch, grow, tuning });
+    const stateKey = () => JSON.stringify({ chart, stretch, grow, tuning });
     /* ---------------- CHANGE POSITION and THE QUICK EDITOR (v1.21, the mockups Daniel approved 2026-12-21) ----------------
      * The list is the engine's (engine/positions.mjs positionsFor): every other place for this chord, in four kinds, each
      * with its distance from the chord before. A tap tries one in the chart (an ordinary change: Undo takes it back) and
@@ -16334,8 +16724,48 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       lastKey = k; lastSnap = snap();
       render(); sayChart(); keepChart();
     };
+    /* RETUNE (v1.28): the music stays and the frets follow, as in Multetudes. Every chord keeps its notes on their strings
+     * where the hand still holds them, else takes the nearest grip of the same tones (engine/retune.mjs); one that has none
+     * is left to place by hand, and the line under the neck says which moved. The tuning is one Undo step. A run of steps
+     * (six to DADGAD) starts each time from the chart as you last had it, so stepping back brings that very chart back. */
+    let tuneFrom = null;   // { tuning, chart, now }: the chart before the last run of steps, and what the run made of it
+    const chartNow = () => JSON.stringify({ chart, tuning });
+    const retune = (next) => {
+      if (!tuneFrom || tuneFrom.now !== chartNow()) tuneFrom = { tuning, chart: JSON.stringify(chart), now: null };
+      const was = tuneFrom; setOpens(was.tuning); chart = JSON.parse(was.chart);
+      const from = opens, to = opensOf(next || {}), moved = [], lost = [];
+      // each chord's grip, tones and name are read in the tuning it was placed in, before any of them is written again
+      const read = chart.map((c) => ({ notes: baseOf(c).map((n) => ({ string: n.string, fret: n.fret })), sym: placed(c) ? bareSym(c) : null, name: placed(c) ? asOf(c) || nameOf(c) : null }));
+      setOpens(next);
+      chart.forEach((c, i) => {
+        const { notes, sym, name } = read[i];
+        if (!notes.length) {   // only a tapped note so far: it stays at its pitch, or the tap is taken again
+          if (c.anchor) { const a = refret(c.anchor, from, to); if (a) c.anchor = a; else Object.assign(c, { anchor: null, set: null }); }
+          return;
+        }
+        const r = retuneChord({ notes, added: c.added }, from, to, { stretch });
+        if (r && r.how === "same") {   // its own strings did not move; a faint note taken out of it may sit on one that did
+          if (outOf(c).length) c.out = outOf(c).map((n) => refret(n, from, to)).filter(Boolean);
+          return;
+        }
+        if (!r) { Object.assign(c, { anchor: null, set: null, notes: null, added: [], aim: sym || null, ...(sym ? { pick: true } : {}), sub: null, subOn: true, built: false }); delete c.out; delete c.as; lost.push(i + 1); return; }
+        const outs = r.how === "kept" ? outOf(c).map((n) => refret(n, from, to)).filter(Boolean) : [];
+        Object.assign(c, { anchor: null, set: null, notes: r.notes, added: r.added });
+        if (outs.length) c.out = outs; else delete c.out;
+        delete c.as;
+        if (name && nameOf(c) !== name && bare(name) === name) c.as = { sym: name, at: gripKey(notesOf(c)) };   // a grip that leaves its 5 out keeps the chord it is
+        if (c.key && !entryOf(c)) c.key = null;
+        if (r.how === "moved") { c.built = false; moved.push(i + 1); }
+      });
+      const which = (l) => `Chord${l.length > 1 ? "s" : ""} ${l.length > 6 ? `${l.slice(0, 5).join(", ")} and ${l.length - 5} more` : l.join(", ").replace(/, (\d+)$/, " and $1")}`;
+      note = [moved.length ? `${which(moved)} moved to the nearest grip of the same notes: the old one is out of the hand's reach in this tuning.` : "",
+        lost.length ? `${which(lost)} ${lost.length > 1 ? "have" : "has"} no grip in reach here: place ${lost.length > 1 ? "them" : "it"} by hand, or Undo.` : ""].filter(Boolean).join(" ");
+      preview = null; ask = null; posState.had = null; hush(); update();
+      was.now = chartNow();
+    };
+    const paintTuning = tuningEditor(d, byId, { get: () => tuning, set: retune });
     const restoreSnap = (x) => {
-      chart = x.chart; cur = Math.min(x.cur, chart.length - 1); stretch = x.stretch; grow = !!x.grow;
+      chart = x.chart; cur = Math.min(x.cur, chart.length - 1); stretch = x.stretch; grow = !!x.grow; setOpens(x.tuning);
       lastKey = stateKey(); lastSnap = snap(); preview = null; note = ""; ask = null;
       hush(); render(); sayChart(); keepChart();
     };
@@ -16858,6 +17288,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
        * derives the mode from it (charter §7), so the file cannot disagree with itself. */
       const flat = idx.flat();
       const mt = { v: 1, chartKeys: chartKeysFrom(flat.map((i) => plainly(symbolOf(chart[i]))), flat.map((i) => (chart[i].key ? { tonic: chart[i].key.tonic, scale: chart[i].key.scale } : null))) };
+      if (tuning) doc.meta = { ...doc.meta, tuning: sparse() };   // the instrument's own key (format §2.1); absent means standard
       return serializeAtchart(writeApp(writeApp(doc, APP_ID, appBlock()), "multetudes", mt));
     };
     /** the chart as its choices: what the file's app block holds, and what a notepad entry saves (CONFIG_CHANGED.teacher) */
@@ -16978,7 +17409,12 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       try { doc = parseAtchart(text); } catch (err) { note = `That file could not be read as an .atchart.md chart: ${err.message}.`; update(); return; }
       const app = readApp(doc, APP_ID), dropped = [];
       let next = [];
-      if (app && Array.isArray(app.chords) && app.chords.length) next = fromApp(app, dropped);
+      /* the file's tuning first: a chart of ours is frets, read in the tuning it says (none said: standard, the only one this
+       * app wrote before v1.28). Another app's file that says none leaves the strings as they are (§2.1, tuning-blind) */
+      const wasTuning = tuning, stated = doc.meta && doc.meta.tuning ? doc.meta.tuning : null;
+      const ours = !!(app && Array.isArray(app.chords) && app.chords.length);
+      if (stated || ours) setOpens(stated);
+      if (ours) next = fromApp(app, dropped);
       else {
         // no entry of ours (RiffRaft's, or any family app's): the chart's chords, brought in by the import rule
         const inBars = doc.sections.flatMap((s) => s.bars).map((b) => b.chords.filter((ch) => ch.parsed).map((ch) => ch.parsed.symbol)).filter((b) => b.length);
@@ -16990,14 +17426,20 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
           dropped.push("this chart was not written by Substitute Teacher: its chords were placed voice-led and their keys guessed, to confirm");
         }
       }
-      if (!next.length) { note = "That chart has no chord this board can start from."; update(); return; }
+      if (!next.length) { setOpens(wasTuning); note = "That chart has no chord this board can start from."; update(); return; }
       chart = next; cur = 0; preview = null;
       note = dropped.length ? `Opened. Not applied: ${dropped.join("; ")}.` : "Opened.";
       update(); savedKey = stateKey(); render(); keepChart();
     };
 
     listen(d, CONFIG_CHANGED, (m) => {
-      if (!m || !m.teacher || typeof m.teacher !== "object" || JSON.stringify(m.teacher) === said) return;
+      if (!m || typeof m !== "object") return;
+      const theirs = "tuning" in m ? readTuningIn(m.tuning) : undefined;   // undefined: none said, or none this neck takes
+      if (!m.teacher || typeof m.teacher !== "object") {   // a tuning by itself (a note from another app): the chart follows it
+        if (theirs !== undefined && JSON.stringify(totalOffsets(theirs)) !== JSON.stringify(totalOffsets(tuning))) retune(theirs);
+        return;
+      }
+      if (JSON.stringify(m.teacher) === said && JSON.stringify(totalOffsets(theirs)) === JSON.stringify(totalOffsets(tuning))) return;
       const ps = m.teacher.preset;
       if (ps && typeof ps === "object") {   // each choice checked against what the panel offers
         if (FORMS.some((f) => f.id === ps.form) || SONGS.some((f) => f.id === ps.form)) pre.form = ps.form;
@@ -17009,8 +17451,10 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         pre.style = typeof ps.style === "string" && STYLES.some((x) => x.id === ps.style) ? ps.style : "none";
         pre.set = Number.isInteger(ps.set) && ps.set >= 0 && ps.set < presetSets().length ? ps.set : null;
       }
+      // a saved chart is frets: read in the tuning saved with it, or in standard, the only one there was before v1.28
+      const wasTuning = tuning; setOpens(theirs);
       const dropped = [], next = fromApp(m.teacher, dropped);
-      if (!next.length) { note = "That saved note holds no chord this board can start from."; update(); return; }
+      if (!next.length) { setOpens(wasTuning); note = "That saved note holds no chord this board can start from."; update(); return; }
       chart = next; cur = 0; preview = null;
       note = dropped.length ? `Restored. Not applied: ${dropped.join("; ")}.` : "Restored from the practice log.";
       update();
@@ -17028,7 +17472,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const wipe = (kind) => {
       stopRun(); hush(); sel = null; preview = null; spanPanel = null; posState.had = null;
       chart = [fresh()]; cur = 0;
-      if (kind === "new") { stretch = false; grow = false; pre = { ...pre, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing", adv: false, level: 0, style: "none", cat: "all", find: "" }; }
+      if (kind === "new") { setOpens(null); stretch = false; grow = false; pre = { ...pre, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing", adv: false, level: 0, style: "none", cat: "all", find: "" }; }
       note = kind === "new" ? "A new chart. Undo brings the last one back." : "The chart is clear. Undo brings it back.";
       sure = null; showSure(); update();
     };
@@ -17053,7 +17497,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const keepChart = () => {
       if (!keeping) return;
       const s0 = sel; sel = null; const block = appBlock(); sel = s0;
-      const str = JSON.stringify({ v: 1, cur, teacher: block, ...(savedKey === stateKey() ? { saved: true } : {}) });
+      const str = JSON.stringify({ v: 1, cur, teacher: block, ...(tuning ? { tuning: sparse() } : {}), ...(savedKey === stateKey() ? { saved: true } : {}) });
       if (str === kept) return;
       kept = str; try { view.localStorage.setItem(KEEP, str); } catch (err) { /* no storage: the chart lives as long as the page */ }
     };
@@ -17061,7 +17505,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       try {
         const raw = view.localStorage.getItem(KEEP), back = raw ? JSON.parse(raw) : null;
         if (back && back.teacher && typeof back.teacher === "object") {
+          setOpens(readTuningIn(back.tuning));
           const dropped = [], next = fromApp(back.teacher, dropped);
+          if (!(next.length && next.some((c) => placed(c) || c.anchor))) setOpens(null);
           if (next.length && next.some((c) => placed(c) || c.anchor)) {
             chart = next; cur = Number.isInteger(back.cur) && back.cur >= 0 && back.cur < next.length ? back.cur : 0;
             note = "Your chart from last time is back. New starts over."; kept = raw; wasSaved = back.saved === true;
@@ -17072,22 +17518,24 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     /* THE FOCUS JOURNAL (2026-12-19, Daniel: "Don't see a Focus journal in there yet"): the family's seam (hub/focus-seam.mjs),
      * as Tetradetudes carries it — a Focus journal button at the end of the Notepad's row; the journal is Multetudes', and
      * this board says what its chart is, in its own words, from a saved chart's choices (never the live one by accident). */
-    const chartSaid = (tb) => {
-      const keep = stretch, keepG = grow, cs = fromApp(tb, []); stretch = keep; grow = keepG;
-      return cs.filter(placed).map((c) => ({ sym: glyph(symbolOf(c)), key: entryOf(c) ? glyph(entryOf(c).keyName) : null }));
+    const chartSaid = (tb, tn) => {
+      const keep = stretch, keepG = grow, keepT = tuning; setOpens(readTuningIn(tn));   // read in its own tuning
+      try { return fromApp(tb, []).filter(placed).map((c) => ({ sym: glyph(symbolOf(c)), key: entryOf(c) ? glyph(entryOf(c).keyName) : null })); }
+      finally { stretch = keep; grow = keepG; setOpens(keepT); }
     };
     const listOf = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
     const record = etudeRecord(d);
     if (typeof view.queueMicrotask === "function" && d.head) view.queueMicrotask(() => focusSeam({
       doc: d, app: "substitute-teacher", v: 1, title: "Substitute Teacher",
       snapshot: () => record.snapshot(), apply: (data) => record.restore(data), stop: () => announce(d, CLOCK, { run: false }),
-      name: (c) => { const cs = c && c.teacher ? chartSaid(c.teacher) : []; return cs.length ? cs.slice(0, 4).map((x) => x.sym).join(" – ") + (cs.length > 4 ? " …" : "") : "An empty chart"; },
+      name: (c) => { const cs = c && c.teacher ? chartSaid(c.teacher, c.tuning) : []; return cs.length ? cs.slice(0, 4).map((x) => x.sym).join(" – ") + (cs.length > 4 ? " …" : "") : "An empty chart"; },
       say: (c) => {
-        const cs = c && c.teacher ? chartSaid(c.teacher) : [];
+        const cs = c && c.teacher ? chartSaid(c.teacher, c.tuning) : [];
         if (!cs.length) return "A chord chart with no chord placed yet: the first one is waiting on the neck.";
         const keys = [...new Set(cs.map((x) => x.key).filter(Boolean))];
         return `This chart runs ${listOf(cs.map((x) => x.sym))}, ${cs.length === 1 ? "one chord" : `${["", "", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][cs.length] || cs.length} chords`} on the neck, ` +
           (keys.length === 0 ? "none of them in a key yet. " : keys.length === 1 ? `${cs.length === 1 ? "in" : "all in"} ${keys[0]}. ` : `moving through ${listOf(keys)}, each chord in its own key. `) +
+          (describeTuning(c.tuning) === "standard" ? "" : `The guitar is tuned to ${describeTuning(c.tuning) || "a tuning of its own"}. `) +
           (typeof c.bpm === "number" ? `It is set at ${c.bpm} beats a minute${typeof c.meter === "number" ? ` in ${c.meter}/4` : ""}.` : "");
       },
       cards: [{ id: "neck", title: "On the neck", hint: "the chord on the fretboard", chosen: true, find: () => byId("tchNeckWrap") },
@@ -17131,7 +17579,10 @@ const { legendHTML } = __m_hub_legend_mjs;
 const SVGNS = "http://www.w3.org/2000/svg";
 const BLACK = [1, 3, 6, 8, 10];
 const mod12 = (x) => ((x % 12) + 12) % 12;
-const LO = 36, HI = 84;   // C2–C6: every note the neck can sound in standard tuning (E2 … the 15th fret of string 1)
+/* C2–C6 holds every note the neck can sound in standard tuning (E2 … the 15th fret of string 1). A retuned string can go
+ * under or over it (v1.28): the keyboard then runs on to the white key that holds the CHART's lowest and highest notes, so
+ * it is one keyboard for the whole chart and never moves from chord to chord */
+const LO0 = 36, HI0 = 84;
 
 const teacherKeys = {
   id: "teacher-keys",
@@ -17164,8 +17615,14 @@ const teacherKeys = {
     let v = null;
     const el = (t, a, p) => { const e = d.createElementNS(SVGNS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
     const W = 1290 - 40, X0 = 20, Y0 = 6, H = 118;
-    const whites = []; for (let m = LO; m <= HI; m++) if (!BLACK.includes(mod12(m))) whites.push(m);
-    const ww = W / whites.length;
+    let LO = LO0, HI = HI0, whites = [], ww = 0;
+    const span = () => {
+      const ms = v ? v.chords.flatMap((c) => c.items.flatMap((it) => it.notes.map((n) => n.midi))) : [];
+      LO = Math.min(LO0, ...ms); if (BLACK.includes(mod12(LO))) LO -= 1;
+      HI = Math.max(HI0, ...ms); if (BLACK.includes(mod12(HI))) HI += 1;
+      whites = []; for (let m = LO; m <= HI; m++) if (!BLACK.includes(mod12(m))) whites.push(m);
+      ww = W / whites.length;
+    };
     const xOf = (m) => { const i = whites.indexOf(m); return i >= 0 ? X0 + i * ww : X0 + whites.filter((w) => w < m).length * ww - ww * 0.3; };
     const spot = (m) => { const black = BLACK.includes(mod12(m)); return [xOf(m) + (black ? ww * 0.3 : ww / 2), black ? Y0 + H * 0.46 : Y0 + H - 24]; };
     const play = (m) => { announce(d, MIXER, { on: true }); announce(d, NOTE, { midi: m, dur: 1.2 }); };
@@ -17176,7 +17633,7 @@ const teacherKeys = {
       const c = v.chords[at.i]; return c ? c.items[at.j] || c.items[0] : null;
     };
     const render = () => {
-      const svg = byId("tkSvg"); svg.textContent = "";
+      const svg = byId("tkSvg"); svg.textContent = ""; span();
       for (const m of whites) {
         const r = el("rect", { x: xOf(m), y: Y0, width: ww - 1.5, height: H, fill: "#FFFFFF", stroke: "#B9B9BF", "stroke-width": 1, rx: 2, "data-tkmidi": m }, svg);
         r.addEventListener("click", () => play(m));
@@ -17864,8 +18321,8 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 })();
 
 /* ===== generated: the reach-set, derived from the lock ===== */
-const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_teacher_board_mjs.teacherBoard, __m_hub_modules_teacher_keys_mjs.teacherKeys, __m_hub_modules_teacher_staff_mjs.teacherStaff, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.27.2","footer":"The Substitute Teacher · At-Etudes. Works offline; nothing you make leaves this computer."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
+const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_tuning_strip_mjs.tuningStrip, __m_hub_modules_teacher_board_mjs.teacherBoard, __m_hub_modules_teacher_keys_mjs.teacherKeys, __m_hub_modules_teacher_staff_mjs.teacherStaff, __m_hub_modules_theme_switch_mjs.themeSwitch];
+const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.28.0","footer":"The Substitute Teacher · At-Etudes. Works offline; nothing you make leaves this computer."},"shared":{"carries":["bpm","meter","tuning"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>

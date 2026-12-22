@@ -37,7 +37,8 @@
  * keep their mutation proofs (bite 10–15).
  */
 import { field, notesOn, OPEN_MIDI, STRINGS } from "../../engine/field.mjs";
-import { NAMED_TUNINGS, nameOf, readTuning, describeTuning, openLabel, canStep, stepped, canStepAll, steppedAll, totalOffsets, STANDARD_NAME } from "../../engine/tunings.mjs";
+import { tuningEditor } from "../tuning-editor.mjs";
+import { totalOffsets } from "../../engine/tunings.mjs";
 import { pentatonicBreak, describeGamut } from "../../engine/gamut.mjs";
 import { inGamut } from "../../engine/position.mjs";
 import { SHARED } from "../../engine/shared-config.mjs";
@@ -421,89 +422,9 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
       return e;
     };
 
-    /* THE EDITOR (night 47). Six cells, one per string 6 → 1: a down step, the open
-     * string's name (spelled by the direction of its move — item 1's rule), an up step;
-     * a moved string wears ONE cue, the underline, and its offset beside the string number.
-     * A step that would cross a neighbour or leave the window is inert (aria-disabled, the
-     * reason in its title) and, when attempted, says why under the cell — there, not in a
-     * toast. The named row is tunings.mjs's table, read forward by a click and backward by
-     * nameOf, which also lights the matching name. `standard` is one click from anywhere.
-     * THE 261009 INJECTION: a GLOBAL pair after the name moves all six from where they are
-     * (canStepAll — refused whole, naming the string that ran out); the name field reads
-     * exact-first then by shape ("drop D, a whole step down" — describeTuning, the one wording;
-     * the shape-matched name's button wears data-shifted and the same words in its title);
-     * a label prefers the name's own spelling on an exact match (openLabel — open D's F♯). */
-    let tuneWhy = {};   // string → the reason shown under its cell after an attempt
-    const he = (t, a, parent) => { const e = d.createElement(t); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };   // an HTML element (the board's `el` is SVG)
-    const setTuning = (next) => {
-      const t = next && !STRINGS.every((s) => totalOffsets(next)[s] === 0) ? totalOffsets(next) : null;
-      if (JSON.stringify(totalOffsets(t)) === JSON.stringify(totalOffsets(cfg.tuning))) return;
-      cfg = { ...cfg, tuning: t }; tuneWhy = {};
-      push();
-    };
-    const paintTuning = () => {
-      const host = byId("fdTuning"), names = byId("fdTuneNames"), nameEl = byId("fdTuneName");
-      if (!host) return;
-      host.textContent = ""; names.textContent = "";
-      const t = totalOffsets(cfg.tuning), opens = curB.fld.opens;
-      for (const s of STRINGS) {
-        const cell = he("span", { class: "fd-tune", "data-string": s }, host);
-        const ctl = he("span", { class: "fd-tunectl" }, cell);
-        for (const dir of [-1, 1]) {
-          const r = canStep(cfg.tuning, s, dir);
-          const b = he("button", { type: "button", "data-string": s, "data-step": dir > 0 ? "up" : "down",
-            "aria-label": `string ${s} ${dir > 0 ? "up" : "down"} a semitone`, "aria-disabled": r.ok ? "false" : "true",
-            title: r.ok ? `string ${s} ${dir > 0 ? "up" : "down"} a semitone` : r.reason }, ctl);
-          b.textContent = dir > 0 ? "+" : "−";
-          b.addEventListener("click", () => {
-            const rr = canStep(cfg.tuning, s, dir);
-            if (!rr.ok) { tuneWhy = { [s]: rr.reason }; paintTuning(); return; }   // inert, and says why, there
-            setTuning(stepped(cfg.tuning, s, dir));
-          });
-          if (dir < 0) {
-            const name = he("span", { class: "fd-open", "data-string": s, "data-moved": t[s] !== 0 ? "true" : "false",
-              "data-offset": t[s] }, ctl);
-            name.textContent = openLabel(cfg.tuning, s);   // the name's own spelling on an exact match, else the direction rule
-          }
-        }
-        const under = he("span", { class: "fd-tunestr" }, cell);
-        under.textContent = `string ${s}` + (t[s] ? ` ${t[s] > 0 ? "+" : ""}${t[s]}` : "");
-        if (tuneWhy[s]) { const why = he("span", { class: "fd-tunewhy", "data-role": "refusal", "data-string": s }, cell); why.textContent = tuneWhy[s]; }
-      }
-      const current = nameOf(cfg.tuning), reading = readTuning(cfg.tuning), said = describeTuning(cfg.tuning);
-      nameEl.textContent = said;
-      nameEl.setAttribute("data-named", reading ? "true" : "false");
-      nameEl.setAttribute("data-shift", reading ? String(reading.shift) : "");
-      const shiftedFrom = reading && reading.shift !== 0 ? reading.name : null;
-      const nameBtn = (name, offsets, title) => {
-        const b = he("button", { type: "button", "data-tuning": name, class: current === name ? "on" : "",
-          "data-shifted": shiftedFrom === name ? "true" : "false",
-          title: shiftedFrom === name ? `${said} — back to ${name}` : title }, names);
-        b.textContent = name;
-        b.addEventListener("click", () => setTuning(offsets));
-      };
-      nameBtn(STANDARD_NAME, null, "every string back to standard");
-      for (const n of NAMED_TUNINGS)
-        nameBtn(n.name, n.offsets, `retune to ${n.name}: ${STRINGS.map((s) => openLabel(n.offsets, s)).join(" ")}`);
-      // THE GLOBAL PAIR: all six together, from where they are
-      const all = byId("fdTuneAll"); all.textContent = "";
-      const actl = he("span", { class: "fd-tunectl" }, all);
-      for (const dir of [-1, 1]) {
-        const r = canStepAll(cfg.tuning, dir);
-        const b = he("button", { type: "button", "data-string": "all", "data-step": dir > 0 ? "up" : "down",
-          "aria-label": `all strings ${dir > 0 ? "up" : "down"} a semitone`, "aria-disabled": r.ok ? "false" : "true",
-          title: r.ok ? `all strings ${dir > 0 ? "up" : "down"} a semitone` : r.reason }, actl);
-        b.textContent = dir > 0 ? "+" : "−";
-        b.addEventListener("click", () => {
-          const rr = canStepAll(cfg.tuning, dir);
-          if (!rr.ok) { tuneWhy = { all: rr.reason }; paintTuning(); return; }   // refused whole, and says which string
-          setTuning(steppedAll(cfg.tuning, dir));
-        });
-        if (dir < 0) { const mark = he("span", { class: "fd-open", "data-string": "all", "data-moved": "false" }, actl); mark.textContent = "all"; }
-      }
-      const under = he("span", { class: "fd-tunestr" }, all); under.textContent = "all strings";
-      if (tuneWhy.all) { const why = he("span", { class: "fd-tunewhy", "data-role": "refusal", "data-string": "all" }, all); why.textContent = tuneWhy.all; }
-    };
+    /* THE EDITOR (night 47) — the steppers, the names and the refusals — is hub/tuning-editor.mjs since 2026-12-22, when
+     * Substitute Teacher took the same card: one editor, two boards. This board still owns the tuning (the field's fact). */
+    const paintTuning = tuningEditor(d, byId, { get: () => cfg.tuning, set: (tuning) => { cfg = { ...cfg, tuning }; push(); } });
 
     const build = () => {
       /* the centre's SOURCE (260914): material on centreMaterialRef — the
