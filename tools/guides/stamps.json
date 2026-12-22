@@ -20,7 +20,7 @@
   "version": "1.5.6"
  },
  "modes-from-pentatonic-boxes": {
-  "app_sha": "59dcda4b8c4de7d0adcd97abaa2fdcc1001b193e24acc23fbac7904ece9f64b3",
+  "app_sha": "952cec74939b038df0d08bdb9dacc75194b848f6ab85671a8aa0f34bc3b23e28",
   "shots": {
    "box": "5bfd659ef6df0acb3361af97a5daa12887c24db509fc779a3c6c13704157897d",
    "box-light": "4d8b14411e55a1e7cbe1f85369082a2bcdc74706186e64df8c7bc20fefc2e805",
@@ -28,26 +28,26 @@
    "box-out-light": "69aa974fb7f268be134de32f82ab0056184cdcd06e1317fe0b4f22dffc46887d",
    "example": "b716e714854a036e0814df8062fac23a5d3226e6281d297f2e1617c1f68565e4",
    "example-light": "260e8cbd245e8e7625d049b651dd8ed80fdada25fbadb415f51a9350ef6da2a6",
-   "fourth": "47843587fbe496700ec9227d00157fa893b215b1cac0ce6e3d1fc8a0b26b48a5",
-   "fourth-light": "191c469d767a86e3ea74d3e0050df822058067244a9c9eb733cc084685127789",
+   "fourth": "3153e874f9cc73e86de9c0c05ce684860f6ec934463752e0d07e8fbfee5a02a9",
+   "fourth-light": "fd33fb379c38a2eefc0eda6d6ddaffe243b0a76bef6b750714a178a3b97e0c6b",
    "journal": "6bd016dd8e3b42c0b2d14719876ebdf37e10470232d0e3eaaf0f699b75d3c7d1",
    "journal-light": "f6b49e37b339cd010e606d90fd7b6709591fb11ae02c856a3eff875724117174",
    "neck": "cdcab92da10868a50b0ff757e315a215e30f94806350b2f45fe75b86e6d30d58",
    "neck-light": "8f4bb14e037cec82b82a32b88f0ee1ef23938430b7c6f7a6758374992fa47079",
    "notepad": "42782916c197218b9fe1b14657c4d179be6e9e79f3a926b65d4e072808322421",
    "notepad-light": "a86b42554ac44f7e1ea432a7769705729b3bb4be9d5b2641083c04dce9546db9",
-   "pentatonic": "0bf3f9128ae1ca5d3e83cf9661d3bbfe8c421913c8d8860fd571d7e885b1643b",
-   "pentatonic-light": "1a32653f19a5ed3f265a2ad5a70bc4d1a08df9bce624d3530eab27c8fa8184e3",
-   "phone": "89e5ea0d4c97e9c6a526261973a921f0c31eea2792bd6562ea2112f96744ca2a",
-   "phone-light": "74a725a5556959976756d50ca065dee54c6ce171d944fbe14f6cf28ce5a008b9",
-   "practice-log": "98ae7321fb0e87966208cdbc43023a775f030270442d8048a64f49f89409a8fd",
-   "practice-log-light": "05fce4ab3fc8999e37df1b0afcf21b2aedb4bd812f8c672592c75631e34a8bf3",
-   "top": "2340345fa2833ea1a575c7bd03e49aeaba9874903ff52bbed39d3e21787f4aaf",
-   "top-light": "803036f8e7ae393c6ba7fd2ef8264b230c524dcd0b643fe5e07f1c727bc5fdda",
+   "pentatonic": "638799240faae35be756141e489daecb503079ea84616787a003250c4f9530c1",
+   "pentatonic-light": "cca6ce9bc6d3bfa0f91487c699d65873871e7ab76d3208d621eda3d56a0ea021",
+   "phone": "0f020b89d7176b3b080b04ead472ba285f54a17b33e9ac109c319dc95d6c720f",
+   "phone-light": "f9de3c6c3c089ed4551c0b53fe102ae6d4b40c624f81ad913b08b650e9f428cf",
+   "practice-log": "beacab8bf3fa436af5567ae80b9361dea7c263e0a7f8855f1105114facbe93c3",
+   "practice-log-light": "ee6b8a9d0be6d0f3bf01bba2e8358051044cfcbfc2cff8e3eaee1771e0f479f6",
+   "top": "2169c90e4c5421d3eb345defa585d3ae99868f367f4b149fe257757327a31d0a",
+   "top-light": "f84c7a6b1a9e1b710408d4bbeba853493e9e804ce23e9bbace74b1b589bb7e9a",
    "try-box": "0904456ed7a0d58841df38821b7c8e48651bcde5770a986929c8832a1cb0717b",
    "try-box-light": "cd19b9306db73e0cc057d144c9e5f08f98bb9fb0a5b7bf3460d3498399094a2e"
   },
-  "version": "2.0.1"
+  "version": "2.0.2"
  },
  "multetudes": {
   "app_sha": "8604fd9e63f4f3e59ba5f1333ca2c697e42663a2d1e2877a2d26f6497a218a90",

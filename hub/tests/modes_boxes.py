@@ -31,7 +31,7 @@ SWEEP = """() => {
   const bad = [], hex = (l) => DATA.fam[l.replace(/[b#]/g, "")]; let notes = 0, base = null;
   const boxes = () => [...document.querySelectorAll(".card, .board, #neck, #neckSvg, #caption, #capAdd, .mini button, .keytile, #keySel, .keysay, #setSeg button, #meltSeg, #legend, #fieldDim, .boxfig svg, .boxbar, .boxbar button, .pctl, footer")]
     .map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top + scrollY), Math.round(r.left), Math.round(r.width), Math.round(r.height)].join(); });
-  const cut = () => [...document.querySelectorAll(".readtext, .boxbar button, .capname, .home b, .keysay b, #boxSeg button, #setSeg button, #setSeg .nm")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
+  const cut = () => [...document.querySelectorAll(".readtext, .boxbar button, .capname, #capFn, .home b, .keysay b, #boxSeg button, #setSeg button, #setSeg .nm")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
   const seen = (g) => { const m = g.querySelector(".mk"); return [g.__rec.s, g.__rec.f, m.tagName, m.getAttribute("fill"), g.querySelector(".lb").textContent].join(); };
   for (let k = 0; k < 12; k++) for (let m = 0; m < 8; m++) for (const melt of ["out", "in"]) {
     const sel = document.querySelector("#keySel"); sel.selectedIndex = k; sel.dispatchEvent(new Event("change", { bubbles: true })); document.querySelectorAll("#setSeg button")[m].click();
@@ -47,6 +47,10 @@ SWEEP = """() => {
     if (document.querySelector("#keyHome").textContent !== home || !r.length || r.some((g) => g.__rec.note !== home)) bad.push(at + ": the red tile is not the home on the neck");
     const pcs = [...new Set(kd().field.filter(([s, f, t]) => kd().tones[t].kind[m % 4]).map(([s, f, t]) => kd().tones[t].note))];
     if (pcs.length !== 7 || new Set(pcs.map((x) => x[0])).size !== 7) bad.push(at + ": not seven letters, " + pcs);
+    const [, nth, tonic, scale] = document.querySelector("#capFn").textContent.match(/· (\\d)\\w\\w mode of (\\S+) (major|melodic minor)$/) || [];
+    const LET = "CDEFGAB", PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, pcOf = (x) => (PC[x[0]] + (x.match(/#/g) || []).length - (x.slice(1).match(/b/g) || []).length + 12) % 12;
+    const want = tonic && (scale === "major" ? [0, 2, 4, 5, 7, 9, 11] : [0, 2, 3, 5, 7, 9, 11]).map((d) => (pcOf(tonic) + d) % 12);
+    if (!want || want.slice().sort().join() !== pcs.map(pcOf).sort().join() || want[nth - 1] !== pcOf(home) || !pcs.includes(tonic)) bad.push(at + ": the parent scale is wrong, " + document.querySelector("#capFn").textContent);
     if (sel.selectedOptions[0].textContent !== `${kd().maj} major / ${kd().min} minor`) bad.push(at + ": the list does not name both homes");
     notes += lit.length;
     const now = boxes(); if (base && now.join("|") !== base.join("|")) bad.push(at + ": something moved, " + now.findIndex((x, i) => x !== base[i])); base = base || now;
