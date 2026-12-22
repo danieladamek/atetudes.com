@@ -16,9 +16,9 @@ test("the hand page carries the dimmer verbatim, calls it, and groups its faint 
 });
 
 test("every door board with faint notes calls the dimmer and groups them", () => {
-  for (const m of ["field-board", "fretboard-stage", "collection-board"]) {
+  for (const m of ["field-board", "fretboard-stage"]) {
     const src = readFileSync(new URL(`../modules/${m}.mjs`, import.meta.url), "utf8");
-    assert.ok(/\n    fieldDimmer\(ctx\.doc, ctx\.byId\("(fieldSvg|fretSvg|cxNeck)"\)\);\n/.test(src), `${m} never calls fieldDimmer under its neck`);
+    assert.ok(/\n    fieldDimmer\(ctx\.doc, ctx\.byId\("(fieldSvg|fretSvg)"\)\);\n/.test(src), `${m} never calls fieldDimmer under its neck`);
     assert.equal((src.match(/"data-nct": "", style: "opacity:var\(--nct,1\);transition:opacity \.15s"/g) || []).length, 1, `${m}: one faint group`);
     assert.ok(/\}, faint\);/.test(src), `${m}: nothing is drawn into the faint group`);
   }

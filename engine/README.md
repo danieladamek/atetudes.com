@@ -31,6 +31,8 @@ engine/
 ├── collection-walk.mjs  THE WALK (Chromatetudes child 2): a collection's chords placed on a string set and walked
 │                        along the neck, every voice one collection step on its own string — voicings from
 │                        tetrad-voicings / triad-voicings, never a second generator (pure)
+├── sixth-diminished.mjs BARRY HARRIS (2026-12-22): the sixth chord a chord is played as, by rule on its tones, and n chords of its
+│                        sixth-diminished walk from the place nearest a chord, up or down — collection-walk's placements (pure)
 ├── gamut.mjs            THE PARTIAL COLLECTION (night 48): pentatonics by the anhemitonic rule, the seven triad pairs, stacks, any degrees — derived, never tabled; the predicate itself lives in position.mjs
 ├── tunings.mjs          THE NAMED TUNINGS, THE STEP AND THE GLOBAL STEP (alternate tunings item 2; the 261009 injection): the one table
 │                        (drop D · DADGAD · open G · open D · open E · half-step down ·

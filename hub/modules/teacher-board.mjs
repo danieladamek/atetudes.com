@@ -34,6 +34,7 @@
  * Nothing here places a note: every note comes from the engine's grips and shapes, the key's pitch classes, or a tap.
  */
 import { parseChord, pcOf } from "../../engine/chord.mjs";
+import { sixthsFor, scaleOf, walkFrom } from "../../engine/sixth-diminished.mjs";
 import { opensOf } from "../../engine/field.mjs";
 import { totalOffsets, describeTuning } from "../../engine/tunings.mjs";
 import { retuneChord, refret } from "../../engine/retune.mjs";
@@ -120,7 +121,7 @@ export const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchMulti", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchBack", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchChordBtn", "tchDup", "tchEarlier", "tchLater", "tchPanels", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchPxEnd", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchRepeat", "tchNew", "tchClear", "tchSure", "tchSureSave", "tchSureGo", "tchSureNo", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
+    "tchPresetBtn", "tchBack", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchChordBtn", "tchDup", "tchEarlier", "tchLater", "tchPanels", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchPxEnd", "tchBpm", "tchClick", "tchSubs", "tchSixth", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchRepeat", "tchNew", "tchClear", "tchSure", "tchSureSave", "tchSureGo", "tchSureNo", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave",
     "tchPos", "tchPosCats", "tchPosSort", "tchPosList", "tchPosBack", "tchQuick", "tchQPrev", "tchQNext", "tchQClose", "tchQHear", "tchQNeck", "tchQRoot", "tchQChar", "tchQDone"],
 
@@ -326,6 +327,12 @@ export const teacherBoard = {
       <div id="tchWhy"></div>
     </section>
     <section id="tchSubs" data-control="tchSubs" class="tchPane">
+      <div id="tchSixth" data-control="tchSixth" role="group" aria-label="Barry Harris">
+        <div class="tchAreaLab"><b>Barry Harris</b><span>play it as a sixth chord, and keep it moving through its diminished</span></div>
+        <div class="tchSixthDo"><span>Chords</span><button type="button" data-sixn="1">1</button><button type="button" data-sixn="2">2</button><button type="button" data-sixn="4">4</button><span>going</span><button type="button" data-sixdir="1">up</button><button type="button" data-sixdir="-1">down</button><span>start</span><button type="button" data-sixat="-1">‹ lower</button><button type="button" data-sixat="1">higher ›</button></div>
+        <div id="tchSixthList"></div>
+        <div id="tchSixthWhy"></div>
+      </div>
       <div class="tchAreaLab"><b>Stand-ins for this chord</b><span>what could play in its place</span></div>
       <div id="tchSubList"></div>
       <div class="tchRow tchBehindRow"><span>Search behind: the chains that land on this chord,</span><div id="tchBehind" data-control="tchBehind" role="group" aria-label="How far back"><button type="button" data-behind="1">1</button><button type="button" data-behind="2">2</button><button type="button" data-behind="3">3</button><button type="button" data-behind="4">4</button></div><span>deep</span></div>
@@ -345,7 +352,7 @@ export const teacherBoard = {
     <div id="tchLibDo" data-control="tchLibDo" role="group" aria-label="A tap on a chord"><span class="tchGripsLab">A tap on a chord</span><button type="button" class="tchChip" data-libdo="next">adds it after this chord</button><button type="button" class="tchChip" data-libdo="replace">replaces this chord</button><button type="button" class="tchChip" data-libdo="sub">lays it over this chord as a stand-in</button><span id="tchLibSay" class="tchGripsLab"></span></div>
     <div id="tchLib"></div>
   </div>
-  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode (untick "then its scale" beside Play for the chord alone). Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. Fill this bar fills the bar the chord is in with two or four chords leading into the next bar's chord (the last bar leads back to the top): the ii–V, the tritone sub, its own ii–V, the backdoor, the ii–V of ii, ii–Vs falling a half step, or each V as its tritone sub; ▶ plays one into its target before you tap it in. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement; as swing grips (the four-note grips of Mickey Baker's jazz guitar book: the root on string 6 as a drop-3, or on string 5 as a drop-2); as neo-soul grips (each seventh takes its 9 in place of its 5); as rock and pop barres (the E-form or A-form barre); as Campfire Chords (open position, where the rule finds a shape); or left for you to place. Grips for the whole chart places every chord on the chart again the same way, as one chain with the least movement, keeping each chord's key and bar. Select a span of chords (click one, then Shift+click another or drag across; click a bar number for its bar; on a phone, Select chords, then tap the first and the last): Substitute… offers runs that start and land where the span does, Simplify… takes it back to the chords it resolves to, Voice-lead them moves it the fewest half steps, and Save these and To the Focus journal take just the span. The scales that hold every note the span sounds are listed; tap one to hear every chord of the span in it. Esc lets the span go. Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. The chart is kept in this browser as you work, so a reload brings it back. The toolbar above the chords holds Presets, New, Open and Save the chart, then Undo, Redo, Select chords and More; the one white button is the next step (Presets on an empty chart, Save the chart while changes are not saved). New, and Clear chart under More, start over, asking first and offering to save. Save the chart writes the chart to a chart file (the family's atchart format); Open reads one back. The Notepad's Export saves your notes, not the chart. Multetudes opens the same file (its notepad's Import) and plays each chord in the key you gave it, in that key's mode. Import chords (under More) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
+  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode (untick "then its scale" beside Play for the chord alone). Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. Fill this bar fills the bar the chord is in with two or four chords leading into the next bar's chord (the last bar leads back to the top): the ii–V, the tritone sub, its own ii–V, the backdoor, the ii–V of ii, ii–Vs falling a half step, or each V as its tritone sub; ▶ plays one into its target before you tap it in. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement; as swing grips (the four-note grips of Mickey Baker's jazz guitar book: the root on string 6 as a drop-3, or on string 5 as a drop-2); as neo-soul grips (each seventh takes its 9 in place of its 5); as rock and pop barres (the E-form or A-form barre); as Campfire Chords (open position, where the rule finds a shape); or left for you to place. Grips for the whole chart places every chord on the chart again the same way, as one chain with the least movement, keeping each chord's key and bar. Select a span of chords (click one, then Shift+click another or drag across; click a bar number for its bar; on a phone, Select chords, then tap the first and the last): Substitute… offers runs that start and land where the span does, Simplify… takes it back to the chords it resolves to, Voice-lead them moves it the fewest half steps, and Save these and To the Focus journal take just the span. The scales that hold every note the span sounds are listed; tap one to hear every chord of the span in it. Esc lets the span go. Build on moves one finger to add a color, and the ring marks the finger that moved. Barry Harris, under Stand-ins, plays the chord as a sixth chord and keeps it moving: a minor seventh as the major sixth on its ♭3 (Dm7 as F6), a half-diminished as the minor sixth on its ♭3, a dominant as the minor sixth on its 5th or, altered, a half step above its root (G7 as Dm6 or A♭m6), a major or minor chord as the sixth on its own root. The sixth chord then takes turns with the diminished chord of its eight-note scale, every voice moving one step, up or down the neck, sharing the chord's beats; a walk after a walk goes on from where the last one ended. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. The chart is kept in this browser as you work, so a reload brings it back. The toolbar above the chords holds Presets, New, Open and Save the chart, then Undo, Redo, Select chords and More; the one white button is the next step (Presets on an empty chart, Save the chart while changes are not saved). New, and Clear chart under More, start over, asking first and offering to save. Save the chart writes the chart to a chart file (the family's atchart format); Open reads one back. The Notepad's Export saves your notes, not the chart. Multetudes opens the same file (its notepad's Import) and plays each chord in the key you gave it, in that key's mode. Import chords (under More) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
 
   styles: `
 .tchRow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;margin-bottom:8px}
@@ -539,14 +546,17 @@ export const teacherBoard = {
 #tchPlayOpts,#tchAsk{font-size:12.5px;color:var(--gray);margin:0 0 6px;gap:6px}
 #tchSubOn{flex-wrap:nowrap}
 #tchPlayOpts{margin:8px 0}#tchPlayOpts .tchFrom{margin-left:10px}
-#tchSubOn button,#tchPlayOpts button,#tchAsk button,#tchBehind button,#tchSubList button,#tchBehindList button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#tchSubOn button,#tchPlayOpts button,#tchAsk button,#tchBehind button,.tchSixthDo button,#tchSixthList button,#tchSubList button,#tchBehindList button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchSubOn button{padding:2px 9px;font-size:12.5px;white-space:nowrap}
-#tchSubOn button[aria-pressed="true"],#tchPlayOpts button[aria-pressed="true"],#tchBehind button[aria-pressed="true"],#tchSubList>div>button[aria-pressed="true"],#tchBehindList>div>button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
-#tchSubList,#tchBehindList{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
-#tchSubList>div,#tchBehindList>div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:stretch}
-#tchSubList>div>button:first-child,#tchBehindList>div>button:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
-#tchSubList small,#tchBehindList small{color:var(--gray);font-size:11.5px;line-height:1.35}
-#tchSubList i,#tchBehindList i{font-style:normal;font-size:11.5px;color:var(--gray)}
+#tchSubOn button[aria-pressed="true"],#tchPlayOpts button[aria-pressed="true"],#tchBehind button[aria-pressed="true"],.tchSixthDo button[aria-pressed="true"],#tchSubList>div>button[aria-pressed="true"],#tchBehindList>div>button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.tchSixthDo{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12.5px;color:var(--gray)}
+#tchSixth{margin:0 0 14px}
+#tchSixthWhy{font-size:12.5px;color:var(--gray)}
+#tchSixthList,#tchSubList,#tchBehindList{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
+#tchSixthList>div,#tchSubList>div,#tchBehindList>div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:stretch}
+#tchSixthList>div>button:first-child,#tchSubList>div>button:first-child,#tchBehindList>div>button:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+#tchSixthList small,#tchSubList small,#tchBehindList small{color:var(--gray);font-size:11.5px;line-height:1.35}
+#tchSixthList i,#tchSubList i,#tchBehindList i{font-style:normal;font-size:11.5px;color:var(--gray)}
 .tchBehindRow{align-items:center;font-size:12.5px;color:var(--gray);margin:8px 0 0}
 #tchSubWhy{font-size:12.5px;color:var(--gray);margin-top:6px}
 #tchCards i{font-style:normal;font-size:11.5px;color:var(--gray)}
@@ -562,7 +572,7 @@ export const teacherBoard = {
 #tchSheet svg,#tchLib svg{width:100%;max-width:170px;height:auto;display:block}
 #tchLib>h3{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--gray);font-weight:bold}
 /* ON A TOUCH SCREEN (v1.27, review item 13): the transport and every main button is at least 44 px, a fingertip */
-@media (pointer:coarse){.tchNeckSub{min-height:44px}.tchMini button,#tchBar button,.tchMenu button,.tchMenu label,#tchView button,#tchPanels button,.tchTr select,.tchTr button,.tchChip,#tchKeys button,#tchTabs button,#tchOpts button,#tchColour button,#tchGrips button,#tchPosCats button,.tchPxTog button,#tchBehind button,#tchSubList button,#tchOrient button,#tchPUse,#tchPxList button,#tchPxCats button,#tchRegrip,#tchBpm{min-height:44px}.tchMini button{min-width:44px;font-size:14px}.tchTr button{min-width:44px}.tchMenu label{display:flex;align-items:center}#tchSubOn button{min-height:36px}}
+@media (pointer:coarse){.tchNeckSub{min-height:44px}.tchMini button,#tchBar button,.tchMenu button,.tchMenu label,#tchView button,#tchPanels button,.tchTr select,.tchTr button,.tchChip,#tchKeys button,#tchTabs button,#tchOpts button,#tchColour button,#tchGrips button,#tchPosCats button,.tchPxTog button,#tchBehind button,.tchSixthDo button,#tchSixthList button,#tchSubList button,#tchOrient button,#tchPUse,#tchPxList button,#tchPxCats button,#tchRegrip,#tchBpm{min-height:44px}.tchMini button{min-width:44px;font-size:14px}.tchTr button{min-width:44px}.tchMenu label{display:flex;align-items:center}#tchSubOn button{min-height:36px}}
 @media (max-width:900px){#tchSays{height:5.8em;overflow-y:auto}}
 @media (max-width:600px){#tchRoot{width:62px}#tchChar{width:122px}#tchAreaPos{height:1448px}#tchAreaKey{height:968px}#tchNext{height:576px}#tchSubs{height:424px}#tchPosSort button{min-width:0}#tchPosSort{width:100%}#tchPosSort button{flex:1 1 50%}#tchPanels button{flex:1 1 auto;font-size:13px;letter-spacing:0;padding:10px 4px}#tchKeys>div{grid-template-columns:1fr auto 44px}#tchKeys>div>span:nth-child(3),#tchKeys svg{grid-column:1/-1}#tchKeys>div>button:last-child{grid-column:3;grid-row:1}#tchBar{gap:6px}.tchBarG>button{padding:5px 9px}#tchFileMenu{right:auto;left:0}#tchLib{grid-template-columns:repeat(3,minmax(0,1fr))}}
 ${STAGE} #tchKeys rect[data-fam="5"]{stroke:#FFFFFF;stroke-width:1.5px}
@@ -629,6 +639,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const toNeck = () => { backTo = look; page = "neck"; update(); view.requestAnimationFrame(() => { const hd = d.querySelector(".tchNeckHead"); if (hd && hd.scrollIntoView) hd.scrollIntoView({ block: "start", behavior: "smooth" }); }); };
     let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing", adv: false, level: 0, style: "none", cat: "all", find: "" };   // the preset panel's choices; set null = the top strings
     let note = "";   // a line about the last open, when something in a file was not applied
+    const HARRIS = "Barry Harris";   // the family name of a chord played as its sixth chord, moving (engine/sixth-diminished.mjs)
+    let sixth = { n: 4, dir: 1 };    // how the next one moves: how many chords, up or down the neck
+    let meter = 4;    // beats in a bar, as the metronome says
     let behind = 2;   // search behind: how many chords (or ii–V pairs) back
     let impOpen = false, impSays = "", etOpen = false, etSays = "";   // the import and étude panels
     const C = () => chart[cur];
@@ -729,6 +742,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     /** the dot's colour family: its degree in the chord's key, or against the chord root when there is no key or "the chord" is chosen */
     const famIn = (c, pc) => {
       const e = entryOf(c);
+      if (c.home && c.colour === "key") return readAgainst(pcOf(c.home), pc).fam;   // a chord passing through: the key of the chord it plays for
       if (e && c.colour === "key") return readIn(e, pc, "key").fam;
       return (e ? readIn(e, pc, "chord") : readAgainst(pcOf(c.root), pc)).fam;
     };
@@ -736,7 +750,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const numeral = (e) => (e ? e.roman || e.degreeName || "" : "");
     /* THE ROOT'S DOT (v1.17, the chart line's and the chord box's): the root's degree in the chord's key, read as the neck
      * reads it (readIn, "key"); a chord with no key yet wears no dot — no gray, no nearest color (chart-line.mjs's rule) */
-    const dotOf = (c) => { const e = entryOf(c); return e ? readIn(e, e.pcs[e.degree], "key").fam : null; };
+    const dotOf = (c) => { const e = entryOf(c); if (c.home) return readAgainst(pcOf(c.home), pcOf(c.root)).fam; return e ? readIn(e, e.pcs[e.degree], "key").fam : null; };
 
     /* ---------------- the neck ---------------- */
     const G = { X0: 40, FW: 46, Y0: 22, SG: 26, R: 11.5, r: 9 };
@@ -794,11 +808,11 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       // steps 3–4: the chord; with a key, its scale faint in a box around the chord's own notes
       const ns = notesOf(c), here = new Set([...ns, ...outOf(c)].map((n) => `${n.string}/${n.fret}`));
       const e = entryOf(c), form = formOf(c);
-      if (e || form) {
+      if (e || form || c.eight) {
         const { lo, hi } = spanOf(c);
         const x0 = lo === 0 ? fx(0) - 14 : G.X0 + (lo - 1) * G.FW + 2, x1 = G.X0 + hi * G.FW - 2;
         el("rect", { x: x0, y: sy(1) - 16, width: x1 - x0, height: sy(6) - sy(1) + 32, rx: 9, fill: "none", stroke: "#73737A", "stroke-width": "1.6", "stroke-dasharray": "7 5" }, svg);
-        const inKey = new Set(form && !(grow && e) ? pentOf(c) : e.pcs);   // under a CAGED form: its pentatonic, grown into the mode on request
+        const inKey = new Set(c.eight ? c.eight : form && !(grow && e) ? pentOf(c) : e.pcs);   // under a CAGED form: its pentatonic, grown into the mode on request
         const faint = el("g", { "data-nct": "", style: "opacity:var(--nct,1);transition:opacity .15s" }, svg);
         for (let s = 1; s <= 6; s++) for (let f = lo; f <= hi; f++)
           if (inKey.has(mod12(opens[s] + f)) && !here.has(`${s}/${f}`)) dot(faint, c, { string: s, fret: f }, { faint: true, tap: taps ? "add" : null });
@@ -976,10 +990,31 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       // a catalog family that is one of the chains on offer (back-cycling, two deep) is listed once, under search behind
       return { catalog: keep(substitutionsFor(plain, { key: entryOf(c), next: neighbour(i + 1), prev: neighbour(i - 1) })).filter((x) => fresher(i, x) && !same.has(x.chords.map(plainOf).join(" "))), chains };
     };
+    /* BARRY HARRIS (Daniel 2026-12-22): the chord played as its sixth chord, moving through the sixth-diminished scale
+     * (engine/sixth-diminished.mjs). It starts from the chord's own place on the neck, or goes on from the end of the walk
+     * before it, and it shares the chord's own beats: never more chords than beats. Its colors read in the chord's key. */
+    const harris = (i, sub) => {
+      const c = chart[i], six = placed(c) ? sixthsFor(plainly(plainOf(c))).find((x) => x.id === sub.as) : null;
+      if (!six) return null;
+      const p = i > 0 ? chart[i - 1] : null, before = p && p.sub && p.sub.family === HARRIS && p.subOn ? layerOf(i - 1) : null, { k, n } = posOf(i);
+      const w = walkFrom(six, before ? before.last : notesOf(c), { n: Math.min(sub.n, share(k, n, meter)), dir: sub.dir, shift: sub.shift || 0, stretch, opens });
+      if (!w) return null;
+      const e = entryOf(c), eight = scaleOf(six), scale = `${glyph(six.root)} ${six.minor ? "minor " : ""}sixth-diminished`;
+      const chords = w.chords.map((x) => {
+        const m = { ...fresh(parseChord(x.symbol).root.name, c.colour), character: characterOf(x.symbol), sym: x.symbol, scale, of: `${glyph(six.as)}/dim`, eight, home: e ? e.tonic : null,
+          notes: x.notes.map((y) => ({ string: y.string, fret: y.fret })), key: e ? { tonic: e.tonic, scale: e.scale } : null };
+        if (!entryOf(m)) m.key = null;
+        return m;
+      });
+      return { family: HARRIS, as: six.as, why: six.why, short: `${glyph(six.as)}${chords.length > 1 ? (sub.dir > 0 ? " ↗" : " ↘") : ""}`, scale, chords, cost: w.cost, last: chords[chords.length - 1].notes.map((x) => at(x.string, x.fret, "base")), low: w.low, high: w.high, shift: w.shift };
+    };
+    /** a stand-in's name where there is one line for it: its chords, or for a walk its sixth chord and the way it goes */
+    const layerName = (L) => L.short || L.chords.map((x) => glyph(plainOf(x))).join(" ");
     /** the layer chord i carries, realised now — null when it no longer derives from the chord and its neighbours */
     const layerOf = (i) => {
       const c = chart[i];
       if (!c.sub || !placed(c)) return null;
+      if (c.sub.family === HARRIS) return harris(i, c.sub);
       if (c.sub.chord) { try { return realise(c, { family: YOURS, chords: [c.sub.chord] }); } catch (err) { return null; } }
       try {
         const plain = plainly(plainOf(c)), list = c.sub.depth ? searchBehind(plain, c.sub.depth)
@@ -1532,7 +1567,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
             svg.setAttribute("aria-label", `${symbolOf(c)}: ` + ns.map((n) => `string ${n.string} ${n.fret === 0 ? "open" : "fret " + n.fret}`).join(", "));
             b.appendChild(svg);
           } else b.appendChild(h("small", null, "not placed yet"));
-          b.appendChild(h("small", null, e ? `${numeral(e)} · ${glyph(e.keyName)}` : "no key yet"));
+          b.appendChild(h("small", null, c.of || (e ? `${numeral(e)} · ${glyph(e.keyName)}` : "no key yet")));
           if (sit.end && (sit.last || i === chart.length - 1)) { b.style.borderRight = "2px solid var(--gray)"; b.style.borderRadius = "0"; }
           if (first) { b.style.borderLeft = "2px solid var(--gray)"; b.style.borderRadius = "0"; }   // the bar line, before each bar's first chord
           b.setAttribute("aria-label", `Chord ${i + 1}, ${barText(i)}${L ? ` (${L.family}, ${j + 1} of ${list.length})` : ""}, ${symbolOf(c)}: edit it`);
@@ -1596,6 +1631,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     };
 
     /* ---------------- the panels ---------------- */
+    const pressedSixth = (attr, value) => { for (const b of byId("tchSixth").querySelectorAll(`[data-${attr}]`)) b.setAttribute("aria-pressed", String(b.dataset[attr] === value)); };
     const pressed = (box, attr, value) => { for (const b of byId(box).querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset[attr] === value)); };
 
     const chipRow = (e) => {
@@ -1640,7 +1676,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         if (f) { const dt = h("span", "tchDot"); dt.style.background = FAM_COLOR[f]; if (f === "5") dt.style.boxShadow = "0 0 0 1.5px var(--ink)"; pill.appendChild(dt); }
         if (L) {   // the stand-in plays: its chords, and the chord it stands in for, named
           b.dataset.sub = "true";
-          pill.appendChild(d.createTextNode(L.chords.map((x) => glyph(plainOf(x))).join(" ")));
+          pill.appendChild(d.createTextNode(layerName(L)));
         } else {
           pill.appendChild(d.createTextNode(glyph(symbolOf(c))));
           const sec = link && link.kind === "secondary" ? link.text.split(" in ")[0] : null;
@@ -1742,13 +1778,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       }
       also.style.display = also.childNodes.length ? "" : "none";
       byId("tchRoman").textContent = numeral(ve);
-      byId("tchMode").textContent = ve ? `${glyph(ve.mode)} · in ${glyph(ve.keyName)}` : "";
-      byId("tchSep").style.display = ve ? "" : "none";
+      byId("tchMode").textContent = v.scale ? `the ${v.scale} scale, for ${glyph(plainOf(c))}` : ve ? `${glyph(ve.mode)} · in ${glyph(ve.keyName)}` : "";
+      byId("tchSep").style.display = ve || v.scale ? "" : "none";
       { const dt = byId("tchDot"), f = dotOf(v); dt.style.background = f ? FAM_COLOR[f] : "transparent"; dt.style.boxShadow = f === "5" ? "0 0 0 1.5px var(--ink)" : ""; }
       // the family's legend under the neck, naming the centre the colors read against now
       { const lg = byId("tchLegend"); lg.innerHTML = legendHTML(); const w = lg.querySelector(".legend-words");
         if (w) w.style.cssText = "height:16px;line-height:16px";   // one height whether or not the key's name has a flat, which some fonts draw taller
-        if (w) w.textContent = `color = function against ${ve && v.colour === "key" ? `the key, ${glyph(ve.keyName)}` : `the chord's root, ${glyph(v.root)}`}`; }
+        if (w) w.textContent = `color = function against ${ve && v.colour === "key" ? `the key, ${glyph(ve.keyName)}` : v.home && v.colour === "key" ? `the key, ${glyph(e.keyName)}` : `the chord's root, ${glyph(v.root)}`}`; }
       byId("tchPlay").textContent = twoOnAString(v) ? "Arpeggiate" : "Hear it";
       byId("tchPlay").disabled = !base.length;
       byId("tchReset").disabled = !(c.anchor || c.notes);
@@ -1878,7 +1914,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       for (const b of byId("tchSubOn").querySelectorAll("[data-subon]")) b.setAttribute("aria-pressed", String(String(c.subOn) === b.dataset.subon));
       if (L) {   // the switch names both sides (Daniel 2026-12-20: which one plays was not clear)
         byId("tchSubOn").querySelector('[data-subon="false"]').textContent = `${glyph(plainOf(c))} (the original)`;
-        byId("tchSubOn").querySelector('[data-subon="true"]').textContent = `${L.chords.map((x) => glyph(plainOf(x))).join(" ")} (the stand-in)`;
+        byId("tchSubOn").querySelector('[data-subon="true"]').textContent = `${layerName(L)} (the stand-in)`;
         const ps = byId("tchSubParts"); ps.textContent = "";   // a stand-in of several chords: which of them the neck shows
         ps.style.cssText = "display:inline-flex;gap:4px;margin-left:6px";
         if (V.L && V.L.chords.length > 1) V.L.chords.forEach((x, j) => {
@@ -1886,6 +1922,27 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
           b.setAttribute("aria-pressed", String(V.j === j)); b.setAttribute("aria-label", `Show ${plainOf(x)} on the neck`); ps.appendChild(b); });
       }
       pressed("tchBehind", "behind", String(behind));
+      const own = c.sub && c.sub.family === HARRIS ? c.sub : null, how = own || sixth, beatsHere = share(posOf(cur).k, posOf(cur).n, meter);
+      pressedSixth("sixn", String(Math.min(how.n, beatsHere))); pressedSixth("sixdir", String(how.dir));
+      for (const b of byId("tchSixth").querySelectorAll("[data-sixn]")) b.disabled = Number(b.dataset.sixn) > beatsHere;
+      for (const b of byId("tchSixth").querySelectorAll("[data-sixat]")) b.disabled = !own || !L || (b.dataset.sixat === "1" ? L.high : L.low);
+      { const box = byId("tchSixthList"), sixes = base.length ? sixthsFor(plainly(plainOf(c))) : [], next = cur + 1 < chart.length && placed(chart[cur + 1]) ? shownAt(cur + 1).list.slice(0, 1) : [];
+        box.textContent = ""; let shown = 0;
+        for (const six of sixes) {
+          const on = !!own && own.as === six.id, want = { family: HARRIS, as: six.id, n: how.n, dir: how.dir, ...(on && own.shift ? { shift: own.shift } : {}) }, x = harris(cur, want);
+          if (!x) continue;
+          shown++;
+          const r = h("div"), pick = button("", () => { if (on) c.sub = null; else { c.sub = want; c.subOn = true; } note = ""; update(); });
+          pick.setAttribute("aria-pressed", String(on)); pick.dataset.six = six.id; if (on) { pick.style.borderColor = "var(--ink)"; pick.style.boxShadow = "0 0 0 1px var(--ink) inset"; }
+          pick.appendChild(h("i", null, x.scale));
+          pick.appendChild(h("b", null, `${glyph(plainOf(c))}, played as ${glyph(six.as)}`));
+          pick.appendChild(h("small", null, `${six.why} · ${x.chords.map((y) => glyph(plainOf(y))).join(" ")}`));
+          const play = button("▶", () => playChain([...x.chords, ...next]));
+          play.setAttribute("aria-label", `Play ${[...x.chords, ...next].map(plainOf).join(" ")}`);
+          r.appendChild(pick); r.appendChild(play); box.appendChild(r);
+        }
+        byId("tchSixthWhy").textContent = !base.length ? "Place the chord first." : shown ? "" : sixes.length ? "No sixth chord of it is in reach in this tuning."
+          : parseChord(plainly(plainOf(c))).symbol.includes("dim") ? "A diminished chord is already the moving half of a sixth-diminished scale." : "This chord has no sixth chord: it needs a third, and a fifth that is not raised."; }
       const sl = byId("tchSubList"), bl = byId("tchBehindList"), sw = byId("tchSubWhy"); sl.textContent = ""; bl.textContent = ""; sw.textContent = "";
       if (base.length) {
         const si = standIns(cur), nx = neighbour(cur + 1);
@@ -1915,7 +1972,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (base.length && !nm) says.push("These notes have no chord symbol the family's vocabulary can read back; they are drawn as they are.");
       if (base.length) { const n = keysOf(c).length; says.push(`${n} key${n === 1 ? "" : "s"} hold${n === 1 ? "s" : ""} ${glyph(nm || triad(c).symbol)}: ` +
         ns.map((x) => `${labelIn(c, mod12(x.midi))} on string ${x.string}`).join(" · ") + "."); }
-      if (L) { const sn = L.chords.map((x) => glyph(plainOf(x))).join(" "), on = glyph(plainOf(c));
+      if (L) { const sn = layerName(L), on = glyph(plainOf(c));
         says.push(c.subOn ? `${sn} plays in place of ${on}, and the neck shows it. Tap “${on} (the original)” to hear and change ${on} again.`
           : `${on} plays; its stand-in ${sn} is set aside. Tap “${sn} (the stand-in)” to hear it.`); }
       if (note) says.push(note);
@@ -2156,7 +2213,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         const { L: lay, list } = shownAt(i);
         return { i, items: list.map((c) => {
           const e = entryOf(c);
-          return { name: glyph(lay ? plainOf(c) : symbolOf(c)), key: e ? glyph(e.keyName) : null, mode: e ? `${glyph(e.mode)} · in ${glyph(e.keyName)}` : null, dot: dotOf(c),
+          return { name: glyph(lay ? plainOf(c) : symbolOf(c)), key: c.home ? glyph(entryOf(orig).keyName) : e ? glyph(e.keyName) : null, mode: c.scale || (e ? `${glyph(e.mode)} · in ${glyph(e.keyName)}` : null), dot: dotOf(c),
             notes: notesOf(c).map((n) => {
               const pc = mod12(n.midi), label = labelIn(c, pc);
               let spelled; try { spelled = spellByRole(c.root, label, n.midi); } catch (err) { spelled = spellByRole(spell(pc), "R", n.midi); }   // past two accidentals: the note's own plain name
@@ -2260,12 +2317,12 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      * family's clock — Play asks the metronome to run (CLOCK, owner "transport") and each bar of BEATs moves one chord,
      * as Collections' walk does. A stand-in that is on plays in place of its chord, a bar for each of its chords. The card
      * and the neck follow; the chart loops until Stop, and a stop from the metronome stops it too. */
-    let running = false, spent = 0, step = 0, meter = 4, bpm = 120, lastShown = null;
+    let running = false, spent = 0, step = 0, bpm = 120, lastShown = null;
     const runList = () => chart.flatMap((c, i) => {
       if (!placed(c)) return [];
       const { k, n } = posOf(i), mine = share(k, n, meter), list = shownAt(i).list;
       // a stand-in shares its chord's beats among its own chords (a whole bar each when its chord has the bar alone)
-      return list.map((x, j) => ({ i, j, x, beats: n === 1 ? meter : Math.max(1, share(j, list.length, mine)) }));
+      return list.map((x, j) => ({ i, j, x, beats: n === 1 && !x.scale ? meter : Math.max(1, share(j, list.length, mine)) }));
     });
     const soundBar = () => {
       const L = runList(); if (!L.length) { stopRun(); return; }
@@ -2662,6 +2719,14 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pfrom]")) b.addEventListener("click", () => { scaleFrom = b.dataset.pfrom; update(); });
     for (const b of byId("tchSubOn").querySelectorAll("[data-subon]")) b.addEventListener("click", () => { C().subOn = b.dataset.subon === "true"; update(); });
     for (const b of byId("tchBehind").querySelectorAll("button")) b.addEventListener("click", () => { behind = Number(b.dataset.behind); update(); });
+    // the walk's own settings: they change the one that plays here, and are how the next one starts out
+    byId("tchSixth").querySelectorAll(".tchSixthDo button").forEach((b) => b.addEventListener("click", () => {
+      const own = C().sub && C().sub.family === HARRIS ? C().sub : null, D = b.dataset;
+      if (D.sixat) { const L = own && layerOf(cur); if (L) own.shift = L.shift + Number(D.sixat); }
+      else { const set = D.sixn ? { n: Number(D.sixn) } : { dir: Number(D.sixdir) }; Object.assign(sixth, set); if (own) Object.assign(own, set); }
+      if (own) own.shift = own.shift || 0;
+      update(); if (own && C().subOn && !running) playAll();
+    }));
     byId("tchByChord").addEventListener("click", () => { C().colour = "chord"; update(); });
     byId("tchByKey").addEventListener("click", () => { C().colour = "key"; update(); });
     byId("tchPresetBtn").addEventListener("click", () => { pre.open = !pre.open; if (!pre.open) hearStop(); update(); if (pre.open) byId("tchPxFind").focus({ preventScroll: true }); });
@@ -2764,7 +2829,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         ...(c.from ? { from: c.from } : {}),
         ...(c.join && k > 0 ? { join: true } : {}),
         ...(c.guess && c.key ? { guess: true } : {}),
-        ...(c.sub ? { sub: { family: c.sub.family, ...(c.sub.depth ? { depth: c.sub.depth } : {}), ...(c.sub.chord ? { chord: c.sub.chord } : {}), on: c.subOn } } : {}),
+        ...(c.sub ? { sub: { family: c.sub.family, ...(c.sub.family === HARRIS ? { as: c.sub.as, n: c.sub.n, dir: c.sub.dir, ...(c.sub.shift ? { shift: c.sub.shift } : {}) } : {}), ...(c.sub.depth ? { depth: c.sub.depth } : {}), ...(c.sub.chord ? { chord: c.sub.chord } : {}), on: c.subOn } } : {}),
       })), ...(playScale && scaleFrom === "chord" ? {} : { play: { scale: playScale, from: scaleFrom } }) });
     const download = (name, text) => {
       const blob = new view.Blob([text], { type: "text/markdown" });
@@ -2855,6 +2920,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         const sb = x.sub;
         if (!sb || typeof sb.family !== "string") return;
         c.sub = { family: sb.family, ...(Number.isInteger(sb.depth) && sb.depth >= 1 && sb.depth <= 4 ? { depth: sb.depth } : {}),
+          ...(sb.family === HARRIS ? { as: String(sb.as), n: [1, 2, 4].includes(sb.n) ? sb.n : 4, dir: sb.dir === -1 ? -1 : 1, ...(Number.isInteger(sb.shift) && sb.shift ? { shift: Math.max(-9, Math.min(9, sb.shift)) } : {}) } : {}),
           ...(sb.family === YOURS && typeof sb.chord === "string" ? { chord: sb.chord } : {}) }; c.subOn = sb.on !== false;
         if (!layerOf(i)) { dropped.push(`chord ${i + 1}'s stand-in (${sb.family} does not follow from it)`); c.sub = null; c.subOn = true; }
       });

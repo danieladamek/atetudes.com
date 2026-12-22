@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Substitute Teacher · At-Etudes</title>
 <!-- BUILT FILE. Door "substitute-teacher", lock {"surface":"substitute-teacher","notepad":true,"audio":true}.
-     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/metronome.mjs, hub/bpm-field.mjs, engine/degree-palette.mjs, hub/stage.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, engine/atchart.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/tunings.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/modules/notepad-card.mjs, engine/triad-voicings.mjs, engine/grips.mjs, engine/retune.mjs, hub/tuning-editor.mjs, engine/positions.mjs, engine/role.mjs, engine/reference.mjs, engine/collection.mjs, engine/numeral.mjs, engine/key-finder.mjs, engine/position.mjs, engine/selection.mjs, engine/progression.mjs, engine/chart-link.mjs, engine/song-forms.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/modules/tuning-strip.mjs, hub/focus-seam.mjs, hub/teacher-view.mjs, hub/palette.mjs, hub/field-dimmer.mjs, hub/legend.mjs, hub/modules/teacher-board.mjs, hub/modules/teacher-keys.mjs, hub/modules/teacher-staff.mjs, hub/modules/theme-switch.mjs, hub/card-shell.mjs, hub/shell.mjs
+     Contains: engine/note-events.mjs, engine/voices.mjs, engine/chord.mjs, engine/tetrad-voicings.mjs, engine/isolation.mjs, engine/voice-identity.mjs, engine/field.mjs, engine/open-string.mjs, engine/tetrad-sequence.mjs, engine/drill.mjs, engine/string-sets.mjs, engine/motion.mjs, engine/figure.mjs, hub/bus.mjs, hub/tempo.mjs, hub/modules/audio-card.mjs, engine/metronome.mjs, hub/bpm-field.mjs, engine/degree-palette.mjs, hub/stage.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, engine/atchart.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/tunings.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/modules/notepad-card.mjs, engine/collection.mjs, engine/triad-voicings.mjs, engine/collection-walk.mjs, engine/grips.mjs, engine/sixth-diminished.mjs, engine/retune.mjs, hub/tuning-editor.mjs, engine/positions.mjs, engine/role.mjs, engine/reference.mjs, engine/numeral.mjs, engine/key-finder.mjs, engine/position.mjs, engine/selection.mjs, engine/progression.mjs, engine/chart-link.mjs, engine/song-forms.mjs, engine/etude-block.mjs, engine/etude-link.mjs, hub/modules/tuning-strip.mjs, hub/focus-seam.mjs, hub/teacher-view.mjs, hub/palette.mjs, hub/field-dimmer.mjs, hub/legend.mjs, hub/modules/teacher-board.mjs, hub/modules/teacher-keys.mjs, hub/modules/teacher-staff.mjs, hub/modules/theme-switch.mjs, hub/card-shell.mjs, hub/shell.mjs
      Regenerate: node hub/tools/build.mjs substitute-teacher
      (What the lock does NOT reach is deliberately unnamed here — a file that
       names its pruned modules still contains their names.) -->
@@ -419,14 +419,17 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
 #tchPlayOpts,#tchAsk{font-size:12.5px;color:var(--gray);margin:0 0 6px;gap:6px}
 #tchSubOn{flex-wrap:nowrap}
 #tchPlayOpts{margin:8px 0}#tchPlayOpts .tchFrom{margin-left:10px}
-#tchSubOn button,#tchPlayOpts button,#tchAsk button,#tchBehind button,#tchSubList button,#tchBehindList button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#tchSubOn button,#tchPlayOpts button,#tchAsk button,#tchBehind button,.tchSixthDo button,#tchSixthList button,#tchSubList button,#tchBehindList button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchSubOn button{padding:2px 9px;font-size:12.5px;white-space:nowrap}
-#tchSubOn button[aria-pressed="true"],#tchPlayOpts button[aria-pressed="true"],#tchBehind button[aria-pressed="true"],#tchSubList>div>button[aria-pressed="true"],#tchBehindList>div>button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
-#tchSubList,#tchBehindList{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
-#tchSubList>div,#tchBehindList>div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:stretch}
-#tchSubList>div>button:first-child,#tchBehindList>div>button:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
-#tchSubList small,#tchBehindList small{color:var(--gray);font-size:11.5px;line-height:1.35}
-#tchSubList i,#tchBehindList i{font-style:normal;font-size:11.5px;color:var(--gray)}
+#tchSubOn button[aria-pressed="true"],#tchPlayOpts button[aria-pressed="true"],#tchBehind button[aria-pressed="true"],.tchSixthDo button[aria-pressed="true"],#tchSubList>div>button[aria-pressed="true"],#tchBehindList>div>button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.tchSixthDo{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12.5px;color:var(--gray)}
+#tchSixth{margin:0 0 14px}
+#tchSixthWhy{font-size:12.5px;color:var(--gray)}
+#tchSixthList,#tchSubList,#tchBehindList{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
+#tchSixthList>div,#tchSubList>div,#tchBehindList>div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:stretch}
+#tchSixthList>div>button:first-child,#tchSubList>div>button:first-child,#tchBehindList>div>button:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+#tchSixthList small,#tchSubList small,#tchBehindList small{color:var(--gray);font-size:11.5px;line-height:1.35}
+#tchSixthList i,#tchSubList i,#tchBehindList i{font-style:normal;font-size:11.5px;color:var(--gray)}
 .tchBehindRow{align-items:center;font-size:12.5px;color:var(--gray);margin:8px 0 0}
 #tchSubWhy{font-size:12.5px;color:var(--gray);margin-top:6px}
 #tchCards i{font-style:normal;font-size:11.5px;color:var(--gray)}
@@ -442,7 +445,7 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
 #tchSheet svg,#tchLib svg{width:100%;max-width:170px;height:auto;display:block}
 #tchLib>h3{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--gray);font-weight:bold}
 /* ON A TOUCH SCREEN (v1.27, review item 13): the transport and every main button is at least 44 px, a fingertip */
-@media (pointer:coarse){.tchNeckSub{min-height:44px}.tchMini button,#tchBar button,.tchMenu button,.tchMenu label,#tchView button,#tchPanels button,.tchTr select,.tchTr button,.tchChip,#tchKeys button,#tchTabs button,#tchOpts button,#tchColour button,#tchGrips button,#tchPosCats button,.tchPxTog button,#tchBehind button,#tchSubList button,#tchOrient button,#tchPUse,#tchPxList button,#tchPxCats button,#tchRegrip,#tchBpm{min-height:44px}.tchMini button{min-width:44px;font-size:14px}.tchTr button{min-width:44px}.tchMenu label{display:flex;align-items:center}#tchSubOn button{min-height:36px}}
+@media (pointer:coarse){.tchNeckSub{min-height:44px}.tchMini button,#tchBar button,.tchMenu button,.tchMenu label,#tchView button,#tchPanels button,.tchTr select,.tchTr button,.tchChip,#tchKeys button,#tchTabs button,#tchOpts button,#tchColour button,#tchGrips button,#tchPosCats button,.tchPxTog button,#tchBehind button,.tchSixthDo button,#tchSixthList button,#tchSubList button,#tchOrient button,#tchPUse,#tchPxList button,#tchPxCats button,#tchRegrip,#tchBpm{min-height:44px}.tchMini button{min-width:44px;font-size:14px}.tchTr button{min-width:44px}.tchMenu label{display:flex;align-items:center}#tchSubOn button{min-height:36px}}
 @media (max-width:900px){#tchSays{height:5.8em;overflow-y:auto}}
 @media (max-width:600px){#tchRoot{width:62px}#tchChar{width:122px}#tchAreaPos{height:1448px}#tchAreaKey{height:968px}#tchNext{height:576px}#tchSubs{height:424px}#tchPosSort button{min-width:0}#tchPosSort{width:100%}#tchPosSort button{flex:1 1 50%}#tchPanels button{flex:1 1 auto;font-size:13px;letter-spacing:0;padding:10px 4px}#tchKeys>div{grid-template-columns:1fr auto 44px}#tchKeys>div>span:nth-child(3),#tchKeys svg{grid-column:1/-1}#tchKeys>div>button:last-child{grid-column:3;grid-row:1}#tchBar{gap:6px}.tchBarG>button{padding:5px 9px}#tchFileMenu{right:auto;left:0}#tchLib{grid-template-columns:repeat(3,minmax(0,1fr))}}
 html:not([data-theme="light"]) #tchKeys rect[data-fam="5"]{stroke:#FFFFFF;stroke-width:1.5px}
@@ -785,6 +788,12 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
       <div id="tchWhy"></div>
     </section>
     <section id="tchSubs" data-control="tchSubs" class="tchPane">
+      <div id="tchSixth" data-control="tchSixth" role="group" aria-label="Barry Harris">
+        <div class="tchAreaLab"><b>Barry Harris</b><span>play it as a sixth chord, and keep it moving through its diminished</span></div>
+        <div class="tchSixthDo"><span>Chords</span><button type="button" data-sixn="1">1</button><button type="button" data-sixn="2">2</button><button type="button" data-sixn="4">4</button><span>going</span><button type="button" data-sixdir="1">up</button><button type="button" data-sixdir="-1">down</button><span>start</span><button type="button" data-sixat="-1">‹ lower</button><button type="button" data-sixat="1">higher ›</button></div>
+        <div id="tchSixthList"></div>
+        <div id="tchSixthWhy"></div>
+      </div>
       <div class="tchAreaLab"><b>Stand-ins for this chord</b><span>what could play in its place</span></div>
       <div id="tchSubList"></div>
       <div class="tchRow tchBehindRow"><span>Search behind: the chains that land on this chord,</span><div id="tchBehind" data-control="tchBehind" role="group" aria-label="How far back"><button type="button" data-behind="1">1</button><button type="button" data-behind="2">2</button><button type="button" data-behind="3">3</button><button type="button" data-behind="4">4</button></div><span>deep</span></div>
@@ -804,7 +813,7 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
     <div id="tchLibDo" data-control="tchLibDo" role="group" aria-label="A tap on a chord"><span class="tchGripsLab">A tap on a chord</span><button type="button" class="tchChip" data-libdo="next">adds it after this chord</button><button type="button" class="tchChip" data-libdo="replace">replaces this chord</button><button type="button" class="tchChip" data-libdo="sub">lays it over this chord as a stand-in</button><span id="tchLibSay" class="tchGripsLab"></span></div>
     <div id="tchLib"></div>
   </div>
-  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode (untick "then its scale" beside Play for the chord alone). Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. Fill this bar fills the bar the chord is in with two or four chords leading into the next bar's chord (the last bar leads back to the top): the ii–V, the tritone sub, its own ii–V, the backdoor, the ii–V of ii, ii–Vs falling a half step, or each V as its tritone sub; ▶ plays one into its target before you tap it in. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement; as swing grips (the four-note grips of Mickey Baker's jazz guitar book: the root on string 6 as a drop-3, or on string 5 as a drop-2); as neo-soul grips (each seventh takes its 9 in place of its 5); as rock and pop barres (the E-form or A-form barre); as Campfire Chords (open position, where the rule finds a shape); or left for you to place. Grips for the whole chart places every chord on the chart again the same way, as one chain with the least movement, keeping each chord's key and bar. Select a span of chords (click one, then Shift+click another or drag across; click a bar number for its bar; on a phone, Select chords, then tap the first and the last): Substitute… offers runs that start and land where the span does, Simplify… takes it back to the chords it resolves to, Voice-lead them moves it the fewest half steps, and Save these and To the Focus journal take just the span. The scales that hold every note the span sounds are listed; tap one to hear every chord of the span in it. Esc lets the span go. Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. The chart is kept in this browser as you work, so a reload brings it back. The toolbar above the chords holds Presets, New, Open and Save the chart, then Undo, Redo, Select chords and More; the one white button is the next step (Presets on an empty chart, Save the chart while changes are not saved). New, and Clear chart under More, start over, asking first and offering to save. Save the chart writes the chart to a chart file (the family's atchart format); Open reads one back. The Notepad's Export saves your notes, not the chart. Multetudes opens the same file (its notepad's Import) and plays each chord in the key you gave it, in that key's mode. Import chords (under More) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div></div>
+  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode (untick "then its scale" beside Play for the chord alone). Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. Fill this bar fills the bar the chord is in with two or four chords leading into the next bar's chord (the last bar leads back to the top): the ii–V, the tritone sub, its own ii–V, the backdoor, the ii–V of ii, ii–Vs falling a half step, or each V as its tritone sub; ▶ plays one into its target before you tap it in. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement; as swing grips (the four-note grips of Mickey Baker's jazz guitar book: the root on string 6 as a drop-3, or on string 5 as a drop-2); as neo-soul grips (each seventh takes its 9 in place of its 5); as rock and pop barres (the E-form or A-form barre); as Campfire Chords (open position, where the rule finds a shape); or left for you to place. Grips for the whole chart places every chord on the chart again the same way, as one chain with the least movement, keeping each chord's key and bar. Select a span of chords (click one, then Shift+click another or drag across; click a bar number for its bar; on a phone, Select chords, then tap the first and the last): Substitute… offers runs that start and land where the span does, Simplify… takes it back to the chords it resolves to, Voice-lead them moves it the fewest half steps, and Save these and To the Focus journal take just the span. The scales that hold every note the span sounds are listed; tap one to hear every chord of the span in it. Esc lets the span go. Build on moves one finger to add a color, and the ring marks the finger that moved. Barry Harris, under Stand-ins, plays the chord as a sixth chord and keeps it moving: a minor seventh as the major sixth on its ♭3 (Dm7 as F6), a half-diminished as the minor sixth on its ♭3, a dominant as the minor sixth on its 5th or, altered, a half step above its root (G7 as Dm6 or A♭m6), a major or minor chord as the sixth on its own root. The sixth chord then takes turns with the diminished chord of its eight-note scale, every voice moving one step, up or down the neck, sharing the chord's beats; a walk after a walk goes on from where the last one ended. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. The chart is kept in this browser as you work, so a reload brings it back. The toolbar above the chords holds Presets, New, Open and Save the chart, then Undo, Redo, Select chords and More; the one white button is the next step (Presets on an empty chart, Save the chart while changes are not saved). New, and Clear chart under More, start over, asking first and offering to save. Save the chart writes the chart to a chart file (the family's atchart format); Open reads one back. The Notepad's Export saves your notes, not the chart. Multetudes opens the same file (its notepad's Import) and plays each chord in the key you gave it, in that key's mode. Import chords (under More) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div></div>
 <div class="board clpsd">
   <div class="bh"><span>Tuning</span></div>
   <span class="clpsum" id="tnSum"></span>
@@ -8798,6 +8807,255 @@ const notepadCard = {
 return { SET_LABELS, NOTEPAD_ABOUT, notepadCard };
 })();
 
+/* ===== engine/collection.mjs ===== */
+const __m_engine_collection_mjs = (() => {
+const { parseChord, spellRole, scaleNotes, pcOf, accOf, LETTER_PC } = __m_engine_chord_mjs;
+/* collection.mjs — THE COLLECTION ENGINE, mod N (Chromatetudes child 1, 261122).
+ *
+ * Brief: notes/specs/chromatetudes — the collection door, v0.1.md §1–§3.
+ * Pure: no DOM, no audio, no state. Touches no other engine file.
+ *
+ * A COLLECTION IS A STEP LIST SUMMING TO 12, and only that. Its N notes are
+ * degrees 0..N−1 from the reference; every piece of arithmetic here is mod N.
+ * Seven-note keys are NOT this module's — they are Multetudes', and chord.mjs's
+ * SCALE_STEPS (with its seven-step throw, which is correct) is not touched.
+ *
+ * THE STACK IS A CYCLE, NOT A DEPTH. From degree d take every k-th note until
+ * the cycle closes: {d, d+k, d+2k, …} mod N, N / gcd(N, k) members. A stacking
+ * interval k is OFFERED when that count is 3 or 4 (a triad or a tetrad the
+ * family can voice) and k ≤ N/2 (k and N−k are one cycle). The offered
+ * intervals and the chords are this rule's OUTPUT — nothing below lists them.
+ *
+ * THE QUALITY IS chord.mjs's. A cycle's pitch classes are matched against the
+ * intervals chord.mjs derives for "6", "m6", "dim7" and "aug"; no interval is
+ * restated here. Which member is CALLED the root of a symmetric chord is not
+ * decided here (brief §6.2 — the door names the chord): chordOn returns the
+ * stacked-from degree, the members, and every pitch class chord.mjs accepts as
+ * a root.
+ *
+ * SPELLING — RULED, Daniel 261122 (brief §3). Every note is named by its
+ * semitone offset from the reference (R ♭2 2 ♭3 3 4 ♯4 5 ♭6 6 ♭7 7) and spelled
+ * on that degree's LETTER — chord.mjs's spellRole, the letter-stepping speller
+ * the family already has (it agrees with scaleNotes on the seven plain degrees,
+ * asserted below). An ALTERED degree that would read as a double accidental,
+ * C♭, F♭, E♯ or B♯ is shown as the plain (natural) note; the plain degrees keep
+ * the family's spelling untouched (F♯'s seventh stays E♯, as in Multetudes).
+ *
+ * chromaticSpeller (rule C) is NOT this rule and is not used: it names a pitch
+ * class that has no degree (CR-1). A collection member always has a degree.
+ * The two disagree by design — C major's pc 8 is G♯ under rule C and A♭ (the
+ * ♭6) here — and that difference is recorded in the 261122 scrum note.
+ *
+ * COLOUR COMES FROM THE DEGREE NAME, never from the letter of the shown note:
+ * in D♭ the ♭6 is shown as A, and A is the fifth's letter in D♭ — it is still
+ * the ♭6, and `fam` (the §2.1 family) says "6".
+ */
+
+const mod = (n, m) => ((n % m) + m) % m;
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+
+/** the app's twelve keys — the family's reference tones */
+const KEYS = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+
+/** THE SEVEN COLLECTIONS OF v0.1 — brief §1. Step lists and nothing else; every
+ * other fact (N, degrees, offered stacks, chords) is derived from the steps. */
+const COLLECTIONS = {
+  "sixth-dim-major": { name: "sixth-diminished, major", steps: [2, 2, 1, 2, 1, 1, 2, 1] },
+  "sixth-dim-minor": { name: "sixth-diminished, minor", steps: [2, 1, 2, 2, 1, 1, 2, 1] },
+  "whole-tone":      { name: "whole-tone",              steps: [2, 2, 2, 2, 2, 2] },
+  "octatonic-wh":    { name: "octatonic, whole-half",   steps: [2, 1, 2, 1, 2, 1, 2, 1] },
+  "octatonic-hw":    { name: "octatonic, half-whole",   steps: [1, 2, 1, 2, 1, 2, 1, 2] },
+  "augmented":       { name: "augmented",               steps: [3, 1, 3, 1, 3, 1] },
+  "chromatic":       { name: "chromatic",               steps: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+};
+
+/** a step list is a collection only when it is positive whole steps summing to an octave */
+function assertSteps(steps, what = "a collection") {
+  if (!Array.isArray(steps) || steps.length < 2) throw new Error(`${what}: a collection is a list of steps`);
+  if (!steps.every((s) => Number.isInteger(s) && s > 0)) throw new Error(`${what}: every step is a positive whole number of semitones`);
+  const sum = steps.reduce((a, b) => a + b, 0);
+  if (sum !== 12) throw new Error(`${what}: the steps sum to ${sum}, not 12 — a collection spans one octave`);
+  return steps;
+}
+for (const [id, c] of Object.entries(COLLECTIONS)) assertSteps(c.steps, `collection ${id}`);
+
+function stepsOf(id) {
+  const c = COLLECTIONS[id];
+  if (!c) throw new Error(`unknown collection "${id}" — the named ones are ${Object.keys(COLLECTIONS).join(", ")}`);
+  return c.steps;
+}
+
+/** the offsets of a step list: 0 and every partial sum short of the octave */
+const offsetsOf = (steps) => steps.slice(0, -1).reduce((acc, s) => [...acc, acc[acc.length - 1] + s], [0]);
+
+/* ---------------- the degree names, derived from the major scale ---------------- */
+
+/* The plain degrees are the major scale's offsets (chord.mjs's own steps, through
+ * scaleNotes). An offset between two plain degrees is the flat of the one above —
+ * except the one below the fifth, which is the raised fourth: the perfect fifth is
+ * never altered in this vocabulary (brief §3's list: … 4 ♯4 5 …). One rule, one
+ * exception, both stated; the names are its output. */
+const MAJOR_OFFSETS = scaleNotes("C", "major").map((n) => n.pc);   // [0,2,4,5,7,9,11]
+const PLAIN = (i) => (i === 0 ? "R" : String(i + 1));
+const DEGREE_NAMES = Array.from({ length: 12 }, (_, o) => {
+  const i = MAJOR_OFFSETS.indexOf(o);
+  if (i >= 0) return { name: PLAIN(i), fam: PLAIN(i), plain: i, acc: 0 };
+  if (o + 1 === MAJOR_OFFSETS[4]) return { name: "♯" + PLAIN(3), fam: PLAIN(3), plain: 3, acc: 1 };
+  const up = MAJOR_OFFSETS.indexOf(o + 1);
+  return { name: "♭" + PLAIN(up), fam: PLAIN(up), plain: up, acc: -1 };
+});
+
+/** the role spellRole steps by for a plain degree index (R 2 3 4 5 6 7 → R 9 3 11 5 13 7) */
+const ROLE_OF = ["R", 9, 3, 11, 5, 13, 7];
+
+/** the shown name is respelled only when the letter spelling of an ALTERED degree is one of these */
+const awkward = (name) => Math.abs(accOf(name)) > 1 || ["Cb", "Fb", "E#", "B#"].includes(name);
+
+/** the natural note of a pitch class, or null when the pitch class is a black key */
+const naturalOf = (pc) => Object.keys(LETTER_PC).find((L) => LETTER_PC[L] === mod(pc, 12)) || null;
+
+/** one note of a collection, spelled by the ruled rule */
+function spellDegree(key, offset) {
+  const d = DEGREE_NAMES[mod(offset, 12)];
+  const pc = mod(pcOf(key) + offset, 12);
+  const letterName = spellRole(key, ROLE_OF[d.plain], pc);   // the degree's own letter — the family's speller
+  let name = letterName;
+  if (d.acc !== 0 && awkward(letterName)) {
+    name = naturalOf(pc);
+    if (!name) throw new Error(`collection: the ${d.name} of ${key} spells as ${letterName} and has no plain note to fall back on`);
+  }
+  return { name, spelled: letterName, pc, degName: d.name, fam: d.fam };
+}
+
+/**
+ * collection({ key, id }) → { id, name, key, N, steps, notes }
+ * notes: N spelled notes [{ name, pc, degree, offset, degName, fam, spelled }],
+ * degree 0..N−1; `spelled` is the letter spelling before any respelling.
+ */
+function collection({ key, id }) {
+  if (!KEYS.includes(key)) throw new Error(`collection: "${key}" is not one of the twelve keys (${KEYS.join(" ")})`);
+  const steps = stepsOf(id);
+  const offs = offsetsOf(steps);
+  const notes = offs.map((offset, degree) => ({ ...spellDegree(key, offset), degree, offset }));
+  return { id, name: COLLECTIONS[id].name, key, N: steps.length, steps, notes };
+}
+
+/** the other reading of a note — derived from its pitch class, for the info note.
+ * A respelled note's other reading is its letter spelling (A in D♭ ↔ B𝄫); any
+ * other note's is the neighbouring letter with the fewest accidentals. */
+function enharmonicOf(note) {
+  const name = typeof note === "string" ? note : note.name;
+  const pc = typeof note === "string" ? pcOf(note) : note.pc;
+  if (typeof note === "object" && note.spelled && note.spelled !== note.name) return note.spelled;
+  const LET = ["C", "D", "E", "F", "G", "A", "B"];
+  const at = LET.indexOf(name[0]);
+  const read = (L) => { let a = mod(pc - LETTER_PC[L], 12); if (a > 6) a -= 12; return Math.abs(a) > 2 ? null : L + (a > 0 ? "#".repeat(a) : "b".repeat(-a)); };
+  const cands = [read(LET[mod(at - 1, 7)]), read(LET[mod(at + 1, 7)])].filter(Boolean);
+  cands.sort((x, y) => Math.abs(accOf(x)) - Math.abs(accOf(y)));
+  const out = cands[0];
+  if (!out || out === name || pcOf(out) !== pc) throw new Error(`enharmonicOf: ${name} has no other reading`);
+  return out;
+}
+
+/* ---------------- the stack ---------------- */
+
+/** the cycle size of interval k in an N-note collection */
+const cycleSize = (N, k) => N / gcd(N, mod(k, N) || N);
+
+/** the offered stacking intervals: cycle of 3 or 4 members, k ≤ N/2 — derived, never listed */
+function stackIntervals(id) {
+  const N = stepsOf(id).length;
+  const out = [];
+  for (let k = 1; k <= N / 2; k++) if ([3, 4].includes(cycleSize(N, k))) out.push(k);
+  return out;
+}
+
+/** the four qualities a cycle may be — chord.mjs's names; the intervals are chord.mjs's */
+const QUALITIES = ["6", "m6", "dim7", "aug"];
+const QUALITY_PCS = Object.fromEntries(QUALITIES.map((q) => [q, parseChord("C" + q).intervals.map((x) => mod(x, 12))]));
+const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+
+/** the chord.mjs quality of a pitch-class set, and every pitch class it accepts as a root */
+function qualityOf(pcs) {
+  for (const q of QUALITIES) {
+    const roots = pcs.filter((r) => sameSet(pcs.map((p) => mod(p - r, 12)), QUALITY_PCS[q]));
+    if (roots.length) return { quality: q, roots };
+  }
+  return null;
+}
+
+/**
+ * chordOn(coll, degree, k) → { degree, k, members, pcs, notes, quality, roots }
+ * The cycle {d, d+k, d+2k, …} mod N to closure. `members` are degrees in cycle
+ * order from d; `roots` are the pitch classes chord.mjs accepts as root (one for
+ * a sixth chord, every member for a dim7 or an augmented triad).
+ */
+function chordOn(coll, degree, k) {
+  const N = coll.N;
+  if (!Number.isInteger(degree)) throw new Error(`chordOn: degree ${degree} is not a whole number`);
+  if (!Number.isInteger(k) || k < 1 || k >= N) throw new Error(`chordOn: a stacking interval is 1..${N - 1} in a ${N}-note collection, not ${k}`);
+  const size = cycleSize(N, k);
+  if (k > N / 2) throw new Error(`chordOn: k=${k} is the same cycle as k=${N - k} in ${coll.name} — ask for ${N - k}`);
+  if (size === 2) throw new Error(`chordOn: k=${k} in ${coll.name} is a two-note cycle — it is a dyad, not offered`);
+  const d0 = mod(degree, N);
+  const members = Array.from({ length: size }, (_, i) => mod(d0 + i * k, N));
+  const pcs = members.map((m) => coll.notes[m].pc);
+  if (size > 4) {
+    const steps = [...pcs].sort((a, b) => a - b).map((p, i, a) => mod((a[i + 1] ?? a[0] + 12) - p, 12) || 12);
+    const sameAs = Object.entries(COLLECTIONS).find(([, c]) => c.steps.length === steps.length &&
+      c.steps.some((_, r) => c.steps.every((s, i) => s === steps[(i + r) % steps.length])));
+    throw new Error(`chordOn: k=${k} in ${coll.name} is ${size} notes — ` +
+      (sameAs ? `it is the ${sameAs[1].name} scale, not a chord` : "a scale, not a chord"));
+  }
+  const q = qualityOf(pcs);
+  if (!q) throw new Error(`chordOn: the cycle on degree ${d0} of ${coll.name} (k=${k}) matches none of chord.mjs's ${QUALITIES.join(", ")}`);
+  return { degree: d0, k, members, pcs, notes: members.map((m) => coll.notes[m]), quality: q.quality, roots: q.roots };
+}
+
+/** the walk's chords, degree 0..N−1, and how many distinct chords they are */
+function walkChords(coll, k) {
+  const chords = Array.from({ length: coll.N }, (_, d) => chordOn(coll, d, k));
+  const distinct = new Set(chords.map((c) => [...c.pcs].sort((a, b) => a - b).join(","))).size;
+  return { chords, distinct };
+}
+
+/* ---------------- load-time assertions (golden rule 1) ---------------- */
+{
+  // the degree vocabulary is the brief's, in order
+  if (DEGREE_NAMES.map((d) => d.name).join(" ") !== "R ♭2 2 ♭3 3 4 ♯4 5 ♭6 6 ♭7 7")
+    throw new Error("collection: the degree names drifted from R ♭2 2 ♭3 3 4 ♯4 5 ♭6 6 ♭7 7");
+  for (const key of KEYS) {
+    // the plain degrees keep the family's spelling (scaleNotes major)
+    const major = scaleNotes(key, "major");
+    MAJOR_OFFSETS.forEach((o, i) => {
+      const s = spellDegree(key, o);
+      if (s.name !== major[i].name) throw new Error(`collection: ${key}'s ${s.degName} is ${s.name}, the family spells it ${major[i].name}`);
+    });
+    for (let o = 0; o < 12; o++) {
+      const s = spellDegree(key, o);
+      if (pcOf(s.name) !== s.pc) throw new Error(`collection: ${key} offset ${o} spelled ${s.name}, the wrong pitch`);
+      if (DEGREE_NAMES[o].acc !== 0 && awkward(s.name)) throw new Error(`collection: ${key}'s ${s.degName} is still ${s.name}`);
+    }
+  }
+  // the brief's §2 table, as the rule's output (C; transposition is the speller's, asserted in the suite)
+  const expect = { "sixth-dim-major": [[2], 2], "sixth-dim-minor": [[2], 2], "whole-tone": [[2], 2], "octatonic-wh": [[2], 2],
+    "octatonic-hw": [[2], 2], "augmented": [[2], 2], "chromatic": [[3, 4], null] };
+  for (const [id, [ks, n]] of Object.entries(expect)) {
+    if (stackIntervals(id).join() !== ks.join()) throw new Error(`collection: ${id} offers k=${stackIntervals(id)}, the rule gives ${ks}`);
+    if (n !== null && walkChords(collection({ key: "C", id }), ks[0]).distinct !== n)
+      throw new Error(`collection: ${id} must hold ${n} distinct chords`);
+  }
+  const chrom = collection({ key: "C", id: "chromatic" });
+  if (walkChords(chrom, 3).distinct !== 3 || walkChords(chrom, 4).distinct !== 4)
+    throw new Error("collection: the chromatic holds three diminished sevenths and four augmented triads");
+  // the sixth-diminished pair, unchanged from 261115
+  const sd = collection({ key: "C", id: "sixth-dim-major" });
+  if (chordOn(sd, 0, 2).pcs.join() !== "0,4,7,9" || chordOn(sd, 1, 2).pcs.join() !== "2,5,8,11")
+    throw new Error("collection: C sixth-diminished must stack C6 {0,4,7,9} and the dim7 {2,5,8,11}");
+}
+return { KEYS, COLLECTIONS, assertSteps, offsetsOf, DEGREE_NAMES, spellDegree, collection, enharmonicOf, cycleSize, stackIntervals, QUALITIES, qualityOf, chordOn, walkChords };
+})();
+
 /* ===== engine/triad-voicings.mjs ===== */
 const __m_engine_triad_voicings_mjs = (() => {
 const { parseChord } = __m_engine_chord_mjs;
@@ -8931,6 +9189,213 @@ function triadCandidates(chord, { set, strings = null, nfrets = 15, reach = 2 } 
   if (!threw) throw new Error("triad-voicings: a seventh chord must refuse by name");
 }
 return { coreTriad, triadCandidates };
+})();
+
+/* ===== engine/collection-walk.mjs ===== */
+const __m_engine_collection_walk_mjs = (() => {
+const { parseChord } = __m_engine_chord_mjs;
+const { shapesOf, placeOnSet } = __m_engine_tetrad_voicings_mjs;
+const { triadCandidates } = __m_engine_triad_voicings_mjs;
+const { collection, chordOn } = __m_engine_collection_mjs;
+const { STRING_SETS } = __m_engine_tetrad_sequence_mjs;
+const { OPEN_MIDI } = __m_engine_field_mjs;
+const { setLabel } = __m_engine_open_string_mjs;
+/* collection-walk.mjs — THE SCALE OF CHORDS WALKED ON A STRING SET (Chromatetudes child 2, 261122).
+ *
+ * Brief: notes/specs/chromatetudes — the collection door, v0.1.md §2; diminetudes-prd.md §2.4.
+ * Pure: no DOM, no audio, no state.
+ *
+ * For a key, a collection, a stacking interval, a voicing family and a string
+ * set: every placed voicing of the collection's walk from the bottom of the neck
+ * to the top. Position n holds the chord on degree n mod N.
+ *
+ * NO SECOND VOICING GENERATOR. Tetrads (6, m6, dim7) come from
+ * tetrad-voicings.mjs (shapesOf + placeOnSet), triads (augmented) from
+ * triad-voicings.mjs (triadCandidates). The walk only CHOOSES among their
+ * candidates: from one placement, each next position is the candidate of the
+ * next chord in which every voice has moved exactly one collection step on its
+ * own string. If the stepped voicing is on the neck and no candidate matches it,
+ * the walk law has broken and this module throws, by name.
+ *
+ * FAMILIES — WHAT SHIPS, MEASURED 261122 (child 2's "verify first"):
+ *   drop 2   tetrads, on the family's three adjacent four-string sets (STRING_SETS)
+ *   close    triads — the only family triadCandidates offers (closed rotations
+ *            walked up a three-string set)
+ *   drop 3   WITHHELD. It wants a skipped set (6-4-3-2, 5-3-2-1); the family's
+ *            four-string sets are adjacent runs only (tetrad-sequence.mjs's
+ *            STRING_SETS, the Multetudes gap analysis's G6). Not faked, not
+ *            shipped silently smaller: refused here by name, said in the door.
+ *
+ * A shape that recurs before the octave (a dim7 every three frets) is the
+ * symmetric collections' lesson, not a defect; nothing here asserts against it.
+ */
+
+
+
+
+
+
+
+const mod = (n, m) => ((n % m) + m) % m;
+
+/** the neck the family draws — frets 0..15 */
+const NFRETS = 15;
+
+/** the families, by arity; `withheld` carries the reason a family is not offered */
+const WALK_FAMILIES = {
+  drop2: { arity: 4, label: "drop 2" },
+  drop3: { arity: 4, label: "drop 3", withheld: "drop 3 wants a skipped string set (6-4-3-2, 5-3-2-1) and this door's four-string sets are adjacent runs — withheld, not faked" },
+  close: { arity: 3, label: "close" },
+};
+
+/** the string sets of an arity: the family's four-string sets, and three-string sets by the same sliding rule */
+function setsFor(arity) {
+  if (arity === 4) return STRING_SETS.map((s) => ({ strings: s.strings, opens: s.opens, label: s.label }));
+  if (arity === 3) return [0, 1, 2, 3].map((offset) => {
+    const strings = [6, 5, 4].map((s) => s - offset);   // low → high, sliding a window of three as STRING_SETS slides four
+    return { strings, opens: strings.map((s) => OPEN_MIDI[s]), label: setLabel(strings, OPEN_MIDI, OPEN_MIDI) };   // the DEFAULT's opens, as STRING_SETS
+  });
+  throw new Error(`collection-walk: no string sets for ${arity} voices`);
+}
+
+/** the families offered for an arity — the withheld one is named, never listed as offered */
+const familiesFor = (arity) => Object.keys(WALK_FAMILIES).filter((f) => WALK_FAMILIES[f].arity === arity && !WALK_FAMILIES[f].withheld);
+
+const SUFFIX = { "6": "6", m6: "m6", dim7: "dim7", aug: "aug" };
+
+/** a chordOn result as a chord.mjs chord, rooted on the lowest member degree chord.mjs accepts as a root */
+function chordOf(coll, ch) {
+  const rootDeg = [...ch.members].sort((a, b) => a - b).find((m) => ch.roots.includes(coll.notes[m].pc));
+  const parsed = parseChord(coll.notes[rootDeg].name + SUFFIX[ch.quality]);
+  const want = [...ch.pcs].sort((a, b) => a - b).join(), got = [...parsed.pcs].sort((a, b) => a - b).join();
+  if (want !== got) throw new Error(`collection-walk: ${parsed.symbol} is {${got}}, the cycle is {${want}}`);
+  return parsed;
+}
+
+/** every placement of one chord of the walk, from the family's own generator */
+function candidates(chord, family, set, nfrets) {
+  const all = WALK_FAMILIES[family].arity === 3
+    ? triadCandidates(chord, { set: set.opens, strings: set.strings, nfrets, reach: 0 })
+    : shapesOf(chord, family).flatMap((shape) => placeOnSet(shape, chord, { set: set.opens, strings: set.strings, nfrets }));
+  /* a symmetric chord's inversions are one shape: a dim7's four drop-2 inversions place the same notes,
+   * so a placement is kept once (by its notes, never by its label) */
+  const seen = new Set();
+  return all.map((v) => v.notes).filter((ns) => !seen.has(key(ns)) && seen.add(key(ns)));
+}
+
+const key = (notes) => notes.map((n) => n.midi).join(",");
+
+/**
+ * walk({ key, id, k, family, set, nfrets }) → { coll, k, family, set, N, positions }
+ * set: one of setsFor(arity) ({ strings, opens }). positions, low to high:
+ * [{ n, degree, chord: chordOn result, symbolRoot, notes: [{ string, fret, midi, slot, degree, name, degName, fam }] }]
+ * — n is the walk index (0 is the lowest position on the neck).
+ */
+function walk({ key: tonic, id, k, family, set, nfrets = NFRETS }) {
+  const fam = WALK_FAMILIES[family];
+  if (!fam) throw new Error(`collection-walk: unknown family "${family}" — the named ones are ${Object.keys(WALK_FAMILIES).join(", ")}`);
+  if (fam.withheld) throw new Error(`collection-walk: ${fam.withheld}`);
+  const coll = collection({ key: tonic, id });
+  const N = coll.N;
+  const chords = Array.from({ length: N }, (_, d) => chordOn(coll, d, k));
+  if (chords[0].members.length !== fam.arity)
+    throw new Error(`collection-walk: ${coll.name} at k=${k} stacks ${chords[0].members.length}-note chords; ${fam.label} voices ${fam.arity}`);
+  if (!set || set.opens.length !== fam.arity) throw new Error(`collection-walk: ${fam.label} needs a ${fam.arity}-string set`);
+  const parsed = chords.map((c) => chordOf(coll, c));
+  const cands = parsed.map((p) => candidates(p, family, set, nfrets));
+
+  // the collection's pitch classes in order, so a midi's degree and its one-step neighbours are arithmetic
+  const degOfPc = new Map(coll.notes.map((n) => [n.pc, n.degree]));
+  const stepMidi = (midi, dir) => {
+    const d = degOfPc.get(mod(midi, 12));
+    if (d === undefined) throw new Error(`collection-walk: ${midi} is not in ${coll.key} ${coll.name}`);
+    return dir > 0 ? midi + coll.steps[d] : midi - coll.steps[mod(d - 1, N)];
+  };
+  const onNeck = (notes) => notes.every((n) => n.fret >= 0 && n.fret <= nfrets);
+  const stepped = (notes, dir) => notes.map((n) => { const midi = stepMidi(n.midi, dir); return { ...n, midi, fret: midi - set.opens[n.slot] }; });
+  const matchIn = (pool, notes, at) => {
+    const hit = pool.filter((c) => key(c) === key(notes) && c.every((x, i) => x.string === notes[i].string));
+    if (hit.length !== 1) throw new Error(`collection-walk: the walk law broke at degree ${at} of ${coll.key} ${coll.name} (k=${k}, ${fam.label}, ` +
+      `strings ${set.strings.join("-")}) — ${hit.length} placements are one collection step from the last`);
+    return hit[0];
+  };
+
+  // seed: the lowest placement of the chord on degree 0, then step down to the bottom and up to the top
+  if (!cands[0].length) throw new Error(`collection-walk: no ${fam.label} placement of ${parsed[0].symbol} on strings ${set.strings.join("-")}`);
+  const seed = [...cands[0]].sort((a, b) => a[0].midi - b[0].midi)[0];
+  const down = [];
+  let cur = seed, d = 0;
+  for (;;) {
+    const nx = stepped(cur, -1);
+    if (!onNeck(nx)) break;
+    d = mod(d - 1, N);
+    cur = matchIn(cands[d], nx, d);
+    down.unshift({ degree: d, notes: cur });
+  }
+  const up = [{ degree: 0, notes: seed }];
+  cur = seed; d = 0;
+  for (;;) {
+    const nx = stepped(cur, +1);
+    if (!onNeck(nx)) break;
+    d = mod(d + 1, N);
+    cur = matchIn(cands[d], nx, d);
+    up.push({ degree: d, notes: cur });
+  }
+  const noteOf = (midi) => coll.notes[degOfPc.get(mod(midi, 12))];
+  const positions = [...down, ...up].map((p, n) => ({
+    n, degree: p.degree, chord: chords[p.degree], parsed: parsed[p.degree],
+    notes: p.notes.map((x) => { const c = noteOf(x.midi); return { string: x.string, fret: x.fret, midi: x.midi, slot: x.slot,
+      degree: c.degree, name: c.name, degName: c.degName, fam: c.fam }; }),
+  }));
+  const w = { coll, k, family, set, N, nfrets, positions };
+  assertWalk(w, cands);
+  return w;
+}
+
+/** THE WALK LAW, asserted on the placed result (child 2's four clauses, plus coverage) */
+function assertWalk(w, cands = null) {
+  const { coll, N, positions, nfrets } = w;
+  const say = (m) => { throw new Error(`collection-walk: ${coll.key} ${coll.name} k=${w.k} ${w.family} strings ${w.set.strings.join("-")}: ${m}`); };
+  if (positions.length < 2) say("fewer than two positions on the neck");
+  const deg = new Map(coll.notes.map((n) => [n.pc, n.degree]));
+  positions.forEach((p, n) => {
+    // every note a real string and fret within the neck
+    for (const x of p.notes) {
+      if (!w.set.strings.includes(x.string)) say(`position ${n} plays string ${x.string}, outside the set`);
+      if (!(x.fret >= 0 && x.fret <= nfrets)) say(`position ${n} plays fret ${x.fret}, off the neck`);
+      if (x.midi !== w.set.opens[x.slot] + x.fret) say(`position ${n}: string ${x.string} fret ${x.fret} is not midi ${x.midi}`);
+    }
+    // the pitch-class set at n is chordOn for its degree (and the degrees run consecutively)
+    const want = chordOn(coll, p.degree, w.k).pcs.slice().sort((a, b) => a - b).join();
+    const got = [...new Set(p.notes.map((x) => mod(x.midi, 12)))].sort((a, b) => a - b).join();
+    if (want !== got) say(`position ${n} holds {${got}}, the chord on degree ${p.degree} is {${want}}`);
+    if (n > 0) {
+      const q = positions[n - 1];
+      if (p.degree !== mod(q.degree + 1, N)) say(`position ${n} is degree ${p.degree} after ${q.degree}`);
+      // every voice moves exactly one collection step, on its own string
+      p.notes.forEach((x, i) => {
+        const y = q.notes[i];
+        if (x.string !== y.string) say(`voice ${i} changed string between positions ${n - 1} and ${n}`);
+        const dy = deg.get(mod(y.midi, 12));
+        if (x.midi - y.midi !== coll.steps[dy]) say(`voice ${i} moved ${x.midi - y.midi} semitones from ${y.midi}; one step is ${coll.steps[dy]}`);
+      });
+    }
+    // position n+N is position n twelve frets up
+    if (n + N < positions.length) positions[n + N].notes.forEach((x, i) => {
+      if (x.fret !== p.notes[i].fret + 12 || x.string !== p.notes[i].string) say(`position ${n + N} is not position ${n} twelve frets up`);
+    });
+  });
+  // coverage: every on-neck placement of every chord lies on the walk — it is THE walk, not a walk
+  if (cands) cands.forEach((pool, d) => pool.forEach((c) => {
+    // by notes, not by degree: in the sixth-diminished C6 is the chord on degrees 0, 2, 4 and 6 alike
+    if (!positions.some((p) => key(p.notes) === key(c))) say(`the placement ${key(c)} of degree ${d} is not on the walk`);
+  }));
+  return w;
+}
+
+/** the transport's step: position n → n±1, held at the ends */
+const stepOf = (w, n, dir) => Math.max(0, Math.min(w.positions.length - 1, n + dir));
+return { NFRETS, WALK_FAMILIES, setsFor, familiesFor, chordOf, walk, assertWalk, stepOf };
 })();
 
 /* ===== engine/grips.mjs ===== */
@@ -9407,6 +9872,130 @@ function cagedForms(chord, { opens = OPEN_MIDI } = {}) {
   if (["G", "C", "D"].some((x) => !campfire(x).open) || campfire("Ab").open) fail("G, C and D are open chords; A♭ is not");
 }
 return { REACH, NFRETS, spanOf, setsFor, gripsThrough, voiceLead, barreFromBass, fingersOf, splitFret, chordShape, shapeText, buildOn, SHELL_SETS, placementsOf, placeChain, SWING_SETS, NEO_SETS, neoOf, barreForms, rockChain, campfire, cagedForms };
+})();
+
+/* ===== engine/sixth-diminished.mjs ===== */
+const __m_engine_sixth_diminished_mjs = (() => {
+const { parseChord, pcOf, accOf, spellRole } = __m_engine_chord_mjs;
+const { KEYS, collection } = __m_engine_collection_mjs;
+const { walk, setsFor, NFRETS } = __m_engine_collection_walk_mjs;
+const { OPEN_MIDI } = __m_engine_field_mjs;
+const { REACH, spanOf } = __m_engine_grips_mjs;
+/* sixth-diminished.mjs — A CHORD PLAYED THE BARRY HARRIS WAY: as a sixth chord, kept moving through its diminished
+ * (Substitute Teacher, 2026-12-22; Daniel: "implement the Barry Harris approach to Harmony in the substitute teacher").
+ *
+ * THE SIXTH CHORD. sixthsFor() names the sixth chord a chord is played as, by rule on the chord's own tones:
+ *   a major chord (a triad, 6, maj7 …)      the major sixth on its root           Cmaj7 → C6
+ *   a minor chord with no ♭7                the minor sixth on its root           Cm → Cm6
+ *   a minor seventh                         the major sixth on its ♭3             Dm7 → F6     (the same four notes)
+ *   a half-diminished                       the minor sixth on its ♭3             Bm7♭5 → Dm6  (the same four notes)
+ *   a dominant                              the minor sixth on its 5th            G7 → Dm6     (3 5 ♭7 9)
+ *                                           or, altered, on the note a half step up  G7 → A♭m6 (3 ♭7 ♭9 ♭13)
+ * A dominant that already carries an altered ninth or fifth takes the altered one only; one with a ♯11 keeps both.
+ * A diminished seventh is the moving half of the scale already, and a suspended or augmented chord has no sixth chord.
+ *
+ * THE MOVE. The sixth chord and one diminished seventh share an eight-note scale (collection.mjs's two sixth-diminished
+ * scales). collection-walk.mjs's walk() places that scale of chords up a string set in drop 2, every voice moving one
+ * step of the scale each time; walkFrom() reads n chords off it, from the sixth chord nearest a given height, up or
+ * down, turning round at the end of the neck. Nothing here places a note.
+ *
+ * Pure: no DOM, no audio, no state. Load-time assertions at the foot (golden rule 1).
+ */
+
+
+
+
+
+const mod12 = (x) => ((x % 12) + 12) % 12;
+const pitches = (ns) => [...new Set(ns.map((n) => mod12(n)))].sort((a, b) => a - b).join();
+const keyOf = (pc) => KEYS.find((k) => pcOf(k) === mod12(pc));
+/** a root as players write it: never a double accidental, C♭, F♭, E♯ or B♯ */
+const plain = (name) => (Math.abs(accOf(name)) > 1 || ["Cb", "Fb", "E#", "B#"].includes(name) ? keyOf(pcOf(name)) : name);
+
+/**
+ * sixthsFor(chord) → [{ id, as, root, minor, why }], the first one the plainest; [] when the chord has none
+ * id: "same" · "root" · "fifth" · "altered"; `as` is the sixth chord's symbol
+ */
+function sixthsFor(chord) {
+  const ch = typeof chord === "string" ? parseChord(chord) : chord, ivs = ch.intervals.map(mod12), has = (x) => ivs.includes(x);
+  const at = (iv, role, minor, id, why) => {
+    let root = plain(iv ? spellRole(ch.root.name, role, mod12(ch.root.pc + iv)) : ch.root.name);
+    if (minor && Math.abs(accOf(spellRole(root, 3, mod12(pcOf(root) + 3)))) > 1) root = keyOf(pcOf(root));   // F♯m6, whose third is A, not G♭m6 with its B𝄫
+    return { id, as: root + (minor ? "m6" : "6"), root, minor, why };
+  };
+  if (has(4) && has(10)) {
+    const alt = at(1, 9, true, "altered", "the altered sound: its 3, ♭7, ♭9 and ♭13");
+    return has(1) || has(3) || has(8) || (has(6) && !has(7)) ? [alt] : [at(7, 5, true, "fifth", "its 3, 5, ♭7 and 9, without the root"), alt];
+  }
+  if (has(4)) return has(8) && !has(7) || has(6) && !has(7) ? [] : [at(0, "R", false, "root", "the sixth on its own root")];
+  if (!has(3)) return [];
+  if (has(10)) return has(6) && !has(7) ? [at(3, 3, true, "same", "the same four notes")] : has(8) && !has(7) ? [] : [at(3, 3, false, "same", "the same four notes")];
+  return has(7) ? [at(0, "R", true, "root", "the minor sixth on its own root")] : [];
+}
+
+/** a sixth chord's walk on one string set, each chord named: the sixth by its symbol, the diminished on the scale's second */
+function sixthWalk(six, strings, { opens = OPEN_MIDI, nfrets = NFRETS } = {}) {
+  const id = [six.as, strings.join("-"), strings.map((s) => opens[s]).join("-"), nfrets].join("|");
+  if (!placedWalks.has(id)) placedWalks.set(id, placeWalk(six, strings, opens, nfrets));
+  return placedWalks.get(id);
+}
+const placedWalks = new Map();   // a walk is placed and asserted once: a chart asks for the same ones at every drawing
+function placeWalk(six, strings, opens, nfrets) {
+  const w = walk({ key: keyOf(pcOf(six.root)), id: six.minor ? "sixth-dim-minor" : "sixth-dim-major", k: 2, family: "drop2",
+    set: { strings, opens: strings.map((s) => opens[s]) }, nfrets });
+  const dim = plain(spellRole(six.root, 9, mod12(pcOf(six.root) + 2))) + "dim7";
+  return w.positions.map((p) => {
+    const sixth = p.degree % 2 === 0;
+    return { sixth, symbol: sixth ? six.as : dim, notes: p.notes.map((n) => ({ string: n.string, fret: n.fret, midi: n.midi })) };
+  });
+}
+
+/** the eight pitch classes the sixth chord and its diminished share, in step order from its root */
+const scaleOf = (six) => collection({ key: keyOf(pcOf(six.root)), id: six.minor ? "sixth-dim-minor" : "sixth-dim-major" }).notes.map((n) => n.pc);
+
+/** the string sets the walk runs on, low → high: the three runs of four neighbouring strings */
+const WALK_SETS = setsFor(4).map((s) => s.strings);
+const height = (ns) => ns.reduce((a, n) => a + n.midi, 0) / ns.length;
+
+/**
+ * walkFrom(six, from, { n, dir, shift, stretch, opens, nfrets }) → { strings, chords, cost, low, high } | null
+ * n chords of the walk (sixth, diminished, sixth …), dir +1 up the neck or −1 down it.
+ *   from     the notes it starts beside: the chord as placed, or the end of the walk before it, which it then carries on. The set is theirs when they sit on four neighbouring strings, else the one
+ *            sharing the most strings with them, then the higher. The start is the sixth chord nearest them in height.
+ *   shift    so many sixth chords higher (or lower) than that start, held on the neck; low / high say it can go no further
+ * At the end of the neck the walk turns round. Every chord is inside the reach, or the next set is tried; null when none is.
+ */
+function walkFrom(six, from, { n = 4, dir = 1, shift = 0, stretch = false, opens = OPEN_MIDI, nfrets = NFRETS } = {}) {
+  if (!Number.isInteger(n) || n < 1 || n > 8) throw new Error(`sixth-diminished: a walk is 1 to 8 chords, not ${n}`);
+  if (dir !== 1 && dir !== -1) throw new Error("sixth-diminished: a walk goes up (1) or down (-1)");
+  const mine = new Set(from.map((x) => x.string)), shares = (s) => s.filter((x) => mine.has(x)).length, h0 = height(from);
+  const sets = [...WALK_SETS].reverse().map((s, i) => [s, i]).sort((a, b) => shares(b[0]) - shares(a[0]) || a[1] - b[1]).map(([s]) => s);
+  for (const strings of sets) {
+    const w = sixthWalk(six, strings, { opens, nfrets });
+    const run = (i) => { const out = [i]; let at = i, d = dir; while (out.length < n) { if (!w[at + d]) d = -d; at += d; out.push(at); } return out; };
+    const starts = w.map((_, i) => i).filter((i) => w[i].sixth && run(i).every((j) => spanOf(w[j].notes) <= REACH + (stretch ? 1 : 0)));
+    if (!starts.length) continue;
+    const near = starts.reduce((a, b) => (Math.abs(height(w[b].notes) - h0) < Math.abs(height(w[a].notes) - h0) ? b : a));
+    const at = Math.max(0, Math.min(starts.length - 1, starts.indexOf(near) + shift));
+    const chords = run(starts[at]).map((i) => w[i]);
+    const cost = chords.slice(1).reduce((t, c, i) => t + c.notes.reduce((a, x, v) => a + Math.abs(x.midi - chords[i].notes[v].midi), 0), 0);
+    return { strings, chords, cost, shift: at - starts.indexOf(near), low: at === 0, high: at === starts.length - 1 };
+  }
+  return null;
+}
+
+/* ---------------- load-time assertions (golden rule 1) ---------------- */
+{
+  const tones = (sym, root) => parseChord(sym).pcs.map((p) => mod12(p - pcOf(root)));
+  for (const R of KEYS) {
+    const as = (q) => sixthsFor(R + q).map((s) => s.as);
+    for (const q of ["m7", "m7b5"]) if (as(q).length !== 1 || pitches(tones(as(q)[0], R)) !== pitches(tones(R + q, R))) throw new Error(`sixth-diminished: ${R}${q} and ${as(q)[0]} are not the same notes`);
+    const [five, alt] = as("7");
+    if (pitches(tones(five, R)) !== "2,4,7,10" || pitches(tones(alt, R)) !== "1,4,8,10") throw new Error(`sixth-diminished: ${R}7 is played as ${five} or ${alt}, which are not 3 5 ♭7 9 and 3 ♭7 ♭9 ♭13`);
+    if (as("maj7").join() !== R + "6" || as("m").join() !== R + "m6" || as("dim7").length) throw new Error(`sixth-diminished: ${R}'s tonic chords`);
+  }
+}
+return { sixthsFor, sixthWalk, scaleOf, WALK_SETS, walkFrom };
 })();
 
 /* ===== engine/retune.mjs ===== */
@@ -10247,255 +10836,6 @@ function compositeOver(fld, refKeyDeg, tonePcs) {
     throw new Error("reference: a reach past the box must carry the stretch flag");
 }
 return { REF_OFFSET, centreDegreeOf, centreMaterialRef, reRead, CENTRE_SOURCES, REFERENCE_CHOICES, refOffsetOf, referenceChoicesFor, soundedBass, soundedChoicesFor, placeReference, compositeOver };
-})();
-
-/* ===== engine/collection.mjs ===== */
-const __m_engine_collection_mjs = (() => {
-const { parseChord, spellRole, scaleNotes, pcOf, accOf, LETTER_PC } = __m_engine_chord_mjs;
-/* collection.mjs — THE COLLECTION ENGINE, mod N (Chromatetudes child 1, 261122).
- *
- * Brief: notes/specs/chromatetudes — the collection door, v0.1.md §1–§3.
- * Pure: no DOM, no audio, no state. Touches no other engine file.
- *
- * A COLLECTION IS A STEP LIST SUMMING TO 12, and only that. Its N notes are
- * degrees 0..N−1 from the reference; every piece of arithmetic here is mod N.
- * Seven-note keys are NOT this module's — they are Multetudes', and chord.mjs's
- * SCALE_STEPS (with its seven-step throw, which is correct) is not touched.
- *
- * THE STACK IS A CYCLE, NOT A DEPTH. From degree d take every k-th note until
- * the cycle closes: {d, d+k, d+2k, …} mod N, N / gcd(N, k) members. A stacking
- * interval k is OFFERED when that count is 3 or 4 (a triad or a tetrad the
- * family can voice) and k ≤ N/2 (k and N−k are one cycle). The offered
- * intervals and the chords are this rule's OUTPUT — nothing below lists them.
- *
- * THE QUALITY IS chord.mjs's. A cycle's pitch classes are matched against the
- * intervals chord.mjs derives for "6", "m6", "dim7" and "aug"; no interval is
- * restated here. Which member is CALLED the root of a symmetric chord is not
- * decided here (brief §6.2 — the door names the chord): chordOn returns the
- * stacked-from degree, the members, and every pitch class chord.mjs accepts as
- * a root.
- *
- * SPELLING — RULED, Daniel 261122 (brief §3). Every note is named by its
- * semitone offset from the reference (R ♭2 2 ♭3 3 4 ♯4 5 ♭6 6 ♭7 7) and spelled
- * on that degree's LETTER — chord.mjs's spellRole, the letter-stepping speller
- * the family already has (it agrees with scaleNotes on the seven plain degrees,
- * asserted below). An ALTERED degree that would read as a double accidental,
- * C♭, F♭, E♯ or B♯ is shown as the plain (natural) note; the plain degrees keep
- * the family's spelling untouched (F♯'s seventh stays E♯, as in Multetudes).
- *
- * chromaticSpeller (rule C) is NOT this rule and is not used: it names a pitch
- * class that has no degree (CR-1). A collection member always has a degree.
- * The two disagree by design — C major's pc 8 is G♯ under rule C and A♭ (the
- * ♭6) here — and that difference is recorded in the 261122 scrum note.
- *
- * COLOUR COMES FROM THE DEGREE NAME, never from the letter of the shown note:
- * in D♭ the ♭6 is shown as A, and A is the fifth's letter in D♭ — it is still
- * the ♭6, and `fam` (the §2.1 family) says "6".
- */
-
-const mod = (n, m) => ((n % m) + m) % m;
-const gcd = (a, b) => (b ? gcd(b, a % b) : a);
-
-/** the app's twelve keys — the family's reference tones */
-const KEYS = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
-
-/** THE SEVEN COLLECTIONS OF v0.1 — brief §1. Step lists and nothing else; every
- * other fact (N, degrees, offered stacks, chords) is derived from the steps. */
-const COLLECTIONS = {
-  "sixth-dim-major": { name: "sixth-diminished, major", steps: [2, 2, 1, 2, 1, 1, 2, 1] },
-  "sixth-dim-minor": { name: "sixth-diminished, minor", steps: [2, 1, 2, 2, 1, 1, 2, 1] },
-  "whole-tone":      { name: "whole-tone",              steps: [2, 2, 2, 2, 2, 2] },
-  "octatonic-wh":    { name: "octatonic, whole-half",   steps: [2, 1, 2, 1, 2, 1, 2, 1] },
-  "octatonic-hw":    { name: "octatonic, half-whole",   steps: [1, 2, 1, 2, 1, 2, 1, 2] },
-  "augmented":       { name: "augmented",               steps: [3, 1, 3, 1, 3, 1] },
-  "chromatic":       { name: "chromatic",               steps: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
-};
-
-/** a step list is a collection only when it is positive whole steps summing to an octave */
-function assertSteps(steps, what = "a collection") {
-  if (!Array.isArray(steps) || steps.length < 2) throw new Error(`${what}: a collection is a list of steps`);
-  if (!steps.every((s) => Number.isInteger(s) && s > 0)) throw new Error(`${what}: every step is a positive whole number of semitones`);
-  const sum = steps.reduce((a, b) => a + b, 0);
-  if (sum !== 12) throw new Error(`${what}: the steps sum to ${sum}, not 12 — a collection spans one octave`);
-  return steps;
-}
-for (const [id, c] of Object.entries(COLLECTIONS)) assertSteps(c.steps, `collection ${id}`);
-
-function stepsOf(id) {
-  const c = COLLECTIONS[id];
-  if (!c) throw new Error(`unknown collection "${id}" — the named ones are ${Object.keys(COLLECTIONS).join(", ")}`);
-  return c.steps;
-}
-
-/** the offsets of a step list: 0 and every partial sum short of the octave */
-const offsetsOf = (steps) => steps.slice(0, -1).reduce((acc, s) => [...acc, acc[acc.length - 1] + s], [0]);
-
-/* ---------------- the degree names, derived from the major scale ---------------- */
-
-/* The plain degrees are the major scale's offsets (chord.mjs's own steps, through
- * scaleNotes). An offset between two plain degrees is the flat of the one above —
- * except the one below the fifth, which is the raised fourth: the perfect fifth is
- * never altered in this vocabulary (brief §3's list: … 4 ♯4 5 …). One rule, one
- * exception, both stated; the names are its output. */
-const MAJOR_OFFSETS = scaleNotes("C", "major").map((n) => n.pc);   // [0,2,4,5,7,9,11]
-const PLAIN = (i) => (i === 0 ? "R" : String(i + 1));
-const DEGREE_NAMES = Array.from({ length: 12 }, (_, o) => {
-  const i = MAJOR_OFFSETS.indexOf(o);
-  if (i >= 0) return { name: PLAIN(i), fam: PLAIN(i), plain: i, acc: 0 };
-  if (o + 1 === MAJOR_OFFSETS[4]) return { name: "♯" + PLAIN(3), fam: PLAIN(3), plain: 3, acc: 1 };
-  const up = MAJOR_OFFSETS.indexOf(o + 1);
-  return { name: "♭" + PLAIN(up), fam: PLAIN(up), plain: up, acc: -1 };
-});
-
-/** the role spellRole steps by for a plain degree index (R 2 3 4 5 6 7 → R 9 3 11 5 13 7) */
-const ROLE_OF = ["R", 9, 3, 11, 5, 13, 7];
-
-/** the shown name is respelled only when the letter spelling of an ALTERED degree is one of these */
-const awkward = (name) => Math.abs(accOf(name)) > 1 || ["Cb", "Fb", "E#", "B#"].includes(name);
-
-/** the natural note of a pitch class, or null when the pitch class is a black key */
-const naturalOf = (pc) => Object.keys(LETTER_PC).find((L) => LETTER_PC[L] === mod(pc, 12)) || null;
-
-/** one note of a collection, spelled by the ruled rule */
-function spellDegree(key, offset) {
-  const d = DEGREE_NAMES[mod(offset, 12)];
-  const pc = mod(pcOf(key) + offset, 12);
-  const letterName = spellRole(key, ROLE_OF[d.plain], pc);   // the degree's own letter — the family's speller
-  let name = letterName;
-  if (d.acc !== 0 && awkward(letterName)) {
-    name = naturalOf(pc);
-    if (!name) throw new Error(`collection: the ${d.name} of ${key} spells as ${letterName} and has no plain note to fall back on`);
-  }
-  return { name, spelled: letterName, pc, degName: d.name, fam: d.fam };
-}
-
-/**
- * collection({ key, id }) → { id, name, key, N, steps, notes }
- * notes: N spelled notes [{ name, pc, degree, offset, degName, fam, spelled }],
- * degree 0..N−1; `spelled` is the letter spelling before any respelling.
- */
-function collection({ key, id }) {
-  if (!KEYS.includes(key)) throw new Error(`collection: "${key}" is not one of the twelve keys (${KEYS.join(" ")})`);
-  const steps = stepsOf(id);
-  const offs = offsetsOf(steps);
-  const notes = offs.map((offset, degree) => ({ ...spellDegree(key, offset), degree, offset }));
-  return { id, name: COLLECTIONS[id].name, key, N: steps.length, steps, notes };
-}
-
-/** the other reading of a note — derived from its pitch class, for the info note.
- * A respelled note's other reading is its letter spelling (A in D♭ ↔ B𝄫); any
- * other note's is the neighbouring letter with the fewest accidentals. */
-function enharmonicOf(note) {
-  const name = typeof note === "string" ? note : note.name;
-  const pc = typeof note === "string" ? pcOf(note) : note.pc;
-  if (typeof note === "object" && note.spelled && note.spelled !== note.name) return note.spelled;
-  const LET = ["C", "D", "E", "F", "G", "A", "B"];
-  const at = LET.indexOf(name[0]);
-  const read = (L) => { let a = mod(pc - LETTER_PC[L], 12); if (a > 6) a -= 12; return Math.abs(a) > 2 ? null : L + (a > 0 ? "#".repeat(a) : "b".repeat(-a)); };
-  const cands = [read(LET[mod(at - 1, 7)]), read(LET[mod(at + 1, 7)])].filter(Boolean);
-  cands.sort((x, y) => Math.abs(accOf(x)) - Math.abs(accOf(y)));
-  const out = cands[0];
-  if (!out || out === name || pcOf(out) !== pc) throw new Error(`enharmonicOf: ${name} has no other reading`);
-  return out;
-}
-
-/* ---------------- the stack ---------------- */
-
-/** the cycle size of interval k in an N-note collection */
-const cycleSize = (N, k) => N / gcd(N, mod(k, N) || N);
-
-/** the offered stacking intervals: cycle of 3 or 4 members, k ≤ N/2 — derived, never listed */
-function stackIntervals(id) {
-  const N = stepsOf(id).length;
-  const out = [];
-  for (let k = 1; k <= N / 2; k++) if ([3, 4].includes(cycleSize(N, k))) out.push(k);
-  return out;
-}
-
-/** the four qualities a cycle may be — chord.mjs's names; the intervals are chord.mjs's */
-const QUALITIES = ["6", "m6", "dim7", "aug"];
-const QUALITY_PCS = Object.fromEntries(QUALITIES.map((q) => [q, parseChord("C" + q).intervals.map((x) => mod(x, 12))]));
-const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
-
-/** the chord.mjs quality of a pitch-class set, and every pitch class it accepts as a root */
-function qualityOf(pcs) {
-  for (const q of QUALITIES) {
-    const roots = pcs.filter((r) => sameSet(pcs.map((p) => mod(p - r, 12)), QUALITY_PCS[q]));
-    if (roots.length) return { quality: q, roots };
-  }
-  return null;
-}
-
-/**
- * chordOn(coll, degree, k) → { degree, k, members, pcs, notes, quality, roots }
- * The cycle {d, d+k, d+2k, …} mod N to closure. `members` are degrees in cycle
- * order from d; `roots` are the pitch classes chord.mjs accepts as root (one for
- * a sixth chord, every member for a dim7 or an augmented triad).
- */
-function chordOn(coll, degree, k) {
-  const N = coll.N;
-  if (!Number.isInteger(degree)) throw new Error(`chordOn: degree ${degree} is not a whole number`);
-  if (!Number.isInteger(k) || k < 1 || k >= N) throw new Error(`chordOn: a stacking interval is 1..${N - 1} in a ${N}-note collection, not ${k}`);
-  const size = cycleSize(N, k);
-  if (k > N / 2) throw new Error(`chordOn: k=${k} is the same cycle as k=${N - k} in ${coll.name} — ask for ${N - k}`);
-  if (size === 2) throw new Error(`chordOn: k=${k} in ${coll.name} is a two-note cycle — it is a dyad, not offered`);
-  const d0 = mod(degree, N);
-  const members = Array.from({ length: size }, (_, i) => mod(d0 + i * k, N));
-  const pcs = members.map((m) => coll.notes[m].pc);
-  if (size > 4) {
-    const steps = [...pcs].sort((a, b) => a - b).map((p, i, a) => mod((a[i + 1] ?? a[0] + 12) - p, 12) || 12);
-    const sameAs = Object.entries(COLLECTIONS).find(([, c]) => c.steps.length === steps.length &&
-      c.steps.some((_, r) => c.steps.every((s, i) => s === steps[(i + r) % steps.length])));
-    throw new Error(`chordOn: k=${k} in ${coll.name} is ${size} notes — ` +
-      (sameAs ? `it is the ${sameAs[1].name} scale, not a chord` : "a scale, not a chord"));
-  }
-  const q = qualityOf(pcs);
-  if (!q) throw new Error(`chordOn: the cycle on degree ${d0} of ${coll.name} (k=${k}) matches none of chord.mjs's ${QUALITIES.join(", ")}`);
-  return { degree: d0, k, members, pcs, notes: members.map((m) => coll.notes[m]), quality: q.quality, roots: q.roots };
-}
-
-/** the walk's chords, degree 0..N−1, and how many distinct chords they are */
-function walkChords(coll, k) {
-  const chords = Array.from({ length: coll.N }, (_, d) => chordOn(coll, d, k));
-  const distinct = new Set(chords.map((c) => [...c.pcs].sort((a, b) => a - b).join(","))).size;
-  return { chords, distinct };
-}
-
-/* ---------------- load-time assertions (golden rule 1) ---------------- */
-{
-  // the degree vocabulary is the brief's, in order
-  if (DEGREE_NAMES.map((d) => d.name).join(" ") !== "R ♭2 2 ♭3 3 4 ♯4 5 ♭6 6 ♭7 7")
-    throw new Error("collection: the degree names drifted from R ♭2 2 ♭3 3 4 ♯4 5 ♭6 6 ♭7 7");
-  for (const key of KEYS) {
-    // the plain degrees keep the family's spelling (scaleNotes major)
-    const major = scaleNotes(key, "major");
-    MAJOR_OFFSETS.forEach((o, i) => {
-      const s = spellDegree(key, o);
-      if (s.name !== major[i].name) throw new Error(`collection: ${key}'s ${s.degName} is ${s.name}, the family spells it ${major[i].name}`);
-    });
-    for (let o = 0; o < 12; o++) {
-      const s = spellDegree(key, o);
-      if (pcOf(s.name) !== s.pc) throw new Error(`collection: ${key} offset ${o} spelled ${s.name}, the wrong pitch`);
-      if (DEGREE_NAMES[o].acc !== 0 && awkward(s.name)) throw new Error(`collection: ${key}'s ${s.degName} is still ${s.name}`);
-    }
-  }
-  // the brief's §2 table, as the rule's output (C; transposition is the speller's, asserted in the suite)
-  const expect = { "sixth-dim-major": [[2], 2], "sixth-dim-minor": [[2], 2], "whole-tone": [[2], 2], "octatonic-wh": [[2], 2],
-    "octatonic-hw": [[2], 2], "augmented": [[2], 2], "chromatic": [[3, 4], null] };
-  for (const [id, [ks, n]] of Object.entries(expect)) {
-    if (stackIntervals(id).join() !== ks.join()) throw new Error(`collection: ${id} offers k=${stackIntervals(id)}, the rule gives ${ks}`);
-    if (n !== null && walkChords(collection({ key: "C", id }), ks[0]).distinct !== n)
-      throw new Error(`collection: ${id} must hold ${n} distinct chords`);
-  }
-  const chrom = collection({ key: "C", id: "chromatic" });
-  if (walkChords(chrom, 3).distinct !== 3 || walkChords(chrom, 4).distinct !== 4)
-    throw new Error("collection: the chromatic holds three diminished sevenths and four augmented triads");
-  // the sixth-diminished pair, unchanged from 261115
-  const sd = collection({ key: "C", id: "sixth-dim-major" });
-  if (chordOn(sd, 0, 2).pcs.join() !== "0,4,7,9" || chordOn(sd, 1, 2).pcs.join() !== "2,5,8,11")
-    throw new Error("collection: C sixth-diminished must stack C6 {0,4,7,9} and the dim7 {2,5,8,11}");
-}
-return { KEYS, COLLECTIONS, assertSteps, offsetsOf, DEGREE_NAMES, spellDegree, collection, enharmonicOf, cycleSize, stackIntervals, QUALITIES, qualityOf, chordOn, walkChords };
 })();
 
 /* ===== engine/numeral.mjs ===== */
@@ -14517,6 +14857,7 @@ return { legendHTML };
 /* ===== hub/modules/teacher-board.mjs ===== */
 const __m_hub_modules_teacher_board_mjs = (() => {
 const { parseChord, pcOf } = __m_engine_chord_mjs;
+const { sixthsFor, scaleOf, walkFrom } = __m_engine_sixth_diminished_mjs;
 const { opensOf } = __m_engine_field_mjs;
 const { totalOffsets, describeTuning } = __m_engine_tunings_mjs;
 const { retuneChord, refret } = __m_engine_retune_mjs;
@@ -14603,6 +14944,7 @@ const { stageSvg, STAGE } = __m_hub_stage_mjs;
 
 
 
+
 const SVGNS = "http://www.w3.org/2000/svg";
 const APP_ID = "substitute-teacher";
 const mod12 = (x) => ((x % 12) + 12) % 12;
@@ -14663,7 +15005,7 @@ const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchMulti", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchBack", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchChordBtn", "tchDup", "tchEarlier", "tchLater", "tchPanels", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchPxEnd", "tchBpm", "tchClick", "tchSubs", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchRepeat", "tchNew", "tchClear", "tchSure", "tchSureSave", "tchSureGo", "tchSureNo", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
+    "tchPresetBtn", "tchBack", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchChordBtn", "tchDup", "tchEarlier", "tchLater", "tchPanels", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchPxEnd", "tchBpm", "tchClick", "tchSubs", "tchSixth", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchRepeat", "tchNew", "tchClear", "tchSure", "tchSureSave", "tchSureGo", "tchSureNo", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave",
     "tchPos", "tchPosCats", "tchPosSort", "tchPosList", "tchPosBack", "tchQuick", "tchQPrev", "tchQNext", "tchQClose", "tchQHear", "tchQNeck", "tchQRoot", "tchQChar", "tchQDone"],
 
@@ -14869,6 +15211,12 @@ const teacherBoard = {
       <div id="tchWhy"></div>
     </section>
     <section id="tchSubs" data-control="tchSubs" class="tchPane">
+      <div id="tchSixth" data-control="tchSixth" role="group" aria-label="Barry Harris">
+        <div class="tchAreaLab"><b>Barry Harris</b><span>play it as a sixth chord, and keep it moving through its diminished</span></div>
+        <div class="tchSixthDo"><span>Chords</span><button type="button" data-sixn="1">1</button><button type="button" data-sixn="2">2</button><button type="button" data-sixn="4">4</button><span>going</span><button type="button" data-sixdir="1">up</button><button type="button" data-sixdir="-1">down</button><span>start</span><button type="button" data-sixat="-1">‹ lower</button><button type="button" data-sixat="1">higher ›</button></div>
+        <div id="tchSixthList"></div>
+        <div id="tchSixthWhy"></div>
+      </div>
       <div class="tchAreaLab"><b>Stand-ins for this chord</b><span>what could play in its place</span></div>
       <div id="tchSubList"></div>
       <div class="tchRow tchBehindRow"><span>Search behind: the chains that land on this chord,</span><div id="tchBehind" data-control="tchBehind" role="group" aria-label="How far back"><button type="button" data-behind="1">1</button><button type="button" data-behind="2">2</button><button type="button" data-behind="3">3</button><button type="button" data-behind="4">4</button></div><span>deep</span></div>
@@ -14888,7 +15236,7 @@ const teacherBoard = {
     <div id="tchLibDo" data-control="tchLibDo" role="group" aria-label="A tap on a chord"><span class="tchGripsLab">A tap on a chord</span><button type="button" class="tchChip" data-libdo="next">adds it after this chord</button><button type="button" class="tchChip" data-libdo="replace">replaces this chord</button><button type="button" class="tchChip" data-libdo="sub">lays it over this chord as a stand-in</button><span id="tchLibSay" class="tchGripsLab"></span></div>
     <div id="tchLib"></div>
   </div>
-  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode (untick "then its scale" beside Play for the chord alone). Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. Fill this bar fills the bar the chord is in with two or four chords leading into the next bar's chord (the last bar leads back to the top): the ii–V, the tritone sub, its own ii–V, the backdoor, the ii–V of ii, ii–Vs falling a half step, or each V as its tritone sub; ▶ plays one into its target before you tap it in. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement; as swing grips (the four-note grips of Mickey Baker's jazz guitar book: the root on string 6 as a drop-3, or on string 5 as a drop-2); as neo-soul grips (each seventh takes its 9 in place of its 5); as rock and pop barres (the E-form or A-form barre); as Campfire Chords (open position, where the rule finds a shape); or left for you to place. Grips for the whole chart places every chord on the chart again the same way, as one chain with the least movement, keeping each chord's key and bar. Select a span of chords (click one, then Shift+click another or drag across; click a bar number for its bar; on a phone, Select chords, then tap the first and the last): Substitute… offers runs that start and land where the span does, Simplify… takes it back to the chords it resolves to, Voice-lead them moves it the fewest half steps, and Save these and To the Focus journal take just the span. The scales that hold every note the span sounds are listed; tap one to hear every chord of the span in it. Esc lets the span go. Build on moves one finger to add a color, and the ring marks the finger that moved. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. The chart is kept in this browser as you work, so a reload brings it back. The toolbar above the chords holds Presets, New, Open and Save the chart, then Undo, Redo, Select chords and More; the one white button is the next step (Presets on an empty chart, Save the chart while changes are not saved). New, and Clear chart under More, start over, asking first and offering to save. Save the chart writes the chart to a chart file (the family's atchart format); Open reads one back. The Notepad's Export saves your notes, not the chart. Multetudes opens the same file (its notepad's Import) and plays each chord in the key you gave it, in that key's mode. Import chords (under More) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
+  <div class="hint info">Build a chord: pick a root and a character, tap any lit note, choose a grip, then a key. A major or minor chord also offers its five CAGED forms: each places that shape with its pentatonic box faint around it, and "Grow the pentatonic box into the mode" fills the box out to the key's scale. Every key that holds the chord is listed with the mode its root makes there; ▶ plays the chord and then that mode (untick "then its scale" beside Play for the chord alone). Tap the key's faint notes to add them, and the chord is renamed from its notes. Each chord stays on its card as you go: + Next chord (at the top of What comes next, or the + card at the end of the chart) adds a blank chord after it, to place by hand, or choose the next chord from the key, borrowed from its minor, the same chord in another key, or built on this one. Fill this bar fills the bar the chord is in with two or four chords leading into the next bar's chord (the last bar leads back to the top): the ii–V, the tritone sub, its own ii–V, the backdoor, the ii–V of ii, ii–Vs falling a half step, or each V as its tritone sub; ▶ plays one into its target before you tap it in. A chord on three or four strings is voice-led into the next; a full shape is followed by the library's shape nearest it. Each card says how its chord follows the one before. Chart shows every chord as a diagram (the neck vertical or horizontal); Library shows a shape for every root and quality, and a tap adds it. Presets resolve a form in a key and place it: voice-led on one string set for the least movement; as swing grips (the four-note grips of Mickey Baker's jazz guitar book: the root on string 6 as a drop-3, or on string 5 as a drop-2); as neo-soul grips (each seventh takes its 9 in place of its 5); as rock and pop barres (the E-form or A-form barre); as Campfire Chords (open position, where the rule finds a shape); or left for you to place. Grips for the whole chart places every chord on the chart again the same way, as one chain with the least movement, keeping each chord's key and bar. Select a span of chords (click one, then Shift+click another or drag across; click a bar number for its bar; on a phone, Select chords, then tap the first and the last): Substitute… offers runs that start and land where the span does, Simplify… takes it back to the chords it resolves to, Voice-lead them moves it the fewest half steps, and Save these and To the Focus journal take just the span. The scales that hold every note the span sounds are listed; tap one to hear every chord of the span in it. Esc lets the span go. Build on moves one finger to add a color, and the ring marks the finger that moved. Barry Harris, under Stand-ins, plays the chord as a sixth chord and keeps it moving: a minor seventh as the major sixth on its ♭3 (Dm7 as F6), a half-diminished as the minor sixth on its ♭3, a dominant as the minor sixth on its 5th or, altered, a half step above its root (G7 as Dm6 or A♭m6), a major or minor chord as the sixth on its own root. The sixth chord then takes turns with the diminished chord of its eight-note scale, every voice moving one step, up or down the neck, sharing the chord's beats; a walk after a walk goes on from where the last one ended. Stand-ins lists what could take a chord's place, by family, each with its reason, the tones it shares and the half steps it moves through to the next chord; Search behind finds the chains that land on it. A stand-in is a layer: the original stays, and you choose which one the chart plays. The chart is kept in this browser as you work, so a reload brings it back. The toolbar above the chords holds Presets, New, Open and Save the chart, then Undo, Redo, Select chords and More; the one white button is the next step (Presets on an empty chart, Save the chart while changes are not saved). New, and Clear chart under More, start over, asking first and offering to save. Save the chart writes the chart to a chart file (the family's atchart format); Open reads one back. The Notepad's Export saves your notes, not the chart. Multetudes opens the same file (its notepad's Import) and plays each chord in the key you gave it, in that key's mode. Import chords (under More) brings in a chart line, chord names, or an étude from Multetudes (its link or its block): each chord is placed voice-led on the top strings and arrives with a guessed key, which you confirm by tapping a key. As an étude writes the chart as a Multetudes étude block, to paste into Multetudes' notepad or save as a note RiffRaft plays.</div>`,
 
   styles: `
 .tchRow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;margin-bottom:8px}
@@ -15082,14 +15430,17 @@ const teacherBoard = {
 #tchPlayOpts,#tchAsk{font-size:12.5px;color:var(--gray);margin:0 0 6px;gap:6px}
 #tchSubOn{flex-wrap:nowrap}
 #tchPlayOpts{margin:8px 0}#tchPlayOpts .tchFrom{margin-left:10px}
-#tchSubOn button,#tchPlayOpts button,#tchAsk button,#tchBehind button,#tchSubList button,#tchBehindList button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#tchSubOn button,#tchPlayOpts button,#tchAsk button,#tchBehind button,.tchSixthDo button,#tchSixthList button,#tchSubList button,#tchBehindList button{font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tchSubOn button{padding:2px 9px;font-size:12.5px;white-space:nowrap}
-#tchSubOn button[aria-pressed="true"],#tchPlayOpts button[aria-pressed="true"],#tchBehind button[aria-pressed="true"],#tchSubList>div>button[aria-pressed="true"],#tchBehindList>div>button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
-#tchSubList,#tchBehindList{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
-#tchSubList>div,#tchBehindList>div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:stretch}
-#tchSubList>div>button:first-child,#tchBehindList>div>button:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
-#tchSubList small,#tchBehindList small{color:var(--gray);font-size:11.5px;line-height:1.35}
-#tchSubList i,#tchBehindList i{font-style:normal;font-size:11.5px;color:var(--gray)}
+#tchSubOn button[aria-pressed="true"],#tchPlayOpts button[aria-pressed="true"],#tchBehind button[aria-pressed="true"],.tchSixthDo button[aria-pressed="true"],#tchSubList>div>button[aria-pressed="true"],#tchBehindList>div>button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.tchSixthDo{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12.5px;color:var(--gray)}
+#tchSixth{margin:0 0 14px}
+#tchSixthWhy{font-size:12.5px;color:var(--gray)}
+#tchSixthList,#tchSubList,#tchBehindList{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
+#tchSixthList>div,#tchSubList>div,#tchBehindList>div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:stretch}
+#tchSixthList>div>button:first-child,#tchSubList>div>button:first-child,#tchBehindList>div>button:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+#tchSixthList small,#tchSubList small,#tchBehindList small{color:var(--gray);font-size:11.5px;line-height:1.35}
+#tchSixthList i,#tchSubList i,#tchBehindList i{font-style:normal;font-size:11.5px;color:var(--gray)}
 .tchBehindRow{align-items:center;font-size:12.5px;color:var(--gray);margin:8px 0 0}
 #tchSubWhy{font-size:12.5px;color:var(--gray);margin-top:6px}
 #tchCards i{font-style:normal;font-size:11.5px;color:var(--gray)}
@@ -15105,7 +15456,7 @@ const teacherBoard = {
 #tchSheet svg,#tchLib svg{width:100%;max-width:170px;height:auto;display:block}
 #tchLib>h3{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--gray);font-weight:bold}
 /* ON A TOUCH SCREEN (v1.27, review item 13): the transport and every main button is at least 44 px, a fingertip */
-@media (pointer:coarse){.tchNeckSub{min-height:44px}.tchMini button,#tchBar button,.tchMenu button,.tchMenu label,#tchView button,#tchPanels button,.tchTr select,.tchTr button,.tchChip,#tchKeys button,#tchTabs button,#tchOpts button,#tchColour button,#tchGrips button,#tchPosCats button,.tchPxTog button,#tchBehind button,#tchSubList button,#tchOrient button,#tchPUse,#tchPxList button,#tchPxCats button,#tchRegrip,#tchBpm{min-height:44px}.tchMini button{min-width:44px;font-size:14px}.tchTr button{min-width:44px}.tchMenu label{display:flex;align-items:center}#tchSubOn button{min-height:36px}}
+@media (pointer:coarse){.tchNeckSub{min-height:44px}.tchMini button,#tchBar button,.tchMenu button,.tchMenu label,#tchView button,#tchPanels button,.tchTr select,.tchTr button,.tchChip,#tchKeys button,#tchTabs button,#tchOpts button,#tchColour button,#tchGrips button,#tchPosCats button,.tchPxTog button,#tchBehind button,.tchSixthDo button,#tchSixthList button,#tchSubList button,#tchOrient button,#tchPUse,#tchPxList button,#tchPxCats button,#tchRegrip,#tchBpm{min-height:44px}.tchMini button{min-width:44px;font-size:14px}.tchTr button{min-width:44px}.tchMenu label{display:flex;align-items:center}#tchSubOn button{min-height:36px}}
 @media (max-width:900px){#tchSays{height:5.8em;overflow-y:auto}}
 @media (max-width:600px){#tchRoot{width:62px}#tchChar{width:122px}#tchAreaPos{height:1448px}#tchAreaKey{height:968px}#tchNext{height:576px}#tchSubs{height:424px}#tchPosSort button{min-width:0}#tchPosSort{width:100%}#tchPosSort button{flex:1 1 50%}#tchPanels button{flex:1 1 auto;font-size:13px;letter-spacing:0;padding:10px 4px}#tchKeys>div{grid-template-columns:1fr auto 44px}#tchKeys>div>span:nth-child(3),#tchKeys svg{grid-column:1/-1}#tchKeys>div>button:last-child{grid-column:3;grid-row:1}#tchBar{gap:6px}.tchBarG>button{padding:5px 9px}#tchFileMenu{right:auto;left:0}#tchLib{grid-template-columns:repeat(3,minmax(0,1fr))}}
 ${STAGE} #tchKeys rect[data-fam="5"]{stroke:#FFFFFF;stroke-width:1.5px}
@@ -15172,6 +15523,9 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const toNeck = () => { backTo = look; page = "neck"; update(); view.requestAnimationFrame(() => { const hd = d.querySelector(".tchNeckHead"); if (hd && hd.scrollIntoView) hd.scrollIntoView({ block: "start", behavior: "smooth" }); }); };
     let pre = { open: false, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing", adv: false, level: 0, style: "none", cat: "all", find: "" };   // the preset panel's choices; set null = the top strings
     let note = "";   // a line about the last open, when something in a file was not applied
+    const HARRIS = "Barry Harris";   // the family name of a chord played as its sixth chord, moving (engine/sixth-diminished.mjs)
+    let sixth = { n: 4, dir: 1 };    // how the next one moves: how many chords, up or down the neck
+    let meter = 4;    // beats in a bar, as the metronome says
     let behind = 2;   // search behind: how many chords (or ii–V pairs) back
     let impOpen = false, impSays = "", etOpen = false, etSays = "";   // the import and étude panels
     const C = () => chart[cur];
@@ -15272,6 +15626,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     /** the dot's colour family: its degree in the chord's key, or against the chord root when there is no key or "the chord" is chosen */
     const famIn = (c, pc) => {
       const e = entryOf(c);
+      if (c.home && c.colour === "key") return readAgainst(pcOf(c.home), pc).fam;   // a chord passing through: the key of the chord it plays for
       if (e && c.colour === "key") return readIn(e, pc, "key").fam;
       return (e ? readIn(e, pc, "chord") : readAgainst(pcOf(c.root), pc)).fam;
     };
@@ -15279,7 +15634,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const numeral = (e) => (e ? e.roman || e.degreeName || "" : "");
     /* THE ROOT'S DOT (v1.17, the chart line's and the chord box's): the root's degree in the chord's key, read as the neck
      * reads it (readIn, "key"); a chord with no key yet wears no dot — no gray, no nearest color (chart-line.mjs's rule) */
-    const dotOf = (c) => { const e = entryOf(c); return e ? readIn(e, e.pcs[e.degree], "key").fam : null; };
+    const dotOf = (c) => { const e = entryOf(c); if (c.home) return readAgainst(pcOf(c.home), pcOf(c.root)).fam; return e ? readIn(e, e.pcs[e.degree], "key").fam : null; };
 
     /* ---------------- the neck ---------------- */
     const G = { X0: 40, FW: 46, Y0: 22, SG: 26, R: 11.5, r: 9 };
@@ -15337,11 +15692,11 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       // steps 3–4: the chord; with a key, its scale faint in a box around the chord's own notes
       const ns = notesOf(c), here = new Set([...ns, ...outOf(c)].map((n) => `${n.string}/${n.fret}`));
       const e = entryOf(c), form = formOf(c);
-      if (e || form) {
+      if (e || form || c.eight) {
         const { lo, hi } = spanOf(c);
         const x0 = lo === 0 ? fx(0) - 14 : G.X0 + (lo - 1) * G.FW + 2, x1 = G.X0 + hi * G.FW - 2;
         el("rect", { x: x0, y: sy(1) - 16, width: x1 - x0, height: sy(6) - sy(1) + 32, rx: 9, fill: "none", stroke: "#73737A", "stroke-width": "1.6", "stroke-dasharray": "7 5" }, svg);
-        const inKey = new Set(form && !(grow && e) ? pentOf(c) : e.pcs);   // under a CAGED form: its pentatonic, grown into the mode on request
+        const inKey = new Set(c.eight ? c.eight : form && !(grow && e) ? pentOf(c) : e.pcs);   // under a CAGED form: its pentatonic, grown into the mode on request
         const faint = el("g", { "data-nct": "", style: "opacity:var(--nct,1);transition:opacity .15s" }, svg);
         for (let s = 1; s <= 6; s++) for (let f = lo; f <= hi; f++)
           if (inKey.has(mod12(opens[s] + f)) && !here.has(`${s}/${f}`)) dot(faint, c, { string: s, fret: f }, { faint: true, tap: taps ? "add" : null });
@@ -15519,10 +15874,31 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       // a catalog family that is one of the chains on offer (back-cycling, two deep) is listed once, under search behind
       return { catalog: keep(substitutionsFor(plain, { key: entryOf(c), next: neighbour(i + 1), prev: neighbour(i - 1) })).filter((x) => fresher(i, x) && !same.has(x.chords.map(plainOf).join(" "))), chains };
     };
+    /* BARRY HARRIS (Daniel 2026-12-22): the chord played as its sixth chord, moving through the sixth-diminished scale
+     * (engine/sixth-diminished.mjs). It starts from the chord's own place on the neck, or goes on from the end of the walk
+     * before it, and it shares the chord's own beats: never more chords than beats. Its colors read in the chord's key. */
+    const harris = (i, sub) => {
+      const c = chart[i], six = placed(c) ? sixthsFor(plainly(plainOf(c))).find((x) => x.id === sub.as) : null;
+      if (!six) return null;
+      const p = i > 0 ? chart[i - 1] : null, before = p && p.sub && p.sub.family === HARRIS && p.subOn ? layerOf(i - 1) : null, { k, n } = posOf(i);
+      const w = walkFrom(six, before ? before.last : notesOf(c), { n: Math.min(sub.n, share(k, n, meter)), dir: sub.dir, shift: sub.shift || 0, stretch, opens });
+      if (!w) return null;
+      const e = entryOf(c), eight = scaleOf(six), scale = `${glyph(six.root)} ${six.minor ? "minor " : ""}sixth-diminished`;
+      const chords = w.chords.map((x) => {
+        const m = { ...fresh(parseChord(x.symbol).root.name, c.colour), character: characterOf(x.symbol), sym: x.symbol, scale, of: `${glyph(six.as)}/dim`, eight, home: e ? e.tonic : null,
+          notes: x.notes.map((y) => ({ string: y.string, fret: y.fret })), key: e ? { tonic: e.tonic, scale: e.scale } : null };
+        if (!entryOf(m)) m.key = null;
+        return m;
+      });
+      return { family: HARRIS, as: six.as, why: six.why, short: `${glyph(six.as)}${chords.length > 1 ? (sub.dir > 0 ? " ↗" : " ↘") : ""}`, scale, chords, cost: w.cost, last: chords[chords.length - 1].notes.map((x) => at(x.string, x.fret, "base")), low: w.low, high: w.high, shift: w.shift };
+    };
+    /** a stand-in's name where there is one line for it: its chords, or for a walk its sixth chord and the way it goes */
+    const layerName = (L) => L.short || L.chords.map((x) => glyph(plainOf(x))).join(" ");
     /** the layer chord i carries, realised now — null when it no longer derives from the chord and its neighbours */
     const layerOf = (i) => {
       const c = chart[i];
       if (!c.sub || !placed(c)) return null;
+      if (c.sub.family === HARRIS) return harris(i, c.sub);
       if (c.sub.chord) { try { return realise(c, { family: YOURS, chords: [c.sub.chord] }); } catch (err) { return null; } }
       try {
         const plain = plainly(plainOf(c)), list = c.sub.depth ? searchBehind(plain, c.sub.depth)
@@ -16075,7 +16451,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
             svg.setAttribute("aria-label", `${symbolOf(c)}: ` + ns.map((n) => `string ${n.string} ${n.fret === 0 ? "open" : "fret " + n.fret}`).join(", "));
             b.appendChild(svg);
           } else b.appendChild(h("small", null, "not placed yet"));
-          b.appendChild(h("small", null, e ? `${numeral(e)} · ${glyph(e.keyName)}` : "no key yet"));
+          b.appendChild(h("small", null, c.of || (e ? `${numeral(e)} · ${glyph(e.keyName)}` : "no key yet")));
           if (sit.end && (sit.last || i === chart.length - 1)) { b.style.borderRight = "2px solid var(--gray)"; b.style.borderRadius = "0"; }
           if (first) { b.style.borderLeft = "2px solid var(--gray)"; b.style.borderRadius = "0"; }   // the bar line, before each bar's first chord
           b.setAttribute("aria-label", `Chord ${i + 1}, ${barText(i)}${L ? ` (${L.family}, ${j + 1} of ${list.length})` : ""}, ${symbolOf(c)}: edit it`);
@@ -16139,6 +16515,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     };
 
     /* ---------------- the panels ---------------- */
+    const pressedSixth = (attr, value) => { for (const b of byId("tchSixth").querySelectorAll(`[data-${attr}]`)) b.setAttribute("aria-pressed", String(b.dataset[attr] === value)); };
     const pressed = (box, attr, value) => { for (const b of byId(box).querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset[attr] === value)); };
 
     const chipRow = (e) => {
@@ -16183,7 +16560,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         if (f) { const dt = h("span", "tchDot"); dt.style.background = FAM_COLOR[f]; if (f === "5") dt.style.boxShadow = "0 0 0 1.5px var(--ink)"; pill.appendChild(dt); }
         if (L) {   // the stand-in plays: its chords, and the chord it stands in for, named
           b.dataset.sub = "true";
-          pill.appendChild(d.createTextNode(L.chords.map((x) => glyph(plainOf(x))).join(" ")));
+          pill.appendChild(d.createTextNode(layerName(L)));
         } else {
           pill.appendChild(d.createTextNode(glyph(symbolOf(c))));
           const sec = link && link.kind === "secondary" ? link.text.split(" in ")[0] : null;
@@ -16285,13 +16662,13 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       }
       also.style.display = also.childNodes.length ? "" : "none";
       byId("tchRoman").textContent = numeral(ve);
-      byId("tchMode").textContent = ve ? `${glyph(ve.mode)} · in ${glyph(ve.keyName)}` : "";
-      byId("tchSep").style.display = ve ? "" : "none";
+      byId("tchMode").textContent = v.scale ? `the ${v.scale} scale, for ${glyph(plainOf(c))}` : ve ? `${glyph(ve.mode)} · in ${glyph(ve.keyName)}` : "";
+      byId("tchSep").style.display = ve || v.scale ? "" : "none";
       { const dt = byId("tchDot"), f = dotOf(v); dt.style.background = f ? FAM_COLOR[f] : "transparent"; dt.style.boxShadow = f === "5" ? "0 0 0 1.5px var(--ink)" : ""; }
       // the family's legend under the neck, naming the centre the colors read against now
       { const lg = byId("tchLegend"); lg.innerHTML = legendHTML(); const w = lg.querySelector(".legend-words");
         if (w) w.style.cssText = "height:16px;line-height:16px";   // one height whether or not the key's name has a flat, which some fonts draw taller
-        if (w) w.textContent = `color = function against ${ve && v.colour === "key" ? `the key, ${glyph(ve.keyName)}` : `the chord's root, ${glyph(v.root)}`}`; }
+        if (w) w.textContent = `color = function against ${ve && v.colour === "key" ? `the key, ${glyph(ve.keyName)}` : v.home && v.colour === "key" ? `the key, ${glyph(e.keyName)}` : `the chord's root, ${glyph(v.root)}`}`; }
       byId("tchPlay").textContent = twoOnAString(v) ? "Arpeggiate" : "Hear it";
       byId("tchPlay").disabled = !base.length;
       byId("tchReset").disabled = !(c.anchor || c.notes);
@@ -16421,7 +16798,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       for (const b of byId("tchSubOn").querySelectorAll("[data-subon]")) b.setAttribute("aria-pressed", String(String(c.subOn) === b.dataset.subon));
       if (L) {   // the switch names both sides (Daniel 2026-12-20: which one plays was not clear)
         byId("tchSubOn").querySelector('[data-subon="false"]').textContent = `${glyph(plainOf(c))} (the original)`;
-        byId("tchSubOn").querySelector('[data-subon="true"]').textContent = `${L.chords.map((x) => glyph(plainOf(x))).join(" ")} (the stand-in)`;
+        byId("tchSubOn").querySelector('[data-subon="true"]').textContent = `${layerName(L)} (the stand-in)`;
         const ps = byId("tchSubParts"); ps.textContent = "";   // a stand-in of several chords: which of them the neck shows
         ps.style.cssText = "display:inline-flex;gap:4px;margin-left:6px";
         if (V.L && V.L.chords.length > 1) V.L.chords.forEach((x, j) => {
@@ -16429,6 +16806,27 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
           b.setAttribute("aria-pressed", String(V.j === j)); b.setAttribute("aria-label", `Show ${plainOf(x)} on the neck`); ps.appendChild(b); });
       }
       pressed("tchBehind", "behind", String(behind));
+      const own = c.sub && c.sub.family === HARRIS ? c.sub : null, how = own || sixth, beatsHere = share(posOf(cur).k, posOf(cur).n, meter);
+      pressedSixth("sixn", String(Math.min(how.n, beatsHere))); pressedSixth("sixdir", String(how.dir));
+      for (const b of byId("tchSixth").querySelectorAll("[data-sixn]")) b.disabled = Number(b.dataset.sixn) > beatsHere;
+      for (const b of byId("tchSixth").querySelectorAll("[data-sixat]")) b.disabled = !own || !L || (b.dataset.sixat === "1" ? L.high : L.low);
+      { const box = byId("tchSixthList"), sixes = base.length ? sixthsFor(plainly(plainOf(c))) : [], next = cur + 1 < chart.length && placed(chart[cur + 1]) ? shownAt(cur + 1).list.slice(0, 1) : [];
+        box.textContent = ""; let shown = 0;
+        for (const six of sixes) {
+          const on = !!own && own.as === six.id, want = { family: HARRIS, as: six.id, n: how.n, dir: how.dir, ...(on && own.shift ? { shift: own.shift } : {}) }, x = harris(cur, want);
+          if (!x) continue;
+          shown++;
+          const r = h("div"), pick = button("", () => { if (on) c.sub = null; else { c.sub = want; c.subOn = true; } note = ""; update(); });
+          pick.setAttribute("aria-pressed", String(on)); pick.dataset.six = six.id; if (on) { pick.style.borderColor = "var(--ink)"; pick.style.boxShadow = "0 0 0 1px var(--ink) inset"; }
+          pick.appendChild(h("i", null, x.scale));
+          pick.appendChild(h("b", null, `${glyph(plainOf(c))}, played as ${glyph(six.as)}`));
+          pick.appendChild(h("small", null, `${six.why} · ${x.chords.map((y) => glyph(plainOf(y))).join(" ")}`));
+          const play = button("▶", () => playChain([...x.chords, ...next]));
+          play.setAttribute("aria-label", `Play ${[...x.chords, ...next].map(plainOf).join(" ")}`);
+          r.appendChild(pick); r.appendChild(play); box.appendChild(r);
+        }
+        byId("tchSixthWhy").textContent = !base.length ? "Place the chord first." : shown ? "" : sixes.length ? "No sixth chord of it is in reach in this tuning."
+          : parseChord(plainly(plainOf(c))).symbol.includes("dim") ? "A diminished chord is already the moving half of a sixth-diminished scale." : "This chord has no sixth chord: it needs a third, and a fifth that is not raised."; }
       const sl = byId("tchSubList"), bl = byId("tchBehindList"), sw = byId("tchSubWhy"); sl.textContent = ""; bl.textContent = ""; sw.textContent = "";
       if (base.length) {
         const si = standIns(cur), nx = neighbour(cur + 1);
@@ -16458,7 +16856,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (base.length && !nm) says.push("These notes have no chord symbol the family's vocabulary can read back; they are drawn as they are.");
       if (base.length) { const n = keysOf(c).length; says.push(`${n} key${n === 1 ? "" : "s"} hold${n === 1 ? "s" : ""} ${glyph(nm || triad(c).symbol)}: ` +
         ns.map((x) => `${labelIn(c, mod12(x.midi))} on string ${x.string}`).join(" · ") + "."); }
-      if (L) { const sn = L.chords.map((x) => glyph(plainOf(x))).join(" "), on = glyph(plainOf(c));
+      if (L) { const sn = layerName(L), on = glyph(plainOf(c));
         says.push(c.subOn ? `${sn} plays in place of ${on}, and the neck shows it. Tap “${on} (the original)” to hear and change ${on} again.`
           : `${on} plays; its stand-in ${sn} is set aside. Tap “${sn} (the stand-in)” to hear it.`); }
       if (note) says.push(note);
@@ -16699,7 +17097,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         const { L: lay, list } = shownAt(i);
         return { i, items: list.map((c) => {
           const e = entryOf(c);
-          return { name: glyph(lay ? plainOf(c) : symbolOf(c)), key: e ? glyph(e.keyName) : null, mode: e ? `${glyph(e.mode)} · in ${glyph(e.keyName)}` : null, dot: dotOf(c),
+          return { name: glyph(lay ? plainOf(c) : symbolOf(c)), key: c.home ? glyph(entryOf(orig).keyName) : e ? glyph(e.keyName) : null, mode: c.scale || (e ? `${glyph(e.mode)} · in ${glyph(e.keyName)}` : null), dot: dotOf(c),
             notes: notesOf(c).map((n) => {
               const pc = mod12(n.midi), label = labelIn(c, pc);
               let spelled; try { spelled = spellByRole(c.root, label, n.midi); } catch (err) { spelled = spellByRole(spell(pc), "R", n.midi); }   // past two accidentals: the note's own plain name
@@ -16803,12 +17201,12 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      * family's clock — Play asks the metronome to run (CLOCK, owner "transport") and each bar of BEATs moves one chord,
      * as Collections' walk does. A stand-in that is on plays in place of its chord, a bar for each of its chords. The card
      * and the neck follow; the chart loops until Stop, and a stop from the metronome stops it too. */
-    let running = false, spent = 0, step = 0, meter = 4, bpm = 120, lastShown = null;
+    let running = false, spent = 0, step = 0, bpm = 120, lastShown = null;
     const runList = () => chart.flatMap((c, i) => {
       if (!placed(c)) return [];
       const { k, n } = posOf(i), mine = share(k, n, meter), list = shownAt(i).list;
       // a stand-in shares its chord's beats among its own chords (a whole bar each when its chord has the bar alone)
-      return list.map((x, j) => ({ i, j, x, beats: n === 1 ? meter : Math.max(1, share(j, list.length, mine)) }));
+      return list.map((x, j) => ({ i, j, x, beats: n === 1 && !x.scale ? meter : Math.max(1, share(j, list.length, mine)) }));
     });
     const soundBar = () => {
       const L = runList(); if (!L.length) { stopRun(); return; }
@@ -17205,6 +17603,14 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     for (const b of byId("tchPlayOpts").querySelectorAll("button[data-pfrom]")) b.addEventListener("click", () => { scaleFrom = b.dataset.pfrom; update(); });
     for (const b of byId("tchSubOn").querySelectorAll("[data-subon]")) b.addEventListener("click", () => { C().subOn = b.dataset.subon === "true"; update(); });
     for (const b of byId("tchBehind").querySelectorAll("button")) b.addEventListener("click", () => { behind = Number(b.dataset.behind); update(); });
+    // the walk's own settings: they change the one that plays here, and are how the next one starts out
+    byId("tchSixth").querySelectorAll(".tchSixthDo button").forEach((b) => b.addEventListener("click", () => {
+      const own = C().sub && C().sub.family === HARRIS ? C().sub : null, D = b.dataset;
+      if (D.sixat) { const L = own && layerOf(cur); if (L) own.shift = L.shift + Number(D.sixat); }
+      else { const set = D.sixn ? { n: Number(D.sixn) } : { dir: Number(D.sixdir) }; Object.assign(sixth, set); if (own) Object.assign(own, set); }
+      if (own) own.shift = own.shift || 0;
+      update(); if (own && C().subOn && !running) playAll();
+    }));
     byId("tchByChord").addEventListener("click", () => { C().colour = "chord"; update(); });
     byId("tchByKey").addEventListener("click", () => { C().colour = "key"; update(); });
     byId("tchPresetBtn").addEventListener("click", () => { pre.open = !pre.open; if (!pre.open) hearStop(); update(); if (pre.open) byId("tchPxFind").focus({ preventScroll: true }); });
@@ -17307,7 +17713,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         ...(c.from ? { from: c.from } : {}),
         ...(c.join && k > 0 ? { join: true } : {}),
         ...(c.guess && c.key ? { guess: true } : {}),
-        ...(c.sub ? { sub: { family: c.sub.family, ...(c.sub.depth ? { depth: c.sub.depth } : {}), ...(c.sub.chord ? { chord: c.sub.chord } : {}), on: c.subOn } } : {}),
+        ...(c.sub ? { sub: { family: c.sub.family, ...(c.sub.family === HARRIS ? { as: c.sub.as, n: c.sub.n, dir: c.sub.dir, ...(c.sub.shift ? { shift: c.sub.shift } : {}) } : {}), ...(c.sub.depth ? { depth: c.sub.depth } : {}), ...(c.sub.chord ? { chord: c.sub.chord } : {}), on: c.subOn } } : {}),
       })), ...(playScale && scaleFrom === "chord" ? {} : { play: { scale: playScale, from: scaleFrom } }) });
     const download = (name, text) => {
       const blob = new view.Blob([text], { type: "text/markdown" });
@@ -17398,6 +17804,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         const sb = x.sub;
         if (!sb || typeof sb.family !== "string") return;
         c.sub = { family: sb.family, ...(Number.isInteger(sb.depth) && sb.depth >= 1 && sb.depth <= 4 ? { depth: sb.depth } : {}),
+          ...(sb.family === HARRIS ? { as: String(sb.as), n: [1, 2, 4].includes(sb.n) ? sb.n : 4, dir: sb.dir === -1 ? -1 : 1, ...(Number.isInteger(sb.shift) && sb.shift ? { shift: Math.max(-9, Math.min(9, sb.shift)) } : {}) } : {}),
           ...(sb.family === YOURS && typeof sb.chord === "string" ? { chord: sb.chord } : {}) }; c.subOn = sb.on !== false;
         if (!layerOf(i)) { dropped.push(`chord ${i + 1}'s stand-in (${sb.family} does not follow from it)`); c.sub = null; c.subOn = true; }
       });
@@ -18322,7 +18729,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_tuning_strip_mjs.tuningStrip, __m_hub_modules_teacher_board_mjs.teacherBoard, __m_hub_modules_teacher_keys_mjs.teacherKeys, __m_hub_modules_teacher_staff_mjs.teacherStaff, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.28.0","footer":"The Substitute Teacher · At-Etudes. Works offline; nothing you make leaves this computer."},"shared":{"carries":["bpm","meter","tuning"]},"opensAs":null};
+const DOOR = {"id":"substitute-teacher","lock":{"surface":"substitute-teacher","notepad":true,"audio":true},"present":{"title":"The Substitute Teacher","blurb":"build a chord chart on the neck, one chord at a time, each in its own key · v1.29.0","footer":"The Substitute Teacher · At-Etudes. Works offline; nothing you make leaves this computer."},"shared":{"carries":["bpm","meter","tuning"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>

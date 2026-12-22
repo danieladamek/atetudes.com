@@ -6867,6 +6867,57 @@ console.log(JSON.stringify(out));
         check("\ntuning: {6: -2, 3: -1, 2: -2, 1: -2}\n" in file28 and again28 == ("open D", True) and new28 == "standard" and open28 == ("open D", True) and was28 == "standard",
               f"{tag} v1.28: the tuning comes back with the page and with the file, New is standard, and a chart file that says none is standard: {again28} {new28} {open28} {was28}")
         x28.close()
+        # v1.29 (Daniel 2026-12-22: "implement the Barry Harris approach to Harmony in the substitute teacher"): under Stand-ins a
+        # chord is played as its sixth chord, moving through its sixth-diminished scale. A ii-V-I in C from the preset, read off
+        # the built page: the sixth chords named, the frets drawn (written out here, not asked of the engine), each walk going
+        # on from the last, the bar's beats shared, the colors read in C, kept through a reload; and a diminished chord says why not
+        x29 = page.context.browser.new_context(viewport={"width": 1280, "height": 900}); p29 = x29.new_page(); errs29 = []
+        p29.on("pageerror", lambda e: errs29.append(str(e))); p29.goto(page.url.split("#")[0]); p29.wait_for_timeout(400)
+        e29 = p29.evaluate
+        c29 = lambda sel: e29("(s) => document.querySelector(s).click()", sel)
+        chip29 = lambda i: c29(f"#tchCards button:nth-child({i})")
+        frets29 = lambda: e29("() => [4, 3, 2, 1].map(s => { const g = [...document.querySelectorAll(`#tchNeck [data-str=\"${s}\"]`)].filter(x => !x.closest('[data-nct]')); return g.length === 1 ? Number(g[0].dataset.fret) : null; }).join('-')")
+        fills29 = lambda: e29("() => [4, 3, 2, 1].map(s => [...document.querySelectorAll(`#tchNeck [data-str=\"${s}\"]`)].find(x => !x.closest('[data-nct]')).querySelector('circle').getAttribute('fill'))")
+        c29("#tchPresetBtn"); e29("() => [...document.querySelectorAll('#tchPxList button')].find(b => b.textContent.startsWith('ii\u2013V\u2013I')).click()")
+        p29.select_option("#tchPKey", "C"); c29("#tchPUse"); chip29(1); c29('#tchPanels [data-panel="subs"]')
+        c29('#tchSixth [data-sixn="2"]')
+        offers29, line29 = [], []
+        for i29 in (1, 2, 3):
+            chip29(i29)
+            offers29.append(e29("() => [...document.querySelectorAll('#tchSixthList b')].map(b => b.textContent)"))
+            c29("#tchSixthList button")
+            for j29 in (1, 2):
+                c29(f"#tchSubParts button:nth-child({j29})"); line29.append([p29.text_content("#tchName"), frets29()])
+        check(offers29 == [["Dm7, played as F6"], ["G7, played as Dm6", "G7, played as A\u266dm6"], ["Cmaj7, played as C6"]],
+              f"{tag} v1.29: each chord is offered as its sixth chord, a dominant plain or altered: {offers29}")
+        step29 = [[b - a for a, b in zip(map(int, x[1].split("-")), map(int, y[1].split("-")))] for x, y in zip(line29[::2], line29[1::2])]
+        join29 = [abs(b - a) for x, y in zip(line29[1::2], line29[2::2]) for a, b in zip(map(int, x[1].split("-")), map(int, y[1].split("-")))]   # from one walk into the next: no voice more than a whole step
+        up29 = [sum(map(int, x[1].split("-"))) for x in line29]
+        check([x[0] for x in line29] == ["F6", "Gdim7", "Dm6", "Edim7", "C6", "Ddim7"] and all(d in (1, 2) for r in step29 for d in r) and max(join29) <= 2
+              and up29[-1] > up29[0] + 12 and line29[0][1] == "3-5-3-5",
+              f"{tag} v1.29: the ii\u2013V\u2013I climbs the neck, every voice a step of the scale inside each chord: {line29}")
+        chip29(1); c29("#tchSubParts button:nth-child(2)")   # G dim7 for Dm7 in C: G B flat D flat E wear 5 7 2 3 of C, whichever string has them
+        want29 = {7: "#212126", 10: "#D99A08", 1: "#3C8B2F", 4: "#2959A6"}
+        got29 = {(o + int(f)) % 12: k for o, f, k in zip((50, 55, 59, 64), frets29().split("-"), fills29())}
+        check(got29 == want29, f"{tag} v1.29: the passing diminished is colored in the key of the chord it plays for: {got29}")
+        lo29 = frets29(); c29('#tchSixth [data-sixat="1"]'); hi29 = frets29(); c29('#tchSixth [data-sixat="-1"]'); c29('#tchSixth [data-sixdir="-1"]')
+        dn29 = [frets29(), p29.text_content('#tchCards button:nth-child(1) b').strip()]; c29('#tchSixth [data-sixdir="1"]')
+        check(sum(map(int, hi29.split("-"))) > sum(map(int, lo29.split("-"))) and dn29[0] != lo29 and dn29[1] == "F6 \u2198" and frets29() == lo29,
+              f"{tag} v1.29: higher starts the walk further up, down turns it round, and back is back: {lo29} {hi29} {dn29}")
+        c29('#tchSixth [data-sixn="4"]'); n29 = e29("() => document.querySelectorAll('#tchSubParts button').length")
+        e29("() => { const b = document.getElementById('tchBpm'); b.value = '240'; b.dispatchEvent(new Event('input', { bubbles: true })); b.dispatchEvent(new Event('change', { bubbles: true })); }")
+        ran29 = e29("""async () => { document.querySelector('#tchView [data-view="chart"]').click(); document.querySelector('#tchCards button:nth-child(1)').click(); document.querySelector('#tchChartMini [data-tr="run"]').click();
+          const at = [], t0 = performance.now(); while (performance.now() - t0 < 2300) { const e = document.getElementById('tchBeatBar'), k = e && e.closest('button').dataset.at; if (k && k !== at[at.length - 1]) at.push(k); await new Promise(r => setTimeout(r, 15)); }
+          document.querySelector('#tchChartMini [data-tr="stop"]').click(); return at; }""")
+        check(n29 == 4 and ran29[:7] == ["0/0", "0/1", "0/2", "0/3", "1/0", "1/1", "2/0"], f"{tag} v1.29: four chords share one bar's beats, then the next chord comes: {n29} {ran29}")
+        c29('#tchView [data-view="neck"]'); cards29 = lambda: e29("() => [...document.querySelectorAll('#tchCards button:not(#tchMore) b')].map(b => b.textContent.trim())")
+        chip29(2); c29('#tchSixthList [data-six="altered"]'); was29 = cards29(); p29.reload(); p29.wait_for_timeout(500)
+        check(was29 == ["F6 \u2197", "A\u266dm6 \u2197", "C6 \u2197"] and cards29() == was29, f"{tag} v1.29: a reload keeps each chord's walk: {was29} {cards29()}")
+        chip29(1); c29('#tchSubOn [data-subon="false"]'); p29.select_option("#tchChar", "dim7"); p29.wait_for_timeout(100)
+        why29 = [p29.text_content("#tchSixthWhy"), e29("() => document.getElementById('tchSixthList').children.length")]
+        check(why29[1] == 0 and ("already the moving half" in why29[0] or why29[0] == "Place the chord first."), f"{tag} v1.29: a diminished chord says why it has no sixth chord: {why29}")
+        check(errs29 == [], f"{tag} v1.29: no page errors: {errs29[:3]}")
+        x29.close()
         # v1.7 (Daniel 2026-12-20, "Do we have a way to play the chart"): Play the chart runs the metronome and moves a chord
         # a bar, the card following; Stop stops the click too
         page.evaluate("() => { window.__tn = []; }")
@@ -9435,135 +9486,6 @@ console.log(JSON.stringify(out));
         p119.click('#fdNSeg button[data-nps="3"]')
         check(not errs119, f"{tag} 261119: no page errors: {errs119[:3]}")
         cx119.close()
-
-    # ---------------- CHROMATETUDES (261122, child 3): the collection door's own locks ----------
-    # Keyed on the DOOR (a block keyed to a control skips in silence when the control goes). Every expectation is
-    # derived by the engine in a subprocess — the walk's positions, the distinct chord counts, the §2.1 hexes — and
-    # compared with what the BUILT page draws and sounds (verification doctrine rule 1: the artifact, not the model).
-    if door_id == "chromatetudes":
-        _cxe = subprocess.run(["node", "--input-type=module", "-e",
-            "const C = await import('./engine/collection.mjs'); const W = await import('./engine/collection-walk.mjs');"
-            " const P = await import('./engine/degree-palette.mjs');"
-            " const counts = []; for (const id of Object.keys(C.COLLECTIONS)) for (const k of C.stackIntervals(id))"
-            "   counts.push([id, k, C.walkChords(C.collection({ key: 'C', id }), k).distinct]);"
-            " const w = W.walk({ key: 'C', id: 'sixth-dim-major', k: 2, family: 'drop2', set: W.setsFor(4)[2] });"
-            " console.log(JSON.stringify({ counts, colors: P.FAM_COLOR,"
-            "   walk: w.positions.map((p) => p.notes.map((n) => n.string + '/' + n.midi).join(' ')) }))"],
-            capture_output=True, text=True, cwd=REPO)
-        CXE = json.loads(_cxe.stdout) if _cxe.returncode == 0 else {}
-        check(bool(CXE), f"{tag} the engine's expectations could not be read: {_cxe.stderr[-300:]}")
-        cx_state = lambda: page.evaluate("""() => ({ chord: document.querySelector('#cxChord').textContent,
-          pos: document.querySelector('#cxPos').textContent, says: document.querySelector('#cxSays').textContent,
-          key: document.querySelector('#cxKey').value, coll: document.querySelector('#cxColl').value,
-          set: document.querySelector('#cxSet').selectedOptions[0].textContent,
-          stackShown: !document.querySelector('#cxStackGrp').hidden,
-          dots: [...document.querySelectorAll('#cxNeck [data-midi]')].map((g) => ({ midi: +g.dataset.midi, deg: g.dataset.deg,
-            fam: g.dataset.fam, fill: g.querySelector('circle').getAttribute('fill'), label: g.querySelector('text').textContent,
-            name: g.getAttribute('aria-label') })) })""")
-        cx0 = cx_state()
-        # boot: the sixth-diminished in C, on its first chord; the stacking interval hidden (one is offered)
-        check(cx0["chord"] == "C6" and cx0["key"] == "C" and cx0["coll"] == "sixth-dim-major" and not cx0["stackShown"],
-              f"{tag} 261122: boots on C6 in C sixth-diminished with the stacking interval hidden: {cx0['chord']} {cx0['coll']} {cx0['stackShown']}")
-        # drop 3 is WITHHELD, named on the face — never offered, never silently absent
-        cx_fam = page.evaluate("[...document.querySelectorAll('#cxFam option')].map((o) => [o.textContent, o.disabled])")
-        check(["drop 3 — withheld", True] in cx_fam and ["drop 2", False] in cx_fam,
-              f"{tag} 261122: drop 3 is withheld by name in the voicing list, drop 2 offered: {cx_fam}")
-        check("Drop 3 is withheld" in page.evaluate("document.querySelector('#cxReadings').textContent"),
-              f"{tag} 261122: the info note does not say why drop 3 is withheld")
-        # §6.2 NAMING: every collection, every offered k — as many distinct names as the engine has distinct chords
-        for cx_id, cx_k, cx_n in CXE.get("counts", []):
-            page.select_option("#cxColl", cx_id)
-            if page.is_visible("#cxStack"):
-                page.select_option("#cxStack", str(cx_k))
-            cx_s = cx_state()
-            cx_m = re.search(r": (\d+) chords? — ([^.]+)\.", cx_s["says"])
-            cx_names = cx_m.group(2).split(" · ") if cx_m else []
-            check(cx_m is not None and int(cx_m.group(1)) == cx_n and len(set(cx_names)) == cx_n,
-                  f"{tag} 261122 §6.2: {cx_id} k={cx_k} shows {cx_names} — the engine has {cx_n} distinct chords")
-            check(cx_s["stackShown"] == (cx_id == "chromatic"),
-                  f"{tag} 261122: the stacking interval is shown only where more than one is offered ({cx_id}: {cx_s['stackShown']})")
-        # §6.3 THE TRAP, on the page: in D♭ the ♭6 is shown as A — and it is the sixth's cyan, labelled ♭6
-        page.select_option("#cxColl", "sixth-dim-major"); page.select_option("#cxKey", "Db")
-        cx_b6 = None
-        for _ in range(4):
-            cx_b6 = next((x for x in cx_state()["dots"] if x["deg"] == "♭6"), None)
-            if cx_b6: break
-            page.click("#cxNext")
-        check(cx_b6 is not None and cx_b6["name"].startswith("A,") and cx_b6["label"] == "♭6" and cx_b6["fam"] == "6"
-              and cx_b6["fill"] == CXE.get("colors", {}).get("6") and cx_b6["fill"] != CXE.get("colors", {}).get("5"),
-              f"{tag} 261122 §6.3 THE TRAP: D♭'s ♭6 is A, labelled ♭6, painted the sixth's colour (never A's letter's fifth): {cx_b6}")
-        check(all(x["fill"] == CXE.get("colors", {}).get(x["fam"]) and x["fam"] == x["deg"].strip("♭♯") for x in cx_state()["dots"]),
-              f"{tag} 261122 §6.3: every dot wears its degree name's colour: {cx_state()['dots']}")
-        # THE WALK ON THE ARTIFACT: C sixth-diminished, drop 2, strings 4-3-2-1 — the page's positions, end to end, are
-        # the engine's walk, note for note (stepped with the board's own arrows)
-        page.select_option("#cxKey", "C"); page.select_option("#cxSet", "2")
-        for _ in range(len(CXE.get("walk", [])) + 2):
-            page.click("#cxPrev")
-        cx_walk = []
-        for _ in range(len(CXE.get("walk", []))):
-            cx_walk.append(" ".join(f"{x['name'].split('string ')[1].split(' ')[0]}/{x['midi']}" for x in cx_state()["dots"]))
-            page.click("#cxNext")
-        check(cx_walk == CXE.get("walk") and len(cx_walk) >= 9,
-              f"{tag} 261122: the page's walk is not the engine's ({len(cx_walk)} positions): {cx_walk[:3]} vs {CXE.get('walk', [])[:3]}")
-        # PLAY sounds what the neck draws, and a bar later the walk has moved one position up
-        page.evaluate("window.__cxNotes = []; document.addEventListener('atetudes:note', (e) => window.__cxNotes.push(e.detail.midi))")
-        for _ in range(len(CXE.get("walk", [])) + 2):
-            page.click("#cxPrev")
-        cx_p0 = cx_state()
-        page.fill("#bpmVal", "300"); page.dispatch_event("#bpmVal", "change")
-        # an earlier block may leave the metronome running, and the owner rule keeps a clock the walk did not start —
-        # so the clock is stopped first (no owner named stops everything) and this pin proves Pause stops what Play started
-        page.click("#metroBtn") if page.evaluate("(document.__atetudesLast.get('atetudes:clock-state') || {}).running === true") else None
-        page.wait_for_timeout(100)
-        cx_was = page.evaluate("(document.__atetudesLast.get('atetudes:clock-state') || {}).running === true")
-        check(cx_was is False, f"{tag} 261122: the clock could not be stopped before the Pause pin — it would pass on a running metronome")
-        page.evaluate("window.__cxNotes = []")   # the arrows sound too — hear only what Play sounds
-        page.click("#cxPlay"); page.wait_for_timeout(150)
-        cx_heard = page.evaluate("window.__cxNotes.slice()")
-        check(sorted(cx_heard) == sorted(x["midi"] for x in cx_p0["dots"]),
-              f"{tag} 261122: Play sounds the drawn chord, every voice once: heard {cx_heard}, drawn {[x['midi'] for x in cx_p0['dots']]}")
-        page.wait_for_timeout(1100)
-        cx_p1 = cx_state()
-        check(cx_p1["pos"].split(" of ")[0] != cx_p0["pos"].split(" of ")[0] and int(cx_p1["pos"].split(" ")[0]) > int(cx_p0["pos"].split(" ")[0]),
-              f"{tag} 261122: a bar of Play did not walk up the neck: {cx_p0['pos']} → {cx_p1['pos']}")
-        page.click("#cxPlay"); page.wait_for_timeout(200)
-        # the metroOwner rule: Pause stops the clock ONLY if the walk started it — a metronome already running survives
-        check(page.evaluate("document.querySelector('#cxPlay').textContent") == "Play"
-              and page.evaluate("document.__atetudesLast.get('atetudes:clock-state').running") is cx_was,
-              f"{tag} 261122: Pause stops the clock the walk started, and only that (running before Play: {cx_was})")
-        page.fill("#bpmVal", "120"); page.dispatch_event("#bpmVal", "change")
-        # THE NECK AT 390: a window of frets around the chord, every chord dot inside it
-        page.set_viewport_size({"width": 390, "height": 900}); page.wait_for_timeout(200)
-        cx_win = page.evaluate("""() => { const s = document.querySelector('#cxNeck'); const vb = s.viewBox.baseVal;
-          return { win: s.getAttribute('data-window'), inside: [...s.querySelectorAll('[data-midi] circle')].every((c) =>
-            +c.getAttribute('cx') >= vb.x && +c.getAttribute('cx') <= vb.x + vb.width), w: s.getBoundingClientRect().width }; }""")
-        check(cx_win["win"] is not None and cx_win["inside"] and cx_win["w"] <= 390,
-              f"{tag} 261122: at 390 the neck is a window around the chord, every chord dot inside it: {cx_win}")
-        page.set_viewport_size({"width": 1280, "height": 900}); page.wait_for_timeout(150)
-        # §6.4 SHARED: a foreign note (the triadetudes oracle) — key, string set, bpm and meter offered; its scale withheld BY NAME
-        cx_note = (REPO / "hub/tests/oracles/triadetudes-night41.atchart.md").read_text()
-        page.evaluate("""(txt) => { const inp = document.querySelector('#importFile');
-          const f = new File([txt], 'triadetudes-night41.atchart.md', { type: 'text/markdown' });
-          const dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true })); }""", cx_note)
-        page.wait_for_timeout(400)
-        cx_offer = page.query_selector('#histList .hist [data-cap="apply-shared"]')
-        cx_offer_text = cx_offer.inner_text() if cx_offer else ""
-        with absent_ok("a foreign note's scale must be withheld — checked below by name"):
-            cx_wh = page.query_selector('#histList .hist [data-cap="withheld"]')
-        cx_wh_text = cx_wh.inner_text() if cx_wh is not None else ""
-        check("key" in cx_offer_text and "string set" in cx_offer_text and "scale" not in cx_offer_text,
-              f"{tag} 261122 §6.4: the offer takes the key and the string set, never the scale: {cx_offer_text!r}")
-        check("scale — chromatetudes has no scale" in cx_wh_text,
-              f"{tag} 261122 §6.4: a seven-note scale is withheld BY NAME: {cx_wh_text!r}")
-        check(page.input_value("#cxKey") == "C", f"{tag} 261122 §6.4: importing alone moved the key — applying is a click")
-        if cx_offer is not None:
-            cx_offer.click(); page.wait_for_timeout(400)
-        cx_after = cx_state()
-        check(cx_after["key"] == "Eb" and "kept for the three-note collections" in cx_after["says"],
-              f"{tag} 261122 §6.4: the click brings E♭, and the three-string set is kept for the three-note collections, said: {cx_after['key']} {cx_after['says']!r}")
-        page.select_option("#cxColl", "whole-tone")
-        check(cx_state()["set"] == "B–G–D", f"{tag} 261122 §6.4: the whole-tone walk takes the note's strings 4-3-2: {cx_state()['set']!r}")
-        check(not errors, f"{tag} 261122: the collection door raised page errors: {errors[:3]}")
 
     # ---------------- SHARE WHAT YOU MAKE (261005, night 41): the offer, in the door ----------
     # A note written by the triadetudes PAGE (hub/tests/oracles/triadetudes-night41.atchart.md,

@@ -115,6 +115,21 @@
       ]
     },
     {
+      "name": "barry-harris",
+      "start": "example",
+      "target": "#tchSixth",
+      "steps": [
+        [
+          "click",
+          "#tchPanels [data-panel=\"subs\"]"
+        ],
+        [
+          "click",
+          "#tchSixthList [data-six=\"fifth\"]"
+        ]
+      ]
+    },
+    {
       "name": "change-position",
       "start": "example",
       "steps": [
