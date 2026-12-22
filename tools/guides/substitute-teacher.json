@@ -242,6 +242,21 @@
       "max": 900
     },
     {
+      "name": "tuning",
+      "start": "example",
+      "steps": [
+        [
+          "click",
+          ".board:has(#fdTuning) > .clpsBtn"
+        ],
+        [
+          "click",
+          "#fdTuneNames [data-tuning=\"drop D\"]"
+        ]
+      ],
+      "target": ".board:has(#fdTuning)"
+    },
+    {
       "name": "staff",
       "start": "example",
       "steps": [],

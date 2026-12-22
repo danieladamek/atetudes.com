@@ -6821,6 +6821,52 @@ console.log(JSON.stringify(out));
         page.wait_for_timeout(1500)
         tap19 = [sorted(page.evaluate("() => window.__tn"))]
         check(len(tap19[0]) >= 3 and len(tap19[0]) <= 6 and len(set(tap19[0])) == len(tap19[0]), f"{tag} v1.19.3: a tap on a chord in the chart line sounds the chord: {tap19}")
+        # v1.28 (Daniel 2026-12-22, "add the alternate tuning controls just like they are in multitudes"): Multetudes' own Tuning card,
+        # shut on load. A retune keeps the music and moves the frets: every sounding pitch or, where the hand is out of reach, every
+        # chord by name; what is heard is what the neck draws in the new tuning; one Undo step each; stepping back restores the
+        # chart exactly; the tuning rides the browser's copy, the file and a new page. Expectations are the engine's.
+        x28 = page.context.browser.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True); n28 = x28.new_page(); n28.goto(page.url.split("#")[0]); n28.wait_for_timeout(400)
+        do28 = lambda s: n28.evaluate("(s) => document.querySelector(s).click()", s)
+        kept28 = lambda: json.loads(n28.evaluate("() => localStorage.getItem('atetudes:substitute-teacher:chart')"))
+        frets28 = lambda: [c["notes"] for c in kept28()["teacher"]["chords"]]
+        heard28 = lambda opens: [sorted(opens[s] + f for s, f in c) for c in frets28()]
+        names28 = lambda: n28.evaluate("() => [...document.querySelectorAll('#tchCards button:not(#tchMore) b')].map((b) => b.textContent)")
+        card28 = lambda: n28.evaluate("() => { const b = document.getElementById('fdTuning').closest('.board'); return { shut: b.classList.contains('clpsd'), sum: document.getElementById('tnSum').textContent }; }")
+        letters28 = lambda: n28.evaluate("() => [...document.querySelectorAll('#fdTuning .fd-open')].map((e) => e.textContent)")
+        _t28 = subprocess.run(["node", "--input-type=module", "-e", "const T = await import('./engine/tunings.mjs'); const F = await import('./engine/field.mjs');"
+            " console.log(JSON.stringify(Object.fromEntries([['standard', {}], ...T.NAMED_TUNINGS.map((n) => [n.name, n.offsets])].map(([k, o]) => [k, { opens: F.opensOf(o), letters: F.STRINGS.map((s) => T.openLabel(o, s)) }]))))"], capture_output=True, text=True, cwd=REPO)
+        T28 = {k: {"opens": {int(s): m for s, m in v["opens"].items()}, "letters": v["letters"]} for k, v in json.loads(_t28.stdout).items()}
+        shut28 = card28(); check(shut28["shut"] and shut28["sum"] == "standard", f"{tag} v1.28: the Tuning card is Multetudes', shut on load, naming the tuning: {shut28}")
+        do28("#tchPresetBtn"); do28('#tchPxList [data-form="blues"]'); do28('#tchPPlace [data-pp="swing"]'); do28("#tchPUse"); n28.wait_for_timeout(200)
+        first28, sound28, said28 = frets28(), heard28(T28["standard"]["opens"]), names28()
+        do28('#fdTuneNames [data-tuning="drop D"]'); n28.wait_for_timeout(100)
+        check(heard28(T28["drop D"]["opens"]) == sound28 and frets28() != first28 and names28() == said28 and letters28() == T28["drop D"]["letters"] and card28()["sum"] == "drop D" and "drop D" in n28.text_content("#tchWhich"),
+              f"{tag} v1.28: drop D moves the frets on string 6 and no pitch, and the page names the tuning: {frets28()[:2]} {letters28()}")
+        n28.evaluate("() => { window.__n = []; document.addEventListener('atetudes:note', (e) => window.__n.push(e.detail.midi)); if (document.querySelector('#tchThenScale').checked) document.querySelector('#tchThenScale').click(); document.querySelector('#tchPlay').click(); }"); n28.wait_for_timeout(600)
+        drawn28 = n28.evaluate("() => [...document.querySelectorAll('#tchNeck [data-tap=\"drop\"]')].map((g) => [+g.dataset.str, +g.dataset.fret])"); ear28 = sorted(n28.evaluate("() => window.__n"))
+        check(len(ear28) == 4 and ear28 == sorted(T28["drop D"]["opens"][s] + f for s, f in drawn28) and any(s == 6 for s, f in drawn28),
+              f"{tag} v1.28: the neck and the ear agree in drop D, string 6 among them: {drawn28} {ear28}")
+        walk28 = []
+        for t28 in T28:
+            do28(f'#fdTuneNames [data-tuning="{t28}"]'); n28.wait_for_timeout(60)
+            tones28 = [sorted({m % 12 for m in c}) for c in heard28(T28[t28]["opens"])]
+            walk28.append((t28, names28() == said28, tones28 == [sorted({m % 12 for m in c}) for c in sound28], letters28() == T28[t28]["letters"]))
+        check(len(walk28) == 7 and all(all(w[1:]) for w in walk28), f"{tag} v1.28: in every named tuning each chord keeps its name and its tones: {walk28}")
+        do28('#fdTuneNames [data-tuning="DADGAD"]'); say28 = n28.text_content("#tchSays"); do28('#fdTuneNames [data-tuning="standard"]'); home28 = frets28() == first28
+        do28("#tchUndo"); back28 = card28()["sum"]; do28("#tchRedo"); fwd28 = card28()["sum"]
+        check(home28 and "moved to the nearest grip" in say28 and (back28, fwd28) == ("DADGAD", "standard"), f"{tag} v1.28: moved chords are named, standard brings the very chart back, each retune is one Undo step: {home28} {say28!r} {back28} {fwd28}")
+        for _ in range(5): do28('#fdTuning [data-string="5"][data-step="up"]')
+        no28 = n28.evaluate("() => [...document.querySelectorAll('[data-role=\"refusal\"]')].map((e) => e.textContent)")
+        check(len(no28) == 1 and "string 4, which sounds D" in no28[0] and letters28()[1] == "C♯", f"{tag} v1.28: a crossing is refused under its string: {no28} {letters28()}")
+        do28('#fdTuneNames [data-tuning="open D"]'); mine28 = frets28()
+        with n28.expect_download() as d28: do28("#tchSave")
+        file28 = Path(d28.value.path()).read_text(); n28.reload(); n28.wait_for_timeout(400); again28 = (card28()["sum"], frets28() == mine28)
+        do28("#tchNew"); do28("#tchSureGo"); new28 = card28()["sum"]
+        n28.set_input_files("#tchFileIn", {"name": "t.atchart.md", "mimeType": "text/markdown", "buffer": file28.encode()}); n28.wait_for_timeout(300); open28 = (card28()["sum"], frets28() == mine28)
+        old28 = re.sub(r"(?m)^tuning:.*\n", "", file28); n28.set_input_files("#tchFileIn", {"name": "o.atchart.md", "mimeType": "text/markdown", "buffer": old28.encode()}); n28.wait_for_timeout(300); was28 = card28()["sum"]
+        check("\ntuning: {6: -2, 3: -1, 2: -2, 1: -2}\n" in file28 and again28 == ("open D", True) and new28 == "standard" and open28 == ("open D", True) and was28 == "standard",
+              f"{tag} v1.28: the tuning comes back with the page and with the file, New is standard, and a chart file that says none is standard: {again28} {new28} {open28} {was28}")
+        x28.close()
         # v1.7 (Daniel 2026-12-20, "Do we have a way to play the chart"): Play the chart runs the metronome and moves a chord
         # a bar, the card following; Stop stops the click too
         page.evaluate("() => { window.__tn = []; }")
@@ -7039,6 +7085,22 @@ console.log(JSON.stringify(out));
                 if page.query_selector(probe) is not None:
                     released.append(sel)
         orphans = [o for o in orphans if o not in released]
+    # v1.28: in Substitute Teacher the card's states are entered here, one after another, and a rule of the card is released only
+    # by the state that shows it: a refusal, a shifted name with a refused global step, a lit name
+    if door_id == "substitute-teacher":
+        tune_rules = [o for o in orphans if re.search(r"\.fd-tun|\.fd-open|#fdTuneNames", o)]
+        states28 = {'refused': ["standard"] + ['#fdTuning [data-string="5"][data-step="up"]'] * 5, 'shifted': ["drop D"] + ['#fdTuneAll [data-step="down"]'] * 5, 'lit': ["drop D"]}
+        entered28 = {}
+        for name28, steps28 in states28.items():
+            for s28 in steps28:
+                page.evaluate("(s) => document.querySelector(s).click()", s28 if s28.startswith("#") else f'#fdTuneNames [data-tuning="{s28}"]')
+            entered28[name28] = page.evaluate("() => { const all = [...document.getElementById('fdTuning').closest('.board').querySelectorAll('*')]; return ['.fd-tunewhy', '#fdTuneNames [data-shifted=\"true\"]', '#fdTuneNames .on'].map((s) => all.filter((e) => e.matches(s)).length); }")
+            for sel in list(tune_rules):
+                with absent_ok("a tuning rule re-probed in each of the card's states; one absent in all of them stays an orphan and fails below"):
+                    if page.query_selector(re.sub(r"::?[a-zA-Z-]+(\([^)]*\))?", "", sel).strip()) is not None:
+                        tune_rules.remove(sel); orphans.remove(sel)
+        check(entered28["refused"][0] == 1 and entered28["shifted"][:2] == [1, 1] and entered28["lit"][2] == 1, f"{tag} v1.28: the Tuning card entered its three states for the orphan check: {entered28}")
+        page.evaluate("() => document.querySelector('#fdTuneNames [data-tuning=\"standard\"]').click()")
     # 261217: THE FOCUS JOURNAL's page is built when it opens, over the bench, so its rules are re-probed ONCE with the
     # journal really open: every kind of line written, a saved note's étude beside the journal's own (so one shows its
     # picture), the state asserted entered. Only a journal rule that matches THERE is released.

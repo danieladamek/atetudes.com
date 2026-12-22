@@ -16,7 +16,10 @@ import { legendHTML } from "../legend.mjs";
 const SVGNS = "http://www.w3.org/2000/svg";
 const BLACK = [1, 3, 6, 8, 10];
 const mod12 = (x) => ((x % 12) + 12) % 12;
-const LO = 36, HI = 84;   // C2–C6: every note the neck can sound in standard tuning (E2 … the 15th fret of string 1)
+/* C2–C6 holds every note the neck can sound in standard tuning (E2 … the 15th fret of string 1). A retuned string can go
+ * under or over it (v1.28): the keyboard then runs on to the white key that holds the CHART's lowest and highest notes, so
+ * it is one keyboard for the whole chart and never moves from chord to chord */
+const LO0 = 36, HI0 = 84;
 
 export const teacherKeys = {
   id: "teacher-keys",
@@ -49,8 +52,14 @@ export const teacherKeys = {
     let v = null;
     const el = (t, a, p) => { const e = d.createElementNS(SVGNS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
     const W = 1290 - 40, X0 = 20, Y0 = 6, H = 118;
-    const whites = []; for (let m = LO; m <= HI; m++) if (!BLACK.includes(mod12(m))) whites.push(m);
-    const ww = W / whites.length;
+    let LO = LO0, HI = HI0, whites = [], ww = 0;
+    const span = () => {
+      const ms = v ? v.chords.flatMap((c) => c.items.flatMap((it) => it.notes.map((n) => n.midi))) : [];
+      LO = Math.min(LO0, ...ms); if (BLACK.includes(mod12(LO))) LO -= 1;
+      HI = Math.max(HI0, ...ms); if (BLACK.includes(mod12(HI))) HI += 1;
+      whites = []; for (let m = LO; m <= HI; m++) if (!BLACK.includes(mod12(m))) whites.push(m);
+      ww = W / whites.length;
+    };
     const xOf = (m) => { const i = whites.indexOf(m); return i >= 0 ? X0 + i * ww : X0 + whites.filter((w) => w < m).length * ww - ww * 0.3; };
     const spot = (m) => { const black = BLACK.includes(mod12(m)); return [xOf(m) + (black ? ww * 0.3 : ww / 2), black ? Y0 + H * 0.46 : Y0 + H - 24]; };
     const play = (m) => { announce(d, MIXER, { on: true }); announce(d, NOTE, { midi: m, dur: 1.2 }); };
@@ -61,7 +70,7 @@ export const teacherKeys = {
       const c = v.chords[at.i]; return c ? c.items[at.j] || c.items[0] : null;
     };
     const render = () => {
-      const svg = byId("tkSvg"); svg.textContent = "";
+      const svg = byId("tkSvg"); svg.textContent = ""; span();
       for (const m of whites) {
         const r = el("rect", { x: xOf(m), y: Y0, width: ww - 1.5, height: H, fill: "#FFFFFF", stroke: "#B9B9BF", "stroke-width": 1, rx: 2, "data-tkmidi": m }, svg);
         r.addEventListener("click", () => play(m));
