@@ -343,7 +343,12 @@ html[data-theme="light"] .guide .on-light { display: block; }
 .mine-title[hidden] { display: none; }
 .mine .date { margin-top: 8px; }
 .mine-part { margin-top: 18px; font-weight: bold; font-size: 16px; }
+.mine-why:not([hidden]) { display: block; margin-top: 16px; }
+.mine-why h3 { font-size: clamp(24px, 2.75vw, 42px); line-height: 1.12; } .mine-why p { margin-top: 10px; max-width: 62ch; font-size: 16px; line-height: 1.55; }
+.mine-tools:not([hidden]) { display: block; margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--edge); }
+.mine-tools h3 { font-size: 16px; } .mine-tools p { margin-top: 8px; max-width: 78ch; font-size: 15px; line-height: 1.65; color: var(--soft); } .mine-tools a { color: var(--light); text-decoration: underline; text-underline-offset: 3px; }
 .mine-words { margin-top: 12px; max-width: 72ch; }
+.mine.new .mine-words { margin-top: 18px; background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: 12px 16px; }
 .mine-etude { margin-top: 22px; font-size: 14px; }
 .mine-etude iframe { display: block; width: 100%; height: 120px; border: 0; background: transparent; }
 .mine-about { margin-top: 12px; font-size: 14.5px; color: var(--soft); } .mine-about p { max-width: 72ch; margin-top: 6px; } .mine-about summary { cursor: pointer; }

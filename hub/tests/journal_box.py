@@ -70,6 +70,10 @@ def main():
         # ---- 1
         check("Only you can see this" in pg.inner_text(".mine") and not pg.is_visible(".mine .chip") and not pg.is_visible(".mine-title"), "1. a first visit: private, and nothing to save")
         check(raw(pg) is None and pg.evaluate("() => localStorage.length") == 0, "1. looking writes nothing")
+        check(pg.is_visible(".mine-why h3") and "This space is yours" in pg.inner_text(".mine-why"), "1. with nothing in it, it says what it is for")
+        tools = pg.evaluate("() => [...document.querySelectorAll('.mine-tools a')].filter(a => a.checkVisibility()).map(a => a.getAttribute('href'))")
+        have = sorted(f"/{x}/{y.name}/" for x in ("studies", "tools") for y in (ROOT / x).iterdir() if (y / "index.html").exists())
+        check(sorted(tools) == have, f"1. and links every tool the site has, once: {tools} against {have}")
         order = pg.evaluate("() => { const y = s => document.querySelector(s).getBoundingClientRect().top; return y('.mine') < y('.posts-head') && y('.posts-head') < y('.post-item'); }")
         check(order, "1. it is first, above the posts"); axe(pg, "1"); shot(pg, "1-empty")
         # ---- 2
@@ -165,6 +169,29 @@ def main():
             q.evaluate("v => localStorage.setItem('multetudes.v1.focus', v)", junk); q.reload(); q.wait_for_timeout(500)
             check(raw(q) == junk and "left as it is" in said(q) and words(q).count() == 0, f"8. an unreadable draft is left alone: {said(q)!r}")
         q.close()
+        # ---- 10: a chord chart nobody has started is not an étude to show
+        for way in ("app", "box"):
+            c = b.new_context(viewport={"width": 1280, "height": 900}); m = c.new_page()
+            if way == "app":
+                m.goto(url.replace("/blog/", "/studies/substitute-teacher/study.html")); m.wait_for_function("() => document.getElementById('focusBtn')"); m.evaluate("() => document.getElementById('focusBtn').click()")
+                m.frame_locator('iframe[title="Focus journal"]').locator("#fjOpen").click(); m.wait_for_function("() => localStorage.getItem('multetudes.v1.focus')"); m.close(); m = page(c)
+            else:
+                m = page(c); m.click('.mine [data-do="add"]'); f = full(m); f.locator("#fjMorePop button", has_text="Substitute Teacher").click(); m.wait_for_timeout(2500); done(m)
+                check("still empty" in said(m), f"10-{way}. and says why it is not shown: {said(m)!r}")
+            m.wait_for_timeout(600); keep = raw(m)
+            check(keep and "substitute-teacher" in keep, f"10-{way}. the journal holds the blank chart")
+            check(m.is_visible(".mine-why") and m.is_visible(".mine-tools") and m.locator(".mine-etude iframe").count() == 0 and not m.is_visible(".mine .chip"), f"10-{way}. no starter neck: the box says what it is for")
+            words(m).click(); m.keyboard.type("My own words."); j = draft(m)
+            check([x["text"] for x in j["sections"]] == ["My own words."] and not j["etude"] and not j["etudes"], f"10-{way}. the first words begin a journal of their own")
+            m.mouse.click(5, 5); m.wait_for_timeout(300); check(not m.is_visible(".mine-why") and not m.is_visible(".mine-tools") and m.is_visible(".mine-title"), f"10-{way}. and the purpose makes way for them"); c.close()
+            started = json.loads(keep); (started["sections"][-1]).__setitem__("text", "Words about it.")
+            c = b.new_context(viewport={"width": 1280, "height": 900}); c.add_init_script(f"localStorage.setItem('multetudes.v1.focus', {json.dumps(json.dumps(started))});"); m = page(c); m.wait_for_timeout(500)
+            check("Words about it." in words(m).inner_text() and m.locator(".mine-etude iframe").count() == 0, f"10-{way}. words written about a blank chart are kept and shown"); c.close()
+            placed = json.loads(keep); body = "app: substitute-teacher\nv: 1\nteacher: {v: 1, chords: [{root: F, character: maj}, {root: C, character: maj}]}"
+            if way == "app": placed["etude"] = body
+            else: placed["etudes"][0]["etude"] = body
+            c = b.new_context(viewport={"width": 1280, "height": 900}); c.add_init_script(f"localStorage.setItem('multetudes.v1.focus', {json.dumps(json.dumps(placed))});"); m = page(c); m.wait_for_timeout(500)
+            check(m.locator(".mine-etude iframe").count() == 1 and not m.is_visible(".mine-why"), f"10-{way}. a chart with chords in it is shown"); c.close()
         # ---- 9
         for look in ("dark", "light"):
             for have in (None, json.dumps(before)):

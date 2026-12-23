@@ -12,7 +12,7 @@
  * NEVER LOSES WORDS: a draft it cannot read is left alone; a draft another tab changed is never written over; New, Open and
  * Clear ask first while the journal is not saved to a file, and each can be undone. */
 import { readJournal, wordsJournal, draftMark, etudesIn, etudeOfJournal, bodyOf, tidy, toPage, fileName, PAGE_DATA_ID } from "../engine/focus-journal.mjs";
-import { etudeBlockBody } from "../engine/etude-block.mjs";
+import { etudeBlockBody, readEtudeBlock } from "../engine/etude-block.mjs";
 import { toFragment } from "../engine/etude-link.mjs";
 import { mountProse } from "./prose-editor.mjs";
 import { mountGuest, guestOf } from "./focus-guests.mjs";
@@ -22,17 +22,33 @@ export const DRAFT = `${HOST_APP}.v1.focus`, SAVED = `${DRAFT}.saved`;
 const fileMark = (text) => JSON.stringify(draftMark(text));   // as the journal stores it
 const CARDS = ["neck", "staff", "keys", "chart-line", "metronome"];   // the bench's cards, as its own seam names them
 
+/** a chord chart with no chord placed yet: Substitute Teacher's start, whose neck shows a chord nobody chose (2026-12-23, Daniel:
+ * "having the substitute teacher starter neck view there is more frustrating than useful"). The rule is the app's own isBlank */
+export function isIdle(body) {
+  const r = body ? readEtudeBlock(body) : null;
+  if (!r || r.app !== "substitute-teacher") return false;
+  const cs = r.snapshot.teacher && r.snapshot.teacher.chords;
+  return !Array.isArray(cs) || !cs.length || (cs.length === 1 && !cs[0].anchor && !cs[0].set && !(cs[0].notes && cs[0].notes.length));
+}
+
 /** what the box shows of a journal: its newest étude and the section that holds it, or its newest words → { id, section } (id
  * null: the journal's own étude; undefined: words alone) */
 export function nowIn(j) {
-  const it = etudesIn(j).filter((e) => bodyOf(j, e.id) && e.sections.length).at(-1);
-  if (!it) return { id: undefined, section: j.sections.at(-1) };
+  const it = etudesIn(j).filter((e) => bodyOf(j, e.id) && !isIdle(bodyOf(j, e.id)) && e.sections.length).at(-1);
+  if (!it) return { id: undefined, section: j.sections.filter((s) => wrote(j, s)).at(-1) || j.sections.at(-1) };
   const own = it.sections.filter((s) => !(it.id === null && s.id === "s1")), shown = own.filter((s) => s.element && s.element.type !== "metronome");
   return { id: it.id, section: shown.find((s) => s.text.trim()) || shown[0] || own.find((s) => s.text.trim()) || own[0] || it.sections[0] };
 }
 
 /** a journal with nothing in it that anybody wrote or chose */
 export const isBlank = (j) => !j.etude && !j.etudes.length && j.sections.length === 1 && !j.sections[0].text.trim() && !j.sections[0].element && j.title === j.sections[0].title;
+
+/** does a section hold the player's own words: any but the ones the app wrote about its étude */
+const wrote = (j, s) => !!s.text.trim() && !(s.id === "s1" && j.etude && s.text === j.prose);
+
+/** a journal an app began on a blank chart, and nobody has gone on with: the box says what a journal is for instead */
+export const isUnstarted = (j) => etudesIn(j).every((e) => !bodyOf(j, e.id) || isIdle(bodyOf(j, e.id))) && j.title === j.sections[0].title
+  && j.sections.every((s) => !wrote(j, s) && (s.id === "s1" || (s.element && (s.of || j.etude))));
 
 /** the player's words out, the études and what their apps say about them left in place */
 export function clearWords(j) {
@@ -57,6 +73,12 @@ export function follow(j, id, { app, v, data, said, name, link }, was) {
 }
 
 const LOCK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="1.5"/><path d="M6.8 9V6.2a3.2 3.2 0 0 1 6.4 0V9"/></svg>';
+/* the tools and the journal together (2026-12-23, Daniel: "an explanatory paragraph with links to the different tools with hints
+ * on how you might use them in conjunction with the Journal"). Tetrad Voice Leading and RiffRaft have no Focus journal button */
+const to = (path, name) => `<a href="/${path}/">${name}</a>`;
+const TOOLS = `Build a tune’s changes in ${to("studies/substitute-teacher", "Substitute Teacher")} and note which substitutions you’d play again. Run a cycle in ${to("studies/multetudes", "Multetudes")} and name the chord that trips you up.
+Work through ${to("studies/triadetudes", "Triadetudes")} or ${to("studies/tetradetudes", "Tetradetudes")}, then come back tomorrow and compare. Follow one voice through ${to("studies/tetrad-voice-leading", "Tetrad Voice Leading")}, or find a mode inside a box you already know in ${to("studies/modes-from-pentatonic-boxes", "Modes from Pentatonic Boxes")}, and describe what you heard.
+Log the tempo where it stayed clean on the ${to("studies/metronome", "Metronome")}. Catch a riff in ${to("tools/riffraft", "RiffRaft")} and say where it came from. Most of these have a Focus journal button that brings what you’re playing into this journal, or you can start here with Add an étude.`;
 const PAGE = `<div class="mine-top">${LOCK}<h2>Your journal</h2><span class="where">Only you can see this. It stays in this browser and is never posted.</span>
 <span class="mine-chip" hidden><button type="button" class="chip" aria-expanded="false" aria-controls="mineMenu"></button><span class="mine-menu" id="mineMenu" hidden><span class="say"></span>
 <button type="button" class="main" data-do="save">Save the journal<span>download it as a web page that opens offline and plays</span></button>
@@ -64,9 +86,11 @@ const PAGE = `<div class="mine-top">${LOCK}<h2>Your journal</h2><span class="whe
 <button type="button" data-do="new">New journal<span>start fresh</span></button>
 <button type="button" data-do="clear">Clear words<span>take your writing out, keep the études</span></button></span></span></div>
 <div class="mine-sure" role="alertdialog" aria-labelledby="mineSure" hidden><p id="mineSure"></p><button type="button" data-sure="save">Save it first</button><button type="button" data-sure="go"></button><button type="button" data-sure="no">Cancel</button></div>
+<div class="mine-why" hidden><h3>Keep a practice journal</h3><p>The posts below are mine. This space is yours. Write down what you practiced, what you heard and what to try next, and it will be here when you come back.</p></div>
 <div class="mine-body"><input class="mine-title" type="text" aria-label="Name of this journal" maxlength="80" autocomplete="off" hidden><p class="date" hidden></p>
 <p class="mine-part" hidden></p><div class="mine-words"></div><div class="mine-etude" hidden></div><details class="mine-about" hidden><summary>About this étude</summary><p></p></details></div>
 <div class="mine-foot"><button type="button" class="go" data-do="full" hidden>Open the full journal</button><button type="button" data-do="add">Add an étude</button><button type="button" data-do="reopen">Open a saved journal</button><span class="hint"></span></div>
+<div class="mine-tools" hidden><h3>Something to write about</h3><p>${TOOLS}</p></div>
 <p class="mine-say" role="status"><span></span> <button type="button" data-do="undo" hidden>Undo</button></p><input type="file" accept=".html,text/html" hidden>`;
 
 export function mountJournalBox(box) {
@@ -115,27 +139,28 @@ export function mountJournalBox(box) {
     if (stored === null) return;
     let r; try { r = readJournal(JSON.parse(stored)); } catch { r = { reason: "this journal cannot be read: it is damaged" }; }
     if (r.reason) { stuck = "unread"; say(`There is a journal in this browser, but ${r.reason}. It has been left as it is.`); return; }
-    j = r.journal;
+    j = isUnstarted(r.journal) ? null : r.journal;   // what is kept stays as it is until there are words, or an étude, to take its place
   };
   const began = () => { const t = parseInt(j.id, 36); return t > 1.6e12 && t < 4e12 ? `Started ${day(t, true)}` : ""; };
   const paint = () => {
     const now = j ? nowIn(j) : { id: undefined, section: null }, s = now.section, full = !!j && !isBlank(j);
+    q(".mine-why").hidden = q(".mine-tools").hidden = full || !!stuck; box.classList.toggle("new", !full && !stuck);
     title.hidden = !full; q(".date").hidden = !full || !began(); q('[data-do="full"]').hidden = !full; q('[data-do="reopen"]').hidden = full || !!stuck; q('[data-do="add"]').hidden = !!stuck;
     if (full) { title.value = j.title; q(".date").textContent = began(); }
     const part = q(".mine-part"); part.hidden = !(full && s.title && s.title !== j.title && (now.id || now.id === undefined)); part.textContent = part.hidden ? "" : s.title;
     if (!editor || wordsOf !== (s && s.id)) {
       if (editor) editor.destroy(); words.textContent = ""; wordsOf = s ? s.id : null;
-      editor = stuck ? null : mountProse(words, { text: s ? s.text : "", label: "Your words", placeholder: now.id === undefined ? "What are you practicing today? Start writing here." : "Write about this étude…", onChange: wrote });
+      editor = stuck ? null : mountProse(words, { text: s ? s.text : "", label: "Your words", placeholder: now.id === undefined ? "What did you practice today?" : "Write about this étude…", onChange: typed });
     } else if (s && editor.get() !== s.text) editor.set(s.text);
     const h = now.id ? j.etudes.find((e) => e.id === now.id) : j, about = now.id === undefined ? "" : now.id === null ? j.sections[0].id === "s1" ? j.sections[0].text : j.prose || j.said || "" : h.words ?? h.said ?? "";
     q(".mine-about").hidden = !about; q(".mine-about p").textContent = about;
     seatEtude(now);
     menu.querySelector('[data-do="clear"]').hidden = !(j && (j.etude || j.etudes.length));
     const more = full ? j.sections.filter((x) => x !== s && !(x.id === "s1" && now.id === null)).length : 0;
-    q(".hint").textContent = stuck ? "" : full ? (more ? `${more} more section${more === 1 ? "" : "s"} in the full journal.` : "") : "An étude from any app plays right here, beside your notes.";
+    q(".hint").textContent = stuck ? "" : full ? (more ? `${more} more section${more === 1 ? "" : "s"} in the full journal.` : "") : "";
     paintChip();
   };
-  const wrote = (t) => {
+  const typed = (t) => {
     if (!j) { const n = `Practice, ${day(Date.now())}`; j = wordsJournal({ id: Date.now().toString(36), title: n }); wordsOf = "s1"; }
     j.sections.find((s) => s.id === wordsOf).text = t; touched();
     if (title.hidden && !isBlank(j)) say("Draft kept in this browser.");
@@ -191,7 +216,9 @@ export function mountJournalBox(box) {
     };
     const close = (text) => {
       win.clearTimeout(slow); win.removeEventListener("message", hear); veil.remove(); veil = null; root.style.overflow = ""; for (const n of rest) n.inert = false;
-      say(text); read(); if (j && isBlank(j)) { j = null; keepBlank(); } paint(); (from.hidden ? words.querySelector("[contenteditable]") || box : from).focus();
+      read(); const left = !j && !stuck && stored !== null && !isBlank(readJournal(JSON.parse(stored)).journal);
+      if (!j && !stuck && stored !== null && !left) keepBlank();
+      say(text || (left ? "Substitute Teacher’s chart is still empty. Place a chord in it and it will show here." : "")); paint(); (from.hidden ? words.querySelector("[contenteditable]") || box : from).focus();
     };
     win.addEventListener("message", hear);
   };
