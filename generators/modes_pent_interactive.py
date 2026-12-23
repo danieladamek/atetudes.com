@@ -18,6 +18,8 @@ shapes exactly (up to the octave placement of one pattern).
 """
 import json
 import re
+import subprocess
+from pathlib import Path
 
 import modes_pent as mp   # side effect: asserts everything + rebuilds the PDF
 import atetudes_bridge as bridge   # night 39: the engine and the hub cards, inlined byte-faithful
@@ -225,6 +227,37 @@ assert my_shapes == mp_shapes, "C-key regression failed: shapes differ from the 
 print(f"derived {len(KEYS)} keys x 5 boxes x {len(SETS_PC)} sets, all asserted; "
       f"C-key shapes match the book ({len(mp_shapes)}/5)")
 
+# ---------------- the chords in each scale (Daniel, 2026-12-23: "chords from the scale", and a pad from them) ----------------
+# Named by the engine, by degree from the major home, one table for all twelve keys (scale_chords.mjs refuses if two keys
+# disagree). Every role is checked here against the notes themselves, by pitch class.
+def _pc(n):
+    return (NAT[n[0]] + {"bb": -2, "b": -1, "": 0, "#": 1, "##": 2}[n[1:]]) % 12
+
+def scale_chords(si):
+    scales = []
+    for k in KEYDATA.values():
+        at = LETTERS.index(k["maj"][0])
+        scales.append(sorted((t["note"] for t in k["tones"] if t["kind"][si]), key=lambda n: (LETTERS.index(n[0]) - at) % 7))
+        assert [n[0] for n in scales[-1]] == [LETTERS[(at + i) % 7] for i in range(7)], f"{k['maj']} set {si}: not seven letters"
+    run = subprocess.run(["node", str(Path(__file__).resolve().parent / "scale_chords.mjs")], input=json.dumps(scales), capture_output=True, text=True)
+    assert run.returncode == 0, f"scale_chords.mjs: {run.stderr.strip()[:300]}"
+    got = json.loads(run.stdout)
+    assert len(got["stacks"]) == 99 and len(got["row"]) == 7, "not every choice of three notes or more, or not seven chords"
+    said = [(root, int(mask), roles) for mask, (root, _, roles) in got["stacks"].items()] + [(i, mask, roles) for i, (mask, _, roles) in enumerate(got["row"])]
+    for scale in scales:
+        for root, mask, roles in said:
+            notes = [n for i, n in enumerate(scale) if mask >> i & 1]
+            assert len(notes) == len(roles) and mask >> root & 1, f"{scale[root]}: roles do not fit"
+            for n, role in zip(notes, roles):
+                deg = role.lstrip("b#")
+                want = (0 if deg == "R" else MAJOR[(int(deg) - 1) % 7]) + role.count("#") - role.count("b")
+                assert (_pc(n) - _pc(scale[root]) - want) % 12 == 0, f"{n} is not the {role} of {scale[root]}"
+    return got
+
+CHORDS = [scale_chords(si) for si in range(len(SETS_PC))]
+print("chords: " + " | ".join(" ".join(KEYDATA["A"]["maj"] * (i == 0) + ("" if i == 0 else str(i + 1)) + c[1] for i, c in enumerate(x["row"])) for x in CHORDS)
+      + f" · {sum(len(x['stacks']) for x in CHORDS)} stacks named, every role checked in 12 keys")
+
 sets_meta = []
 for si in range(len(SETS_PC)):
     m, fn, rd, gd, tn = TOP[si]
@@ -235,7 +268,7 @@ for si in range(len(SETS_PC)):
         "maj": m, "min": mm,
     })
 
-DATA = {"keydata": KEYDATA, "keys": KEYS, "sets": sets_meta, "neck": NECK, "fam": HEX,
+DATA = {"keydata": KEYDATA, "keys": KEYS, "sets": sets_meta, "chords": CHORDS, "neck": NECK, "fam": HEX,
         "ink": "#212126", "gray": "#73737A", "light": "#CCCCCE"}
 
 # THE PAGE (v2, 2026-12-22, Daniel: "consistent with the family of tools", keeping "its education value"). It is laid out by
@@ -243,7 +276,7 @@ DATA = {"keydata": KEYDATA, "keys": KEYS, "sets": sets_meta, "neck": NECK, "fam"
 # neck, then the five boxes, then the practice log. What the page teaches is unchanged and said in this order: a pentatonic
 # box you know, plus two notes, is a mode; the same notes heard from the other home are another. The page is an OUTPUT:
 # fixes go here, never in the published file.
-VERSION = "2.0.3"
+VERSION = "2.1.0"
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -332,39 +365,56 @@ __THEME_CSS__
 .frame{fill:none;stroke:#73737A;stroke-width:1.6;pointer-events:none}
 .loop{fill:none;stroke:#73737A;stroke-width:1.8;pointer-events:none}
 /* the boxes */
-.boxbody{display:flex;align-items:center;gap:44px;padding:2px 0 4px}
-.boxfig{flex:0 0 366px;text-align:center}
+.boxbody{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 28px;align-items:start;user-select:none;-webkit-user-select:none}   /* left the box and what plays it, right the mode and its chords, the places along the foot */
+.bleft{display:flex;flex-direction:column;gap:10px;min-width:0}
 .boxfig svg{max-width:100%;height:auto;display:block;margin:0 auto}
-.panel{flex:1;min-width:0;font-size:13px;line-height:21px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 52px;align-items:center}
-.pctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:12px}
-.pctl .chk{margin:0}
-/* under a box's mode name: the home it is heard from, one switch in two halves; then the two ways to play it */
-.boxbar{display:flex;align-items:center;gap:8px 18px;margin:4px 0 14px}
+.boxrow .cap{display:grid;grid-template-columns:auto 1fr;align-items:start} .boxrow .cap .capname,.boxrow .cap .fn{grid-column:1/-1}
+.pctl{justify-self:end;margin:14px 0 0}
+/* under a box's mode name: the home it is heard from, and what its neck shows and plays, two switches in two halves */
+.boxbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .boxbar button{position:relative;min-height:32px!important}   /* a finger gets 44px, below; the button stays the size it reads best */
 .boxbar .hear{display:inline-flex;gap:0;flex:0 0 auto}
-.boxbar .hear button{min-width:80px;margin:0;border-radius:0} .boxbar .hear button:first-child{border-radius:8px 0 0 8px} .boxbar .hear button:last-child{border-radius:0 8px 8px 0;border-left:0}
-.plays{display:inline-flex;gap:2px;flex:0 0 auto}
-.plays button{font:inherit;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:7px;padding:0 11px;border:0;border-radius:999px;background:none;color:var(--ink);cursor:pointer}
-.plays button:hover{background:var(--line)} .plays svg{fill:currentColor;flex:none} .plays .halt{display:none}
+.boxbar .hear button{min-width:74px;margin:0;border-radius:0} .boxbar .hear button:first-child{border-radius:8px 0 0 8px} .boxbar .hear button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.boxbar .view button{min-width:0;padding-left:11px;padding-right:11px} .boxbar button:disabled{opacity:.4;cursor:default}
+/* everything a box sounds, in one strip under its neck (Daniel, 2026-12-23: "get all the transport elements together") */
+.plays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.plays button{font:inherit;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 4px;border:0;background:none;color:var(--ink);cursor:pointer}
+.plays button+button{border-left:1px solid var(--line)} .plays button:disabled,.chordsay button:disabled{opacity:.4;cursor:default}
+.plays button:hover:enabled{background:var(--line)} .plays svg{fill:currentColor;flex:none} .plays .halt{display:none}
 .plays .playing{background:var(--ink)!important;color:var(--onink,#fff)} .plays .playing .go{display:none} .plays .playing .halt{display:inline}
-.panel .ln{margin-top:7px;min-height:21px}
-.panel .ln .chip{margin-right:3px;vertical-align:middle}
-.panel .ln.out{opacity:.35}
-.panel .muted{color:var(--gray)}
+/* the tiles pick notes, the row picks one of the scale's seven chords. A picked tile wears a ring; no color changes to say so */
+button.tile{border:0;background:none;color:inherit;font-family:inherit;padding:0;cursor:pointer}
+button.tile[aria-pressed=true] .chip{box-shadow:0 0 0 2px var(--field,#fff),0 0 0 4px var(--ink)!important}
+button.tile:focus-visible{outline:2px solid var(--gray);outline-offset:5px;border-radius:6px}
+.picking button.tile[aria-pressed=false]{opacity:.38} .picking .cap .part.out{opacity:1}
+.dot.off{opacity:.14}
+.chordbox{margin-top:12px} .chordbox .lab{margin-bottom:6px}
+.chordrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.chordrow button{font:inherit;font-size:12.5px;font-weight:600;height:32px;padding:0 4px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.chordrow button:hover{border-color:var(--ink)} .chordrow button.on{background:var(--ink);color:var(--onink,#fff);border-color:var(--ink)}
+.chordrow i{width:7px;height:7px;border-radius:50%;flex:none}
+.chordsay{display:flex;align-items:center;gap:10px;height:44px;margin-top:8px} .chordsay div{flex:1;min-width:0;line-height:17px}
+.chordsay b{display:block;font-size:17px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .chordsay span{font-size:11.5px;color:var(--gray);white-space:nowrap}
+.chordsay button{font:inherit;font-size:13px;font-weight:600;min-height:32px;padding:0 11px;border:0;border-radius:999px;background:none;color:var(--ink);cursor:pointer} .chordsay button:hover:enabled{background:var(--line)}
+.falls{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 16px;border-top:1px solid var(--line);padding-top:10px;font-size:13px;line-height:21px}
+.falls .lab{grid-column:1/-1} .falls .ln{margin-top:4px;min-height:21px;white-space:nowrap} .falls .ln .chip{margin-right:3px;vertical-align:middle}
+.falls .ln.out{opacity:.35} .falls .muted{color:var(--gray)}
 .boxrow.cur{border-color:var(--gray)}
 @media (max-width:900px){.cent{grid-template-columns:minmax(0,1fr)}.modesrow{grid-template-columns:1fr!important}}
-@media (max-width:1080px){.panel{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:760px){.boxbody{flex-direction:column;align-items:stretch;gap:10px}.boxfig{flex:none}}
+@media (min-width:1180px){.chordrow{grid-template-columns:repeat(7,minmax(0,1fr))} .falls{grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center;column-gap:24px} .falls .lab{grid-column:auto} .falls .ln{margin:0}}
+@media (max-width:900px){.pctl{grid-column:1/-1;justify-self:start;margin-top:8px}}
+@media (max-width:760px){.boxbody{grid-template-columns:minmax(0,1fr)} .falls{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){
   #setSeg{grid-template-columns:repeat(4,minmax(0,1fr))} #setSeg button{font-size:12.5px} #setSeg .home{grid-column:1/-1;display:flex;gap:4px;align-items:baseline;font-size:12px} #setSeg .home+button~.home{margin-top:4px}
   .cap .sum{gap:6px} .cap .part .chips{gap:2px} .cap .tile{width:32px} .cap .tile .chip{width:28px;height:28px}
   #boxSeg{flex:1 1 100%} #boxSeg button{flex:1 1 0;min-width:0;padding:5px 0} #boxSeg button small{display:block;margin:0}
   .headclock{flex:1 1 100%} #npTitle{max-width:100%}
 }
-@media (max-width:480px){.boxbar{justify-content:space-between;gap:8px;margin-top:8px}.board .bh.readhead .readbox{flex:1 1 100%;font-size:13.5px}}
+@media (max-width:480px){.board .bh.readhead .readbox{flex:1 1 100%;font-size:13.5px}}
 @media (pointer:coarse){.seg button,.mini button,.transport button,.legend button,.card select,.headclock .clk-bpm,.chk{min-height:44px}
   .boxbar button::after{content:"";position:absolute;inset:-6px 0}
-  .mini button{min-width:44px;font-size:14px}.legend button{min-width:36px}}
+  .mini button{min-width:44px;font-size:14px}.legend button{min-width:36px}
+  .plays button,.chordsay button{min-height:44px} .chordrow button{height:40px}}
 __STAGE_CSS__
 </style>
 </head>
@@ -407,7 +457,7 @@ __METRONOME_ROWS__    <!-- ===== /hub/modules/metronome-card.mjs ===== -->
       <input type="range" id="droneVolR" min="0" max="100" value="100" aria-label="drone level"><span class="mxVal" id="droneVolVal">100</span>
     </div>
     <div class="clpsum">What sounds: the voice, the drone, and each one's level.</div>
-    <div class="hint info">What sounds, and how loud. The <b>drone</b> holds the home note under everything you play, which is the surest way to hear a mode as a mode: the same notes over a different home are a different sound. It follows the home you chose; each box has a drone of its own that follows that box. With the notes muted, the boxes still light in time and you play them.</div>
+    <div class="hint info">What sounds, and how loud. The <b>drone</b> holds the home note under everything you play, which is the surest way to hear a mode as a mode: the same notes over a different home are a different sound. It follows the home you chose; each box has a drone of its own that follows that box, and a pad that holds a chord; the pad takes the drone's level. With the notes muted, the boxes still light in time and you play them.</div>
   </div>
   <div class="card" id="centricity" style="order:1">
     <h2>Centricity</h2>
@@ -577,10 +627,46 @@ function syncDrone() {
   const m = droneRootMidi();
   m === null ? stopDrone(false) : startDrone(m);
   $("droneChk").checked = droneSrc === "global";
-  for (const s of slots) s.drone.checked = droneSrc === s.num;
+  for (const s of slots) { const on = droneSrc === s.num; s.drone.classList.toggle("playing", on); s.drone.setAttribute("aria-pressed", String(on)); }
   awake("drone", droneSrc !== null);
+  syncPad();
 }
 function setDroneSrc(src) { droneSrc = droneSrc === src ? null : src; syncDrone(); }
+
+/* ---- the pad: a box's chord, sustained, one box at a time (Daniel, 2026-12-23). Multetudes' pad voice, seated by the engine
+   (padSeat), with one low note: the chord's own root, or, while a drone sounds, the drone's home note, never both ---- */
+let padNodes = null, padSrc = null;
+function stopPad() {
+  if (!padNodes) return;
+  const p = padNodes, t = audio.currentTime; padNodes = null;
+  p.g.gain.cancelScheduledValues(t); p.g.gain.setValueAtTime(p.g.gain.value, t); p.g.gain.linearRampToValueAtTime(0, t + 0.5);
+  for (const o of p.os) o.stop(t + 0.6);
+}
+function syncPad() {
+  const c = padSrc === null ? null : chordOf(boxState[padSrc]);
+  if (!c || !c.name) { padSrc = null; stopPad(); }
+  else {
+    const pcOf = (n) => M_CHORD.pcOf(n), pcs = c.picked.map((t) => pcOf(t.note)), root = pcOf(c.root), low = droneSrc === null, key = [pcs, root, low].join("/");
+    if (!padNodes || padNodes.key !== key) {
+      const a = ac(); if (!a) return;
+      stopPad();
+      const { PAD_VOICE: V, PAD_PARTIALS, PAD_LEVEL, padSeat } = M_VOICES, t = a.currentTime, g = a.createGain(), f = a.createBiquadFilter(), os = [];
+      if (!waves.has(PAD_PARTIALS)) waves.set(PAD_PARTIALS, a.createPeriodicWave(new Float32Array(PAD_PARTIALS.length), Float32Array.from(PAD_PARTIALS)));
+      f.type = V.filter.type; f.frequency.value = V.filter.freq; f.Q.value = V.filter.q;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.5); f.connect(g).connect(droneBus);
+      const add = (midi, level, cents) => { const o = a.createOscillator(), v = a.createGain(); o.setPeriodicWave(waves.get(PAD_PARTIALS)); o.frequency.value = hzOf(midi); o.detune.value = cents; v.gain.value = level; o.connect(v).connect(f); o.start(t); os.push(o); };
+      for (const m of padSeat(pcs, root)) for (const cents of [-2, 2]) add(m, PAD_LEVEL / 2, cents);
+      if (low) { const m = 40 + (root - 4 + 12) % 12; add(m, 0.07, 0); add(m + 12, 0.045, 0); }   // the drone's own register, E2..D#3
+      padNodes = { g, os, key };
+    }
+  }
+  awake("pad", padSrc !== null);
+  paintPad();
+}
+function paintPad() {
+  for (const s of slots) { const has = !!s.num && !!chordOf(boxState[s.num]).name, on = padSrc === s.num;
+    s.pad.disabled = !has; s.pad.title = has ? "hold this chord while you play; one pad at a time" : "pick a chord first"; s.pad.setAttribute("aria-label", s.pad.title); s.pad.classList.toggle("playing", on); s.pad.setAttribute("aria-pressed", String(on)); }
+}
 
 /* ===== the neck and the boxes: one drawing vocabulary (Spec §2.2: core = rounded square, added = circle in a dashed loop) ===== */
 /** one note. `r` is the mark's half-width; a square is a little narrower than a circle, as the print edition draws them */
@@ -598,7 +684,7 @@ function drawDot(parent, d, cx, cy, r, root, onHover) {
   g.__title = el("title", {}, g);
   g.__r = r;
   wearHome(g, root);
-  g.addEventListener("mouseenter", () => onHover(g.__lb.textContent));
+  g.addEventListener("mouseenter", () => onHover(g.__lab));
   g.addEventListener("mouseleave", () => onHover(null));
   g.addEventListener("click", () => play(d.midi));
   return g;
@@ -607,7 +693,7 @@ function drawDot(parent, d, cx, cy, r, root, onHover) {
 function wearHome(g, root) {
   const side = g.__rec[root];
   g.querySelector(".mk").setAttribute("fill", side.color);
-  g.__lb.textContent = side.lab;
+  g.__lb.textContent = g.__lab = side.lab;   // __lab: its degree at home, which stays when the text says a chord's role
   g.__lb.setAttribute("fill", side.dark ? "#212126" : "#fff");
   g.__lb.setAttribute("font-size", (side.lab.length > 1 ? 0.92 : 1.06) * g.__r);
   g.__title.textContent = g.__rec.note + " — " + side.lab + " of " + heardName(root);
@@ -670,27 +756,35 @@ function buildSlots() {
     const row = make("div", "board boxrow"), head = make("div", "bh readhead"), title = make("span", "boxtitle"), read = make("div", "readbox"), text = make("span", "readtext");
     read.append(text);
     head.append(title, read);
-    /* under the mode's name: whose home it is heard from, and the two ways to play it (Daniel, 2026-12-22) */
-    const bar = make("div", "boxbar"), seg = make("div", "seg hear"), plays = make("div", "plays");
-    seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "hear this box from"); plays.setAttribute("role", "group"); plays.setAttribute("aria-label", "play this box");
+    /* under the mode's name: whose home it is heard from (Daniel, 2026-12-22), and what the neck shows and plays (2026-12-23) */
+    const group = (cls, words) => { const g = make("div", cls); g.setAttribute("role", "group"); g.setAttribute("aria-label", words); return g; };
+    const bar = make("div", "boxbar"), seg = group("seg hear", "hear this box from"), look = group("seg hear view", "what the neck shows and plays"), plays = group("plays", "play this box");
     const homes = ["C", "A"].map((root) => { const b = make("button"); b.dataset.act = "root"; b.dataset.root = root; b.title = "hear this box from this home"; seg.append(b);
       b.addEventListener("click", () => { boxState[slot.num].root = root; updateBox(slot.num); if (droneSrc === slot.num) syncDrone(); }); return b; });
-    const [up, down] = [["up", "Up", "low to high"], ["down", "Down", "high to low"]].map(([act, word, way]) => {
+    const views = [["scale", "Pentatonic", "show and play the pentatonic, with its mode tones when they are on"], ["chord", "Chord", "show and play the chord you picked"]].map(([view, word, title]) => {
+      const b = make("button", "", word); b.dataset.view = view; b.title = title; look.append(b);
+      b.addEventListener("click", () => { boxState[slot.num].view = view; paintChord(slot); if (walk && walk.num === slot.num) rewalk(); }); return b; });
+    const [up, down, pad, drone] = [["up", "Up", "play this box, low to high"], ["down", "Down", "play this box, high to low"], ["pad", "Pad", ""], ["drone", "Drone", "hold this box's home note; one drone at a time"]].map(([act, word, title]) => {
       const b = make("button"), g = el("svg", { viewBox: "0 0 10 10", width: 10, height: 10, "aria-hidden": "true" }, b);
       el("path", { class: "go", d: "M1.5 .6 9.3 5 1.5 9.4Z" }, g); el("path", { class: "halt", d: "M1 1H9V9H1Z" }, g);
-      b.append(word); b.dataset.act = act; b.title = "play this box, " + way; b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", "false"); plays.append(b); return b; });
-    bar.append(seg, plays);
-    const body = make("div", "boxbody"), fig = make("div", "boxfig"), panel = make("div", "panel"), ctl = make("div", "pctl"), lines = make("div");
-    const chk = (act, words, title) => { const l = make("label", "chk"), c = make("input"); c.type = "checkbox"; c.dataset.act = act; l.title = title; l.append(c, " " + words); ctl.append(l); return c; };
-    const melt = chk("melt", "mode tones", "this box with or without its two mode tones; what plays follows"), drone = chk("drone", "drone", "hold this box's home note; one drone at a time");
-    const cap = make("div", "cap"), sum = make("div", "sum"), say = { name: make("div", "capname"), fn: make("div", "fn"), core: make("div", "part"), add: make("div", "part") };
-    sum.append(say.core, make("div", "plus", "+"), say.add); cap.append(say.name, say.fn, sum, ctl); lines.className = "falls";
-    panel.append(cap, lines); body.append(fig, panel); row.append(head, bar, body);
-    const about = make("div", "hint info"); about.textContent = "One box, large, with the mode it makes, the scale that mode comes from, and where its home note and its two mode tones fall. Choose the other home, under the mode's name, to see the same shape change its numbers and colors, or take the mode tones out and play only the pentatonic you know. Up and Down play it low to high or high to low, on the metronome's tempo; pressing again stops.";
+      b.append(word); b.dataset.act = act; b.title = title; b.setAttribute("aria-label", title); b.setAttribute("aria-pressed", "false"); plays.append(b); return b; });
+    bar.append(seg, look);
+    const body = make("div", "boxbody"), left = make("div", "bleft"), right = make("div"), fig = make("div", "boxfig"), ctl = make("div", "pctl"), lines = make("div", "falls");
+    const label = make("label", "chk"), melt = make("input"); melt.type = "checkbox"; melt.dataset.act = "melt"; label.title = "this box with or without its two mode tones; what plays follows"; label.append(melt, " mode tones"); ctl.append(label);
+    const cap = make("div", "cap"), sum = make("div", "sum"), say = { name: make("div", "capname"), fn: make("div", "fn"), core: make("div", "part"), add: make("div", "part"), pick: (note) => pickNote(slot, note) };
+    sum.append(say.core, make("div", "plus", "+"), say.add); cap.append(say.name, say.fn, sum, ctl);
+    /* the chords in the scale, and the one that is picked */
+    const chordBox = make("div", "chordbox"), chordRow = make("div", "chordrow"), chordSay = make("div", "chordsay"), words = make("div"), chord = { name: make("b"), why: make("span"), clear: make("button", "", "Clear"), row: [] };
+    for (let k = 0; k < 7; k++) { const b = make("button"), dot = make("i"), name = make("span"); b.append(dot, name); chordRow.append(b); chord.row.push({ b, dot, name }); b.addEventListener("click", () => pickChord(slot, k)); }
+    chord.clear.title = "let the chord go"; chord.clear.addEventListener("click", () => setPick(slot, 0, null));
+    words.append(chord.name, chord.why); chordSay.append(words, chord.clear); chordBox.append(make("div", "lab", "chords from this scale"), chordRow, chordSay);
+    left.append(bar, fig, plays); right.append(cap, chordBox); body.append(left, right, lines); row.append(head, body);
+    const about = make("div", "hint info"); about.textContent = "One box, large, with the mode it makes, the scale that mode comes from, and where its home note and its two mode tones fall. Choose the other home, under the mode's name, to see the same shape change its numbers and colors, or take the mode tones out and play only the pentatonic you know. Tap one of the scale's chords, or tap the colored tiles to build one: the box lights it, and each note keeps its color and shows its number in the chord. Pentatonic and Chord choose what the neck shows; Up and Down play that, on the metronome's tempo. Pad holds the chord while you play either one over it, with the chord's root underneath, or the home note when a drone is on. Pressing again stops.";
     row.append(about);
-    const slot = { row, title, text, up, down, fig, lines, homes, melt, drone, cap: say, num: 0, dots: [], svg: null };
+    const slot = { row, title, text, up, down, pad, fig, lines, homes, views, melt, drone, chord, cap: say, num: 0, dots: [], svg: null };
     melt.addEventListener("change", () => { boxState[slot.num].melt = melt.checked; updateBox(slot.num); if (walk && walk.num === slot.num) rewalk(); });
-    drone.addEventListener("change", () => setDroneSrc(slot.num));
+    drone.addEventListener("click", () => setDroneSrc(slot.num));
+    pad.addEventListener("click", () => { padSrc = padSrc === slot.num ? null : slot.num; syncPad(); });
     up.addEventListener("click", () => playBox(slot.num, 1));
     down.addEventListener("click", () => playBox(slot.num, -1));
     slots.push(slot); $("boxes").append(row);
@@ -700,9 +794,11 @@ const slotOf = (num) => slots.find((s) => s.num === num);
 
 /** a new key, mode or home: everything is drawn again, in place */
 function buildBoxes() {
-  boxState = {};
+  const kept = slots.map((s) => boxState[s.num] || {}), padAt = slots.findIndex((s) => s.num === padSrc); boxState = {};
+  if (padSrc !== null) padSrc = kd().order[padAt];
   kd().order.forEach((num, i) => {
-    boxState[num] = { root: state.root, melt: state.melt };
+    const { pick = 0, from = null, view = "scale" } = kept[i];   // a picked chord stays in its row of the page, kept by degree, so it follows the key and the mode
+    boxState[num] = { root: state.root, melt: state.melt, pick, from, view };
     const slot = slots[i], box = kd().boxes[num], setd = box.sets[state.set];
     slot.num = num; slot.dots = []; slot.fig.textContent = "";
     const W = FW * box.window.length, foot = 14 + SS * 5, H = foot + 40, X = (f) => (f - box.window[0]) * FW + FW / 2, Y = (s) => 14 + 5 + (5 - s) * SS;
@@ -726,7 +822,7 @@ function buildBoxes() {
 let stickyFam = null;
 function applyFam(fam) {
   for (const g of [...neckDots, ...slots.flatMap((s) => s.dots)]) {
-    const mine = family(g.__lb.textContent) === fam;
+    const mine = family(g.__lab) === fam;
     g.classList.toggle("hot", fam !== null && mine);
     g.classList.toggle("dim", fam !== null && !mine);
   }
@@ -748,7 +844,7 @@ function sayMode(to, root, all, melt) {
   to.name.textContent = modeName(root); to.fn.textContent = meta.func + " · " + kd().parents[state.set][root];
   const part = (host, ds, shape, words) => {
     const row = make("div", "chips");
-    for (const d of ds) { const t = make("span", "tile"); t.append(chip(d.side, shape), d.note); row.append(t); }
+    for (const d of ds) { const t = make(to.pick ? "button" : "span", "tile"); t.append(chip(d.side, shape), d.note); if (to.pick) { t.dataset.note = d.note; t.addEventListener("click", () => to.pick(d.note)); } row.append(t); }
     host.replaceChildren(row, make("div", "what", words));
   };
   part(to.core, all.filter((d) => d.kind === "pent"), "sq", heardName(root) + " pentatonic");
@@ -757,8 +853,6 @@ function sayMode(to, root, all, melt) {
 }
 function updateBox(num) {
   const s = slotOf(num), bs = boxState[num];
-  for (const g of s.dots) wearHome(g, bs.root);
-  s.svg.classList.toggle("nomelt", !bs.melt);
   s.title.textContent = "Box " + dispNum(num);
   const core = kd().boxes[num].sets[state.set].dots.filter((d) => d.kind === "pent").map((d) => d.f);
   const dot = make("span", "readdot"); dot.style.background = DATA.fam.R;
@@ -773,8 +867,56 @@ function updateBox(num) {
   s.lines.replaceChildren(
     make("div", "lab", "where home and the mode tones fall"),
     ...[home, ...added].map((d) => line(!bs.melt && d.kind !== "pent", chip(d.side, d.kind === "pent" ? "sq" : "ci"), make("b", "", " " + d.note), make("span", "muted", " — " + places(d)))));
+  paintChord(s); if (padSrc === num) syncPad();
   if (num === state.cur) drawNeck();
   applyFam(stickyFam);
+}
+
+/* ===== a chord in a box (Daniel, 2026-12-23): the tiles or the row pick it, the neck lights it, the pad holds it. DATA.chords names
+   every choice of three notes or more, by degree from the major home. A note's color stays its degree in the key; its number, while
+   the chord is shown, is its role in the chord (Spec §2.1). ===== */
+/** the seven notes, by letter from the major home: bit i of a pick is scaleNotes()[i] */
+function scaleNotes() { const at = "CDEFGAB".indexOf(kd().maj[0]), by = (t) => ("CDEFGAB".indexOf(t.note[0]) - at + 7) % 7; return kd().tones.filter((t) => t.kind[state.set]).sort((a, b) => by(a) - by(b)); }
+function chordOf(bs) {
+  const ns = scaleNotes(), picked = ns.filter((_, i) => bs.pick >> i & 1), of = DATA.chords[state.set], row = bs.from === null ? null : of.row[bs.from], [root, suffix, roles] = row ? [bs.from, row[1], row[2]] : of.stacks[bs.pick] || [];
+  return { picked, root: roles ? ns[root].note : null, name: roles ? ns[root].note + suffix : null, roles: roles ? new Map(picked.map((t, i) => [t.note, roles[i]])) : null };
+}
+const showsChord = (bs) => bs.pick !== 0 && bs.view === "chord";
+/** a new pick: the first one turns the neck to the chord; after that the view stays where it was put */
+function setPick(slot, pick, from) {
+  const bs = boxState[slot.num]; if (!bs.pick) bs.view = "chord"; bs.pick = pick; bs.from = from; if (!pick) bs.view = "scale";
+  paintChord(slot); syncPad(); if (walk && walk.num === slot.num) rewalk();
+}
+function pickNote(slot, note) { setPick(slot, boxState[slot.num].pick ^ 1 << scaleNotes().findIndex((t) => t.note === note), null); }
+function pickChord(slot, k) {   // the row starts at the home heard
+  const bs = boxState[slot.num], ns = scaleNotes(), i = (ns.findIndex((t) => t[bs.root].lab === "R") + k) % 7, [mask] = DATA.chords[state.set].row[i];
+  if (bs.pick === mask && bs.from === i) { setPick(slot, 0, null); return; }
+  setPick(slot, mask, i); if (padSrc === null && !walk) strum(slot.num);
+}
+/** the chord once, low to high from its lowest root in the box */
+function strum(num) {
+  const a = ac(), c = chordOf(boxState[num]), ds = kd().boxes[num].sets[state.set].dots.slice().sort((x, y) => x.midi - y.midi), heard = new Set(); if (!a) return;
+  for (const d of ds.slice(ds.findIndex((d) => d.note === c.root))) if (c.roles.has(d.note) && !heard.has(d.note)) { tone(d.midi, a.currentTime + 0.02 + heard.size * 0.09, 1.1); heard.add(d.note); }
+}
+function paintChord(slot) {
+  const bs = boxState[slot.num], shown = showsChord(bs), c = chordOf(bs), on = new Set(c.picked.map((t) => t.note)), ns = scaleNotes(), home = ns.findIndex((t) => t[bs.root].lab === "R"), added = c.picked.filter((t) => t.kind[state.set] !== "pent");
+  const press = (b, yes) => { b.classList.toggle("on", yes); b.setAttribute("aria-pressed", String(yes)); };
+  slot.row.classList.toggle("picking", shown);
+  for (const b of slot.views) { press(b, b.dataset.view === (shown ? "chord" : "scale")); b.disabled = b.dataset.view === "chord" && !bs.pick; }
+  for (const t of slot.row.querySelectorAll("button.tile")) t.setAttribute("aria-pressed", String(on.has(t.dataset.note)));
+  slot.chord.row.forEach(({ b, dot, name }, k) => {
+    const i = (home + k) % 7, [mask, suffix] = DATA.chords[state.set].row[i], side = ns[i][bs.root];
+    dot.style.background = side.color; dot.style.boxShadow = side.lab === "5" ? "0 0 0 1px " + DATA.fam[4] : ""; name.textContent = ns[i].note + suffix; press(b, bs.pick === mask && (bs.from === i || bs.from === null && c.root === ns[i].note)); });
+  slot.chord.name.textContent = c.name || (bs.pick ? c.picked.map((t) => t.note).join(" + ") : "Pick a chord");
+  slot.chord.why.textContent = c.name ? (added.length ? "needs the added " + added.map((t) => `${t.note} (${t[bs.root].lab})`).join(" and ") : "all inside the pentatonic") : bs.pick ? "three notes or more make a chord" : "or tap the colored tiles";
+  slot.chord.clear.disabled = !bs.pick;
+  slot.svg.classList.toggle("nomelt", !bs.melt && !(shown && added.length));   // a chord that needs a mode tone shows it, whatever the box is set to
+  for (const g of slot.dots) {
+    const { note } = g.__rec, role = shown && c.roles && c.roles.get(note);
+    wearHome(g, bs.root); g.classList.toggle("off", shown && !on.has(note));
+    if (role) { g.__lb.textContent = role; g.__lb.setAttribute("font-size", (role.length > 1 ? 0.88 : 1.06) * g.__r); g.__title.textContent = `${note} — ${role} of ${c.name}, ${g.__lab} of ${heardName(bs.root)}`; }
+  }
+  paintPad();
 }
 /** everything that names the key, the mode and the lit box */
 function refresh() {
@@ -813,14 +955,14 @@ const tapTempo = createTapTempo();
 const met = { on: false, withBoxes: false, borrowed: false, accent: true, voice: "beep", vol: 0.8, stash: 0.8 };   // borrowed: the pass started the click, and stops it
 let pumpTimer = null, walk = null;
 
-function* notesOf(num, dir) {   // one box, low to high or back: the notes, then a rest to the next beat and one beat more
-  const melt = boxState[num].melt, ds = kd().boxes[num].sets[state.set].dots.filter((d) => melt || d.kind === "pent").sort((a, b) => dir * (a.midi - b.midi));
+function* notesOf(num, dir, asChord) {   // one box, low to high or back: the notes, then a rest to the next beat and one beat more
+  const bs = boxState[num], chord = asChord && showsChord(bs) && new Set(chordOf(bs).picked.map((t) => t.note)), ds = kd().boxes[num].sets[state.set].dots.filter((d) => chord ? chord.has(d.note) : bs.melt || d.kind === "pent").sort((a, b) => dir * (a.midi - b.midi));
   for (const d of ds) yield { num, d };
   for (let i = ds.length % 2 ? 3 : 2; i > 0; i--) yield { num, d: null };
 }
 function* passOf(w) {
   const o = kd().order;
-  if (!w.tour) { do yield* notesOf(w.num, w.dir); while (state.repeat); return; }
+  if (!w.tour) { do yield* notesOf(w.num, w.dir, true); while (state.repeat); return; }
   for (let i = o.indexOf(w.num); i < 5; ) { w.num = o[i]; yield* notesOf(o[i], 1); if (!state.repeat) i++; }
 }
 function rewalk() { if (walk) walk.steps = passOf(walk); }
@@ -862,7 +1004,7 @@ function flash({ num, d }, ms) {   // one thing moves: the ring on the note that
   if (!d) return;
   const s = slotOf(num), gs = [neckAt.get(d.s + ":" + d.f), s && s.dots.find((g) => g.__rec === d)].filter(Boolean);
   for (const g of gs) g.classList.add("sounding", "hot");
-  setTimeout(() => { for (const g of gs) { g.classList.remove("sounding"); if (stickyFam === null || family(g.__lb.textContent) !== stickyFam) g.classList.remove("hot"); } }, Math.min(190, ms));
+  setTimeout(() => { for (const g of gs) { g.classList.remove("sounding"); if (stickyFam === null || family(g.__lab) !== stickyFam) g.classList.remove("hot"); } }, Math.min(190, ms));
 }
 function paintPlay() {
   const touring = !!(walk && walk.tour), b = $("tourBtn");
@@ -955,7 +1097,7 @@ function rekey() { if (walk) { if (walk.tour && !kd().order.includes(walk.num)) 
 function setAllMelt(on) { state.melt = on; for (const num of kd().order) boxState[num].melt = on; refresh(); if (walk) rewalk(); }
 for (const b of $("meltSeg").children) b.addEventListener("click", () => setAllMelt(b.dataset.melt === "in"));
 $("tourBtn").addEventListener("click", tour);
-$("stopBtn").addEventListener("click", () => { stopWalk(); if (met.on) metroToggle(); });
+$("stopBtn").addEventListener("click", () => { stopWalk(); if (met.on) metroToggle(); padSrc = null; syncPad(); });
 $("prevBtn").addEventListener("click", () => stepBox(-1));
 $("nextBtn").addEventListener("click", () => stepBox(1));
 $("repeatBtn").addEventListener("click", () => { state.repeat = !state.repeat; paintPlay(); });
@@ -1008,15 +1150,25 @@ const npTyped = () => (document.getElementById("npTitle").value || "").trim();
 const npFallback = () => "modes-from-pentatonic-boxes journal — " + new Date().toISOString().slice(0, 10);
 const npSafeName = (t) => t.replace(/[\\/:*?"<>|]+/g, "").replace(/[\s—–-]+/g, "-").replace(/^-+|-+$/g, "");
 const numOf = (shown) => +Object.keys(MIN_NUM).find((n) => MIN_NUM[n] === shown);
+const chordWords = (b) => { if (!b.pick) return ""; const ns = scaleNotes().map((t) => t.note), at = b.from ?? 0, order = ns.map((_, i) => (at + i) % 7).filter((i) => b.pick >> i & 1);
+  return ` ${b.view === "chord" ? "chord" : "under"} ${b.from === null ? "*" : ""}${order.map((i) => ns[i]).join("+")}`; };
+function chordFrom(words) {   // the same words read back; notes this map does not have, or a row chord it does not know, are no chord
+  const m = /^ (chord|under) (\*?)([A-G#b+]+)$/.exec(words || ""), ns = scaleNotes().map((t) => t.note), at = m ? m[3].split("+").map((n) => ns.indexOf(n)) : [-1];
+  if (at.includes(-1)) return {};
+  const pick = at.reduce((x, i) => x | 1 << i, 0), from = m[2] || DATA.chords[state.set].row[at[0]][0] !== pick ? null : at[0];
+  return { pick, from, view: m[1] === "chord" ? "chord" : "scale" };
+}
 const HOST = { app: "modes-from-pentatonic-boxes", version: 1,
   nouns: { item: "note", apply: "Restore map" },
   /* a box flipped on its own (261217: a journal keeps the map as it stands) is said only when it differs from the rest,
      so a map that is all one way saves exactly what it always did: { box: "its hearing, its mode tones" }. The lit box
-     (v2) is said only when it is not Box 1, for the same reason; a note from before v2 has none and lights Box 1. */
-  snapshot: () => { const own = Object.entries(boxState).filter(([, b]) => b.root !== state.root || b.melt !== state.melt);
+     (v2) is said only when it is not Box 1, for the same reason; a note from before v2 has none and lights Box 1. A box's
+     chord (v2.1) follows its two words: "C in chord B+D#+F#+A" shown, "C in under B+D#+F#+A" with the pentatonic over it. A chord
+     from the row starts on its root; a hand-picked one starts with "*". */
+  snapshot: () => { const own = Object.entries(boxState).filter(([, b]) => b.root !== state.root || b.melt !== state.melt || b.pick);
     return { key: state.key, set: state.set, root: state.root, bpm: state.bpm, ...(state.melt ? {} : { tones: false }),
       ...(dispNum(state.cur) === 1 ? {} : { box: dispNum(state.cur) }),
-      ...(own.length ? { boxes: Object.fromEntries(own.map(([n, b]) => ["box" + dispNum(n), `${b.root} ${b.melt ? "in" : "out"}`])) } : {}) }; },
+      ...(own.length ? { boxes: Object.fromEntries(own.map(([n, b]) => ["box" + dispNum(n), `${b.root} ${b.melt ? "in" : "out"}${chordWords(b)}`])) } : {}) }; },
   apply: (data) => {
     if (!data || typeof data !== "object") return;
     stopWalk();
@@ -1026,8 +1178,8 @@ const HOST = { app: "modes-from-pentatonic-boxes", version: 1,
     if (typeof data.bpm === "number") setBpm(data.bpm);
     state.melt = data.tones !== false;
     state.cur = numOf(Number.isInteger(data.box) && data.box >= 1 && data.box <= 5 ? data.box : 1);
-    buildBoxes();
-    for (const num of kd().order) { const m = /^([CA]) (in|out)$/.exec((data.boxes || {})["box" + dispNum(num)] || ""); if (m) { boxState[num] = { root: m[1], melt: m[2] === "in" }; updateBox(num); } }
+    padSrc = null; boxState = {}; buildBoxes();
+    for (const num of kd().order) { const m = /^([CA]) (in|out)( .+)?$/.exec((data.boxes || {})["box" + dispNum(num)] || ""); if (m) { Object.assign(boxState[num], { root: m[1], melt: m[2] === "in" }, chordFrom(m[3])); updateBox(num); } }
   },
   summarize: (d) => { const s = d && typeof d === "object" && DATA.sets[d.set ?? 0], k = s && DATA.keydata[d.key]; if (!k) return "no map attached";
     return `${d.root === "A" ? k.min : k.maj} ${s[d.root === "A" ? "A" : "C"].mode} · ${d.key} major boxes${d.tones === false ? ", pentatonic only" : ""} · Box ${d.box || 1} · ${d.bpm} bpm`; },
@@ -1083,7 +1235,7 @@ wireThemeToggle(document, document.getElementById("themeBtn"));
 __FOCUS_SEAM__
 focusSeam({ doc: document, app: HOST.app, v: HOST.version, title: "Modes from Pentatonic Boxes",
   snapshot: () => HOST.snapshot(), apply: (d) => HOST.apply(d),
-  stop: () => { stopWalk(); if (met.on) metroToggle(); if (droneSrc !== null) setDroneSrc(droneSrc); },
+  stop: () => { stopWalk(); if (met.on) metroToggle(); padSrc = null; syncPad(); if (droneSrc !== null) setDroneSrc(droneSrc); },
   name: (d) => `${d.root === "A" ? DATA.keydata[d.key].min : DATA.keydata[d.key].maj} ${DATA.sets[d.set][d.root].mode} from the pentatonic boxes`,
   say: (d) => { const k = DATA.keydata[d.key], m = DATA.sets[d.set][d.root], home = d.root === "A" ? k.min : k.maj, deg = (l) => l.replace("b", "♭").replace("#", "♯").replace("2", "2nd").replace("3", "3rd").replace(/([4-7])$/, "$1th");
     return (`These are the five pentatonic boxes of ${k.maj} major and ${k.min} minor, in order up the neck. Adding the ${deg(m.adds[0].lab)} and the ${deg(m.adds[1].lab)} to each box turns it into ${home} ${m.mode.replace("b2", "♭2")}. ` +

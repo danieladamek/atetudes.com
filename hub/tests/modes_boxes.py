@@ -8,7 +8,10 @@ its education value remains"). Asked of the page in a browser, at 1280 and 390:
      the red tile is the home heard, the neck's red notes, and its list names each key by both homes
   4. nothing on the page moves or resizes when the key, the mode or the box changes, and no chosen word is cut off
   5. ▶ plays all five boxes up the neck, on the metronome's clock, without scrolling; 🔁 stays on one box; ⏹ silences it all
-  6. a note saved before v2 (no lit box) opens on Box 1, and a map comes back as it was saved
+  6. a chord in a box (v2.1): in every key and mode each of the scale's seven chords lights its own notes and no others, in the
+     color of the degree at home and the number of its role in the chord; nothing moves; the switch to the pentatonic keeps the
+     chord and its pad, Up and Down play what is shown, and the mode tones stay as they were set
+  7. a note saved before v2 (no lit box) opens on Box 1, and a map comes back as it was saved
 
 Prints its assertion count; exits 1 on any failure."""
 import sys
@@ -29,9 +32,9 @@ def check(ok, msg):
 # every key x mode, by the page's own buttons; the lit box moves too. Returns the problems, and how many notes were read.
 SWEEP = """() => {
   const bad = [], hex = (l) => DATA.fam[l.replace(/[b#]/g, "")]; let notes = 0, base = null;
-  const boxes = () => [...document.querySelectorAll(".card, .board, #neck, #neckSvg, #caption, #capAdd, .mini button, .keytile, #keySel, .keysay, #setSeg button, #meltSeg, #legend, #fieldDim, .boxfig svg, .boxbar, .boxbar button, .cap, .falls, .pctl, footer")]
+  const boxes = () => [...document.querySelectorAll(".card, .board, #neck, #neckSvg, #caption, #capAdd, .mini button, .keytile, #keySel, .keysay, #setSeg button, #meltSeg, #legend, #fieldDim, .boxfig svg, .boxbar, .boxbar button, .cap, .falls, .pctl, .plays, .plays button, .chordrow button, .chordsay, .view, footer")]
     .map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top + scrollY), Math.round(r.left), Math.round(r.width), Math.round(r.height)].join(); });
-  const cut = () => [...document.querySelectorAll(".readtext, .boxbar button, .capname, .cap .fn, .cap .what, .falls .ln, .home b, .keysay b, #boxSeg button, #setSeg button, #setSeg .nm")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
+  const cut = () => [...document.querySelectorAll(".readtext, .boxbar button, .plays button, .chordrow button, .chordsay b, .chordsay span, .capname, .cap .fn, .cap .what, .falls .ln, .home b, .keysay b, #boxSeg button, #setSeg button, #setSeg .nm")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
   const seen = (g) => { const m = g.querySelector(".mk"); return [g.__rec.s, g.__rec.f, m.tagName, m.getAttribute("fill"), g.querySelector(".lb").textContent].join(); };
   for (let k = 0; k < 12; k++) for (let m = 0; m < 8; m++) for (const melt of ["out", "in"]) {
     const sel = document.querySelector("#keySel"); sel.selectedIndex = k; sel.dispatchEvent(new Event("change", { bubbles: true })); document.querySelectorAll("#setSeg button")[m].click();
@@ -61,6 +64,34 @@ SWEEP = """() => {
   return { bad, notes };
 }"""
 
+CHORDS = """() => {
+  const bad = [], PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, STEP = [0, 2, 4, 5, 7, 9, 11], hex = (l) => DATA.fam[l.replace(/[b#]/g, "")]; let read = 0, base = null;
+  const pc = (x) => (PC[x[0]] + (x.match(/#/g) || []).length - (x.slice(1).match(/b/g) || []).length + 12) % 12;
+  const semis = (r) => { const d = r.replace(/[b#]/g, ""); return ((d === "R" ? 0 : STEP[(d - 1) % 7]) + (r.match(/#/g) || []).length - (r.match(/b/g) || []).length + 12) % 12; };
+  const place = () => [...document.querySelectorAll("#boxes button, #boxes .tile, #boxes .boxfig, #boxes .falls, #boxes .cap, footer")].map((e) => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.left, r.width, r.height].map(Math.round).join(); }).join("|");
+  for (let k = 0; k < 12; k++) for (let m = 0; m < 8; m++) {
+    const sel = document.querySelector("#keySel"); sel.selectedIndex = k; sel.dispatchEvent(new Event("change", { bubbles: true })); document.querySelectorAll("#setSeg button")[m].click();
+    const row = document.querySelectorAll("#boxes .boxrow")[(k + m) % 5], root = m < 4 ? "C" : "A", scale = kd().tones.filter((t) => t.kind[m % 4]).map((t) => t.note), roots = [], melt = row.querySelector("[data-act=melt]"); melt.checked !== (m % 2 === 0) && melt.click();
+    const set = melt.checked;
+    for (const b of row.querySelectorAll(".chordrow button")) {
+      b.click(); if (!b.classList.contains("on")) b.click();
+      const name = b.textContent, at = [state.key, m, name].join(" "), rootNote = name.match(/^[A-G][b#]*/)[0]; roots.push(rootNote);
+      const third = scale.filter((n) => [0, 2, 4, 6].includes(("CDEFGAB".indexOf(n[0]) - "CDEFGAB".indexOf(rootNote[0]) + 7) % 7)).sort().join();
+      const dots = [...row.querySelectorAll(".dot")], lit = dots.filter((g) => !g.classList.contains("off"));
+      if ([...new Set(lit.map((g) => g.__rec.note))].sort().join() !== third) bad.push(at + ": lights " + [...new Set(lit.map((g) => g.__rec.note))]);
+      if (lit.some((g) => getComputedStyle(g.closest(".added") || g).display === "none")) bad.push(at + ": hides a note of the chord");
+      for (const g of lit) { read++; const role = g.querySelector(".lb").textContent; if ((pc(g.__rec.note) - pc(rootNote) - semis(role)) % 12) bad.push(at + ": " + g.__rec.note + " is not its " + role); if (g.querySelector(".mk").getAttribute("fill") !== hex(g.__rec[root].lab)) bad.push(at + ": a color left home"); }
+      if (row.querySelector(".chordsay b").textContent !== name) bad.push(at + ": said as " + row.querySelector(".chordsay b").textContent);
+      if (melt.checked !== set) bad.push(at + ": picking a chord changed the mode tones");
+      const now = place(); if (base && now !== base) bad.push(at + ": something moved"); base = base || now;
+      for (const e of row.querySelectorAll(".chordrow button, .chordsay b, .chordsay span")) if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline") bad.push(at + ": cut off");
+    }
+    if (roots[0] !== (m < 4 ? kd().maj : kd().min) || new Set(roots).size !== 7) bad.push(state.key + m + ": the row does not start at home, " + roots);
+    row.querySelector(".chordsay button").click(); if (!melt.checked) melt.click();
+  }
+  return { bad, read };
+}"""
+
 
 def main():
     with sync_playwright() as p:
@@ -75,6 +106,10 @@ def main():
             got = pg.evaluate(SWEEP)
             check(got["notes"] > 2400, f"{width}: the sweep read only {got['notes']} notes")
             check(not got["bad"], f"{width}: {len(got['bad'])} problems, first {got['bad'][:3]}")
+            got = pg.evaluate(CHORDS)
+            check(got["read"] > 4000, f"{width}: the chord sweep read only {got['read']} notes")
+            check(not got["bad"], f"{width}: {len(got['bad'])} chord problems, first {got['bad'][:3]}")
+            pg.close()   # its hundreds of strummed chords would slow the clock timed below
 
         seen = "() => [...document.querySelectorAll('#neckSvg .dot')].map(g => [g.__rec.s, g.__rec.f].join()).sort().join('|')"
         words = "() => document.querySelector('#neckRead').textContent + [...document.querySelectorAll('#neckSvg .lb')].map(t => t.textContent).join('')"
@@ -114,6 +149,34 @@ def main():
         check(pg.evaluate("[...document.querySelectorAll('#boxes .cap .capname')].map(e => e.textContent === modeName('A'))") == [False, True, False, False, False], "a box heard from the minor home says that mode, and only that box")
         check(row.locator(".readchord").text_content() != before and pg.evaluate("state.root") == "C", "minor changes this box's name, and only this box")
         row.locator("[data-root=C]").click()
+
+        # a chord, its pad, and the pentatonic over it (Daniel, 2026-12-23)
+        pg.evaluate("HOST.apply({ key: 'A', set: 3, root: 'C', bpm: 300 })")
+        row = pg.locator("#boxes .boxrow").first; act = lambda a: row.locator(f"[data-act={a}]"); view = lambda v: row.locator(f"[data-view={v}]")
+        notes = "() => { const out = []; state.repeat = false; for (const x of passOf({ tour: false, num: slots[0].num, dir: 1 })) if (x.d) out.push(x.d.note); return out; }"
+        sound = "() => [padSrc === slots[0].num, padNodes && padNodes.key.split('/').slice(1).join('/'), padNodes && padNodes.os.length]"
+        check(row.evaluate("r => [...r.querySelector('.plays').children].map(b => b.textContent).join() + ' ' + (r.querySelector('.plays').getBoundingClientRect().top >= r.querySelector('.boxfig').getBoundingClientRect().bottom)") == "Up,Down,Pad,Drone true", "everything a box sounds is one strip under its neck")
+        check(act("pad").is_disabled() and view("chord").is_disabled(), "no chord yet: no pad, and nothing to turn to")
+        for note in ("F#", "B", "E"):
+            row.locator(f".tile[data-note='{note}']").click()
+        check(row.locator(".chordsay b").text_content() == "Bsus4" and pg.evaluate(notes) == ["F#", "B", "E", "F#", "B", "E", "F#"], f"three tiles make Bsus4, and Up plays it: {pg.evaluate(notes)}")
+        act("pad").click(); check(pg.evaluate(sound) == [True, "11/true", 8], f"the pad holds it, its root underneath: {pg.evaluate(sound)}")
+        pg.wait_for_timeout(700)
+        peak = pg.evaluate("async () => { const an = audio.createAnalyser(); an.fftSize = 8192; droneBus.connect(an); await new Promise(r => setTimeout(r, 400)); const x = new Float32Array(8192); an.getFloatTimeDomainData(x); return Math.max(...x); }")
+        check(0.02 < peak < 0.5, f"the pad is heard, and does not clip: {peak:.3f}")
+        view("scale").click()
+        check(len(pg.evaluate(notes)) == 17 and pg.evaluate(sound)[0] and row.locator(".dot.off").count() == 0, f"the pentatonic with its mode tones, over the same pad: {len(pg.evaluate(notes))}")
+        act("melt").click(); check(len(pg.evaluate(notes)) == 12, "mode tones off: Up plays the pentatonic alone")
+        row.locator(".chordrow button").nth(1).click()
+        check(view("scale").get_attribute("aria-pressed") == "true" and pg.evaluate(sound)[0] and row.locator(".chordsay b").text_content() == "B7", "another chord: the pad follows, the neck stays on the pentatonic")
+        view("chord").click(); check(set(pg.evaluate(notes)) == {"B", "D#", "F#", "A"} and not act("melt").is_checked(), "the chord plays its mode tone, and the box's own setting stays off")
+        act("drone").click(); check(pg.evaluate(sound)[1:] == ["11/false", 6], f"a drone: home is the low note, not the chord's root: {pg.evaluate(sound)}"); act("drone").click()
+        pg.select_option("#keySel", "Bb"); check(row.locator(".chordsay b").text_content() == "C7" and pg.evaluate(sound)[1] == "0/true", "a new key: the chord and the pad go with it, by degree, in the same row")
+        saved = pg.evaluate("() => { const s = HOST.snapshot(); HOST.apply({ key: 'G', set: 0, root: 'C', bpm: 100 }); const clear = [padSrc, slots[0].chord.name.textContent]; HOST.apply(s); return [JSON.stringify(s.boxes), clear, JSON.stringify(HOST.snapshot()) === JSON.stringify(s), slots[0].chord.name.textContent]; }")
+        check(saved == ['{"box5":"C in chord C+E+G+Bb"}', [None, "Pick a chord"], True, "C7"], f"a note keeps the chord, and a map without one opens clear: {saved}")
+        act("pad").click(); check(pg.evaluate(sound)[0], "the pad starts again from the note's chord"); pg.click("#stopBtn"); check(pg.evaluate("[padSrc, padNodes]") == [None, None] and row.locator(".chordsay b").text_content() == "C7", "⏹ stops the pad and keeps the chord")
+        box = row.locator(".boxfig svg").bounding_box(); pg.mouse.move(box["x"] + 5, box["y"] + 5); pg.mouse.down(); pg.mouse.move(box["x"] + 250, box["y"] + 150, steps=4); pg.mouse.up()
+        check(pg.evaluate("getSelection().toString()") == "", "a drag over the neck selects nothing")
 
         got = pg.evaluate("""() => { HOST.apply({ key: "G", set: 2, root: "C", bpm: 140 }); const old = JSON.stringify(HOST.snapshot()), first = dispNum(state.cur);
           HOST.apply({ key: "D", set: 1, root: "A", bpm: 90, tones: false, box: 4, boxes: { box2: "C in" } }); return [old, first, JSON.stringify(HOST.snapshot())]; }""")
