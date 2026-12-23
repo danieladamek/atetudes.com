@@ -49,6 +49,11 @@ const OBJECTS = [
 ];
 
 
+/* THE ADDRESS THE PAGE OPENED AT, read as this file loads: the presets card reads a #etude= link and clears it while the
+ * cards mount (presets-card), so by this card's mount the fragment may be gone; an étude opened from a link must never
+ * meet the chart kept from last time (staging's link gate, 2026-12-23: the kept tempo came back over the link's) */
+const OPENED_AT = typeof location === "object" && location ? String(location.hash || "") : "";
+
 const ORD = ["root", "2nd", "3rd", "4th", "5th", "6th", "7th"];
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
@@ -435,7 +440,7 @@ export const progressionCard = {
     const view = d.defaultView, record = etudeRecord(d);
     const KEEP = "multetudes.v1.chart", CHART = ["source", "cycle", "form", "custom", "start", "chartKeys", "chartModes"];
     /* nor does the bench under a journal opened over another page (?focus=1): what plays there is the journal's étude */
-    const keeping = !d.getElementById("focusGuest") && !/^#etude=/.test(view.location.hash || "") && !(view.parent !== view && /[?&]focus=1\b/.test(view.location.search || ""));
+    const keeping = !d.getElementById("focusGuest") && !/^#etude=/.test(view.location.hash || "") && !/^#etude=/.test(OPENED_AT) && !(view.parent !== view && /[?&]focus=1\b/.test(view.location.search || ""));
     let bpm = null, ready = false, base = "null", kind = "opens", fileName = "", at = null, since = null;
     let bootSnap = null, bootBase = "null", sure = null, menuOpen = false, kept = "";
     const chartNow = () => {
