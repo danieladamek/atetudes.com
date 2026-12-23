@@ -4,6 +4,7 @@ One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
 
+- 2026-12-23 — The journal on the Slog: the first press on a button after the very first words now lands (the name used to come in under it and push the button away).
 - 2026-12-23 — Triadetudes and Tetradetudes sit under SolÉtudes on the home page and the At-Etudes page (Daniel: "Make it so"): Triadetudes, Tetradetudes, Tetrad Voice Leading, Modes, under a new line, "One subject at a time"; no address changed
 - 2026-12-23 — Your journal is first on the Slog (Daniel: "having the first item in the slog be the users editable current session Slog"): the visitor's own Focus journal, private to their browser, written in place with its étude live, saved as a page that opens again, and never replaced without asking; Multetudes v1.3.1 opens it from there and lets a journal begin with words alone (and leaves the chart Multetudes keeps alone)
 - 2026-12-23 — Substitute Teacher v1.30.0 and Multetudes v1.3.0 (Daniel: "indicate that there are changes in memory and offer a new, save, clear menu"; he picked the mockup): a chip by the chart says Not saved, Saved or Nothing to save and opens Save the chart, Open, New chart and Clear chart; saved files are named with the date and time; Open, New and Clear ask first while the chart is not saved; Multetudes now keeps the chart in the browser, so a reload brings it back

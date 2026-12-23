@@ -140,7 +140,13 @@ export function mountJournalBox(box) {
     j.sections.find((s) => s.id === wordsOf).text = t; touched();
     if (title.hidden && !isBlank(j)) say("Draft kept in this browser.");
   };
-  words.addEventListener("focusout", () => { if (j && title.hidden && !isBlank(j)) paint(); });   // the name and the date join once the first words are down, never under the cursor
+  /* The name and the date join once the first words are down: never under the cursor, and never under a press. They push the
+   * buttons down, so a press that ends the writing has to land before they come. */
+  let pressed = false;
+  const settle = () => win.setTimeout(() => { if (!pressed && !veil && j && title.hidden && !isBlank(j) && !words.contains(d.activeElement)) paint(); }, 60);
+  d.addEventListener("pointerdown", () => { pressed = true; }, true);
+  for (const up of ["pointerup", "pointercancel"]) d.addEventListener(up, () => { pressed = false; settle(); }, true);
+  words.addEventListener("focusout", settle);
   title.addEventListener("input", () => { const s = j.sections.find((x) => x.id === "s1"); if (s && !j.etude && s.title === j.title) s.title = title.value; j.title = title.value; touched(); });
 
   const seatEtude = ({ id, section: s }) => {
