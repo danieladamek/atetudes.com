@@ -4,6 +4,7 @@ One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
 
+- 2026-12-23 — Your journal is first on the Slog (Daniel: "having the first item in the slog be the users editable current session Slog"): the visitor's own Focus journal, private to their browser, written in place with its étude live, saved as a page that opens again, and never replaced without asking; Multetudes v1.2.5 opens it from there and lets a journal begin with words alone
 - 2026-12-23 — Modes from Pentatonic Boxes v2.1.2 (Daniel asked about "the doubling of notes"): a box no longer holds the same pitch on two strings; the 96 spare copies, all outside the pentatonic's own frets, are gone from the boxes and from what plays, and stay faint on the whole neck
 - 2026-12-23 — Modes from Pentatonic Boxes v2.1.1 (Daniel: "mode tone way over on the right doesn't make sense to me"): in every box, mode tones sits beside the two notes it switches, and Clear beside the chord it clears
 - 2026-12-23 — Modes from Pentatonic Boxes v2.1.0 (Daniel: "What do you think about putting chords from the scale ... And play a pad from that", then "Build it"): every box lists its scale's seven chords and names any you build from the tiles, lights the chord on its neck, holds it as a pad, and switches between the pentatonic and the chord; Up, Down, Pad and Drone are one strip under the neck; a saved note keeps the chord

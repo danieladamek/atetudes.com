@@ -315,3 +315,59 @@ html[data-theme="light"] .guide .on-light { display: block; }
   .guide a { color: inherit; }
 }
 [data-guide-example="riffraft"] .ex-said { white-space: pre; font: 12.5px/1.5 ui-monospace, Menlo, monospace; font-style: normal; overflow-x: auto; max-height: 260px; }
+
+/* ---- your journal, first on the Slog (2026-12-23): the visitor's own, so it is an open outline where a published post is a solid panel.
+   Drawn by assets/journal.js (hub/journal-box.mjs). Neutrals only; the notes inside its frame are the app's own. */
+.mine { margin-top: 30px; border: 2px solid var(--edge); border-radius: 6px; padding: 22px 40px 26px; min-height: 206px; }
+.mine:focus { outline: 0; }
+.mine button { font: bold 14px Helvetica, Arial, sans-serif; color: inherit; cursor: pointer; }
+.mine-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; color: var(--soft); min-height: 36px; }
+.mine-top h2 { color: var(--light); font-size: 14px; }
+.mine-top > svg { width: 16px; height: 16px; flex: none; color: var(--light); }
+.mine-chip { position: relative; margin-left: auto; }
+.mine .chip { background: none; border: 1px solid var(--light); color: var(--light); border-radius: 18px; padding: 8px 14px; white-space: nowrap; }
+.mine .chip::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 8px; }
+.mine .chip[data-saved="true"] { border-color: var(--edge); } .mine .chip[data-saved="true"]::before { display: none; }
+.mine-menu:not([hidden]) { display: block; }
+.mine-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 5; width: 320px; max-width: calc(100vw - 76px); background: var(--chip); color: var(--light); border: 1px solid var(--edge); border-radius: 8px; padding: 8px; box-shadow: 0 10px 32px rgba(0, 0, 0, .3); }
+.mine-menu .say { display: block; font-size: 13px; color: var(--soft); padding: 8px 10px; }
+.mine-menu button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 6px; padding: 9px 10px; font-weight: normal; font-size: 15px; }
+.mine-menu button[hidden], .mine-foot button[hidden] { display: none; }
+.mine-menu button span { display: block; font-size: 13px; color: var(--soft); margin-top: 2px; }
+.mine-menu button:hover { background: var(--chip-up); }
+.mine-menu .main, .mine-menu .main:hover { background: var(--light); color: var(--stage); } .mine-menu .main span { color: inherit; }
+.mine-menu hr { border: 0; border-top: 1px solid var(--edge); margin: 6px 0; }
+.mine-sure:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; padding: 14px 16px; background: var(--panel); border-radius: 6px; }
+.mine-sure p { flex: 1 1 100%; font-size: 14.5px; }
+.mine-title { display: block; width: 100%; background: none; border: 0; padding: 0; margin-top: 18px; color: inherit; font: bold clamp(24px, 2.75vw, 42px)/1.12 Helvetica, Arial, sans-serif; letter-spacing: -.035em; text-overflow: ellipsis; }
+.mine-title[hidden] { display: none; }
+.mine .date { margin-top: 8px; }
+.mine-part { margin-top: 18px; font-weight: bold; font-size: 16px; }
+.mine-words { margin-top: 12px; max-width: 72ch; }
+.mine-etude { margin-top: 22px; font-size: 14px; }
+.mine-etude iframe { display: block; width: 100%; height: 120px; border: 0; background: transparent; }
+.mine-about { margin-top: 12px; font-size: 14.5px; color: var(--soft); } .mine-about p { max-width: 72ch; margin-top: 6px; } .mine-about summary { cursor: pointer; }
+.mine-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 20px; font-size: 13px; color: var(--soft); }
+.mine-foot button, .mine-sure button, .mine-say button, .mine-etude p button { background: var(--chip); border: 0; border-radius: 18px; padding: 10px 16px; color: var(--light); }
+.mine-foot button:hover, .mine-sure button:hover, .mine-say button:hover { background: var(--chip-up); }
+.mine-foot .go, .mine-foot .go:hover { background: var(--light); color: var(--stage); }
+.mine-say { font-size: 13px; color: var(--soft); margin-top: 10px; } .mine-say:has(span:empty) { display: none; }
+.mine .fj-ed { outline: 0; font-size: 16px; line-height: 1.6; min-height: 3.2em; white-space: pre-wrap; overflow-wrap: break-word; }
+.mine .fj-ed:focus-visible { box-shadow: 0 0 0 6px var(--stage), 0 0 0 8px var(--edge); border-radius: 2px; }
+.mine .fj-ed[data-ph]::before { content: attr(data-ph); float: left; height: 0; color: var(--soft); pointer-events: none; }
+.mine .fj-mk { color: var(--soft); font-weight: normal; font-style: normal; }
+.mine .fj-ln[data-gap="true"] { height: .7em; }
+.mine .fj-ln:is([data-k="h1"], [data-k="h2"], [data-k="h3"]) { font-weight: bold; font-size: 1.15em; }
+.mine .fj-ln[data-k="quote"] { border-left: 3px solid var(--edge); padding-left: 14px; color: var(--soft); }
+.mine .fj-ln:is([data-k="ul"], [data-k="ol"]) { padding-left: 1.3em; position: relative; }
+.mine .fj-ln[data-k="ul"][data-open="false"]::before { content: "•"; position: absolute; left: .3em; }
+.mine .fj-ln[data-k="hr"] { border-bottom: 1px solid var(--edge); }
+.mine .fj-tk[data-k="strong"] { font-weight: bold; } .mine .fj-tk[data-k="em"] { font-style: italic; } .mine .fj-tk[data-k="link"] { text-decoration: underline; }
+.mine .fj-tk[data-k="code"] { font: .9em ui-monospace, Menlo, monospace; background: var(--panel-up); border-radius: 4px; }
+.mine-veil { position: fixed; inset: 0; z-index: 50; background: var(--stage); display: grid; place-items: center; }
+.mine-veil iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.posts-head { margin-top: 48px; font-size: 22px; letter-spacing: -.025em; } .posts-head + .post-item { margin-top: 14px; }
+@media (max-width: 760px) {
+  .mine { padding: 16px 18px 20px; margin-top: 24px; min-height: 330px; } .mine-top .where { order: 3; flex-basis: 100%; }
+  .mine-foot button { flex: 1 1 100%; } .posts-head { margin-top: 36px; }
+}

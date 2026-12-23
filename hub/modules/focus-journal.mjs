@@ -33,7 +33,7 @@ import { mountProse } from "../prose-editor.mjs";
 import { STAGE } from "../stage.mjs";
 import { checkEtude, etudeBlockBody, readEtudeBlock, ETUDE_V } from "../../engine/etude-block.mjs";
 import { prose } from "../../engine/etude-prose.mjs";
-import { newJournal, readJournal, etudeOfJournal, bodyOf, etudesIn, addNote, tidy, insertSection, moveSection, removeSection, toMarkdown, toPage, fileName, PAGE_DATA_ID, PAGE_APPS_ID } from "../../engine/focus-journal.mjs";
+import { newJournal, readJournal, draftMark, etudeOfJournal, bodyOf, etudesIn, addNote, tidy, insertSection, moveSection, removeSection, toMarkdown, toPage, fileName, PAGE_DATA_ID, PAGE_APPS_ID } from "../../engine/focus-journal.mjs";
 
 /* THE PAGE AS IT LOADED, read before any module mounts: what a saved journal is made from. The journal a saved page
  * carries is taken out first, so a page saved again holds one journal, never two. */
@@ -222,7 +222,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     }
     byId("paletteBtn").after(byId("fjFocus"));   // the Notepad's row, where every app has it (hub/focus-seam.mjs)
     d.body.append(root, pick);   // out of the hidden seat: a page of its own, beside the bench
-    const KEY = `${ctx.door.id}.v1.focus`, LOOK = `${KEY}.look`;
+    const KEY = `${ctx.door.id}.v1.focus`, LOOK = `${KEY}.look`, SAVED = `${KEY}.saved`;
     const el = (tag, cls, text) => { const n = d.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     const btn = (text, act, label) => { const b = el("button", "", text); b.type = "button"; if (label) { b.setAttribute("aria-label", label); b.title = label; } b.addEventListener("click", act); return b; };
     const store = { get: (k) => { try { return JSON.parse(win.localStorage.getItem(k)); } catch { return null; } },
@@ -247,6 +247,8 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       else say("This browser is not keeping a draft: use Save before you leave.");
     };
     const touched = () => { dirty = true; if (inFile) { if (!undone) say("Changed since it was saved: Save writes a new file."); return; } if (!timer) timer = win.setTimeout(keep, 400); };
+    /* what was last saved to a file, as a mark of the draft it was made from: the Slog's "Saved" and "Not saved" read it */
+    const filed = () => { if (!inFile && kept && held() !== "null") store.set(SAVED, draftMark(held())); };
     const flush = () => { if (timer) { win.clearTimeout(timer); keep(); } };
     win.addEventListener("pagehide", flush);
     win.addEventListener("beforeunload", (e) => { if (dirty && inFile) { e.preventDefault(); e.returnValue = ""; } });
@@ -263,9 +265,9 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     const framed = (id) => appOf(id) !== env.app || j.sections.some((s) => ofSec(s) === id && s.element && s.element.type === "app");
     const ofSec = (s) => s.of || null;
     const first = (id) => j.sections.find((s) => ofSec(s) === id);
-    const paragraph = (id = null) => { if (appOf(id) !== env.app) return holder(id).said || null; try { return prose(readEtudeBlock(bodyOf(j, id)).snapshot); } catch { return null; } };
+    const paragraph = (id = null) => { if (appOf(id) !== env.app) return holder(id).said || null; if (!bodyOf(j, id)) return null; try { return prose(readEtudeBlock(bodyOf(j, id)).snapshot); } catch { return null; } };
     const follow = () => {
-      if (!j || root.hidden || framed(on)) return;
+      if (!j || root.hidden || framed(on) || !bodyOf(j, on)) return;   // (a journal begun with words alone has no étude to follow)
       if (due) { win.clearTimeout(due); due = 0; }
       const body = etudeBlockBody(record.snapshot(), env);
       if (body === asIs) return;   // brought up and not changed: an old entry keeps exactly what it said
@@ -284,7 +286,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     /* THE ÉTUDE IN ITS OWN APP: the link carries its settings, as an étude block in the fragment (engine/etude-link.mjs) */
     const linkOf = (id, site = false) => {
       const app = appOf(id), h = holder(id), g = guestOf(app); let frag = h.link;
-      if (!g) return null;
+      if (!g || !bodyOf(j, id)) return null;
       if (app === env.app) try { frag = toFragment(readEtudeBlock(bodyOf(j, id)).snapshot, env); } catch { frag = null; }
       if (frag == null) return { none: frag === null };
       const here = /^http/.test(win.location.protocol) && /\/studies\/multetudes\/study\.html$/.test(win.location.pathname) && !site;
@@ -299,7 +301,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     record.onChange(() => { if (j && !root.hidden && !due) due = win.setTimeout(() => { due = 0; follow(); }, 120); });
     /** put an étude on the bench → what could not be used, in words */
     const bring = (id) => {
-      if (framed(id)) { on = id; return ""; }   // its own app has it
+      if (framed(id) || !bodyOf(j, id)) { on = id; return ""; }   // its own app has it, or it is words alone: the bench stays as it is
       const r = etudeOfJournal(j, id), bad = [...r.flagged.map((f) => ({ key: f.key || `line ${f.n}`, reason: f.reason })), ...checkEtude(r.snapshot)];
       let note = "";
       const snap = { ...r.snapshot };
@@ -374,6 +376,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       } }
       const at = live.get("s1"), s = j.sections.find((x) => x.id === "s1");
       if (!at || !at.source) return;
+      at.source.hidden = !j.etude;   // words alone: nothing was written from settings
       paintLine(at.source, s.text === paragraph(), null);
     };
     /* under every description: whose words they are, the way back to the étude's own, and the étude in its app */
@@ -513,7 +516,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       const pop = byId("fjAddPop"); pop.textContent = "";
       const at = j.sections.find((s) => s.id === here), of = at && at.of;   // a card joins the étude it is added beside
       const done = (s) => { paintPage(); const x = live.get(s.id); x.node.scrollIntoView({ block: "start" }); touched(); return x; };
-      const add = (title, element) => { pops(); const x = done(insertSection(j, { title, element, after: here, of: element && !elementOf(element.type).shared ? of : undefined })); if (!element) x.node.querySelector("input").focus(); };
+      const add = (title, element) => { pops(); if (element && !of && !j.etude && !elementOf(element.type).shared) { j.etude = asIs = etudeBlockBody(record.snapshot(), env); on = null; } const x = done(insertSection(j, { title, element, after: here, of: element && !elementOf(element.type).shared ? of : undefined })); if (!element) x.node.querySelector("input").focus(); };
       const item = (title, hint, act) => { const b = btn("", act); b.append(el("b", "", title), el("span", "fj-small", hint)); pop.append(b); };
       item("Writing", "an empty section", () => add("", null));
       for (const e of FOCUS_ELEMENTS) if ((e.shared || !framed(of || null)) && !j.sections.some((s) => s.element && s.element.type === e.type && (e.shared || ofSec(s) === (of || null)))) item(e.title, e.hint, () => add(e.title, { type: e.type }));
@@ -627,7 +630,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     };
     byId("fjHtml").addEventListener("click", async () => {
       follow(); pops(); let n; try { n = await saveWeb(); } catch (e) { say(e.message); return; }
-      flush(); dirty = false; say(`Saved ${n} to your downloads. Open it to go on writing.`);
+      flush(); filed(); dirty = false; say(`Saved ${n} to your downloads. Open it to go on writing.`);
     });
     /* THE NOTE PLAYS (261217, Daniel: "Is there a reason the MD format for Obsidian can't include the embedded code"): the
      * same code Copy embed code writes, its frame measured in the real player; an app with no player of its own gets its
@@ -652,7 +655,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       }
       writing = false;
       if (j !== of) return;   // another journal was opened meanwhile
-      const n = file(toMarkdown(of, (id) => plays.get(id) || null), "text/markdown", "md"); flush();
+      const n = file(toMarkdown(of, (id) => plays.get(id) || null), "text/markdown", "md"); flush(); filed();
       if (live.some((id) => !fits.has(linkOf(id, true).url.replace(/^[^#]*/, "")))) { say(`Saved ${n} to your downloads. The player could not be measured from here, so there may be space under it in the note.`); return; } say(`Saved ${n} to your downloads. The web page is the one that opens here again.`); });
 
     /* ---- open and close ---- */
@@ -663,7 +666,8 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       byId("fjTitle").value = j.title;
       if (win.innerWidth <= 820) toc(false);
       pictures.clear(); paintPage();
-      const note = tour(end && framed(end) ? null : end), top = end && first(end);
+      const rest = j.etude ? null : (j.etudes.find((e) => !framed(e.id) && first(e.id)) || { id: null }).id;   // words alone: the first étude that has a bench to be on
+      const note = tour(end && !framed(end) ? end : rest), top = end && first(end);
       page.scrollTop = 0; current(top ? top.id : j.sections[0].id); page.focus();
       if (top) live.get(top.id).node.scrollIntoView({ block: "start" });
       if (note) { say(note); return; }
@@ -677,7 +681,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       for (const id of [...live.keys()]) close(id);
       root.hidden = true; bench.inert = false; d.body.style.overflow = "";
       settle(); more(false);
-      if (hand) tellHost("done"); else byId("fjFocus").focus();
+      if (hand || over) tellHost("done"); else byId("fjFocus").focus();
     };
     byId("fjDone").addEventListener("click", leave);
     /* the journal kept here. Another tab may have gone on with it, so the browser's copy is read again, unless this tab
@@ -719,13 +723,19 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     choices(FOCUS_ELEMENTS);
     byId("fjFocus").addEventListener("click", () => ask(true));
     /* OPENED OVER ANOTHER APP: it hands over its étude, and gets the screen back when the journal is done */
-    let hand = null;
+    let hand = null, over = false;   // over: opened from the Slog's box, on the journal kept here and with no étude in hand (2026-12-23)
     const tellHost = (word) => win.parent.postMessage({ focusJournal: 1, say: word }, win.location.origin);
     const no = () => { ask(false); if (hand && root.hidden) tellHost("done"); };
     if (win.parent !== win && /[?&]focus=1\b/.test(win.location.search)) {
       d.querySelector(".wrap").style.visibility = "hidden";   // the app behind is the one that asked
       win.addEventListener("message", (e) => {
-        if (e.source !== win.parent || e.origin !== win.location.origin || !e.data || !e.data.focusHand || hand) return;
+        if (e.source !== win.parent || e.origin !== win.location.origin || !e.data || !e.data.focusHand || hand || over) return;
+        if (e.data.open) {
+          over = true; j = draft(); if (!j) { tellHost("done"); return; }
+          bring(null); show(); tellHost("open");
+          if (e.data.add) { more(true); byId("fjMore").scrollIntoView({ block: "start" }); byId("fjMorePop").querySelector("button").focus(); }
+          return;
+        }
         hand = e.data; choices(hand.cards); ask(true);
       });
       win.queueMicrotask(() => tellHost("ready"));
