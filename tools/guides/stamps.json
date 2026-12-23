@@ -20,7 +20,7 @@
   "version": "1.5.6"
  },
  "modes-from-pentatonic-boxes": {
-  "app_sha": "b5bfdf34aa80ec4eb912b5ff59cd5efaece164c53064f5a1a17fc47521abe8ee",
+  "app_sha": "ab35c9f1f42e128529cd9963e509061a45325c48a2375e7f8b5b2d947b5d9937",
   "shots": {
    "box": "b406c9bf35d879887ed14e2400488c0ed496af0a3f722cac77b797c3e4d0633d",
    "box-light": "27633c4a49f6548e0eda6d25385b963a0f62761d28dde9e97cd69abb9fa22d46",
@@ -28,8 +28,8 @@
    "box-out-light": "0660e489cdbe5e522b67fc29a1da763c923a6260432c6d472a66c63316bd70b8",
    "chord": "2cb74d55e593074819503f4d5aa332d2cea0f7cab0143db89a98b104686ebd17",
    "chord-light": "0fa576c448fca4b3684593bd1d4647e0d6800205535d037821c26f02508189f7",
-   "example": "89457a4dab4e5feec888c7178ee8806ec6ac31bac3fa1538ce5133d97b6e9168",
-   "example-light": "7601214916c6ad212329f87628baa7c73ab1c5b9ecb476ae3af7df3f179537f1",
+   "example": "ebd089c9510b7a4de71b54dbbc896d99ac75c1bda4a2d52a63441675248ad137",
+   "example-light": "b84cdde490ddd2e16b2e9214c07611763fa3599635813f29ba5afe0144c99f9b",
    "fourth": "3153e874f9cc73e86de9c0c05ce684860f6ec934463752e0d07e8fbfee5a02a9",
    "fourth-light": "fd33fb379c38a2eefc0eda6d6ddaffe243b0a76bef6b750714a178a3b97e0c6b",
    "journal": "742dc0f2dfd06814e8930470c73df3a0d180c37f0b79abbc5470acca5e16e694",
@@ -42,14 +42,14 @@
    "pentatonic-light": "cca6ce9bc6d3bfa0f91487c699d65873871e7ab76d3208d621eda3d56a0ea021",
    "phone": "0f020b89d7176b3b080b04ead472ba285f54a17b33e9ac109c319dc95d6c720f",
    "phone-light": "f9de3c6c3c089ed4551c0b53fe102ae6d4b40c624f81ad913b08b650e9f428cf",
-   "practice-log": "a0587b4df2fdd8751376941b74c5cac57630719acc35a993d1b75594d32a8bfc",
-   "practice-log-light": "8783535c8b13e5fc8f7bdf1fd0bf2cbcda7cd4866eebcce898e99fdf736c1cbf",
+   "practice-log": "f991c5193d9ee124cfa40c08ba95ea470ac34c91f1c788406e625b10963c33a6",
+   "practice-log-light": "5c11658d751bf1e0e77609254e54897aac5c6dd068339fda45049bc029d00ac7",
    "top": "2169c90e4c5421d3eb345defa585d3ae99868f367f4b149fe257757327a31d0a",
    "top-light": "f84c7a6b1a9e1b710408d4bbeba853493e9e804ce23e9bbace74b1b589bb7e9a",
-   "try-box": "89457a4dab4e5feec888c7178ee8806ec6ac31bac3fa1538ce5133d97b6e9168",
-   "try-box-light": "7601214916c6ad212329f87628baa7c73ab1c5b9ecb476ae3af7df3f179537f1"
+   "try-box": "ebd089c9510b7a4de71b54dbbc896d99ac75c1bda4a2d52a63441675248ad137",
+   "try-box-light": "b84cdde490ddd2e16b2e9214c07611763fa3599635813f29ba5afe0144c99f9b"
   },
-  "version": "2.1.1"
+  "version": "2.1.2"
  },
  "multetudes": {
   "app_sha": "8604fd9e63f4f3e59ba5f1333ca2c697e42663a2d1e2877a2d26f6497a218a90",

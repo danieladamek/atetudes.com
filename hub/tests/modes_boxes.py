@@ -150,6 +150,14 @@ def main():
         check(row.locator(".readchord").text_content() != before and pg.evaluate("state.root") == "C", "minor changes this box's name, and only this box")
         row.locator("[data-root=C]").click()
 
+        # one place per pitch (Daniel, 2026-12-23), in what every box shows and plays; the whole neck still has both places
+        twice = pg.evaluate("""() => { let n = 0, both = 0; const bad = [], open = [40, 45, 50, 55, 59, 64]; for (const key of DATA.keys) for (let set = 0; set < 4; set++) { HOST.apply({ key, set, root: "C", bpm: 300 }); state.repeat = false;
+          for (const num of kd().order) { const m = [...notesOf(num, 1, true)].filter((x) => x.d).map((x) => x.d.midi), dots = slotOf(num).dots.map((g) => g.__rec), lo = Math.min(...dots.filter((d) => d.kind === "pent").map((d) => d.f)); n += m.length;
+            if (m.some((x, i) => i && x <= m[i - 1]) || new Set(dots.map((d) => d.midi)).size !== dots.length) bad.push([key, set, dispNum(num)].join(" "));
+            both += kd().field.filter(([s, f, t]) => f === lo - 1 && ["red", "gold"].includes(kd().tones[t].kind[set]) && !dots.some((d) => d.s === s && d.f === f) && dots.some((d) => d.midi === open[s] + f)).length; } } return [n, both, bad]; }""")
+        check(twice[0] > 3500 and not twice[2], f"every box plays each pitch once: {twice[0]} notes, {twice[2][:3]}")
+        check(twice[1] == 90, f"the other place of each is still on the whole neck: {twice[1]}")
+
         # a chord, its pad, and the pentatonic over it (Daniel, 2026-12-23)
         pg.evaluate("HOST.apply({ key: 'A', set: 3, root: 'C', bpm: 300 })")
         row = pg.locator("#boxes .boxrow").first; act = lambda a: row.locator(f"[data-act={a}]"); view = lambda v: row.locator(f"[data-view={v}]")

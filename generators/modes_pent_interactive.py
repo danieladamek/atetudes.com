@@ -138,6 +138,16 @@ def derive_key(key):
                                      "midi": o + f, "note": keymap[pc],
                                      "C": dot_side(ivl_C[pc]), "A": dot_side(ivl_A[pc])})
                         sounded.add(pc)
+            # ONE PLACE PER PITCH (Daniel, 2026-12-23): the window's extra fret can find a mode tone the box already has on the
+            # next string, the same note and not its octave. The copy that goes is the one outside the pentatonic's own frets.
+            for m in {d["midi"] for d in dots}:
+                same = [d for d in dots if d["midi"] == m]
+                if len(same) > 1:
+                    spare = [d for d in same if not bmin <= d["f"] <= bmax]
+                    assert len(same) == 2 and len(spare) == 1 and spare[0]["kind"] != "pent", f"{key} box {num} set {si}: which copy of {m} goes?"
+                    dots.remove(spare[0])
+            assert len({d["midi"] for d in dots}) == len(dots), f"{key} box {num} set {si}: a pitch twice"
+            assert {(OPENS[d["s"]] + d["f"]) % 12 for d in dots} == sounded, f"{key} box {num} set {si}: a note was lost"
             for table in (TOP, BOT):
                 mode = table[si][0]
                 assert sounded == mode_pcs[mode], f"{key} box {num} {mode}: wrong window"
@@ -160,7 +170,8 @@ def derive_key(key):
                             stack.append(nb)
                 comps.append(sorted(comp))
             sets.append({"dots": dots, "loops": comps})
-        boxes[num] = {"window": window, "sets": sets}
+        used = {d["f"] for one in sets for d in one["dots"]}          # one window for all four modes, so a box never moves with the mode
+        boxes[num] = {"window": [f for f in window if min(used) <= f <= max(used)], "sets": sets}
     order = sorted(boxes, key=lambda n: boxes[n]["window"][0])
     # THE WHOLE NECK (2026-12-22): every place the pentatonic and the mode tones fall, frets 0 to NECK. `tones` says what
     # each is once per key, with its kind in each of the four sets (null = not in that mode); `field` is [string, fret, tone].
@@ -276,7 +287,7 @@ DATA = {"keydata": KEYDATA, "keys": KEYS, "sets": sets_meta, "chords": CHORDS, "
 # neck, then the five boxes, then the practice log. What the page teaches is unchanged and said in this order: a pentatonic
 # box you know, plus two notes, is a mode; the same notes heard from the other home are another. The page is an OUTPUT:
 # fixes go here, never in the published file.
-VERSION = "2.1.1"
+VERSION = "2.1.2"
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
