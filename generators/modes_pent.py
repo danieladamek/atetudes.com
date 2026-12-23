@@ -96,6 +96,20 @@ for num, anchor in BOXES:
 def box_window(box):
     return list(range(min(p for p, _ in box) - 1, max(q for _, q in box) + 1))
 
+def spare_places(places, box):
+    """ONE PLACE PER PITCH (Daniel, 2026-12-23), for the print edition and the page alike. The window's extra fret can find a
+    mode tone the box already has on the next string: the same note, not its octave. Returns the (string, fret) places to drop,
+    always the copy outside the pentatonic's own frets."""
+    lo, hi = min(p for p, _ in box), max(q for _, q in box)
+    drop = set()
+    for m in {OPENS[s] + f for s, f in places}:
+        same = [(s, f) for s, f in places if OPENS[s] + f == m]
+        if len(same) > 1:
+            spare = [(s, f) for s, f in same if not lo <= f <= hi]
+            assert len(same) == 2 and len(spare) == 1, f"which copy of {m} goes? {same}"
+            drop.add(spare[0])
+    return drop
+
 def build_dots(box, red_pcs, gold_pcs, ivl):
     """(string, fret, kind, label) for one box+set; kind: pent|red|gold. Verified."""
     frets = box_window(box)
@@ -110,7 +124,21 @@ def build_dots(box, red_pcs, gold_pcs, ivl):
                 dots.append((s, f, "red", ivl[pc])); sounded.add(pc)
             elif pc in gold_pcs:
                 dots.append((s, f, "gold", ivl[pc])); sounded.add(pc)
+    drop = spare_places([(s, f) for s, f, _, _ in dots], box)
+    assert all(kind != "pent" for s, f, kind, _ in dots if (s, f) in drop), "a pentatonic note is not a spare"
+    dots = [d for d in dots if (d[0], d[1]) not in drop]
+    assert {(OPENS[s] + f) % 12 for s, f, _, _ in dots} == sounded, "a note was lost"
+    assert len({OPENS[s] + f for s, f, _, _ in dots}) == len(dots), "a pitch twice"
     return dots, sounded
+
+def drawn_window(box):
+    """the frets a box is drawn on: the window, less an end fret no mode uses; one width for all its diagrams"""
+    used = {f for red, gold in SETS_PC for _, f, _, _ in build_dots(box, red, gold, IVL_C)[0]}
+    return [f for f in box_window(box) if min(used) <= f <= max(used)]
+
+def box_frets(box):
+    """the pentatonic's own frets, as the captions name them"""
+    return f"{min(p for p, _ in box)}–{max(q for _, q in box)}"
 
 # verify every (box, set, row): window sounds exactly the mode; each added color >= 2x
 for num in BOX_SHAPES:
@@ -138,7 +166,7 @@ def colored_caption(cx, y, pieces, size, align="center"):
 
 def draw_diagram(x, y, box, red_pcs, gold_pcs, ivl, FW, SS):
     """One fretboard diagram, bottom-left at (x, y). Returns its drawn width."""
-    frets = box_window(box)
+    frets = drawn_window(box)
     DW, DH = FW * len(frets), SS * 5
     k = FW / 27.0                       # scale factor vs the reference geometry
     set_stroke(LIGHT)
@@ -215,7 +243,7 @@ def footer_legend():
 # ---------------- pages 1-5: the six modes, one box per page ----------------
 def mode_six_page(num, overview=False):
     box = BOX_SHAPES[num]
-    frets = box_window(box)
+    frets = drawn_window(box)
     FW, SS = 27, 13.5
     DW, DH = FW * len(frets), SS * 5
     set_fill(INK)
@@ -225,9 +253,9 @@ def mode_six_page(num, overview=False):
     c.drawCentredString(W / 2, H - 44, title)
     set_fill(GRAY)
     c.setFont("Helvetica", 10)
-    sub = (f"every mode = a pentatonic box + two notes  ·  only three extension sets, because each major mode and its relative minor add the SAME two notes  ·  shown in Box {num} (frets {frets[1]}–{frets[-1]})"
+    sub = (f"every mode = a pentatonic box + two notes  ·  only three extension sets, because each major mode and its relative minor add the SAME two notes  ·  shown in Box {num} (frets {box_frets(box)})"
            if overview else
-           f"the same six modes as page 1, in the box at frets {frets[1]}–{frets[-1]}  ·  same colors, same rules — only the shape under the fingers changes")
+           f"the same six modes as page 1, in the box at frets {box_frets(box)}  ·  same colors, same rules — only the shape under the fingers changes")
     c.drawCentredString(W / 2, H - 61, sub)
 
     margin = 62
@@ -274,7 +302,7 @@ def set_neck_page(col):
     red_pcs, gold_pcs = SETS_PC[col]
     FW, SS = 23, 12.0
     DH = SS * 5
-    widths = {n: FW * len(box_window(BOX_SHAPES[n])) for n in NECK_ORDER}
+    widths = {n: FW * len(drawn_window(BOX_SHAPES[n])) for n in NECK_ORDER}
     margin = 40
     gap = (W - 2 * margin - sum(widths.values())) / 4
 

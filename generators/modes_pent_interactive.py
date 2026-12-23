@@ -138,14 +138,9 @@ def derive_key(key):
                                      "midi": o + f, "note": keymap[pc],
                                      "C": dot_side(ivl_C[pc]), "A": dot_side(ivl_A[pc])})
                         sounded.add(pc)
-            # ONE PLACE PER PITCH (Daniel, 2026-12-23): the window's extra fret can find a mode tone the box already has on the
-            # next string, the same note and not its octave. The copy that goes is the one outside the pentatonic's own frets.
-            for m in {d["midi"] for d in dots}:
-                same = [d for d in dots if d["midi"] == m]
-                if len(same) > 1:
-                    spare = [d for d in same if not bmin <= d["f"] <= bmax]
-                    assert len(same) == 2 and len(spare) == 1 and spare[0]["kind"] != "pent", f"{key} box {num} set {si}: which copy of {m} goes?"
-                    dots.remove(spare[0])
+            drop = mp.spare_places([(d["s"], d["f"]) for d in dots], box)   # one place per pitch, the print edition's own rule
+            assert all(d["kind"] != "pent" for d in dots if (d["s"], d["f"]) in drop), f"{key} box {num} set {si}: a pentatonic note is not a spare"
+            dots = [d for d in dots if (d["s"], d["f"]) not in drop]
             assert len({d["midi"] for d in dots}) == len(dots), f"{key} box {num} set {si}: a pitch twice"
             assert {(OPENS[d["s"]] + d["f"]) % 12 for d in dots} == sounded, f"{key} box {num} set {si}: a note was lost"
             for table in (TOP, BOT):
