@@ -29,9 +29,9 @@ def check(ok, msg):
 # every key x mode, by the page's own buttons; the lit box moves too. Returns the problems, and how many notes were read.
 SWEEP = """() => {
   const bad = [], hex = (l) => DATA.fam[l.replace(/[b#]/g, "")]; let notes = 0, base = null;
-  const boxes = () => [...document.querySelectorAll(".card, .board, #neck, #neckSvg, #caption, #capAdd, .mini button, .keytile, #keySel, .keysay, #setSeg button, #meltSeg, #legend, #fieldDim, .boxfig svg, .boxbar, .boxbar button, .pctl, footer")]
+  const boxes = () => [...document.querySelectorAll(".card, .board, #neck, #neckSvg, #caption, #capAdd, .mini button, .keytile, #keySel, .keysay, #setSeg button, #meltSeg, #legend, #fieldDim, .boxfig svg, .boxbar, .boxbar button, .cap, .falls, .pctl, footer")]
     .map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top + scrollY), Math.round(r.left), Math.round(r.width), Math.round(r.height)].join(); });
-  const cut = () => [...document.querySelectorAll(".readtext, .boxbar button, .capname, #capFn, .home b, .keysay b, #boxSeg button, #setSeg button, #setSeg .nm")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
+  const cut = () => [...document.querySelectorAll(".readtext, .boxbar button, .capname, .cap .fn, .cap .what, .falls .ln, .home b, .keysay b, #boxSeg button, #setSeg button, #setSeg .nm")].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
   const seen = (g) => { const m = g.querySelector(".mk"); return [g.__rec.s, g.__rec.f, m.tagName, m.getAttribute("fill"), g.querySelector(".lb").textContent].join(); };
   for (let k = 0; k < 12; k++) for (let m = 0; m < 8; m++) for (const melt of ["out", "in"]) {
     const sel = document.querySelector("#keySel"); sel.selectedIndex = k; sel.dispatchEvent(new Event("change", { bubbles: true })); document.querySelectorAll("#setSeg button")[m].click();
@@ -51,6 +51,8 @@ SWEEP = """() => {
     const LET = "CDEFGAB", PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, pcOf = (x) => (PC[x[0]] + (x.match(/#/g) || []).length - (x.slice(1).match(/b/g) || []).length + 12) % 12;
     const want = tonic && (scale === "major" ? [0, 2, 4, 5, 7, 9, 11] : [0, 2, 3, 5, 7, 9, 11]).map((d) => (pcOf(tonic) + d) % 12);
     if (!want || want.slice().sort().join() !== pcs.map(pcOf).sort().join() || want[nth - 1] !== pcOf(home) || !pcs.includes(tonic)) bad.push(at + ": the parent scale is wrong, " + document.querySelector("#capFn").textContent);
+    const said = (c) => [...c.querySelectorAll(".capname, .fn, .tile, .what")].map((e) => e.textContent).join("|") + c.querySelectorAll(".part.out").length, top = said(document.querySelector("#caption"));
+    const each = [...document.querySelectorAll("#boxes .boxrow .cap")]; if (each.length !== 5 || each.some((c) => said(c) !== top)) bad.push(at + ": a box does not say the mode as the Centricity card does");
     if (sel.selectedOptions[0].textContent !== `${kd().maj} major / ${kd().min} minor`) bad.push(at + ": the list does not name both homes");
     notes += lit.length;
     const now = boxes(); if (base && now.join("|") !== base.join("|")) bad.push(at + ": something moved, " + now.findIndex((x, i) => x !== base[i])); base = base || now;
@@ -109,6 +111,7 @@ def main():
             check(pg.evaluate("[walk.num, walk.dir]") == [order[1], way] and b.get_attribute("aria-pressed") == "true" and b.locator(".halt").is_visible(), f"{act} plays the box and shows stop")
             b.click(); check(pg.evaluate("!walk") and b.get_attribute("aria-pressed") == "false", f"{act} again stops it")
         pg.locator("#setSeg button").nth(3).click(); before = row.locator(".readchord").text_content(); row.locator("[data-root=A]").click()
+        check(pg.evaluate("[...document.querySelectorAll('#boxes .cap .capname')].map(e => e.textContent === modeName('A'))") == [False, True, False, False, False], "a box heard from the minor home says that mode, and only that box")
         check(row.locator(".readchord").text_content() != before and pg.evaluate("state.root") == "C", "minor changes this box's name, and only this box")
         row.locator("[data-root=C]").click()
 
