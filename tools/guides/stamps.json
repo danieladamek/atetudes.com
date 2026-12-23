@@ -52,7 +52,7 @@
   "version": "2.1.2"
  },
  "multetudes": {
-  "app_sha": "7f991ac3e8f63873cd296b06d3e73e64cb1246ffd49a6b98359d918523da3599",
+  "app_sha": "0b3b0987af6ef81a6ad706e81fbeab48177a1ecef13ad7d7b59fe3d0bd008310",
   "shots": {
    "chart-line": "d30089f470b9201193f97a355f6982d9117cd2e791827bc02568b451c4195700",
    "chart-line-light": "9013bbe3773fa5258382b36be036c859d2bfd6ab145455a86f2760bee83c03a4",
@@ -74,8 +74,8 @@
    "notepad-light": "917609be5e01150fca13641b27275c39dab86f26ff4954fa831b69f209d8a472",
    "phone": "b10429a3f392989829c04dcfae6904aa26650944548c943d79591b9322174225",
    "phone-light": "213f4592ca35646eb684efc44d60791249f8c6becaeeed0955042d3e3519308d",
-   "practice-log": "e2a1fe71eb8f016e6c3df30f49c287d6f73f3121e92089f6ebf7dd00ead86d44",
-   "practice-log-light": "5c4ce9cf0f34b18f12f3c4b974db8fb5fe63768680022045be624e5d6e8cca9b",
+   "practice-log": "b53a9a908e36e382bd2ba73afcef02d903a9ea5bc0818c05efca490a1b7b4d38",
+   "practice-log-light": "d22842d0c5dfeaeed298ac621bae130a0809af2bf410c1a6c69bfb6eece83cd4",
    "preset": "80bcd8c3e97d2348af56fd0a17961f585d9a1e61d66b14bd0dc8c41dd9df91ba",
    "preset-light": "ebb976ce623415c11167488acf964e7689662dda7fb976c35f2b843913b754f2",
    "readout": "68a0c46426f0347b4781b2509819debededfec0fdd302ff2798e42f0c43494db",
