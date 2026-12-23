@@ -6748,6 +6748,24 @@ console.log(JSON.stringify(out));
         got27 = Path(_dl27.value.path()).read_text(); op27 = e27("() => window.__op")
         check("chartKeys" in got27 and op27 == [["https://atetudes.com/studies/multetudes/study.html#open-chart", "_blank", "noopener"]],
               f"{tag} v1.27: Open in Multetudes saves the chart file and opens a page whose address carries nothing of the chart: {op27}")
+        # v1.29.1 (Daniel 2026-12-22, his edits "didn't port to multitudes"): chord 1 plays its stand-in (Its ii, in front: Cm7
+        # F7, switched on above), so the file says what the chart plays, both chords in bar 1, each with its key for Multetudes
+        blk27 = got27.split("```chart", 1)[1] if "```chart" in got27 else ""
+        mk27 = re.search(r"multetudes: \{v: 1, chartKeys: \[(.*)\]\}", got27)
+        check(re.match(r"\s*\| Cm7(/\S+)? F7(/\S+)? \|", blk27) is not None and mk27 is not None
+              and re.match(r'\["?Cm7(/\w+)?"?, \w+, \w+\], \["?F7(/\w+)?"?, ', mk27.group(1)) is not None,
+              f"{tag} v1.29.1: the saved chart carries the stand-in that plays, not the chord under it: {blk27[:40]!r} {mk27.group(1)[:80] if mk27 else None!r}")
+        # v1.29.2 (the same report, tested edit by edit): a run of chords left selected no longer cuts Save the chart down to the
+        # run (Save these… is the run's own), and the file carries the clock's tempo, which Multetudes opens the chart at
+        n27 = len(re.findall(r"\[\"?[A-G]", mk27.group(1))) if mk27 else 0
+        c27("#tchSelect"); c27("#tchCards button:nth-child(2)"); c27("#tchCards button:nth-child(3)")
+        with p27.expect_download() as _dl27b:
+            c27("#tchSave")
+        got27b = Path(_dl27b.value.path()).read_text(); p27.keyboard.press("Escape")
+        mk27b = re.search(r"multetudes: \{v: 1, chartKeys: \[(.*)\]\}", got27b)
+        n27b = len(re.findall(r"\[\"?[A-G]", mk27b.group(1))) if mk27b else -1
+        check(n27 > 3 and n27b == n27 and re.search(r"(?m)^tempo: \d+$", got27b) is not None,
+              f"{tag} v1.29.2: with a run selected, Save the chart still writes the whole chart ({n27b} of {n27} chords), with its tempo: {re.search(r'(?m)^tempo:.*$', got27b)}")
         p27.close()
         t27 = page.context.browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
         h27 = t27.new_page(); h27.goto(page.url.split("#")[0]); h27.wait_for_timeout(400)

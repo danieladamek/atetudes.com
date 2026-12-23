@@ -27,7 +27,7 @@ export default {
   ],
   present: {
     title: "The Substitute Teacher",
-    blurb: "build a chord chart on the neck, one chord at a time, each in its own key · v1.29.0",
+    blurb: "build a chord chart on the neck, one chord at a time, each in its own key · v1.29.2",
     footer: "The Substitute Teacher · At-Etudes. Works offline; nothing you make leaves this computer.",
   },
 };
