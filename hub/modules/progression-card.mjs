@@ -23,8 +23,10 @@
 import { CYCLES } from "../../engine/tetrad-sequence.mjs";
 import { STRUCTURES } from "../../engine/structures.mjs";
 import { progressionOf, chartBodyOf, keyAt } from "../../engine/progression.mjs";
-import { parseAtchart, readApp } from "../../engine/atchart.mjs";
-import { CONFIG_CHANGED, listen, announce, announceAfter } from "../bus.mjs";
+import { parseAtchart, readApp, writeApp, serializeAtchart } from "../../engine/atchart.mjs";
+import { CONFIG_CHANGED, CLOCK, CLOCK_STATE, listen, announce, announceAfter } from "../bus.mjs";
+import { etudeRecord } from "../etude-record.mjs";
+import { chordAt, chartKeysFrom } from "../../engine/progression.mjs";
 import { clockMarkup, mountClock } from "../clock.mjs";
 import { parseTones, degreeOfTone, renderPick, defaultPick, objectDegrees, pickOf, tonePick, objectOf } from "../../engine/selection.mjs";
 import { field } from "../../engine/field.mjs";
@@ -56,10 +58,26 @@ export const progressionCard = {
   requires: { surface: "multetudes" },
   mount_point: "cards",
   order: 11,
-  controls: ["pgClock", "hcObj", "hcTones", "pgSrcSeg", "pgCycle", "pgForm", "pgCustom", "pgChartBtn", "pgModes", "pgStart"],   // hcObj, hcTones: night 64, their ids kept (every pin, message and saved étude addresses them)
+  controls: ["pgStateBtn", "pgStSave", "pgStOpen", "pgStNew", "pgStClear", "pgSureSave", "pgSureGo", "pgSureNo", "pgClock", "hcObj", "hcTones", "pgSrcSeg", "pgCycle", "pgForm", "pgCustom", "pgChartBtn", "pgModes", "pgStart"],   // hcObj, hcTones: night 64, their ids kept (every pin, message and saved étude addresses them)
 
   markup: `
   <h2>Progression</h2>
+  <!-- NOT SAVED (2026-12-23 — Daniel: "indicate that there are changes in memory and offer a new, save, clear menu"; he
+       picked the mockup "Build it in both apps"): one chip says whether the chart has changes no file holds yet, and opens
+       the chart's menu. The chart is what plays: the chords, each chord's key, the home key and the tempo. -->
+  <div id="pgState">
+    <button id="pgStateBtn" data-control="pgStateBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="pgStateMenu"><i id="pgStateDot"></i><span id="pgStateWord">Nothing to save</span> ▾</button>
+    <div id="pgStateMenu" role="group" aria-label="The chart" style="display:none">
+      <div id="pgStateSay"></div>
+      <button id="pgStSave" data-control="pgStSave" type="button">Save the chart<small>download it as a chart file, named with the date and time</small></button>
+      <button id="pgStOpen" data-control="pgStOpen" type="button">Open…<small id="pgStOpenSay">a chart file (.atchart.md), as Import opens it</small></button>
+      <div id="pgStateRule"></div>
+      <button id="pgStNew" data-control="pgStNew" type="button">New chart<small>start fresh: everything back to how the app opens (your notes stay)</small></button>
+      <button id="pgStClear" data-control="pgStClear" type="button">Clear chart<small>take the chords out, keep your key, tempo and tones</small></button>
+    </div>
+    <div id="pgSure" role="alertdialog" aria-labelledby="pgSureSay" style="display:none"><span id="pgSureSay"></span>
+      <button id="pgSureSave" data-control="pgSureSave" type="button">Save it first</button><button id="pgSureGo" data-control="pgSureGo" type="button"></button><button id="pgSureNo" data-control="pgSureNo" type="button">Cancel</button></div>
+  </div>
   <!-- THE CLOCK, SEATED HERE (night 69 — ruling 261026, D5 approved): a second VIEW of the clock (hub/clock.mjs),
        addressed by data-role, owning nothing. TWO DECLARED ROWS — bar split · bpm, then the click · its pulse —
        Daniel's grouping, a wrapper per row, never a wrap flex finds. The neck keeps its own view. -->
@@ -100,6 +118,20 @@ export const progressionCard = {
   <div class="hint info">This card says what is played, over which chords. The object names the material — a scale or mode, a dyad, triad or tetrad, a 9th, 11th or 13th chord, or a shell — and the tones beneath list it by role (R, 3, 5, 7…): type fewer to narrow it, or others and the object renames itself to match. The chords come from a cycle (with the degree it starts on), a stock form, or your own: romans or chord symbols, one per bar, or chord symbols between | bar lines |; when your note holds a chart block, one click brings it in. A chart saved by Substitute Teacher also carries each chord's key: open it with the notepad's Import and Modes from the chart plays every chord in its own key and mode (Dm7 in C as D Dorian, A7 in D minor as A Phrygian dominant), the neck's position holding still while its notes change; untick it and every chord plays in the key set in Centricity. The bar split, tempo and click along the top are the same clock as everywhere else on the page.</div>`,
 
   styles: `
+#pgState{position:relative;margin:0 0 10px}
+#pgStateBtn{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap;min-height:30px;min-width:158px;justify-content:center}
+#pgStateDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+#pgStateMenu{position:absolute;z-index:30;left:0;top:calc(100% + 6px);width:min(300px,86vw);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#pgStateSay{padding:7px 9px 6px;color:var(--gray);font-size:12px;line-height:1.4}
+#pgStateMenu button{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;color:var(--ink);background:transparent;border:0;border-radius:7px;padding:8px 9px;cursor:pointer}
+#pgStateMenu button:hover{background:var(--field,rgba(127,127,127,.12))}
+#pgStateMenu button small{display:block;color:var(--gray);font-size:11.5px;margin-top:2px;line-height:1.35}
+#pgStateRule{border-top:1px solid var(--line);margin:4px 0}
+#pgSureSay{display:block}
+#pgSure{margin-top:8px;padding:9px 10px;border:1px solid var(--ink);border-radius:9px;font-size:12.5px;line-height:1.4}
+#pgSure button{font:inherit;font-size:12.5px;margin:7px 6px 0 0;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#pgSure #pgSureSave{background:var(--ink);color:var(--onink,#fff);border-color:var(--ink)}
+@media (pointer:coarse){#pgStateBtn,#pgStateMenu button,#pgSure button{min-height:44px}}
 .pg-clock{margin:0 0 10px}
 .pg-clock .clk-row{display:flex;align-items:center;gap:9px}
 .pg-clock .clk-row+.clk-row{margin-top:2px}
@@ -180,6 +212,7 @@ export const progressionCard = {
         : Array.isArray(keys) && keys.length
           ? `Opened the chart: ${chords} chord${chords === 1 ? "" : "s"}, now the progression, each in the key the chart gave it (Modes from the chart).`
           : null;
+      if (Array.isArray(keys) && keys.length && chords) opened(f.name);   // NOT SAVED: the file holds this chart as it opens
       if (!said) return;
       /* the notepad's own words go; anything it OFFERS on the line (a button: the file's tuning) stays after ours */
       const put = () => {
@@ -389,6 +422,148 @@ export const progressionCard = {
       cfg = { ...cfg, source: "custom", custom: padChart }; push();
     });
 
+    /* NOT SAVED, AND THE CHART'S MENU (2026-12-23 — Daniel: "Can we somehow indicate that there are changes in memory and
+     * offer a new, save, clear menu?"; he picked the mockup "Build it in both apps"). THE CHART is what plays: each chord's
+     * name (a cycle's or a form's as the tetrad the key builds there), each chord's key (keyAt: the chart's, or the home
+     * key), the home key and the tempo — derived from the model every time, never a flag kept beside it. It is NOT SAVED
+     * while it differs from the last chart a file held: one opened, or one this menu saved. As the app opens there is
+     * nothing to save. THE CHART STAYS: the chart (where the chords come from, their keys, the home key and the tempo) is
+     * kept in this browser as it changes and comes back when the page opens again, as Substitute Teacher's does; the rest
+     * of the étude (the figure, the mix, the click) is the practice log's to keep. Nothing leaves the computer (charter §6). A guest of the Focus journal or of a user guide, and an étude opened from a link, neither read nor
+     * write it. New puts back the étude the page opened as; Clear takes the chords out and keeps the rest. Both, and
+     * Open, ask first while the chart is not saved — in the page, never a browser dialog. */
+    const view = d.defaultView, record = etudeRecord(d);
+    const KEEP = "multetudes.v1.chart", CHART = ["source", "cycle", "form", "custom", "start", "chartKeys", "chartModes"];
+    const keeping = !d.getElementById("focusGuest") && !/^#etude=/.test(view.location.hash || "");
+    let bpm = null, ready = false, base = "null", kind = "opens", fileName = "", at = null, since = null;
+    let bootSnap = null, bootBase = "null", sure = null, menuOpen = false, kept = "";
+    const chartNow = () => {
+      const p = progressionOf(cfg, key, scale);
+      if (p.err || (cfg.source === "custom" && !cfg.custom.trim())) return null;   // no chords: the étude holds the tonic bar
+      let fld; try { fld = field({ key, scale }); } catch { return null; }
+      const syms = p.chords.map((c, i) => (c.kind === "abs" ? c.symbol : chordAt(p, i, fld, "tetrad", null).symbol));
+      const probe = { ...cfg, key, scale };
+      const keys = p.chords.map((_, i) => { const k = keyAt(probe, i, p); return { tonic: k.key, scale: k.scale }; });
+      return { syms, bars: p.bars, keys, key, scale, bpm };
+    };
+    const identity = () => JSON.stringify(chartNow());
+    const clock = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const stamp = () => { const t = new Date(), z = (n) => String(n).padStart(2, "0");
+      return `${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}`; };
+    const fileOf = (ch) => {
+      const bars = ch.bars.map((b) => b.map((i) => ch.syms[i]).join(" ")), rows = [];
+      for (let i = 0; i < bars.length; i += 4) rows.push("| " + bars.slice(i, i + 4).join(" | ") + " |");
+      const keyLine = ["major", "harm", "mel"].includes(ch.scale) ? `key: ${ch.key}${ch.scale === "major" ? "" : "m"}\n` : "";
+      const doc = parseAtchart(`---\natchart: 1\ntitle: Multetudes chart\n${keyLine}---\n\n\`\`\`chart\n${rows.join("\n")}\n\`\`\`\n`);
+      if (typeof ch.bpm === "number") doc.meta = { ...doc.meta, tempo: ch.bpm };
+      /* this door's own entry: each chord's key (the reader's half is the notepad's import, through keyAt) and what this
+       * door says a silent file opens as (door.opensAs), so the file opens here as it was saved */
+      const snap = record.snapshot(), block = { v: 1, chartKeys: chartKeysFrom(ch.syms, ch.keys) };
+      for (const k of ["notesPer", "movement"]) if (k in snap) block[k] = snap[k];
+      if (typeof ch.bpm === "number") block.bpm = ch.bpm;
+      return serializeAtchart(writeApp(doc, "multetudes", block));
+    };
+    const download = (name, text) => {
+      const blob = new view.Blob([text], { type: "text/markdown" }), a = d.createElement("a");
+      a.href = view.URL.createObjectURL(blob); a.download = name;
+      d.body.appendChild(a); a.click(); a.remove();
+      view.setTimeout(() => view.URL.revokeObjectURL(a.href), 1000);
+    };
+    const keepNow = () => {
+      if (!ready || !keeping) return;
+      /* the chart as the app opens is no chart to keep: nothing is written, and a reload opens as it always did */
+      if (kind === "opens" && identity() === bootBase) {
+        if (kept !== "") { kept = ""; try { view.localStorage.removeItem(KEEP); } catch { /* no storage */ } }
+        return;
+      }
+      /* the chart's keys and their switch only once a chart has brought keys, as push() announces them */
+      const chart = {}; for (const k of CHART) if (k in cfg && (Array.isArray(cfg.chartKeys) || !["chartKeys", "chartModes"].includes(k))) chart[k] = cfg[k];
+      const str = JSON.stringify({ v: 1, chart: { ...chart, key, scale }, bpm, base, kind, file: fileName, at, since });
+      if (str === kept) return;
+      kept = str; try { view.localStorage.setItem(KEEP, str); } catch { /* no storage: the chart lives as long as the page */ }
+    };
+    const showState = () => {
+      if (!ready) return;
+      const ch = chartNow(), now = JSON.stringify(ch), unsaved = ch !== null && now !== base;
+      if (unsaved && since == null) since = Date.now();
+      if (!unsaved) since = null;
+      const btn = byId("pgStateBtn"), word = unsaved ? "Not saved" : ch === null || kind === "opens" ? "Nothing to save" : "Saved";
+      byId("pgStateWord").textContent = word;
+      byId("pgStateDot").style.display = unsaved ? "" : "none";
+      btn.dataset.unsaved = String(unsaved);
+      btn.setAttribute("aria-expanded", String(menuOpen));
+      btn.title = unsaved ? "This chart has changes no file holds yet: the menu saves it, opens another, or starts over" : "The chart's menu: save it, open another, or start over";
+      byId("pgStateMenu").style.display = menuOpen ? "" : "none";
+      byId("pgStateSay").textContent = ch === null ? "No chords in the chart yet: type them under Source, or open a chart file."
+        : unsaved ? `Not saved to a file since ${clock(since)}. This browser keeps it, so a reload brings it back.`
+        : kind === "saved" ? `Saved at ${clock(at)} as ${fileName}.`
+        : kind === "opened" ? `Opened from ${fileName}${at ? ` at ${clock(at)}` : ""}, with no changes since.`
+        : "The chart as the app opens: nothing to save yet.";
+      btn.style.borderColor = unsaved ? "var(--ink)" : "";
+      const sv = byId("pgStSave"); sv.disabled = ch === null; sv.dataset.hot = String(unsaved);   // the next step, white (inline: the rule would match nothing at load)
+      sv.style.background = unsaved ? "var(--ink)" : ""; sv.style.color = unsaved ? "var(--onink,#fff)" : "";
+      sv.querySelector("small").style.color = unsaved ? "var(--onink,#fff)" : ""; sv.querySelector("small").style.opacity = unsaved ? ".75" : "";
+      keepNow();
+    };
+    let queued = false;
+    const soon = () => { if (queued) return; queued = true; view.queueMicrotask(() => { queued = false; showState(); }); };
+    listen(d, CONFIG_CHANGED, soon);
+    listen(d, CLOCK_STATE, (m) => { if (m && typeof m.bpm === "number" && m.bpm !== bpm) { bpm = m.bpm; soon(); } });
+    function opened(name) {   // a file made this chart the progression: once the owners have it, the file holds it
+      view.setTimeout(() => { base = identity(); kind = "opened"; fileName = name; at = Date.now(); since = null; showState(); }, 250);
+    }
+    const save = () => {
+      const ch = chartNow(); if (!ch) return;
+      const name = `${ch.syms.slice(0, 4).join("-").replace(/[^A-Za-z0-9#-]+/g, "_")}-${stamp()}.atchart.md`;
+      download(name, fileOf(ch));
+      base = JSON.stringify(ch); kind = "saved"; fileName = name; at = Date.now(); since = null; showState();
+    };
+    const doIt = (k) => {
+      sure = null; showSure();
+      if (k === "open") { const f = d.getElementById("importFile"); if (f) f.click(); return; }
+      if (k === "new") { record.restore(bootSnap); base = bootBase; kind = "opens"; fileName = ""; at = null; since = null; }
+      else { cfg = { ...cfg, source: "custom", custom: "", chartKeys: [], chartModes: false }; push(); }
+      showState();
+    };
+    const showSure = () => {
+      const box = byId("pgSure"); box.style.display = sure ? "" : "none"; if (!sure) return;
+      byId("pgSureSay").textContent = `${sure === "new" ? "Start a new chart?" : sure === "clear" ? "Clear the chart?" : "Open another chart?"} This one has changes no file holds yet, and they go.`;
+      byId("pgSureGo").textContent = sure === "new" ? "New chart without saving" : sure === "clear" ? "Clear without saving" : "Open without saving";
+    };
+    const ask = (k) => {
+      menuOpen = false;
+      const ch = chartNow();
+      if (ch === null || JSON.stringify(ch) === base) { doIt(k); return; }
+      sure = k; showSure(); showState(); byId("pgSureSave").focus();
+    };
+    byId("pgStateBtn").addEventListener("click", () => { menuOpen = !menuOpen; showState(); });
+    byId("pgStSave").addEventListener("click", () => { menuOpen = false; save(); });
+    byId("pgStOpen").addEventListener("click", () => ask("open"));
+    byId("pgStNew").addEventListener("click", () => ask("new"));
+    byId("pgStClear").addEventListener("click", () => ask("clear"));
+    byId("pgSureNo").addEventListener("click", () => { sure = null; showSure(); });
+    byId("pgSureGo").addEventListener("click", () => doIt(sure));
+    byId("pgSureSave").addEventListener("click", () => { const k = sure; save(); doIt(k); });
+    byId("pgSure").addEventListener("keydown", (ev) => { if (ev.key === "Escape") { sure = null; showSure(); } });
+    byId("pgState").addEventListener("keydown", (ev) => { if (ev.key === "Escape" && menuOpen) { menuOpen = false; showState(); byId("pgStateBtn").focus(); } });
+    d.addEventListener("click", (ev) => { if (menuOpen && !byId("pgState").contains(ev.target)) { menuOpen = false; showState(); } });
+
     push();
+    /* once every owner has said its opening state: what New goes back to, then the chart kept from last time */
+    view.setTimeout(() => {
+      bootSnap = record.snapshot(); bootBase = identity(); base = bootBase;
+      let back = null;
+      if (keeping) { try { const raw = view.localStorage.getItem(KEEP); back = raw ? JSON.parse(raw) : null; } catch { back = null; } }
+      if (back && back.v === 1 && back.chart && typeof back.chart === "object") {
+        const c = {}; for (const k of [...CHART, "key", "scale"]) if (k in back.chart) c[k] = back.chart[k];
+        announce(d, CONFIG_CHANGED, c);
+        if (typeof back.bpm === "number") announce(d, CLOCK, { bpm: back.bpm });
+        base = typeof back.base === "string" ? back.base : bootBase;
+        kind = ["opens", "opened", "saved"].includes(back.kind) ? back.kind : "opens";
+        fileName = typeof back.file === "string" ? back.file : ""; at = typeof back.at === "number" ? back.at : null;
+        since = typeof back.since === "number" ? back.since : null;
+      }
+      ready = true; showState();
+    }, 0);
   },
 };
