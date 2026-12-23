@@ -116,6 +116,12 @@ def main():
         i = was["etude"].splitlines(); k = j["etude"].splitlines()
         check([x for x in k if x not in i] == ["bpm: 84"], f"5. and nothing else moved: {[x for x in k if x not in i]}")
         etude(q).locator("button:visible", has_text="▶").first.click(); q.wait_for_timeout(1200); etude(q).locator("button:visible", has_text="⏹").first.click()
+        # the full journal borrows Multetudes' bench: the chart that app keeps for itself is not the journal's to change
+        chart = '{"v":1,"chart":{"source":"custom","custom":"Dm7 G7","key":"C","scale":"major"},"bpm":101,"base":"null","kind":"opens","file":"","at":null,"since":1}'
+        q.evaluate("v => localStorage.setItem('multetudes.v1.chart', v)", chart); q.click('.mine [data-do="full"]'); f = full(q); f.locator("#fj #fieldSvg").wait_for(timeout=15000); q.wait_for_timeout(900)
+        f.locator("#hcKey").evaluate("e => { e.value = 'D'; e.dispatchEvent(new Event('change', { bubbles: true })); }"); q.wait_for_timeout(600); done(q)
+        check(q.evaluate("() => localStorage.getItem('multetudes.v1.chart')") == chart, "5. the full journal leaves the chart Multetudes keeps alone")
+        check("key: D" in draft(q)["etude"], "5. while the étude it changed is the journal's"); etude(q).locator("#fieldSvg").wait_for(timeout=15000)
         words(q).click(); q.keyboard.type("Mine"); axe(q, "5"); shot(q, "5-etude")
         # ---- 6
         menu_shot = q.click(".mine .chip"); shot(q, "6-menu"); axe(q, "6. the menu")
