@@ -19,7 +19,7 @@
    "name": "try-box",
    "start": "example",
    "cards": "box-2",
-   "poster": "#boxes > .boxrow:nth-child(2)"
+   "poster": "#boxes > .boxrow:nth-child(1)"
   }
  ],
  "shots": [
@@ -81,6 +81,25 @@
     [
      "click",
      "#meltSeg [data-melt='out']"
+    ]
+   ],
+   "target": "#boxes > .boxrow:nth-child(1)"
+  },
+  {
+   "name": "chord",
+   "start": "default",
+   "steps": [
+    [
+     "click",
+     "#setSeg button:has-text('dominant')"
+    ],
+    [
+     "click",
+     "#boxes > .boxrow:nth-child(1) .chordrow button:nth-child(2)"
+    ],
+    [
+     "click",
+     "#boxes > .boxrow:nth-child(1) [data-act='pad']"
     ]
    ],
    "target": "#boxes > .boxrow:nth-child(1)"
