@@ -243,7 +243,7 @@ DATA = {"keydata": KEYDATA, "keys": KEYS, "sets": sets_meta, "neck": NECK, "fam"
 # neck, then the five boxes, then the practice log. What the page teaches is unchanged and said in this order: a pentatonic
 # box you know, plus two notes, is a mode; the same notes heard from the other home are another. The page is an OUTPUT:
 # fixes go here, never in the published file.
-VERSION = "2.0.2"
+VERSION = "2.0.3"
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -301,16 +301,16 @@ __THEME_CSS__
 .chip.sq{border-radius:4px} .chip.ci{border-radius:50%}
 .chip.dark{color:#212126}
 .sameline{font-size:11.5px;color:var(--gray);line-height:1.45;margin-top:8px}
-#caption .capname{font-size:22px;font-weight:bold;letter-spacing:-.2px;line-height:28px;height:28px;white-space:nowrap}
-#caption .fn{font-size:13px;font-weight:600;color:var(--gray);line-height:18px;height:18px;white-space:nowrap}
-#caption .sum{display:flex;gap:10px;margin-top:10px}
-#caption .part{min-width:0}
-#caption .part .chips{gap:5px}
-#caption .part.out{opacity:.35}
-#caption .tile{display:flex;flex-direction:column;align-items:center;gap:4px;width:34px;font-size:12px;font-weight:600;line-height:16px}
-#caption .tile .chip{width:30px;height:30px;font-size:13px}
-#caption .plus{font-size:20px;line-height:30px;color:var(--gray)}
-#caption .what{font-size:11.5px;color:var(--gray);line-height:16px;margin-top:5px}
+.cap .capname{font-size:22px;font-weight:bold;letter-spacing:-.2px;line-height:28px;height:28px;white-space:nowrap}
+.cap .fn{font-size:13px;font-weight:600;color:var(--gray);line-height:18px;height:18px;white-space:nowrap}
+.cap .sum{display:flex;gap:10px;margin-top:10px}
+.cap .part{min-width:0}
+.cap .part .chips{gap:5px}
+.cap .part.out{opacity:.35}
+.cap .tile{display:flex;flex-direction:column;align-items:center;gap:4px;width:34px;font-size:12px;font-weight:600;line-height:16px}
+.cap .tile .chip{width:30px;height:30px;font-size:13px}
+.cap .plus{font-size:20px;line-height:30px;color:var(--gray)}
+.cap .what{font-size:11.5px;color:var(--gray);line-height:16px;margin-top:5px}
 #meltSeg{margin-top:12px}
 /* the neck */
 #neck{width:100%;overflow:hidden;touch-action:pan-y}
@@ -332,11 +332,11 @@ __THEME_CSS__
 .frame{fill:none;stroke:#73737A;stroke-width:1.6;pointer-events:none}
 .loop{fill:none;stroke:#73737A;stroke-width:1.8;pointer-events:none}
 /* the boxes */
-.boxbody{display:flex;align-items:center;gap:56px;padding:2px 0 4px}
+.boxbody{display:flex;align-items:center;gap:44px;padding:2px 0 4px}
 .boxfig{flex:0 0 366px;text-align:center}
 .boxfig svg{max-width:100%;height:auto;display:block;margin:0 auto}
-.panel{flex:1;min-width:0;font-size:13px;line-height:21px}
-.pctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-bottom:10px}
+.panel{flex:1;min-width:0;font-size:13px;line-height:21px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 52px;align-items:center}
+.pctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:12px}
 .pctl .chk{margin:0}
 /* under a box's mode name: the home it is heard from, one switch in two halves; then the two ways to play it */
 .boxbar{display:flex;align-items:center;gap:8px 18px;margin:4px 0 14px}
@@ -353,10 +353,11 @@ __THEME_CSS__
 .panel .muted{color:var(--gray)}
 .boxrow.cur{border-color:var(--gray)}
 @media (max-width:900px){.cent{grid-template-columns:minmax(0,1fr)}.modesrow{grid-template-columns:1fr!important}}
+@media (max-width:1080px){.panel{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.boxbody{flex-direction:column;align-items:stretch;gap:10px}.boxfig{flex:none}}
 @media (max-width:600px){
   #setSeg{grid-template-columns:repeat(4,minmax(0,1fr))} #setSeg button{font-size:12.5px} #setSeg .home{grid-column:1/-1;display:flex;gap:4px;align-items:baseline;font-size:12px} #setSeg .home+button~.home{margin-top:4px}
-  #caption .sum{gap:6px} #caption .part .chips{gap:2px} #caption .tile{width:32px} #caption .tile .chip{width:28px;height:28px}
+  .cap .sum{gap:6px} .cap .part .chips{gap:2px} .cap .tile{width:32px} .cap .tile .chip{width:28px;height:28px}
   #boxSeg{flex:1 1 100%} #boxSeg button{flex:1 1 0;min-width:0;padding:5px 0} #boxSeg button small{display:block;margin:0}
   .headclock{flex:1 1 100%} #npTitle{max-width:100%}
 }
@@ -420,7 +421,7 @@ __METRONOME_ROWS__    <!-- ===== /hub/modules/metronome-card.mjs ===== -->
         <div class="sameline">One above the other: the same notes on the neck, heard from a different home.</div>
       </div>
       <div>
-        <div id="caption">
+        <div id="caption" class="cap">
           <div class="capname" id="capName"></div>
           <div class="fn" id="capFn"></div>
           <div class="sum">
@@ -682,10 +683,12 @@ function buildSlots() {
     const body = make("div", "boxbody"), fig = make("div", "boxfig"), panel = make("div", "panel"), ctl = make("div", "pctl"), lines = make("div");
     const chk = (act, words, title) => { const l = make("label", "chk"), c = make("input"); c.type = "checkbox"; c.dataset.act = act; l.title = title; l.append(c, " " + words); ctl.append(l); return c; };
     const melt = chk("melt", "mode tones", "this box with or without its two mode tones; what plays follows"), drone = chk("drone", "drone", "hold this box's home note; one drone at a time");
-    panel.append(ctl, lines); body.append(fig, panel); row.append(head, bar, body);
-    const about = make("div", "hint info"); about.textContent = "One box, large, with where its home note and its two mode tones fall. Choose the other home, under the mode's name, to see the same shape change its numbers and colors, or take the mode tones out and play only the pentatonic you know. Up and Down play it low to high or high to low, on the metronome's tempo; pressing again stops.";
+    const cap = make("div", "cap"), sum = make("div", "sum"), say = { name: make("div", "capname"), fn: make("div", "fn"), core: make("div", "part"), add: make("div", "part") };
+    sum.append(say.core, make("div", "plus", "+"), say.add); cap.append(say.name, say.fn, sum, ctl); lines.className = "falls";
+    panel.append(cap, lines); body.append(fig, panel); row.append(head, bar, body);
+    const about = make("div", "hint info"); about.textContent = "One box, large, with the mode it makes, the scale that mode comes from, and where its home note and its two mode tones fall. Choose the other home, under the mode's name, to see the same shape change its numbers and colors, or take the mode tones out and play only the pentatonic you know. Up and Down play it low to high or high to low, on the metronome's tempo; pressing again stops.";
     row.append(about);
-    const slot = { row, title, text, up, down, fig, lines, homes, melt, drone, num: 0, dots: [], svg: null };
+    const slot = { row, title, text, up, down, fig, lines, homes, melt, drone, cap: say, num: 0, dots: [], svg: null };
     melt.addEventListener("change", () => { boxState[slot.num].melt = melt.checked; updateBox(slot.num); if (walk && walk.num === slot.num) rewalk(); });
     drone.addEventListener("change", () => setDroneSrc(slot.num));
     up.addEventListener("click", () => playBox(slot.num, 1));
@@ -739,6 +742,19 @@ function degrees(num, root) {
   for (const d of kd().boxes[num].sets[state.set].dots) { const k = d[root].lab; if (!by.has(k)) by.set(k, { side: d[root], note: d.note, kind: d.kind, at: [] }); by.get(k).at.push(d); }
   return ORDER.filter((l) => by.has(l)).map((l) => by.get(l));
 }
+/** a mode said whole: its name, the scale it comes from, and the pentatonic plus two notes. The Centricity card says it, and so does every box */
+function sayMode(to, root, all, melt) {
+  const meta = DATA.sets[state.set][root];
+  to.name.textContent = modeName(root); to.fn.textContent = meta.func + " · " + kd().parents[state.set][root];
+  const part = (host, ds, shape, words) => {
+    const row = make("div", "chips");
+    for (const d of ds) { const t = make("span", "tile"); t.append(chip(d.side, shape), d.note); row.append(t); }
+    host.replaceChildren(row, make("div", "what", words));
+  };
+  part(to.core, all.filter((d) => d.kind === "pent"), "sq", heardName(root) + " pentatonic");
+  part(to.add, all.filter((d) => d.kind !== "pent"), "ci", meta.tens);
+  to.add.classList.toggle("out", !melt);
+}
 function updateBox(num) {
   const s = slotOf(num), bs = boxState[num];
   for (const g of s.dots) wearHome(g, bs.root);
@@ -749,12 +765,13 @@ function updateBox(num) {
   s.text.replaceChildren(dot, make("span", "readchord", bs.melt ? modeName(bs.root) : heardName(bs.root) + " pentatonic"), make("span", "readmode", " — frets " + Math.min(...core) + "–" + Math.max(...core)));
   s.homes.forEach((b) => { b.textContent = heardName(b.dataset.root); b.classList.toggle("on", b.dataset.root === bs.root); b.setAttribute("aria-pressed", String(b.dataset.root === bs.root)); });
   s.melt.checked = bs.melt;
-  const all = degrees(num, bs.root), pent = all.filter((d) => d.kind === "pent"), added = all.filter((d) => d.kind !== "pent");
+  const all = degrees(num, bs.root), added = all.filter((d) => d.kind !== "pent");
+  sayMode(s.cap, bs.root, all, bs.melt);
   const line = (out, ...kids) => { const n = make("div", "ln" + (out ? " out" : "")); n.append(...kids); return n; };
   const places = (d) => d.at.map((x) => STRNUM[x.s] + "·" + (x.f === 0 ? "open" : x.f + "fr")).join(",  ");
-  const home = all.find((d) => d.side.lab === "R"), plus = make("span"); plus.append(make("span", "muted", " + add "), ...added.map((d) => chip(d.side, "ci"))); if (!bs.melt) plus.style.opacity = ".35";
+  const home = all.find((d) => d.side.lab === "R");
   s.lines.replaceChildren(
-    line(false, make("span", "muted", "core "), ...pent.map((d) => chip(d.side, "sq")), plus),
+    make("div", "lab", "where home and the mode tones fall"),
     ...[home, ...added].map((d) => line(!bs.melt && d.kind !== "pent", chip(d.side, d.kind === "pent" ? "sq" : "ci"), make("b", "", " " + d.note), make("span", "muted", " — " + places(d)))));
   if (num === state.cur) drawNeck();
   applyFam(stickyFam);
@@ -763,16 +780,8 @@ function updateBox(num) {
 function refresh() {
   for (const num of kd().order) if (num !== state.cur) updateBox(num);
   updateBox(state.cur);
-  const meta = DATA.sets[state.set][state.root], all = degrees(state.cur, state.root);
-  $("capName").textContent = modeName(state.root); $("capFn").textContent = meta.func + " · " + kd().parents[state.set][state.root];
-  const part = (host, ds, shape, words) => {
-    const row = make("div", "chips");
-    for (const d of ds) { const t = make("span", "tile"); t.append(chip(d.side, shape), d.note); row.append(t); }
-    host.replaceChildren(row, make("div", "what", words));
-  };
-  part($("capCore"), all.filter((d) => d.kind === "pent"), "sq", heardName(state.root) + " pentatonic");
-  part($("capAdd"), all.filter((d) => d.kind !== "pent"), "ci", meta.tens);
-  $("capAdd").classList.toggle("out", !state.melt);
+  const all = degrees(state.cur, state.root);
+  sayMode({ name: $("capName"), fn: $("capFn"), core: $("capCore"), add: $("capAdd") }, state.root, all, state.melt);
   const press = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); };
   $("keySel").value = state.key; $("keyHome").textContent = homeOf(state.root); $("keyPair").textContent = keyPair(state.key);
   for (const b of $("meltSeg").children) press(b, (b.dataset.melt === "in") === state.melt);
