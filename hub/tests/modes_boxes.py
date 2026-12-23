@@ -174,6 +174,11 @@ def main():
         pg.select_option("#keySel", "Bb"); check(row.locator(".chordsay b").text_content() == "C7" and pg.evaluate(sound)[1] == "0/true", "a new key: the chord and the pad go with it, by degree, in the same row")
         saved = pg.evaluate("() => { const s = HOST.snapshot(); HOST.apply({ key: 'G', set: 0, root: 'C', bpm: 100 }); const clear = [padSrc, slots[0].chord.name.textContent]; HOST.apply(s); return [JSON.stringify(s.boxes), clear, JSON.stringify(HOST.snapshot()) === JSON.stringify(s), slots[0].chord.name.textContent]; }")
         check(saved == ['{"box5":"C in chord C+E+G+Bb"}', [None, "Pick a chord"], True, "C7"], f"a note keeps the chord, and a map without one opens clear: {saved}")
+        near = row.evaluate("r => { const q = (s) => r.querySelector(s).getBoundingClientRect(), a = q('.sum .addcol .part'), m = q('.pctl'), w = q('.chordsay div'), c = q('.chordsay button'); return [m.left - a.right, c.left - w.right]; }")
+        check(all(0 <= x < 30 for x in near), f"mode tones sits by the two notes it switches, Clear by the chord it clears: {near}")
+        wide = pg.evaluate("""() => { const was = HOST.snapshot(), s = slots[0]; let w = 0; for (let set = 0; set < 4; set++) for (const root of ["C", "A"]) { HOST.apply({ key: "F#", set, root, bpm: 300 });
+          for (const m of Object.keys(DATA.chords[set].stacks)) { Object.assign(boxState[s.num], { pick: +m, from: null, view: "chord" }); paintChord(s); w = Math.max(w, s.chord.why.getBoundingClientRect().width, s.chord.name.scrollWidth); } } HOST.apply(was); return w; }""")
+        check(100 < wide <= 232, f"the longest chord line fits its place: {wide}")
         act("pad").click(); check(pg.evaluate(sound)[0], "the pad starts again from the note's chord"); pg.click("#stopBtn"); check(pg.evaluate("[padSrc, padNodes]") == [None, None] and row.locator(".chordsay b").text_content() == "C7", "⏹ stops the pad and keeps the chord")
         box = row.locator(".boxfig svg").bounding_box(); pg.mouse.move(box["x"] + 5, box["y"] + 5); pg.mouse.down(); pg.mouse.move(box["x"] + 250, box["y"] + 150, steps=4); pg.mouse.up()
         check(pg.evaluate("getSelection().toString()") == "", "a drag over the neck selects nothing")

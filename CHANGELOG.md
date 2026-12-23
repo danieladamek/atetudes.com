@@ -4,6 +4,7 @@ One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
 
+- 2026-12-23 — Modes from Pentatonic Boxes v2.1.1 (Daniel: "mode tone way over on the right doesn't make sense to me"): in every box, mode tones sits beside the two notes it switches, and Clear beside the chord it clears
 - 2026-12-23 — Modes from Pentatonic Boxes v2.1.0 (Daniel: "What do you think about putting chords from the scale ... And play a pad from that", then "Build it"): every box lists its scale's seven chords and names any you build from the tiles, lights the chord on its neck, holds it as a pad, and switches between the pentatonic and the chord; Up, Down, Pad and Drone are one strip under the neck; a saved note keeps the chord
 - 2026-12-23 — Modes from Pentatonic Boxes v2.0.3 (Daniel: "Would be good to have all the information also in each isolated box row"): every box says its mode whole, as the Centricity card does: the name, the scale it comes from, the pentatonic and its two added notes by name, and the tensions, from the home that box is heard from.
 - 2026-12-22 — Modes from Pentatonic Boxes v2.0.2 (Daniel: are "the scales from which those modes are derived indicated anywhere?"): a line under every mode's name says where it comes from, in the key you chose, such as "IV7 · 4th mode of E melodic minor" for A Lydian dominant.

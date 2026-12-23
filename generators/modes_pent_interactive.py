@@ -276,7 +276,7 @@ DATA = {"keydata": KEYDATA, "keys": KEYS, "sets": sets_meta, "chords": CHORDS, "
 # neck, then the five boxes, then the practice log. What the page teaches is unchanged and said in this order: a pentatonic
 # box you know, plus two notes, is a mode; the same notes heard from the other home are another. The page is an OUTPUT:
 # fixes go here, never in the published file.
-VERSION = "2.1.0"
+VERSION = "2.1.1"
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -368,8 +368,7 @@ __THEME_CSS__
 .boxbody{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 28px;align-items:start;user-select:none;-webkit-user-select:none}   /* left the box and what plays it, right the mode and its chords, the places along the foot */
 .bleft{display:flex;flex-direction:column;gap:10px;min-width:0}
 .boxfig svg{max-width:100%;height:auto;display:block;margin:0 auto}
-.boxrow .cap{display:grid;grid-template-columns:auto 1fr;align-items:start} .boxrow .cap .capname,.boxrow .cap .fn{grid-column:1/-1}
-.pctl{justify-self:end;margin:14px 0 0}
+.addcol{display:flex;gap:16px} .pctl{height:30px;display:flex;align-items:center;white-space:nowrap}   /* the switch for the two added notes sits with them (Daniel, 2026-12-23) */
 /* under a box's mode name: the home it is heard from, and what its neck shows and plays, two switches in two halves */
 .boxbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .boxbar button{position:relative;min-height:32px!important}   /* a finger gets 44px, below; the button stays the size it reads best */
@@ -393,7 +392,7 @@ button.tile:focus-visible{outline:2px solid var(--gray);outline-offset:5px;borde
 .chordrow button{font:inherit;font-size:12.5px;font-weight:600;height:32px;padding:0 4px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .chordrow button:hover{border-color:var(--ink)} .chordrow button.on{background:var(--ink);color:var(--onink,#fff);border-color:var(--ink)}
 .chordrow i{width:7px;height:7px;border-radius:50%;flex:none}
-.chordsay{display:flex;align-items:center;gap:10px;height:44px;margin-top:8px} .chordsay div{flex:1;min-width:0;line-height:17px}
+.chordsay{display:flex;align-items:center;gap:10px;height:44px;margin-top:8px} .chordsay div{flex:0 0 232px;line-height:17px}   /* room for the longest line, so Clear stays by the name and never moves */
 .chordsay b{display:block;font-size:17px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .chordsay span{font-size:11.5px;color:var(--gray);white-space:nowrap}
 .chordsay button{font:inherit;font-size:13px;font-weight:600;min-height:32px;padding:0 11px;border:0;border-radius:999px;background:none;color:var(--ink);cursor:pointer} .chordsay button:hover:enabled{background:var(--line)}
 .falls{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 16px;border-top:1px solid var(--line);padding-top:10px;font-size:13px;line-height:21px}
@@ -402,7 +401,7 @@ button.tile:focus-visible{outline:2px solid var(--gray);outline-offset:5px;borde
 .boxrow.cur{border-color:var(--gray)}
 @media (max-width:900px){.cent{grid-template-columns:minmax(0,1fr)}.modesrow{grid-template-columns:1fr!important}}
 @media (min-width:1180px){.chordrow{grid-template-columns:repeat(7,minmax(0,1fr))} .falls{grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center;column-gap:24px} .falls .lab{grid-column:auto} .falls .ln{margin:0}}
-@media (max-width:900px){.pctl{grid-column:1/-1;justify-self:start;margin-top:8px}}
+@media (max-width:900px){.addcol{flex-direction:column;gap:4px}}
 @media (max-width:760px){.boxbody{grid-template-columns:minmax(0,1fr)} .falls{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){
   #setSeg{grid-template-columns:repeat(4,minmax(0,1fr))} #setSeg button{font-size:12.5px} #setSeg .home{grid-column:1/-1;display:flex;gap:4px;align-items:baseline;font-size:12px} #setSeg .home+button~.home{margin-top:4px}
@@ -772,7 +771,8 @@ function buildSlots() {
     const body = make("div", "boxbody"), left = make("div", "bleft"), right = make("div"), fig = make("div", "boxfig"), ctl = make("div", "pctl"), lines = make("div", "falls");
     const label = make("label", "chk"), melt = make("input"); melt.type = "checkbox"; melt.dataset.act = "melt"; label.title = "this box with or without its two mode tones; what plays follows"; label.append(melt, " mode tones"); ctl.append(label);
     const cap = make("div", "cap"), sum = make("div", "sum"), say = { name: make("div", "capname"), fn: make("div", "fn"), core: make("div", "part"), add: make("div", "part"), pick: (note) => pickNote(slot, note) };
-    sum.append(say.core, make("div", "plus", "+"), say.add); cap.append(say.name, say.fn, sum, ctl);
+    const addcol = make("div", "addcol"); addcol.append(say.add, ctl);
+    sum.append(say.core, make("div", "plus", "+"), addcol); cap.append(say.name, say.fn, sum);
     /* the chords in the scale, and the one that is picked */
     const chordBox = make("div", "chordbox"), chordRow = make("div", "chordrow"), chordSay = make("div", "chordsay"), words = make("div"), chord = { name: make("b"), why: make("span"), clear: make("button", "", "Clear"), row: [] };
     for (let k = 0; k < 7; k++) { const b = make("button"), dot = make("i"), name = make("span"); b.append(dot, name); chordRow.append(b); chord.row.push({ b, dot, name }); b.addEventListener("click", () => pickChord(slot, k)); }
