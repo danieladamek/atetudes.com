@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { newJournal, readJournal, addNote, etudesIn, tidy, bodyOf, etudeOfJournal, insertSection, moveSection, removeSection, toMarkdown, toPage, fileName, PAGE_DATA_ID } from "../focus-journal.mjs";
+import { newJournal, readJournal, addNote, etudesIn, tidy, bodyOf, etudeOfJournal, insertSection, moveSection, removeSection, toMarkdown, toPage, fileName, PAGE_DATA_ID, wordsJournal, draftMark } from "../focus-journal.mjs";
 import { ETUDE_V, findEtudeBlock, readEtudeBlock, etudeBlockBody } from "../etude-block.mjs";
 
 const CORPUS = JSON.parse(readFileSync(new URL("../../hub/tests/fixtures/etude-corpus.json", import.meta.url), "utf8"));
@@ -64,4 +64,15 @@ test("version 1, with its one étude, opens; a section of a missing étude is re
   const r = readJournal({ ...v1, focus: 1 });
   assert.deepEqual([r.journal.focus, r.journal.etudes], [2, []]);
   v1.sections[1].of = "e9"; assert.match(readJournal({ ...v1, focus: 1 }).reason, /étude that is not here/);
+});
+
+test("a journal may begin with words alone, and takes an étude later (2026-12-23, the Slog's box)", () => {
+  const j = wordsJournal({ id: "a", title: "Practice", text: "Slow today." });
+  assert.deepEqual(readJournal(JSON.parse(JSON.stringify(j))).journal, j);
+  assert.equal(toMarkdown(j), "## Practice\n\nSlow today.\n", "no empty étude block in the note");
+  const s = addNote(j, { title: "E", etude: etudeBlockBody(CORPUS[0].saved, { app: "multetudes", v: ETUDE_V }) });
+  assert.deepEqual(etudeOfJournal(j, s.of).snapshot, less(CORPUS[0].saved));
+  removeSection(j, "s1");
+  assert.equal(toMarkdown(j).split("```etude").length, 2, "one étude, one block");
+  assert.notEqual(draftMark("a"), draftMark("b")); assert.equal(draftMark("♭é"), draftMark("♭é"));
 });

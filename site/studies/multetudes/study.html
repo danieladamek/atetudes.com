@@ -573,6 +573,20 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
 .ps-blockmsg{flex-basis:100%;margin:0}
 .ps-blockmsg:empty{display:none}
 
+#pgState{position:relative;margin:0 0 10px}
+#pgStateBtn{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap;min-height:30px;min-width:158px;justify-content:center}
+#pgStateDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+#pgStateMenu{position:absolute;z-index:30;left:0;top:calc(100% + 6px);width:min(300px,86vw);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#pgStateSay{padding:7px 9px 6px;color:var(--gray);font-size:12px;line-height:1.4}
+#pgStateMenu button{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;color:var(--ink);background:transparent;border:0;border-radius:7px;padding:8px 9px;cursor:pointer}
+#pgStateMenu button:hover{background:var(--field,rgba(127,127,127,.12))}
+#pgStateMenu button small{display:block;color:var(--gray);font-size:11.5px;margin-top:2px;line-height:1.35}
+#pgStateRule{border-top:1px solid var(--line);margin:4px 0}
+#pgSureSay{display:block}
+#pgSure{margin-top:8px;padding:9px 10px;border:1px solid var(--ink);border-radius:9px;font-size:12.5px;line-height:1.4}
+#pgSure button{font:inherit;font-size:12.5px;margin:7px 6px 0 0;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#pgSure #pgSureSave{background:var(--ink);color:var(--onink,#fff);border-color:var(--ink)}
+@media (pointer:coarse){#pgStateBtn,#pgStateMenu button,#pgSure button{min-height:44px}}
 .pg-clock{margin:0 0 10px}
 .pg-clock .clk-row{display:flex;align-items:center;gap:9px}
 .pg-clock .clk-row+.clk-row{margin-top:2px}
@@ -870,6 +884,22 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
   <div class="hint info">This card sets the ground everything stands on: the key and its scale — major, harmonic minor or melodic minor — and so the seven notes the neck draws faintly. When the object is a scale, you can narrow those seven to a pentatonic, a pair of triads or any set of degrees, from the list or by clicking the note buttons, and choose the centre the mode is read from: held as a pedal, or following each chord's root. Under a chord the note buttons can't be clicked; they light as the étude plays each tone, with its role above it.</div></div>
 <div class="card">
   <h2>Progression</h2>
+  <!-- NOT SAVED (2026-12-23 — Daniel: "indicate that there are changes in memory and offer a new, save, clear menu"; he
+       picked the mockup "Build it in both apps"): one chip says whether the chart has changes no file holds yet, and opens
+       the chart's menu. The chart is what plays: the chords, each chord's key, the home key and the tempo. -->
+  <div id="pgState">
+    <button id="pgStateBtn" data-control="pgStateBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="pgStateMenu"><i id="pgStateDot"></i><span id="pgStateWord">Nothing to save</span> ▾</button>
+    <div id="pgStateMenu" role="group" aria-label="The chart" style="display:none">
+      <div id="pgStateSay"></div>
+      <button id="pgStSave" data-control="pgStSave" type="button">Save the chart<small>download it as a chart file, named with the date and time</small></button>
+      <button id="pgStOpen" data-control="pgStOpen" type="button">Open…<small id="pgStOpenSay">a chart file (.atchart.md), as Import opens it</small></button>
+      <div id="pgStateRule"></div>
+      <button id="pgStNew" data-control="pgStNew" type="button">New chart<small>start fresh: everything back to how the app opens (your notes stay)</small></button>
+      <button id="pgStClear" data-control="pgStClear" type="button">Clear chart<small>take the chords out, keep your key, tempo and tones</small></button>
+    </div>
+    <div id="pgSure" role="alertdialog" aria-labelledby="pgSureSay" style="display:none"><span id="pgSureSay"></span>
+      <button id="pgSureSave" data-control="pgSureSave" type="button">Save it first</button><button id="pgSureGo" data-control="pgSureGo" type="button"></button><button id="pgSureNo" data-control="pgSureNo" type="button">Cancel</button></div>
+  </div>
   <!-- THE CLOCK, SEATED HERE (night 69 — ruling 261026, D5 approved): a second VIEW of the clock (hub/clock.mjs),
        addressed by data-role, owning nothing. TWO DECLARED ROWS — bar split · bpm, then the click · its pulse —
        Daniel's grouping, a wrapper per row, never a wrap flex finds. The neck keeps its own view. -->
@@ -13346,7 +13376,8 @@ const { etudeBlockBody, readEtudeBlock, ETUDE_FENCE } = __m_engine_etude_block_m
 /* focus-journal.mjs — THE FOCUS JOURNAL: the page a player writes beside an étude, as a plain value (261217).
  *
  * { focus: 2, id, title, app, etude, prose, etudes: [{ id, title, etude }], sections: [{ id, title, text, element, of?, from? }] }
- *   etude    the étude block's body (engine/etude-block.mjs) — settings, never notes; one writer, one reader
+ *   etude    the étude block's body (engine/etude-block.mjs) — settings, never notes; one writer, one reader. "" in a journal
+ *            begun with words alone, until an étude is made its own
  *   etudes   the other études it carries (v2 — Daniel, 261217: "multiple embedded instances"), each a block's body too
  *   of       the id in `etudes` a section belongs to; absent means the journal's own étude
  *   from     the notepad entry a section came from, or "pad" for the note that was being typed
@@ -13381,6 +13412,13 @@ function newJournal({ id, title, snapshot, envelope, prose, elements = [], notes
   for (const n of notes) addNote(j, n);
   return j;
 }
+
+/** a journal begun with words alone (2026-12-23, the Slog's box): no étude of its own yet, so `etude` is "" until one is made */
+const wordsJournal = ({ id, title, text = "" }) => ({ focus: FOCUS_V, id: String(id), title: String(title), app: null, etude: "", prose: "", etudes: [],
+  sections: [{ id: "s1", title: String(title), text, element: null }] });
+
+/** a short mark of a kept draft's exact text: equal marks mean the file last saved holds what is kept now */
+const draftMark = (text) => { let h = 5381; for (const c of String(text)) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
 
 /** put a note in the journal → its section. { title, text, from, etude?: a block's body, name? } — with an étude, the étude
  * comes too, and `element` is the card that shows it */
@@ -13458,7 +13496,7 @@ function removeSection(j, id) {
 function toMarkdown(j, playOf = () => null) {
   const title = j.title || "Journal", out = j.sections[0].title === title ? [] : [`# ${title}`], said = new Set();
   const fence = (body) => "```" + ETUDE_FENCE + "\n" + body + "\n```";
-  if (j.sections.every((s) => s.of)) out.push(fence(j.etude));   // its own étude has no section left: it still travels
+  if (j.etude && j.sections.every((s) => s.of)) out.push(fence(j.etude));   // its own étude has no section left: it still travels
   j.sections.forEach((s) => {
     const of = s.of || null, block = said.has(of) ? null : bodyOf(j, of);
     if (!block && !s.text.trim()) return;
@@ -13483,7 +13521,7 @@ function toPage(j, source, apps = {}) {
 
 /** a file name from a title, safe on every system */
 const fileName = (title, ext) => `${(String(title || "").replace(/♭/g, "b").replace(/♯/g, "#").replace(/[\\/:*?"<>|\x00-\x1f]+/g, " ").replace(/\s+/g, " ").trim() || "Journal").slice(0, 80)}.${ext}`;
-return { FOCUS_V, PAGE_DATA_ID, PAGE_APPS_ID, newJournal, addNote, tidy, etudesIn, readJournal, bodyOf, etudeOfJournal, insertSection, moveSection, removeSection, toMarkdown, toPage, fileName };
+return { FOCUS_V, PAGE_DATA_ID, PAGE_APPS_ID, newJournal, wordsJournal, draftMark, addNote, tidy, etudesIn, readJournal, bodyOf, etudeOfJournal, insertSection, moveSection, removeSection, toMarkdown, toPage, fileName };
 })();
 
 /* ===== hub/modules/focus-journal.mjs ===== */
@@ -13500,7 +13538,7 @@ const { mountProse } = __m_hub_prose_editor_mjs;
 const { STAGE } = __m_hub_stage_mjs;
 const { checkEtude, etudeBlockBody, readEtudeBlock, ETUDE_V } = __m_engine_etude_block_mjs;
 const { prose } = __m_engine_etude_prose_mjs;
-const { newJournal, readJournal, etudeOfJournal, bodyOf, etudesIn, addNote, tidy, insertSection, moveSection, removeSection, toMarkdown, toPage, fileName, PAGE_DATA_ID, PAGE_APPS_ID } = __m_engine_focus_journal_mjs;
+const { newJournal, readJournal, draftMark, etudeOfJournal, bodyOf, etudesIn, addNote, tidy, insertSection, moveSection, removeSection, toMarkdown, toPage, fileName, PAGE_DATA_ID, PAGE_APPS_ID } = __m_engine_focus_journal_mjs;
 /* focus-journal.mjs — THE FOCUS JOURNAL: a quiet page to write on beside an étude (261217, Daniel — modelled on 1000
  * Words' writing pad). Settings → Focus asks which of the bench's cards to keep; the page opens with a paragraph that
  * describes the étude (engine/etude-prose.mjs), then each card, live, over room to write.
@@ -13724,7 +13762,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     }
     byId("paletteBtn").after(byId("fjFocus"));   // the Notepad's row, where every app has it (hub/focus-seam.mjs)
     d.body.append(root, pick);   // out of the hidden seat: a page of its own, beside the bench
-    const KEY = `${ctx.door.id}.v1.focus`, LOOK = `${KEY}.look`;
+    const KEY = `${ctx.door.id}.v1.focus`, LOOK = `${KEY}.look`, SAVED = `${KEY}.saved`;
     const el = (tag, cls, text) => { const n = d.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     const btn = (text, act, label) => { const b = el("button", "", text); b.type = "button"; if (label) { b.setAttribute("aria-label", label); b.title = label; } b.addEventListener("click", act); return b; };
     const store = { get: (k) => { try { return JSON.parse(win.localStorage.getItem(k)); } catch { return null; } },
@@ -13749,6 +13787,8 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       else say("This browser is not keeping a draft: use Save before you leave.");
     };
     const touched = () => { dirty = true; if (inFile) { if (!undone) say("Changed since it was saved: Save writes a new file."); return; } if (!timer) timer = win.setTimeout(keep, 400); };
+    /* what was last saved to a file, as a mark of the draft it was made from: the Slog's "Saved" and "Not saved" read it */
+    const filed = () => { if (!inFile && kept && held() !== "null") store.set(SAVED, draftMark(held())); };
     const flush = () => { if (timer) { win.clearTimeout(timer); keep(); } };
     win.addEventListener("pagehide", flush);
     win.addEventListener("beforeunload", (e) => { if (dirty && inFile) { e.preventDefault(); e.returnValue = ""; } });
@@ -13765,9 +13805,9 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     const framed = (id) => appOf(id) !== env.app || j.sections.some((s) => ofSec(s) === id && s.element && s.element.type === "app");
     const ofSec = (s) => s.of || null;
     const first = (id) => j.sections.find((s) => ofSec(s) === id);
-    const paragraph = (id = null) => { if (appOf(id) !== env.app) return holder(id).said || null; try { return prose(readEtudeBlock(bodyOf(j, id)).snapshot); } catch { return null; } };
+    const paragraph = (id = null) => { if (appOf(id) !== env.app) return holder(id).said || null; if (!bodyOf(j, id)) return null; try { return prose(readEtudeBlock(bodyOf(j, id)).snapshot); } catch { return null; } };
     const follow = () => {
-      if (!j || root.hidden || framed(on)) return;
+      if (!j || root.hidden || framed(on) || !bodyOf(j, on)) return;   // (a journal begun with words alone has no étude to follow)
       if (due) { win.clearTimeout(due); due = 0; }
       const body = etudeBlockBody(record.snapshot(), env);
       if (body === asIs) return;   // brought up and not changed: an old entry keeps exactly what it said
@@ -13786,7 +13826,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     /* THE ÉTUDE IN ITS OWN APP: the link carries its settings, as an étude block in the fragment (engine/etude-link.mjs) */
     const linkOf = (id, site = false) => {
       const app = appOf(id), h = holder(id), g = guestOf(app); let frag = h.link;
-      if (!g) return null;
+      if (!g || !bodyOf(j, id)) return null;
       if (app === env.app) try { frag = toFragment(readEtudeBlock(bodyOf(j, id)).snapshot, env); } catch { frag = null; }
       if (frag == null) return { none: frag === null };
       const here = /^http/.test(win.location.protocol) && /\/studies\/multetudes\/study\.html$/.test(win.location.pathname) && !site;
@@ -13801,7 +13841,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     record.onChange(() => { if (j && !root.hidden && !due) due = win.setTimeout(() => { due = 0; follow(); }, 120); });
     /** put an étude on the bench → what could not be used, in words */
     const bring = (id) => {
-      if (framed(id)) { on = id; return ""; }   // its own app has it
+      if (framed(id) || !bodyOf(j, id)) { on = id; return ""; }   // its own app has it, or it is words alone: the bench stays as it is
       const r = etudeOfJournal(j, id), bad = [...r.flagged.map((f) => ({ key: f.key || `line ${f.n}`, reason: f.reason })), ...checkEtude(r.snapshot)];
       let note = "";
       const snap = { ...r.snapshot };
@@ -13876,6 +13916,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       } }
       const at = live.get("s1"), s = j.sections.find((x) => x.id === "s1");
       if (!at || !at.source) return;
+      at.source.hidden = !j.etude;   // words alone: nothing was written from settings
       paintLine(at.source, s.text === paragraph(), null);
     };
     /* under every description: whose words they are, the way back to the étude's own, and the étude in its app */
@@ -14015,7 +14056,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       const pop = byId("fjAddPop"); pop.textContent = "";
       const at = j.sections.find((s) => s.id === here), of = at && at.of;   // a card joins the étude it is added beside
       const done = (s) => { paintPage(); const x = live.get(s.id); x.node.scrollIntoView({ block: "start" }); touched(); return x; };
-      const add = (title, element) => { pops(); const x = done(insertSection(j, { title, element, after: here, of: element && !elementOf(element.type).shared ? of : undefined })); if (!element) x.node.querySelector("input").focus(); };
+      const add = (title, element) => { pops(); if (element && !of && !j.etude && !elementOf(element.type).shared) { j.etude = asIs = etudeBlockBody(record.snapshot(), env); on = null; } const x = done(insertSection(j, { title, element, after: here, of: element && !elementOf(element.type).shared ? of : undefined })); if (!element) x.node.querySelector("input").focus(); };
       const item = (title, hint, act) => { const b = btn("", act); b.append(el("b", "", title), el("span", "fj-small", hint)); pop.append(b); };
       item("Writing", "an empty section", () => add("", null));
       for (const e of FOCUS_ELEMENTS) if ((e.shared || !framed(of || null)) && !j.sections.some((s) => s.element && s.element.type === e.type && (e.shared || ofSec(s) === (of || null)))) item(e.title, e.hint, () => add(e.title, { type: e.type }));
@@ -14129,7 +14170,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     };
     byId("fjHtml").addEventListener("click", async () => {
       follow(); pops(); let n; try { n = await saveWeb(); } catch (e) { say(e.message); return; }
-      flush(); dirty = false; say(`Saved ${n} to your downloads. Open it to go on writing.`);
+      flush(); filed(); dirty = false; say(`Saved ${n} to your downloads. Open it to go on writing.`);
     });
     /* THE NOTE PLAYS (261217, Daniel: "Is there a reason the MD format for Obsidian can't include the embedded code"): the
      * same code Copy embed code writes, its frame measured in the real player; an app with no player of its own gets its
@@ -14154,7 +14195,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       }
       writing = false;
       if (j !== of) return;   // another journal was opened meanwhile
-      const n = file(toMarkdown(of, (id) => plays.get(id) || null), "text/markdown", "md"); flush();
+      const n = file(toMarkdown(of, (id) => plays.get(id) || null), "text/markdown", "md"); flush(); filed();
       if (live.some((id) => !fits.has(linkOf(id, true).url.replace(/^[^#]*/, "")))) { say(`Saved ${n} to your downloads. The player could not be measured from here, so there may be space under it in the note.`); return; } say(`Saved ${n} to your downloads. The web page is the one that opens here again.`); });
 
     /* ---- open and close ---- */
@@ -14165,7 +14206,8 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       byId("fjTitle").value = j.title;
       if (win.innerWidth <= 820) toc(false);
       pictures.clear(); paintPage();
-      const note = tour(end && framed(end) ? null : end), top = end && first(end);
+      const rest = j.etude ? null : (j.etudes.find((e) => !framed(e.id) && first(e.id)) || { id: null }).id;   // words alone: the first étude that has a bench to be on
+      const note = tour(end && !framed(end) ? end : rest), top = end && first(end);
       page.scrollTop = 0; current(top ? top.id : j.sections[0].id); page.focus();
       if (top) live.get(top.id).node.scrollIntoView({ block: "start" });
       if (note) { say(note); return; }
@@ -14179,7 +14221,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       for (const id of [...live.keys()]) close(id);
       root.hidden = true; bench.inert = false; d.body.style.overflow = "";
       settle(); more(false);
-      if (hand) tellHost("done"); else byId("fjFocus").focus();
+      if (hand || over) tellHost("done"); else byId("fjFocus").focus();
     };
     byId("fjDone").addEventListener("click", leave);
     /* the journal kept here. Another tab may have gone on with it, so the browser's copy is read again, unless this tab
@@ -14221,13 +14263,19 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     choices(FOCUS_ELEMENTS);
     byId("fjFocus").addEventListener("click", () => ask(true));
     /* OPENED OVER ANOTHER APP: it hands over its étude, and gets the screen back when the journal is done */
-    let hand = null;
+    let hand = null, over = false;   // over: opened from the Slog's box, on the journal kept here and with no étude in hand (2026-12-23)
     const tellHost = (word) => win.parent.postMessage({ focusJournal: 1, say: word }, win.location.origin);
     const no = () => { ask(false); if (hand && root.hidden) tellHost("done"); };
     if (win.parent !== win && /[?&]focus=1\b/.test(win.location.search)) {
       d.querySelector(".wrap").style.visibility = "hidden";   // the app behind is the one that asked
       win.addEventListener("message", (e) => {
-        if (e.source !== win.parent || e.origin !== win.location.origin || !e.data || !e.data.focusHand || hand) return;
+        if (e.source !== win.parent || e.origin !== win.location.origin || !e.data || !e.data.focusHand || hand || over) return;
+        if (e.data.open) {
+          over = true; j = draft(); if (!j) { tellHost("done"); return; }
+          bring(null); show(); tellHost("open");
+          if (e.data.add) { more(true); byId("fjMore").scrollIntoView({ block: "start" }); byId("fjMorePop").querySelector("button").focus(); }
+          return;
+        }
         hand = e.data; choices(hand.cards); ask(true);
       });
       win.queueMicrotask(() => tellHost("ready"));
@@ -18497,8 +18545,10 @@ const __m_hub_modules_progression_card_mjs = (() => {
 const { CYCLES } = __m_engine_tetrad_sequence_mjs;
 const { STRUCTURES } = __m_engine_structures_mjs;
 const { progressionOf, chartBodyOf, keyAt } = __m_engine_progression_mjs;
-const { parseAtchart, readApp } = __m_engine_atchart_mjs;
-const { CONFIG_CHANGED, listen, announce, announceAfter } = __m_hub_bus_mjs;
+const { parseAtchart, readApp, writeApp, serializeAtchart } = __m_engine_atchart_mjs;
+const { CONFIG_CHANGED, CLOCK, CLOCK_STATE, listen, announce, announceAfter } = __m_hub_bus_mjs;
+const { etudeRecord } = __m_hub_etude_record_mjs;
+const { chordAt, chartKeysFrom } = __m_engine_progression_mjs;
 const { clockMarkup, mountClock } = __m_hub_clock_mjs;
 const { parseTones, degreeOfTone, renderPick, defaultPick, objectDegrees, pickOf, tonePick, objectOf } = __m_engine_selection_mjs;
 const { field } = __m_engine_field_mjs;
@@ -18534,6 +18584,8 @@ const { SHARED } = __m_engine_shared_config_mjs;
 
 
 
+
+
 /* THE OBJECT AND ITS TONES (night 64, 261014e — from harmony-card.mjs, where they lived since v0.9): Daniel —
  * "Object really does belong to Progression, because that is what the progression is acting on." The table and
  * the rules came verbatim; what changed is the ruling in §3b: ONE EDITOR PER CARD — Centricity edits the field,
@@ -18551,6 +18603,11 @@ const OBJECTS = [
 ];
 
 
+/* THE ADDRESS THE PAGE OPENED AT, read as this file loads: the presets card reads a #etude= link and clears it while the
+ * cards mount (presets-card), so by this card's mount the fragment may be gone; an étude opened from a link must never
+ * meet the chart kept from last time (staging's link gate, 2026-12-23: the kept tempo came back over the link's) */
+const OPENED_AT = typeof location === "object" && location ? String(location.hash || "") : "";
+
 const ORD = ["root", "2nd", "3rd", "4th", "5th", "6th", "7th"];
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
@@ -18560,10 +18617,26 @@ const progressionCard = {
   requires: { surface: "multetudes" },
   mount_point: "cards",
   order: 11,
-  controls: ["pgClock", "hcObj", "hcTones", "pgSrcSeg", "pgCycle", "pgForm", "pgCustom", "pgChartBtn", "pgModes", "pgStart"],   // hcObj, hcTones: night 64, their ids kept (every pin, message and saved étude addresses them)
+  controls: ["pgStateBtn", "pgStSave", "pgStOpen", "pgStNew", "pgStClear", "pgSureSave", "pgSureGo", "pgSureNo", "pgClock", "hcObj", "hcTones", "pgSrcSeg", "pgCycle", "pgForm", "pgCustom", "pgChartBtn", "pgModes", "pgStart"],   // hcObj, hcTones: night 64, their ids kept (every pin, message and saved étude addresses them)
 
   markup: `
   <h2>Progression</h2>
+  <!-- NOT SAVED (2026-12-23 — Daniel: "indicate that there are changes in memory and offer a new, save, clear menu"; he
+       picked the mockup "Build it in both apps"): one chip says whether the chart has changes no file holds yet, and opens
+       the chart's menu. The chart is what plays: the chords, each chord's key, the home key and the tempo. -->
+  <div id="pgState">
+    <button id="pgStateBtn" data-control="pgStateBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="pgStateMenu"><i id="pgStateDot"></i><span id="pgStateWord">Nothing to save</span> ▾</button>
+    <div id="pgStateMenu" role="group" aria-label="The chart" style="display:none">
+      <div id="pgStateSay"></div>
+      <button id="pgStSave" data-control="pgStSave" type="button">Save the chart<small>download it as a chart file, named with the date and time</small></button>
+      <button id="pgStOpen" data-control="pgStOpen" type="button">Open…<small id="pgStOpenSay">a chart file (.atchart.md), as Import opens it</small></button>
+      <div id="pgStateRule"></div>
+      <button id="pgStNew" data-control="pgStNew" type="button">New chart<small>start fresh: everything back to how the app opens (your notes stay)</small></button>
+      <button id="pgStClear" data-control="pgStClear" type="button">Clear chart<small>take the chords out, keep your key, tempo and tones</small></button>
+    </div>
+    <div id="pgSure" role="alertdialog" aria-labelledby="pgSureSay" style="display:none"><span id="pgSureSay"></span>
+      <button id="pgSureSave" data-control="pgSureSave" type="button">Save it first</button><button id="pgSureGo" data-control="pgSureGo" type="button"></button><button id="pgSureNo" data-control="pgSureNo" type="button">Cancel</button></div>
+  </div>
   <!-- THE CLOCK, SEATED HERE (night 69 — ruling 261026, D5 approved): a second VIEW of the clock (hub/clock.mjs),
        addressed by data-role, owning nothing. TWO DECLARED ROWS — bar split · bpm, then the click · its pulse —
        Daniel's grouping, a wrapper per row, never a wrap flex finds. The neck keeps its own view. -->
@@ -18604,6 +18677,20 @@ const progressionCard = {
   <div class="hint info">This card says what is played, over which chords. The object names the material — a scale or mode, a dyad, triad or tetrad, a 9th, 11th or 13th chord, or a shell — and the tones beneath list it by role (R, 3, 5, 7…): type fewer to narrow it, or others and the object renames itself to match. The chords come from a cycle (with the degree it starts on), a stock form, or your own: romans or chord symbols, one per bar, or chord symbols between | bar lines |; when your note holds a chart block, one click brings it in. A chart saved by Substitute Teacher also carries each chord's key: open it with the notepad's Import and Modes from the chart plays every chord in its own key and mode (Dm7 in C as D Dorian, A7 in D minor as A Phrygian dominant), the neck's position holding still while its notes change; untick it and every chord plays in the key set in Centricity. The bar split, tempo and click along the top are the same clock as everywhere else on the page.</div>`,
 
   styles: `
+#pgState{position:relative;margin:0 0 10px}
+#pgStateBtn{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap;min-height:30px;min-width:158px;justify-content:center}
+#pgStateDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+#pgStateMenu{position:absolute;z-index:30;left:0;top:calc(100% + 6px);width:min(300px,86vw);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#pgStateSay{padding:7px 9px 6px;color:var(--gray);font-size:12px;line-height:1.4}
+#pgStateMenu button{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;color:var(--ink);background:transparent;border:0;border-radius:7px;padding:8px 9px;cursor:pointer}
+#pgStateMenu button:hover{background:var(--field,rgba(127,127,127,.12))}
+#pgStateMenu button small{display:block;color:var(--gray);font-size:11.5px;margin-top:2px;line-height:1.35}
+#pgStateRule{border-top:1px solid var(--line);margin:4px 0}
+#pgSureSay{display:block}
+#pgSure{margin-top:8px;padding:9px 10px;border:1px solid var(--ink);border-radius:9px;font-size:12.5px;line-height:1.4}
+#pgSure button{font:inherit;font-size:12.5px;margin:7px 6px 0 0;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#pgSure #pgSureSave{background:var(--ink);color:var(--onink,#fff);border-color:var(--ink)}
+@media (pointer:coarse){#pgStateBtn,#pgStateMenu button,#pgSure button{min-height:44px}}
 .pg-clock{margin:0 0 10px}
 .pg-clock .clk-row{display:flex;align-items:center;gap:9px}
 .pg-clock .clk-row+.clk-row{margin-top:2px}
@@ -18684,6 +18771,7 @@ const progressionCard = {
         : Array.isArray(keys) && keys.length
           ? `Opened the chart: ${chords} chord${chords === 1 ? "" : "s"}, now the progression, each in the key the chart gave it (Modes from the chart).`
           : null;
+      if (Array.isArray(keys) && keys.length && chords) opened(f.name);   // NOT SAVED: the file holds this chart as it opens
       if (!said) return;
       /* the notepad's own words go; anything it OFFERS on the line (a button: the file's tuning) stays after ours */
       const put = () => {
@@ -18893,7 +18981,150 @@ const progressionCard = {
       cfg = { ...cfg, source: "custom", custom: padChart }; push();
     });
 
+    /* NOT SAVED, AND THE CHART'S MENU (2026-12-23 — Daniel: "Can we somehow indicate that there are changes in memory and
+     * offer a new, save, clear menu?"; he picked the mockup "Build it in both apps"). THE CHART is what plays: each chord's
+     * name (a cycle's or a form's as the tetrad the key builds there), each chord's key (keyAt: the chart's, or the home
+     * key), the home key and the tempo — derived from the model every time, never a flag kept beside it. It is NOT SAVED
+     * while it differs from the last chart a file held: one opened, or one this menu saved. As the app opens there is
+     * nothing to save. THE CHART STAYS: the chart (where the chords come from, their keys, the home key and the tempo) is
+     * kept in this browser as it changes and comes back when the page opens again, as Substitute Teacher's does; the rest
+     * of the étude (the figure, the mix, the click) is the practice log's to keep. Nothing leaves the computer (charter §6). A guest of the Focus journal or of a user guide, and an étude opened from a link, neither read nor
+     * write it. New puts back the étude the page opened as; Clear takes the chords out and keeps the rest. Both, and
+     * Open, ask first while the chart is not saved — in the page, never a browser dialog. */
+    const view = d.defaultView, record = etudeRecord(d);
+    const KEEP = "multetudes.v1.chart", CHART = ["source", "cycle", "form", "custom", "start", "chartKeys", "chartModes"];
+    /* nor does the bench under a journal opened over another page (?focus=1): what plays there is the journal's étude */
+    const keeping = !d.getElementById("focusGuest") && !/^#etude=/.test(view.location.hash || "") && !/^#etude=/.test(OPENED_AT) && !(view.parent !== view && /[?&]focus=1\b/.test(view.location.search || ""));
+    let bpm = null, ready = false, base = "null", kind = "opens", fileName = "", at = null, since = null;
+    let bootSnap = null, bootBase = "null", sure = null, menuOpen = false, kept = "";
+    const chartNow = () => {
+      const p = progressionOf(cfg, key, scale);
+      if (p.err || (cfg.source === "custom" && !cfg.custom.trim())) return null;   // no chords: the étude holds the tonic bar
+      let fld; try { fld = field({ key, scale }); } catch { return null; }
+      const syms = p.chords.map((c, i) => (c.kind === "abs" ? c.symbol : chordAt(p, i, fld, "tetrad", null).symbol));
+      const probe = { ...cfg, key, scale };
+      const keys = p.chords.map((_, i) => { const k = keyAt(probe, i, p); return { tonic: k.key, scale: k.scale }; });
+      return { syms, bars: p.bars, keys, key, scale, bpm };
+    };
+    const identity = () => JSON.stringify(chartNow());
+    const clock = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const stamp = () => { const t = new Date(), z = (n) => String(n).padStart(2, "0");
+      return `${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}`; };
+    const fileOf = (ch) => {
+      const bars = ch.bars.map((b) => b.map((i) => ch.syms[i]).join(" ")), rows = [];
+      for (let i = 0; i < bars.length; i += 4) rows.push("| " + bars.slice(i, i + 4).join(" | ") + " |");
+      const keyLine = ["major", "harm", "mel"].includes(ch.scale) ? `key: ${ch.key}${ch.scale === "major" ? "" : "m"}\n` : "";
+      const doc = parseAtchart(`---\natchart: 1\ntitle: Multetudes chart\n${keyLine}---\n\n\`\`\`chart\n${rows.join("\n")}\n\`\`\`\n`);
+      if (typeof ch.bpm === "number") doc.meta = { ...doc.meta, tempo: ch.bpm };
+      /* this door's own entry: each chord's key (the reader's half is the notepad's import, through keyAt) and what this
+       * door says a silent file opens as (door.opensAs), so the file opens here as it was saved */
+      const snap = record.snapshot(), block = { v: 1, chartKeys: chartKeysFrom(ch.syms, ch.keys) };
+      for (const k of ["notesPer", "movement"]) if (k in snap) block[k] = snap[k];
+      if (typeof ch.bpm === "number") block.bpm = ch.bpm;
+      return serializeAtchart(writeApp(doc, "multetudes", block));
+    };
+    const download = (name, text) => {
+      const blob = new view.Blob([text], { type: "text/markdown" }), a = d.createElement("a");
+      a.href = view.URL.createObjectURL(blob); a.download = name;
+      d.body.appendChild(a); a.click(); a.remove();
+      view.setTimeout(() => view.URL.revokeObjectURL(a.href), 1000);
+    };
+    const keepNow = () => {
+      if (!ready || !keeping) return;
+      /* the chart as the app opens is no chart to keep: nothing is written, and a reload opens as it always did */
+      if (kind === "opens" && identity() === bootBase) {
+        if (kept !== "") { kept = ""; try { view.localStorage.removeItem(KEEP); } catch { /* no storage */ } }
+        return;
+      }
+      /* the chart's keys and their switch only once a chart has brought keys, as push() announces them */
+      const chart = {}; for (const k of CHART) if (k in cfg && (Array.isArray(cfg.chartKeys) || !["chartKeys", "chartModes"].includes(k))) chart[k] = cfg[k];
+      const str = JSON.stringify({ v: 1, chart: { ...chart, key, scale }, bpm, base, kind, file: fileName, at, since });
+      if (str === kept) return;
+      kept = str; try { view.localStorage.setItem(KEEP, str); } catch { /* no storage: the chart lives as long as the page */ }
+    };
+    const showState = () => {
+      if (!ready) return;
+      const ch = chartNow(), now = JSON.stringify(ch), unsaved = ch !== null && now !== base;
+      if (unsaved && since == null) since = Date.now();
+      if (!unsaved) since = null;
+      const btn = byId("pgStateBtn"), word = unsaved ? "Not saved" : ch === null || kind === "opens" ? "Nothing to save" : "Saved";
+      byId("pgStateWord").textContent = word;
+      byId("pgStateDot").style.display = unsaved ? "" : "none";
+      btn.dataset.unsaved = String(unsaved);
+      btn.setAttribute("aria-expanded", String(menuOpen));
+      btn.title = unsaved ? "This chart has changes no file holds yet: the menu saves it, opens another, or starts over" : "The chart's menu: save it, open another, or start over";
+      byId("pgStateMenu").style.display = menuOpen ? "" : "none";
+      byId("pgStateSay").textContent = ch === null ? "No chords in the chart yet: type them under Source, or open a chart file."
+        : unsaved ? `Not saved to a file since ${clock(since)}. This browser keeps it, so a reload brings it back.`
+        : kind === "saved" ? `Saved at ${clock(at)} as ${fileName}.`
+        : kind === "opened" ? `Opened from ${fileName}${at ? ` at ${clock(at)}` : ""}, with no changes since.`
+        : "The chart as the app opens: nothing to save yet.";
+      btn.style.borderColor = unsaved ? "var(--ink)" : "";
+      const sv = byId("pgStSave"); sv.disabled = ch === null; sv.dataset.hot = String(unsaved);   // the next step, white (inline: the rule would match nothing at load)
+      sv.style.background = unsaved ? "var(--ink)" : ""; sv.style.color = unsaved ? "var(--onink,#fff)" : "";
+      sv.querySelector("small").style.color = unsaved ? "var(--onink,#fff)" : ""; sv.querySelector("small").style.opacity = unsaved ? ".75" : "";
+      keepNow();
+    };
+    let queued = false;
+    const soon = () => { if (queued) return; queued = true; view.queueMicrotask(() => { queued = false; showState(); }); };
+    listen(d, CONFIG_CHANGED, soon);
+    listen(d, CLOCK_STATE, (m) => { if (m && typeof m.bpm === "number" && m.bpm !== bpm) { bpm = m.bpm; soon(); } });
+    function opened(name) {   // a file made this chart the progression: once the owners have it, the file holds it
+      view.setTimeout(() => { base = identity(); kind = "opened"; fileName = name; at = Date.now(); since = null; showState(); }, 250);
+    }
+    const save = () => {
+      const ch = chartNow(); if (!ch) return;
+      const name = `${ch.syms.slice(0, 4).join("-").replace(/[^A-Za-z0-9#-]+/g, "_")}-${stamp()}.atchart.md`;
+      download(name, fileOf(ch));
+      base = JSON.stringify(ch); kind = "saved"; fileName = name; at = Date.now(); since = null; showState();
+    };
+    const doIt = (k) => {
+      sure = null; showSure();
+      if (k === "open") { const f = d.getElementById("importFile"); if (f) f.click(); return; }
+      if (k === "new") { record.restore(bootSnap); base = bootBase; kind = "opens"; fileName = ""; at = null; since = null; }
+      else { cfg = { ...cfg, source: "custom", custom: "", chartKeys: [], chartModes: false }; push(); }
+      showState();
+    };
+    const showSure = () => {
+      const box = byId("pgSure"); box.style.display = sure ? "" : "none"; if (!sure) return;
+      byId("pgSureSay").textContent = `${sure === "new" ? "Start a new chart?" : sure === "clear" ? "Clear the chart?" : "Open another chart?"} This one has changes no file holds yet, and they go.`;
+      byId("pgSureGo").textContent = sure === "new" ? "New chart without saving" : sure === "clear" ? "Clear without saving" : "Open without saving";
+    };
+    const ask = (k) => {
+      menuOpen = false;
+      const ch = chartNow();
+      if (ch === null || JSON.stringify(ch) === base) { doIt(k); return; }
+      sure = k; showSure(); showState(); byId("pgSureSave").focus();
+    };
+    byId("pgStateBtn").addEventListener("click", () => { menuOpen = !menuOpen; showState(); });
+    byId("pgStSave").addEventListener("click", () => { menuOpen = false; save(); });
+    byId("pgStOpen").addEventListener("click", () => ask("open"));
+    byId("pgStNew").addEventListener("click", () => ask("new"));
+    byId("pgStClear").addEventListener("click", () => ask("clear"));
+    byId("pgSureNo").addEventListener("click", () => { sure = null; showSure(); });
+    byId("pgSureGo").addEventListener("click", () => doIt(sure));
+    byId("pgSureSave").addEventListener("click", () => { const k = sure; save(); doIt(k); });
+    byId("pgSure").addEventListener("keydown", (ev) => { if (ev.key === "Escape") { sure = null; showSure(); } });
+    byId("pgState").addEventListener("keydown", (ev) => { if (ev.key === "Escape" && menuOpen) { menuOpen = false; showState(); byId("pgStateBtn").focus(); } });
+    d.addEventListener("click", (ev) => { if (menuOpen && !byId("pgState").contains(ev.target)) { menuOpen = false; showState(); } });
+
     push();
+    /* once every owner has said its opening state: what New goes back to, then the chart kept from last time */
+    view.setTimeout(() => {
+      bootSnap = record.snapshot(); bootBase = identity(); base = bootBase;
+      let back = null;
+      if (keeping) { try { const raw = view.localStorage.getItem(KEEP); back = raw ? JSON.parse(raw) : null; } catch { back = null; } }
+      if (back && back.v === 1 && back.chart && typeof back.chart === "object") {
+        const c = {}; for (const k of [...CHART, "key", "scale"]) if (k in back.chart) c[k] = back.chart[k];
+        announce(d, CONFIG_CHANGED, c);
+        if (typeof back.bpm === "number") announce(d, CLOCK, { bpm: back.bpm });
+        base = typeof back.base === "string" ? back.base : bootBase;
+        kind = ["opens", "opened", "saved"].includes(back.kind) ? back.kind : "opens";
+        fileName = typeof back.file === "string" ? back.file : ""; at = typeof back.at === "number" ? back.at : null;
+        since = typeof back.since === "number" ? back.since : null;
+      }
+      ready = true; showState();
+    }, 0);
   },
 };
 return { progressionCard };
@@ -20325,7 +20556,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_audio_card_mjs.audioCard, __m_hub_modules_etude_walk_mjs.etudeWalk, __m_hub_modules_field_board_mjs.fieldBoard, __m_hub_modules_focus_journal_mjs.focusJournal, __m_hub_modules_harmony_card_mjs.harmonyCard, __m_hub_modules_keys_board_mjs.keysBoard, __m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_mixer_strip_mjs.mixerStrip, __m_hub_modules_neck_readout_mjs.neckReadout, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_presets_card_mjs.presetsCard, __m_hub_modules_progression_card_mjs.progressionCard, __m_hub_modules_staff_board_mjs.staffBoard, __m_hub_modules_theme_switch_mjs.themeSwitch, __m_hub_modules_timeline_strip_mjs.timelineStrip, __m_hub_modules_tuning_strip_mjs.tuningStrip];
-const DOOR = {"id":"multetudes","lock":{"field":true,"notepad":true,"audio":true,"surface":"multetudes"},"present":{"title":"Multetudes","blurb":"one tool that holds many études · v1.2.4","footer":"A hub door built from hub/doors/multetudes.door.mjs · At-Etudes. Color is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes; under Modes from the chart, against each chord's own key. The bracket right of the string numbers is the figure's order (child 3b)."},"shared":{"carries":["key","scale","progression","startOn","stringSet","tuning","bpm","meter"],"stringSet":{"min":1}},"opensAs":{"notesPer":3,"movement":"arpeggiate","bpm":120},"embed":{"player":"https://atetudes.com/embed/multetudes/","open":"https://atetudes.com/studies/multetudes/study.html","height":760}};
+const DOOR = {"id":"multetudes","lock":{"field":true,"notepad":true,"audio":true,"surface":"multetudes"},"present":{"title":"Multetudes","blurb":"one tool that holds many études · v1.3.1","footer":"A hub door built from hub/doors/multetudes.door.mjs · At-Etudes. Color is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes; under Modes from the chart, against each chord's own key. The bracket right of the string numbers is the figure's order (child 3b)."},"shared":{"carries":["key","scale","progression","startOn","stringSet","tuning","bpm","meter"],"stringSet":{"min":1}},"opensAs":{"notesPer":3,"movement":"arpeggiate","bpm":120},"embed":{"player":"https://atetudes.com/embed/multetudes/","open":"https://atetudes.com/studies/multetudes/study.html","height":760}};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>

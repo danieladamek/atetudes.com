@@ -1,7 +1,8 @@
 /* focus-journal.mjs — THE FOCUS JOURNAL: the page a player writes beside an étude, as a plain value (261217).
  *
  * { focus: 2, id, title, app, etude, prose, etudes: [{ id, title, etude }], sections: [{ id, title, text, element, of?, from? }] }
- *   etude    the étude block's body (engine/etude-block.mjs) — settings, never notes; one writer, one reader
+ *   etude    the étude block's body (engine/etude-block.mjs) — settings, never notes; one writer, one reader. "" in a journal
+ *            begun with words alone, until an étude is made its own
  *   etudes   the other études it carries (v2 — Daniel, 261217: "multiple embedded instances"), each a block's body too
  *   of       the id in `etudes` a section belongs to; absent means the journal's own étude
  *   from     the notepad entry a section came from, or "pad" for the note that was being typed
@@ -37,6 +38,13 @@ export function newJournal({ id, title, snapshot, envelope, prose, elements = []
   for (const n of notes) addNote(j, n);
   return j;
 }
+
+/** a journal begun with words alone (2026-12-23, the Slog's box): no étude of its own yet, so `etude` is "" until one is made */
+export const wordsJournal = ({ id, title, text = "" }) => ({ focus: FOCUS_V, id: String(id), title: String(title), app: null, etude: "", prose: "", etudes: [],
+  sections: [{ id: "s1", title: String(title), text, element: null }] });
+
+/** a short mark of a kept draft's exact text: equal marks mean the file last saved holds what is kept now */
+export const draftMark = (text) => { let h = 5381; for (const c of String(text)) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
 
 /** put a note in the journal → its section. { title, text, from, etude?: a block's body, name? } — with an étude, the étude
  * comes too, and `element` is the card that shows it */
@@ -114,7 +122,7 @@ export function removeSection(j, id) {
 export function toMarkdown(j, playOf = () => null) {
   const title = j.title || "Journal", out = j.sections[0].title === title ? [] : [`# ${title}`], said = new Set();
   const fence = (body) => "```" + ETUDE_FENCE + "\n" + body + "\n```";
-  if (j.sections.every((s) => s.of)) out.push(fence(j.etude));   // its own étude has no section left: it still travels
+  if (j.etude && j.sections.every((s) => s.of)) out.push(fence(j.etude));   // its own étude has no section left: it still travels
   j.sections.forEach((s) => {
     const of = s.of || null, block = said.has(of) ? null : bodyOf(j, of);
     if (!block && !s.text.trim()) return;
