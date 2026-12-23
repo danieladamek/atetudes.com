@@ -4,6 +4,7 @@ One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
 
+- 2026-12-23 — Modes from Pentatonics, the print PDF (Daniel: "Might as well add the melodic minor modes in there"): Lydian dominant and Dorian b2 are a fourth column in every box, a page of their own and two rows of the cheat sheet, 10 pages; the page now reads its four sets from the print generator and is byte-identical
 - 2026-12-23 — Modes from Pentatonics, the print PDF (Daniel: "yes please"): each pitch once in a box, as on the page; both generators now share the one rule (`spare_places`), and the page is byte-identical
 - 2026-12-23 — Modes from Pentatonic Boxes v2.1.2 (Daniel asked about "the doubling of notes"): a box no longer holds the same pitch on two strings; the 96 spare copies, all outside the pentatonic's own frets, are gone from the boxes and from what plays, and stay faint on the whole neck
 - 2026-12-23 — Modes from Pentatonic Boxes v2.1.1 (Daniel: "mode tone way over on the right doesn't make sense to me"): in every box, mode tones sits beside the two notes it switches, and Clear beside the chord it clears

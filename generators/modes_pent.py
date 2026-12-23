@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Modes from pentatonics — the two-added-colors chart, extended to all five boxes.
-Page 1: overview at Box 1 (six mode diagrams, 3 extension sets x major/relative minor).
-Pages 2-5: the same six diagrams in Boxes 2, 3, 4, 5.
-Pages 6-8: one page per extension set — all five boxes across the neck, major row
+Page 1: overview at Box 1 (eight mode diagrams, 4 extension sets x major/relative minor).
+Pages 2-5: the same eight diagrams in Boxes 2, 3, 4, 5.
+Pages 6-9: one page per extension set — all five boxes across the neck, major row
 over relative-minor row.
-Page 9: cheat sheet.
+Page 10: cheat sheet.
+The fourth set, #4 with b7, is melodic minor (Daniel, 2026-12-22 on the page, 2026-12-23 in print).
 All boxes DERIVED (never hand-placed): each string takes the consecutive pentatonic
 pair whose midpoint is nearest the low-E anchor pair's midpoint; every diagram's
 window is asserted to sound exactly its mode's pitch-class set."""
@@ -43,23 +44,31 @@ SETS_PC = [
     ({5}, {11}),    # F  + B   -> Ionian / Aeolian
     ({6}, {11}),    # F# + B   -> Lydian / Dorian
     ({5}, {10}),    # F  + Bb  -> Mixolydian / Phrygian
+    ({6}, {10}),    # F# + Bb  -> Lydian dominant / Dorian b2 (G melodic minor)
 ]
 TOP = [   # (mode, function, first added degree, second added degree, tensions)
     ("Ionian",     "Imaj7",  "4",  "7",  "11 · ma7"),
     ("Lydian",     "IVmaj7", "#4", "7",  "#11 · ma7"),
     ("Mixolydian", "V7",     "4",  "b7", "11 · b7"),
+    ("Lydian dominant", "IV7", "#4", "b7", "#11 · b7"),
 ]
 BOT = [
     ("Aeolian",  "vi-7",  "b6", "2",  "9 · b13"),
     ("Dorian",   "ii-7",  "6",  "2",  "9 · 13"),
     ("Phrygian", "iii-7", "b6", "b2", "b9 · b13"),
+    ("Dorian b2", "ii-7",  "6",  "b2", "b9 · 13"),
 ]
 IVL_C = {0:"R", 2:"2", 4:"3", 5:"4", 6:"#4", 7:"5", 9:"6", 10:"b7", 11:"7"}   # vs C
 IVL_A = {9:"R", 11:"2", 0:"b3", 2:"4", 4:"5", 5:"b6", 6:"6", 7:"b7", 10:"b2"} # vs A
 MODE_PCS = {  # ground truth for verification (pcs relative to C=0)
     "Ionian":     {0,2,4,5,7,9,11}, "Lydian":   {0,2,4,6,7,9,11}, "Mixolydian": {0,2,4,5,7,9,10},
     "Aeolian":    {9,11,0,2,4,5,7}, "Dorian":   {9,11,0,2,4,6,7}, "Phrygian":   {9,10,0,2,4,5,7},
+    "Lydian dominant": {0,2,4,6,7,9,10}, "Dorian b2": {9,10,0,2,4,6,7},
 }
+MEL_MINOR = [0, 2, 3, 5, 7, 9, 11]
+# which pentatonics a melodic minor scale holds: one, on its 4th degree. So these two modes are all it can give a pentatonic box.
+assert [d for d in range(12) if {(d + p) % 12 for p in PENT} <= set(MEL_MINOR)] == [5], "melodic minor holds one major pentatonic"
+assert MODE_PCS["Lydian dominant"] == MODE_PCS["Dorian b2"] == {(7 + d) % 12 for d in MEL_MINOR}, "the fourth set is G melodic minor"
 
 # ================= box derivation (never hand-placed) =================
 # Box k is anchored at a consecutive pentatonic pair on the low E string; every other
@@ -142,7 +151,7 @@ def box_frets(box):
 
 # verify every (box, set, row): window sounds exactly the mode; each added color >= 2x
 for num in BOX_SHAPES:
-    for col in range(3):
+    for col in range(len(SETS_PC)):
         red_pcs, gold_pcs = SETS_PC[col]
         for table, ivl in ((TOP, IVL_C), (BOT, IVL_A)):
             mode = table[col][0]
@@ -152,7 +161,7 @@ for num in BOX_SHAPES:
             for kind in ("red", "gold"):
                 n = sum(1 for d in dots if d[2] == kind)
                 assert n >= 2, f"box {num} {mode}: {kind} tone appears {n}x (<2)"
-print("all 30 box/mode windows verified")
+print(f"all {len(BOX_SHAPES) * len(SETS_PC) * 2} box/mode windows verified")
 
 # ================= drawing =================
 def colored_caption(cx, y, pieces, size, align="center"):
@@ -240,8 +249,8 @@ def footer_legend():
     c.drawCentredString(W / 2, 29,
         "shown in C major / A minor — every box is movable  ·  color = function vs. the current root, never absolute pitch")
 
-# ---------------- pages 1-5: the six modes, one box per page ----------------
-def mode_six_page(num, overview=False):
+# ---------------- pages 1-5: the eight modes, one box per page ----------------
+def mode_page(num, overview=False):
     box = BOX_SHAPES[num]
     frets = drawn_window(box)
     FW, SS = 27, 13.5
@@ -249,18 +258,18 @@ def mode_six_page(num, overview=False):
     set_fill(INK)
     c.setFont("Helvetica-Bold", 20)
     title = ("Modes from Pentatonics — Two Added Colors" if overview
-             else f"The Six Modes in Box {num}")
+             else f"The Eight Modes in Box {num}")
     c.drawCentredString(W / 2, H - 44, title)
     set_fill(GRAY)
     c.setFont("Helvetica", 10)
-    sub = (f"every mode = a pentatonic box + two notes  ·  only three extension sets, because each major mode and its relative minor add the SAME two notes  ·  shown in Box {num} (frets {box_frets(box)})"
+    sub = (f"every mode = a pentatonic box + two notes  ·  only four sets, because each mode and its partner below add the SAME two notes  ·  Box {num} (frets {box_frets(box)})"
            if overview else
-           f"the same six modes as page 1, in the box at frets {box_frets(box)}  ·  same colors, same rules — only the shape under the fingers changes")
+           f"the same eight modes as page 1, in the box at frets {box_frets(box)}  ·  same colors, same rules — only the shape under the fingers changes")
     c.drawCentredString(W / 2, H - 61, sub)
 
-    margin = 62
-    gap = (W - 2 * margin - 3 * DW) / 2
-    COL_X = [margin + i * (DW + gap) for i in range(3)]
+    margin = 40
+    gap = (W - 2 * margin - 4 * DW) / 3
+    COL_X = [margin + i * (DW + gap) for i in range(4)]
     TOP_Y, BOT_Y = H - 224, 150
 
     set_fill(GRAY)
@@ -268,12 +277,12 @@ def mode_six_page(num, overview=False):
     c.drawString(40, TOP_Y + DH + 58, "Major  (major pentatonic + the 4-family and 7-family notes)")
     c.drawString(40, BOT_Y + DH + 58, "Relative minor  (minor pentatonic + the 2-family and 6-family notes)")
 
-    for col in range(3):
+    for col in range(4):
         red_pcs, gold_pcs = SETS_PC[col]
         for (m, fn, rd, gd, tn), ivl, yy in ((TOP[col], IVL_C, TOP_Y), (BOT[col], IVL_A, BOT_Y)):
             x = COL_X[col]
             set_fill(INK)
-            c.setFont("Helvetica-Bold", 15)
+            c.setFont("Helvetica-Bold", 14)
             c.drawCentredString(x + DW / 2, yy + DH + 34, f"{m}  ({fn})")
             colored_caption(x + DW / 2, yy + DH + 20,
                 [("add ", GRAY), (rd, DEG_COLOR[rd]), (" & ", GRAY),
@@ -288,12 +297,14 @@ def mode_six_page(num, overview=False):
     c.drawCentredString(W / 2, (TOP_Y - 24 + BOT_Y + DH + 40) / 2 - 6,
         "top and bottom of each column are the SAME notes and the SAME pattern — only the root (and the ear) moves")
     if overview:
+        c.drawCentredString(W / 2, 107,
+            "The first three columns are modes of a major scale. The fourth is melodic minor: C Lydian dominant and A Dorian b2 are the 4th and 2nd modes of G melodic minor.")
         c.drawCentredString(W / 2, 92,
             "Practice: loop the plain pentatonic box, then melt the two colors in — then keep the dots and move the root from C to A, and hear every note change its meaning.")
     footer_legend()
     c.showPage()
 
-# ---------------- pages 6-8: one extension set, all five boxes ----------------
+# ---------------- pages 6-9: one extension set, all five boxes ----------------
 NECK_ORDER = [1, 2, 3, 4, 5]          # ascending in BOTH box number and frets: 5-8 ... 14-17
 
 def set_neck_page(col):
@@ -341,7 +352,7 @@ def set_neck_page(col):
     footer_legend()
     c.showPage()
 
-# ---------------- page 9: cheat sheet ----------------
+# ---------------- page 10: cheat sheet ----------------
 def cheat_sheet():
     set_fill(INK)
     c.setFont("Helvetica-Bold", 20)
@@ -351,15 +362,17 @@ def cheat_sheet():
     c.drawCentredString(W / 2, H - 61,
         "same information as the diagrams, in table form  ·  signature = the one note that gives the mode its name")
 
-    headers = ["Mode", "Build", "Scale degrees", "Added tensions", "Signature", "Use it over", "Parent key"]
-    col_x = [46, 150, 330, 470, 565, 630, 736]
+    headers = ["Mode", "Build", "Scale degrees", "Added tensions", "Signature", "Use it over", "Parent scale"]
+    col_x = [46, 150, 288, 412, 498, 562, 676]
     rows = [
-        ("Ionian",     "major pent + 4, 7",   "R 2 3 4 5 6 7",     "11, ma7",  "—",  "Imaj7 (mind the 4)", "I"),
-        ("Lydian",     "major pent + #4, 7",  "R 2 3 #4 5 6 7",    "#11, ma7", "#4", "maj7#11, IVmaj7",           "IV"),
-        ("Mixolydian", "major pent + 4, b7",  "R 2 3 4 5 6 b7",    "11, b7",   "b7", "dominant 7th chords",       "V"),
-        ("Aeolian",    "minor pent + 2, b6",  "R 2 b3 4 5 b6 b7",  "9, b13",   "b6", "vi-7, minor-key i",         "vi"),
-        ("Dorian",     "minor pent + 2, 6",   "R 2 b3 4 5 6 b7",   "9, 13",    "6",  "ii-7, minor blues",         "ii"),
-        ("Phrygian",   "minor pent + b2, b6", "R b2 b3 4 5 b6 b7", "b9, b13",  "b2", "iii-7, phrygian vamps",     "iii"),
+        ("Ionian",     "major pent + 4, 7",   "R 2 3 4 5 6 7",     "11, ma7",  "—",  "Imaj7 (mind the 4)", "I, major"),
+        ("Lydian",     "major pent + #4, 7",  "R 2 3 #4 5 6 7",    "#11, ma7", "#4", "maj7#11, IVmaj7",           "IV, major"),
+        ("Mixolydian", "major pent + 4, b7",  "R 2 3 4 5 6 b7",    "11, b7",   "b7", "dominant 7th chords",       "V, major"),
+        ("Lydian dominant", "major pent + #4, b7", "R 2 3 #4 5 6 b7", "#11, b7", "#4", "7#11, IV7, sub V7", "IV, melodic minor"),
+        ("Aeolian",    "minor pent + 2, b6",  "R 2 b3 4 5 b6 b7",  "9, b13",   "b6", "vi-7, minor-key i",         "vi, major"),
+        ("Dorian",     "minor pent + 2, 6",   "R 2 b3 4 5 6 b7",   "9, 13",    "6",  "ii-7, minor blues",         "ii, major"),
+        ("Phrygian",   "minor pent + b2, b6", "R b2 b3 4 5 b6 b7", "b9, b13",  "b2", "iii-7, phrygian vamps",     "iii, major"),
+        ("Dorian b2",  "minor pent + b2, 6",  "R b2 b3 4 5 6 b7",  "b9, 13",   "b2", "7sus4(b9)",          "ii, melodic minor"),
     ]
     ty = H - 100
     set_fill(GRAY)
@@ -369,7 +382,7 @@ def cheat_sheet():
     set_stroke(LIGHT)
     c.setLineWidth(0.8)
     c.line(40, ty - 6, W - 40, ty - 6)
-    ROW_H = 34
+    ROW_H = 29
     for r, row in enumerate(rows):
         yy = ty - 28 - r * ROW_H
         set_fill(INK)
@@ -382,22 +395,24 @@ def cheat_sheet():
         set_fill(DEG_COLOR.get(row[4], GRAY))
         c.setFont("Helvetica-Bold", 11)
         c.drawString(col_x[4], yy, row[4])
-        if r == 2:
+        if r == 3:
             set_stroke(LIGHT)
             c.line(40, yy - 12, W - 40, yy - 12)
 
-    by = ty - 28 - 6 * ROW_H - 16
+    by = ty - 28 - 8 * ROW_H - 16
     set_fill(INK)
     c.setFont("Helvetica-Bold", 12)
-    c.drawString(46, by, "Why only three patterns?")
+    c.drawString(46, by, "Why only four patterns?")
     set_fill(GRAY)
     c.setFont("Helvetica", 10)
     c.drawString(46, by - 16,
-        "Each major mode and its relative minor are the same seven notes: Ionian = Aeolian, Lydian = Dorian, Mixolydian = Phrygian.")
+        "Each major mode and its relative minor are the same seven notes: Ionian = Aeolian, Lydian = Dorian, Mixolydian = Phrygian, Lydian dominant = Dorian b2.")
     c.drawString(46, by - 30,
         "So the two added notes are physically identical in each pair — the major's 4 (silver) is the minor's b6 (cyan), and the major's 7 (amber) is the minor's 2 (green).")
     c.drawString(46, by - 44,
-        "Learn three extension shapes and you own all six modes: choose the root you hear, and the same notes change color, name, and meaning.")
+        "Learn four extension shapes and you own all eight modes: choose the root you hear, and the same notes change color, name, and meaning.")
+    c.drawString(46, by - 58,
+        "The pentatonic leaves two gaps, each filled one of two ways: 4 or #4, 7 or b7. Three of the four are major scales; #4 with b7 is melodic minor.")
 
     set_fill(GRAY)
     c.setFont("Helvetica", 9)
@@ -406,11 +421,11 @@ def cheat_sheet():
     c.showPage()
 
 # ---------------- emit the book ----------------
-mode_six_page(1, overview=True)
+mode_page(1, overview=True)
 for num in (2, 3, 4, 5):
-    mode_six_page(num)
-for col in range(3):
+    mode_page(num)
+for col in range(len(SETS_PC)):
     set_neck_page(col)
 cheat_sheet()
 c.save()
-print("pdf written (9 pages)")
+print("pdf written (10 pages)")

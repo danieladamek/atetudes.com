@@ -60,18 +60,16 @@ def dot_side(lab):
 
 # ---------------- the fourth column (Daniel, 2026-12-22: "extend this beyond the Major scale") ----------------
 # A pentatonic leaves two gaps, and each can be filled two ways: 4 or #4, 7 or b7. That is four modes from each home. The
-# print edition (modes_pent) draws the three that belong to a major scale; the fourth, #4 with b7, is melodic minor.
+# first three belong to a major scale; the fourth, #4 with b7, is melodic minor. The print edition (modes_pent) draws the same four.
 GAPS = ((5, 6), (11, 10))              # the two gaps, from the major home: 4 or #4, 7 or b7
-SETS_PC = mp.SETS_PC + [({6}, {10})]
+SETS_PC, MODE_PCS, TOP, BOT = mp.SETS_PC, mp.MODE_PCS, mp.TOP, mp.BOT
 assert sorted((min(a), min(b)) for a, b in SETS_PC) == sorted((a, b) for a in GAPS[0] for b in GAPS[1]), "the columns are not every way to fill the gaps"
-MEL_MINOR = [0, 2, 3, 5, 7, 9, 11]
+MEL_MINOR = mp.MEL_MINOR
 PARENT = 7                             # its tonic: a 5th above the major home (E melodic minor for A)
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"]
 _mel = frozenset((PARENT + d) % 12 for d in MEL_MINOR)
 assert (PARENT + MEL_MINOR[3]) % 12 == 0 and (PARENT + MEL_MINOR[1]) % 12 == 9, "Lydian dominant is the 4th mode, Dorian b2 the 2nd"
-MODE_PCS = {**mp.MODE_PCS, "Lydian dominant": set(_mel), "Dorian b2": set(_mel)}
-TOP = mp.TOP + [("Lydian dominant", "IV7", "#4", "b7", "#11 · b7")]
-BOT = mp.BOT + [("Dorian b2", "ii-7", "6", "b2", "b9 · 13")]
+assert MODE_PCS["Lydian dominant"] == MODE_PCS["Dorian b2"] == _mel, "the fourth column is not melodic minor"
 for (red, gold), top, bot in zip(SETS_PC, TOP, BOT):      # the numbers on the buttons are the notes' own, from each home
     assert (mp.IVL_C[min(red)], mp.IVL_C[min(gold)], mp.IVL_A[min(red)], mp.IVL_A[min(gold)]) == (*top[2:4], *bot[2:4]), f"{top[0]} / {bot[0]}: wrong added degrees"
 
