@@ -3,7 +3,7 @@
 7405e7cdc818877082792699d1c6073aa36b5d5fd839f922c9f718c835e9017d  blog/c-major-cycle-of-4ths-on-3rds-and-7ths/index.html#etude-1
 5953ec2d91a1af760dc7be0c8d599625a485f8ff9d11546e3b89d0c159db9275  blog/c-major-cycle-of-4ths-on-3rds-and-7ths/index.html#etude-2
 17a63f9c132480c9be0d54291a8699200e7124b1bf2d82a63d4aa1a8f5edb618  blog/c-major-cycle-of-4ths-on-3rds-and-7ths/index.html#etude-3
-605c5eee920dbc53da41c81152193584d4b82e7c32ae917c3441b615afae2217  embed/multetudes/index.html
+67fe41ed3353c15edac0f75f9fc8fe35f8934d8a1c81b263b03e1a057a02070a  embed/multetudes/index.html
 388dbc91d224b44fb978c5db4617bc388c8af791d6ca3c68ae4f675bd622fec1  studies/metronome/study.html
 ab35c9f1f42e128529cd9963e509061a45325c48a2375e7f8b5b2d947b5d9937  studies/modes-from-pentatonic-boxes/study.html
 3fe7d794431a346cbf23fc7d49328d617a11bb44179effb1a26035cb3366a57e  studies/multetudes/study.html
