@@ -123,9 +123,9 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
 .fj-necks legend+*{clear:both}
 .fj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
 .fj-grid label{display:grid;grid-template-columns:auto 1fr;gap:2px 7px;align-items:center;margin:0;padding:7px;border:1px solid var(--fj-line);border-radius:8px;background:#fff;color:#212126;cursor:pointer}
-.fj-grid label:not(:has(:checked)) svg{opacity:.35}
 .fj-grid .fj-small{margin:0;color:#55555c}
-.fj-grid svg{grid-column:1/-1;display:block;width:100%;height:auto}
+.fj-grid svg{grid-column:1/-1;display:block;width:100%;height:auto;opacity:.35}
+.fj-grid input:checked ~ svg{opacity:1}
 .fj-ask button:disabled{opacity:.45;cursor:default}
 .fj-big{font-size:17px;font-weight:600;margin:0 0 10px}
 .fj-small{font-size:12px;line-height:1.45;color:var(--fj-soft);font-weight:400;margin:10px 0}

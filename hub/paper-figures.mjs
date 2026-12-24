@@ -188,7 +188,9 @@ const stillArt = (svg, name) => { const vb = svg.viewBox.baseVal, half = vb.widt
   return { w, h: h + 20, alt: name, svg: `<svg xmlns="${NS}" viewBox="0 0 ${w} ${h + 20}" width="${w}" height="${h + 20}"><text x="2" y="13" font-family="${FONT}" font-size="13" font-weight="bold" fill="${INK}">${esc(name)}</text><svg x="0" y="20" width="${w}" height="${h}" viewBox="${vb.x} ${vb.y} ${vb.width} ${vb.height}">${inside(flatSvg(svg))}</svg></svg>` }; };
 
 /* ---- the app, opened to be drawn ---- */
-const QUIET = `<style>*,*::before,*::after{transition:none!important;animation:none!important}</style><script>for(const K of[window.AudioScheduledSourceNode,window.AudioBufferSourceNode,window.HTMLMediaElement])if(K)for(const f of["start","stop","play"])if(Object.prototype.hasOwnProperty.call(K.prototype,f))K.prototype[f]=function(){return Promise.resolve()};</` + "script>";
+/* Silent, and with nothing left to wait for: two apps change a dot's number 260 ms after the dot (fretboard-stage.mjs), so a neck
+ * read before then says the last chord's numbers. Here every short timer is due at once, and a neck is read behind them. */
+const QUIET = `<style>*,*::before,*::after{transition:none!important;animation:none!important}</style><script>for(const K of[window.AudioScheduledSourceNode,window.AudioBufferSourceNode,window.HTMLMediaElement])if(K)for(const f of["start","stop","play"])if(Object.prototype.hasOwnProperty.call(K.prototype,f))K.prototype[f]=function(){return Promise.resolve()};{const T=window.setTimeout;window.setTimeout=(f,ms,...x)=>T.call(window,f,ms<=600?0:ms,...x)}</` + "script>";
 
 /** an étude → { cards, chart, necks, art(kind, picks) }; rejects with why it could not be drawn */
 export const figuresOf = async (win, { app, html, data }) => {
@@ -207,7 +209,8 @@ export const figuresOf = async (win, { app, html, data }) => {
       win.addEventListener("message", hear);
       frame.srcdoc = guestPage(app, html).replace(/<head>/i, () => `<head>${QUIET}`); d.body.append(frame);
     });
-    await wait(60);
+    const own = frame.contentWindow, settled = async () => { for (let i = 0; i < 3; i++) await new Promise((ok) => own.setTimeout(ok, 0)); };
+    await wait(60); await settled();
     const g = frame.contentDocument, find = (s) => g.querySelector(s);
     if (app === "modes-from-pentatonic-boxes") {
       const still = new Map(), rows = [...g.querySelectorAll("#boxes .boxrow")]; rows.forEach((r, i) => still.set(`still box-${i + 1}`, stillArt(r.querySelector("svg"), r.querySelector(".boxtitle").textContent)));
@@ -225,7 +228,7 @@ export const figuresOf = async (win, { app, html, data }) => {
     const necks = [], keys = [];
     for (let i = 0; i < chart.length; i++) {
       const b = chips()[i];
-      if (!b.classList.contains("tl-cur") && b.getAttribute("aria-current") !== "true") { b.click(); await wait(24); }
+      if (!b.classList.contains("tl-cur") && b.getAttribute("aria-current") !== "true") { b.click(); await settled(); }
       necks.push({ ...chart[i], ...(find(NECK) ? readNeck(find(NECK)) : { notes: [], line: [] }) });
       if (find(KEYS)) keys.push(readKeys(find(KEYS)));
     }

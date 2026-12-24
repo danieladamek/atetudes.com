@@ -5,7 +5,8 @@ Multetudes is the build under test (hub/build/multetudes.html); every other app 
   1. every étude of the corpus: the notes on each printed neck are the engine's own (engine/etude-timeline.mjs), string by
      fret by role, read out of the Word file's own picture descriptions (corpus0 also opens a scale étude beside chord
      études, which froze the page until 2026-12-24)
-  2. études of all seven apps, saved both ways: each app's drawings, the chart in bars, the player's words as words, the
+  2. études of all seven apps, saved both ways: each app's drawings, every number on every neck true to its chord (two apps
+     change a number a quarter second after its dot), the chart in bars, the player's words as words, the
      links whole, and nothing left out in silence; the drawings are the same whichever colors the screen is in
   3. the necks a player ticks are the necks that print; a long chart starts with each shape once, and its chart whole
   4. neither file makes the journal "saved" (neither opens here again), and nothing on the bench or in the draft changes
@@ -62,6 +63,16 @@ BLOCKS = {   # one étude of each other app, as a journal keeps them
     "tetrad-voice-leading": ("v: 1\nkey: 0\nscale: 0\neng: 0\nset: 2\nbot: 0\nstep: 0", ["study", "play"], ""),
     "metronome": ("v: 1\nbpm: 72\nmeter: 4", ["metronome"], "#etude=app%3A%20metronome%0Av%3A%201%0Abpm%3A%2072"),
 }
+
+
+OPEN, NATURAL = {1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40}, dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
+FAR = {"R": (0,), "2": (1, 2, 3), "3": (3, 4), "4": (5, 6), "5": (6, 7, 8), "6": (8, 9), "7": (9, 10, 11), "♭3": (3,), "♭5": (6,), "♭7": (10,), "♯5": (8,)}
+
+
+def misnamed(alt):
+    """the notes on a printed neck whose number is not what their string and fret make of the chord it is printed under"""
+    root = NATURAL[alt[0]] + {"♭": -1, "♯": 1}.get(alt[1], 0)
+    return [(s, f, r) for s, f, r, under in notes_in(alt) if not under and (OPEN[s] + f - root) % 12 not in FAR.get(r.replace("b", "♭").replace("#", "♯"), ())]
 
 
 def journal_of(etudes, title="Paper", first="Some **words** first."):
@@ -174,6 +185,8 @@ def run(part):
             check({"Box 1", "Box 2"} <= set(doc.alts), "2. the pentatonic boxes are missing")
             check(sum(a.startswith("On the staff") for a in doc.alts) >= 2 and sum(a.endswith("on the keys") for a in doc.alts) == 16, f"2. staff and keys: {[a for a in doc.alts if 'staff' in a or 'keys' in a]}")
             check(len(doc.necks) == 32 and all(notes_in(a) for a in doc.necks), f"2. {len(doc.necks)} necks, some empty")
+            for theme, d_ in docs.items():
+                for a in d_.necks: check(not misnamed(a), f"2. {theme}: {a}: wrong for its chord: {misnamed(a)}")
             for k, four in enumerate((8, 16, 24)):   # triads, then two apps of four voices
                 size = {len(notes_in(a)) for a in doc.necks[four:four + 8]}
                 check(size == ({3} if k == 0 else {4}), f"2. necks {four}–{four + 7} hold {size} notes")

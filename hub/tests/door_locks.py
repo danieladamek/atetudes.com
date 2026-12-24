@@ -7260,6 +7260,8 @@ console.log(JSON.stringify(out));
         check({"h1", "h2", "h3", "quote", "ul", "ol", "hr", "nil"} <= set(kinds) and page.query_selector("#fj .fj-el #kySvg") is not None
               and page.query_selector("#fj .fj-pic svg") is not None,
               f"{tag} the focus journal did not enter its states for the orphan check: {kinds}")
+        page.click("#fjSave"); page.click("#fjWord"); page.wait_for_selector("#fjPaperGo:not([disabled])")   # the necks to print (261224)
+        check(page.query_selector("#fjPaperList input:checked ~ svg") is not None, f"{tag} the necks to print did not come up for the orphan check")
         released = []
         for sel in [o for o in orphans if re.search(r"#fj|\.fj-", o)]:
             probe = re.sub(r"::?[a-zA-Z-]+(\([^)]*\))?", "", sel.replace('[data-theme="light"]', "")).strip()
@@ -7267,7 +7269,7 @@ console.log(JSON.stringify(out));
                 if page.query_selector(probe) is not None:
                     released.append(sel)
         orphans = [o for o in orphans if o not in released]
-        page.click("#fjDone")
+        page.click("#fjPaperNo"); page.click("#fjDone")
         check(page.evaluate("() => !document.getElementById('kySvg').closest('#fj') && document.getElementById('fj').hidden"), f"{tag} the focus journal kept a card after Done")
     check(not orphans,
           f"{tag} CSS with nothing to match in this door: {orphans}\n"
