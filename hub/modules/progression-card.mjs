@@ -370,7 +370,7 @@ export const progressionCard = {
         cfg = { ...cfg, tones: [...m.dyad] }; changed = true;
       } else if ("object" in m && !("tones" in m) && !("dyad" in m) && changed) {
         cfg = { ...cfg, tones: defaultPick(cfg.object) }; tonesErr = null;
-        announceAfter(d, CONFIG_CHANGED, { tones: cfg.tones });   // the owner SAYS the pick it derived — after the message, not inside it
+        announceAfter(d, CONFIG_CHANGED, () => ({ tones: cfg.tones }));   // the owner SAYS the pick it derived — after the message, not inside it
       }
       /* TONES IS THE TRUTH (night 59): tones that arrive NAME the object; a v1 entry's stored object is a label to
        * compare — where it is not what the tones make, the tones win and the face says so once. NULL INCLUDED
@@ -380,7 +380,7 @@ export const progressionCard = {
         if (derived !== cfg.object) {
           if ("object" in m && m.object !== derived && m.object !== "scale") migrated = { saved: m.object, derived };
           cfg = { ...cfg, object: derived }; changed = true;
-          announceAfter(d, CONFIG_CHANGED, { object: derived });
+          announceAfter(d, CONFIG_CHANGED, () => ({ object: cfg.object }));   // as it stands when it lands, never as it stood here
         }
       }
       if (changed) render();

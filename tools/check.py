@@ -42,6 +42,7 @@ def main():
         ("modes-boxes", ["python3", "hub/tests/modes_boxes.py"]),   # 261222: Modes from Pentatonic Boxes, neck = box = data in every key and mode, and nothing moves
         ("journal-file", ["node", "tools/slog_journal.mjs", "--check"]),   # 261223: the Slog's journal box is what its sources make
         ("journal-box", ["python3", "hub/tests/journal_box.py"]),   # 261223: your journal, first on the Slog: written, kept, saved, opened, never lost
+        ("journal-paper", ["python3", "hub/tests/journal_paper.py"]),   # 261224: the Focus journal as a PDF and a Word file: the notes printed are the engine's
         ("space", ["python3", "hub/tests/space_play.py"]),   # 261222: the space bar starts and stops, in every app with a play control
         ("color-spelling", ["python3", "tools/color_spelling.py"]),   # 261218: "color", never "colour", in what a visitor reads (Daniel)
     ("parity", ["python3", "hub/tests/player_parity.py"]),   # 261121: the player plays what Multetudes plays, every object

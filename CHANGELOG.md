@@ -4,6 +4,7 @@ One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
 
+- 2026-12-24 — Focus journals save as a PDF and a Word file, Multetudes v1.4.0 (Daniel: "Both PDF and word would be good"; "the user should pick"): each étude is drawn for paper from its app's own boards, with the necks the player ticks, its chart, its link and a code a phone can scan; the words stay text. Fixed with it: a journal holding a scale étude and a chord étude no longer freezes the page when it opens
 - 2026-12-23 — The empty journal on the Slog says what it is for (Daniel: "It should have an explanatory paragraph with links to the different tools"): a short purpose, a place to write, and a hint for using each tool with it. A Substitute Teacher chart with no chord placed no longer shows its starter neck there.
 - 2026-12-23 — The journal on the Slog: the first press on a button after the very first words now lands (the name used to come in under it and push the button away).
 - 2026-12-23 — Triadetudes and Tetradetudes sit under SolÉtudes on the home page and the At-Etudes page (Daniel: "Make it so"): Triadetudes, Tetradetudes, Tetrad Voice Leading, Modes, under a new line, "One subject at a time"; no address changed

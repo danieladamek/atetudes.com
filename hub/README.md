@@ -55,7 +55,9 @@ hub/
 │   │                        (there is no separate Sound card). Owns no clock:
 │   │                        it subscribes to the metronome's grid and walks
 │   │                        engine/transport.mjs along it
-│   ├── focus-journal.mjs    the focus journal's page (261217): the picker, the sections, the two saves
+│   ├── focus-journal.mjs    the focus journal's page (261217): the picker, the sections, the saves
+│   │                        (PDF and Word, 261224: hub/paper-save.mjs asks which necks and prints or writes;
+│   │                        hub/paper-figures.mjs reads the apps' boards; engine/paper.mjs, docx.mjs, qr.mjs)
 │   └── audio-card.mjs       THE HUB'S EARS, with no surface of its own (mounted
 │                            `hidden`): the AudioContext (created on the first
 │                            gesture, never on load), the buses, the realisation

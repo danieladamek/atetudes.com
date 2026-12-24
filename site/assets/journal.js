@@ -2557,7 +2557,7 @@ function mountGuest(win, seat, { app, source, want, on }) {
   return { frame, show: () => { const { cards, all } = want(); tell({ say: "show", cards, all }); }, stop: () => tell({ say: "stop" }), theme: (light) => tell({ say: "theme", light }),
     remove: () => { gone = true; seen.disconnect(); win.removeEventListener("message", hear); frame.remove(); } };
 }
-return { GUESTS, guestOf, appSources, mountGuest };
+return { GUESTS, guestPage, guestOf, appSources, mountGuest };
 })();
 /* ===== hub/journal-box.mjs ===== */
 const __m_hub_journal_box_mjs = (() => {

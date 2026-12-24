@@ -393,7 +393,11 @@ export default {
     /* v1.2.4 (2026-12-22, Daniel): the space bar starts and stops the étude, as in Substitute Teacher (hub/space-play.mjs) */
     /* v1.3.1 (2026-12-23, Daniel: "having the first item in the slog be the users editable current session Slog"): the Focus
      * journal opens from the Slog's box (hub/journal-box.mjs), may begin with words alone, and marks what was last saved */
-    blurb: "one tool that holds many études · v1.3.1",
+    /* v1.4.0 (2026-12-24, Daniel: "Both PDF and word would be good", "the user should pick or be given the option to pick"): the
+     * Focus journal saves as a PDF and a Word file, each étude drawn for paper, with the necks the player ticks
+     * (engine/paper.mjs, hub/paper-figures.mjs). And a journal with a scale étude and a chord étude opens: two restores in
+     * one turn no longer set the Progression card's corrections against each other (hub/bus.mjs announceAfter) */
+    blurb: "one tool that holds many études · v1.4.0",
     footer: "A hub door built from hub/doors/multetudes.door.mjs · At-Etudes. " +
       "Color is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes; under Modes from the chart, against each chord's own key. " +
       "The bracket right of the string numbers is the figure's order (child 3b).",

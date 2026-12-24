@@ -29,6 +29,8 @@ import { focusSeam } from "../focus-seam.mjs";
 import { GUESTS, guestOf, appSources, mountGuest } from "../focus-guests.mjs";
 import { listen, announce, PLAY, CLOCK, CLOCK_STATE, STEP_CHANGED } from "../bus.mjs";
 import { FOCUS_ELEMENTS, elementOf } from "../focus-elements.mjs";
+import { flatSvg } from "../paper-figures.mjs";
+import { paperSaver } from "../paper-save.mjs";
 import { mountProse } from "../prose-editor.mjs";
 import { STAGE } from "../stage.mjs";
 import { checkEtude, etudeBlockBody, readEtudeBlock, ETUDE_V } from "../../engine/etude-block.mjs";
@@ -61,7 +63,7 @@ export const focusJournal = {
   requires: { surface: "multetudes" },
   mount_point: "hidden",
   order: 95,
-  controls: ["fjFocus", "fjContinue", "fjJoin", "fjAll", "fjOpen", "fjCancel", "fjKeepOld", "fjJoinOld", "fjDropOld", "fjBack", "fjLog", "fjMore", "fjToc", "fjAdd", "fjTitle", "fjLook", "fjFace", "fjSize", "fjTheme", "fjFull", "fjSave", "fjHtml", "fjMd", "fjDone"],
+  controls: ["fjFocus", "fjContinue", "fjJoin", "fjAll", "fjOpen", "fjCancel", "fjKeepOld", "fjJoinOld", "fjDropOld", "fjBack", "fjLog", "fjMore", "fjToc", "fjAdd", "fjTitle", "fjLook", "fjFace", "fjSize", "fjTheme", "fjFull", "fjSave", "fjHtml", "fjPdf", "fjWord", "fjMd", "fjPaperGo", "fjPaperNo", "fjDone"],
 
   markup: `
   <button id="fjFocus" data-control="fjFocus" title="Write in a focused journal, with this étude in it">Focus journal</button>
@@ -91,11 +93,19 @@ export const focusJournal = {
       <button id="fjFull" data-control="fjFull">Full screen</button>
       <span class="fj-wrap"><button class="fj-main" id="fjSave" data-control="fjSave" aria-expanded="false" aria-controls="fjSavePop">Save ▾</button><span class="fj-pop fj-right" id="fjSavePop" hidden>
         <button id="fjHtml" data-control="fjHtml"><b>Web page</b><span class="fj-small">Opens in any browser, offline, with your words and every étude playing. <span id="fjHow">About 1 MB</span></span></button>
+        <button id="fjPdf" data-control="fjPdf"><b>PDF</b><span class="fj-small">For paper: your words, the necks you pick, and a code that opens each étude</span></button>
+        <button id="fjWord" data-control="fjWord"><b>Word file</b><span class="fj-small">The same page to edit: your words as text, the necks as pictures</span></button>
         <button id="fjMd" data-control="fjMd"><b>Markdown note</b><span class="fj-small">For Obsidian: your words, a live player of each Multetudes étude, and a link to every other</span></button>
         <button id="fjLog" data-control="fjLog"><b>Practice log</b><span class="fj-small">Files every étude here, with its words, in this browser’s notepad</span></button></span></span>
       <button id="fjDone" data-control="fjDone">Done</button>
     </div>
     <div class="fj-body"><nav class="fj-list" id="fjList" aria-label="Sections"></nav><div class="fj-page" id="fjPage" tabindex="-1"><div class="fj-col fj-more"><button id="fjMore" data-control="fjMore" aria-expanded="false" aria-controls="fjMorePop">Add another étude ▾</button><div class="fj-apps" id="fjMorePop" hidden></div></div></div></div>
+    <div class="fj-veil" id="fjPaper" role="dialog" aria-modal="true" aria-labelledby="fjPaperHead" hidden><div class="fj-ask fj-wide">
+      <p class="fj-big" id="fjPaperHead"></p>
+      <p class="fj-small" id="fjPaperNote" role="status"></p>
+      <div class="fj-paper" id="fjPaperList"></div>
+      <div class="fj-row"><button class="fj-main" id="fjPaperGo" data-control="fjPaperGo"></button><button id="fjPaperNo" data-control="fjPaperNo">Cancel</button></div>
+    </div></div>
     <div class="fj-foot"><span id="fjSay" role="status"></span><button id="fjUndo" hidden>Undo</button></div>
   </div>`,
 
@@ -103,9 +113,20 @@ export const focusJournal = {
 #fj,#fjPick{--fj-paper:#fbfaf7;--fj-sheet:#fff;--fj-ink:#24211c;--fj-soft:#625c52;--fj-line:#e4ded2;--fj-wash:#f1ede4;--fj-band:#f3efe6;color:var(--fj-ink);font-size:13px}
 ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--fj-ink:#ECEBE7;--fj-soft:#A3A3AC;--fj-line:#34343C;--fj-wash:#26262D;--fj-band:#15151A}
 #fj{position:fixed;inset:0;z-index:40;background:var(--fj-paper);flex-direction:column}
-#fj:not([hidden]),#fjPick:not([hidden]){display:flex}
+#fj:not([hidden]),#fjPick:not([hidden]),#fjPaper:not([hidden]){display:flex}
 .fj-veil{position:fixed;inset:0;z-index:41;background:rgba(33,33,38,.35);align-items:center;justify-content:center;padding:16px}
 .fj-ask{background:var(--fj-sheet);border-radius:12px;padding:20px 22px;width:100%;max-width:400px;max-height:100%;overflow:auto;box-shadow:0 16px 50px rgba(0,0,0,.25)}
+.fj-wide{max-width:760px;display:flex;flex-direction:column}
+.fj-paper{overflow:auto;min-height:0;margin:0 0 14px}
+.fj-necks{border:0;border-top:1px solid var(--fj-line);margin:0 0 14px;padding:10px 0 0;min-width:0}
+.fj-necks legend{float:left;width:100%;font-weight:600;font-size:14px;padding:0 0 6px}
+.fj-necks legend+*{clear:both}
+.fj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.fj-grid label{display:grid;grid-template-columns:auto 1fr;gap:2px 7px;align-items:center;margin:0;padding:7px;border:1px solid var(--fj-line);border-radius:8px;background:#fff;color:#212126;cursor:pointer}
+.fj-grid label:not(:has(:checked)) svg{opacity:.35}
+.fj-grid .fj-small{margin:0;color:#55555c}
+.fj-grid svg{grid-column:1/-1;display:block;width:100%;height:auto}
+.fj-ask button:disabled{opacity:.45;cursor:default}
 .fj-big{font-size:17px;font-weight:600;margin:0 0 10px}
 .fj-small{font-size:12px;line-height:1.45;color:var(--fj-soft);font-weight:400;margin:10px 0}
 .fj-choice{display:flex;gap:9px;align-items:baseline;font-size:14px;margin:0;padding:6px 0;color:var(--fj-ink);cursor:pointer}
@@ -313,18 +334,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       on = id; asIs = etudeBlockBody(record.snapshot(), env); called.set(id, named(record.snapshot()));
       return note;
     };
-    /* A PICTURE of a board: the drawing it has just made, its painted styles written in, and nothing live in it */
-    const PAINT = ["fill", "stroke", "stroke-width", "stroke-dasharray", "opacity", "fill-opacity", "stroke-opacity", "font-size", "font-weight", "font-family", "text-anchor", "dominant-baseline", "display", "visibility"];
-    const photograph = (id) => {
-      const from = byId(id), to = from.cloneNode(true), a = [from, ...from.querySelectorAll("*")], b = [to, ...to.querySelectorAll("*")];
-      a.forEach((n, i) => {
-        const cs = win.getComputedStyle(n), keep = ["viewBox", "xmlns", "transform", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "width", "height", "d", "points", "dx", "dy"];
-        for (const at of [...b[i].attributes]) if (!keep.includes(at.name)) b[i].removeAttribute(at.name);
-        for (const p of PAINT) b[i].style.setProperty(p, cs.getPropertyValue(p));
-      });
-      to.setAttribute("aria-hidden", "true"); to.removeAttribute("width"); to.removeAttribute("height");
-      return to;
-    };
+    const photograph = (id) => flatSvg(byId(id));   // a picture of a board: the drawing it has just made
     const pictures = new Map();    // section id → its drawing, while another étude is up
     const putAway = (s) => {
       const at = live.get(s.id), kind = s.element && elementOf(s.element.type);
@@ -587,6 +597,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     d.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       if (!pick.hidden) { no(); return; }
+      if (paper.open()) { paper.shut(); byId("fjSave").focus(); return; }
       const open = !root.hidden && POPS.find(([, p]) => !byId(p).hidden);
       if (open) { pops(); byId(open[0]).focus(); }
     });
@@ -632,6 +643,13 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
       follow(); pops(); let n; try { n = await saveWeb(); } catch (e) { say(e.message); return; }
       flush(); filed(); dirty = false; say(`Saved ${n} to your downloads. Open it to go on writing.`);
     });
+    /* ON PAPER (2026-12-24): a PDF through the browser's print window, or a Word file; which necks print is
+     * asked first. Neither opens here again, so neither makes the journal "Saved" */
+    const paper = paperSaver(win, { veil: byId("fjPaper"), head: byId("fjPaperHead"), list: byId("fjPaperList"), note: byId("fjPaperNote"), go: byId("fjPaperGo"), cancel: byId("fjPaperNo") }, {
+      journal: () => tidy(j), appOf, source, face: () => look.face, about: (id) => paragraph(id), file, back: () => byId("fjSave").focus(),
+      link: (id) => { const to = linkOf(id, true); return to && to.url ? to : null; },
+      done: (text) => { flush(); say(text); byId("fjSave").focus(); } });
+    for (const [id, kind] of [["fjPdf", "pdf"], ["fjWord", "word"]]) byId(id).addEventListener("click", () => { follow(); pops(); if (running) announce(d, CLOCK, { run: false }); hush(null); paper.ask(kind); });
     /* THE NOTE PLAYS (261217, Daniel: "Is there a reason the MD format for Obsidian can't include the embedded code"): the
      * same code Copy embed code writes, its frame measured in the real player; an app with no player of its own gets its
      * link. When the player cannot be reached to be measured, the frame has the door's general height, and it is said. */
@@ -677,7 +695,7 @@ ${STAGE} #fj,${STAGE} #fjPick{--fj-paper:var(--ground);--fj-sheet:var(--card);--
     };
     const saw = () => { j.seen = [...new Set([...(j.seen || []), ...notes().map((n) => n.from).filter((x) => x !== "pad")])]; };
     const leave = () => {
-      follow(); flush(); pops();
+      follow(); flush(); pops(); paper.shut();
       for (const id of [...live.keys()]) close(id);
       root.hidden = true; bench.inert = false; d.body.style.overflow = "";
       settle(); more(false);
