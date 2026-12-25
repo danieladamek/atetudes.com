@@ -18,7 +18,7 @@ import { positionOf, materialIn } from "../../engine/position.mjs";
 import { makeRun } from "../../engine/string-run.mjs";
 import { oneOfEach, everyOccurrence, scaleTake, gripFit, materialFor, capOf } from "../../engine/selection.mjs";
 import { alteredDegree } from "../../engine/chord.mjs";
-import { progressionOf, chordAt } from "../../engine/progression.mjs";
+import { progressionOf, chordAt, keyAt } from "../../engine/progression.mjs";
 import { placeReference, centreDegreeOf, centreMaterialRef, reRead } from "../../engine/reference.mjs";
 import { CONFIG_CHANGED, STEP_CHANGED, NOTE, listen, announce } from "../bus.mjs";
 import { mountMini } from "../mini.mjs";
@@ -65,7 +65,8 @@ export const keysBoard = {
     const d = ctx.doc, byId = ctx.byId;
     let cfg = { key: "Bb", scale: "major", ref: 0, tuning: null, gamut: null, strings: [4, 3, 2, 1],
       startDeg: 4, nearFret: 3, object: "tetrad", take: "one", notesPer: 3, tones: [1, 3, 5, 7], bass: "root",
-      source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0, centreSrc: "fixed" };
+      source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0, centreSrc: "fixed",
+      chartModes: false, chartKeys: null };   // 2026-12-21: modes from the chart
     let index = 0;
     let pulseTimers = [];       // the sounding-note pulse (260911, item 4 — field-board's idiom)
     /* livePulses EXTENDS the idiom under a measured defect of this board
@@ -114,17 +115,20 @@ export const keysBoard = {
 
       /* the centre's SOURCE (260914): material on centreMaterialRef — the
        * window never jumps per bar; the reading shifts per bar */
-      const fld = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning,   // night 47
-        ref: cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref });
-      const run = makeRun(cfg.strings, fld.opens);   // the field's opens (night 44)
-      const anchor = Math.max(...run.strings);
-      const pos = positionOf({ field: fld, anchorString: anchor,
-        startDegree: cfg.startDeg, nearFret: cfg.nearFret, strings: run.strings });
-      const pool = materialIn(pos, run.strings, fld, cfg.gamut);   // the gamut narrows the offer (night 48)
+      const fRef = cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref;
+      const home = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning, ref: fRef });   // night 47
       /* THE CURRENT BAR'S CHORD through the one derivation (child 7): the
        * progression owns which chord; chordAt owns what its tones are */
       const prog = progressionOf(cfg, cfg.key, cfg.scale);
       if (index >= prog.chords.length) index = 0;
+      /* MODES FROM THE CHART (2026-12-21): the bar's own key (keyAt); the window stays the home key's */
+      const kb = keyAt(cfg, index, prog);
+      const fld = kb.chart ? field({ key: kb.key, scale: kb.scale, tuning: cfg.tuning, ref: fRef }) : home;
+      const run = makeRun(cfg.strings, fld.opens);   // the field's opens (night 44)
+      const anchor = Math.max(...run.strings);
+      const pos = positionOf({ field: home, anchorString: anchor,
+        startDegree: cfg.startDeg, nearFret: cfg.nearFret, strings: run.strings });
+      const pool = materialIn(pos, run.strings, fld, cfg.gamut);   // the gamut narrows the offer (night 48)
       const cur = chordAt(prog, index, fld, cfg.object, pickOf(cfg));
       let sel = [];
       const kyRefDeg = cfg.object === "scale"
@@ -168,7 +172,7 @@ export const keysBoard = {
         const cy = black ? 14 + H * 0.48 : 14 + H - 24;
         /* a chord-supplied member (role A, night 46) wears the colour of the degree it alters and its
          * altered label — the keyboard's mark is the circle (§2.6's shape rule is drawn on the neck) */
-        const alt = nt.member && nt.chromatic ? alteredDegree(cfg.key, cfg.scale)(nt.midi, nt.name) : null;
+        const alt = nt.member && nt.chromatic ? alteredDegree(fld.key, fld.scale)(nt.midi, nt.name) : null;
         const fam = alt ? FAM[alt.deg] : FAM[nt.deg];
         el("circle", { cx, cy, r: 10, fill: FAM_COLOR[fam], stroke: "#fff",
           "stroke-width": 1.6, "pointer-events": "none", "data-kysel": nt.midi, ...(alt ? { "data-kyalters": alt.label } : {}) }, svg);

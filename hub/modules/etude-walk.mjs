@@ -51,6 +51,7 @@ import { SPLITS, splitFor } from "../../engine/drill.mjs";
 import { CONFIG_CHANGED, STEP_CHANGED, PLAY, CLOCK, CLOCK_STATE, BEAT, NOTE,
   listen, announce } from "../bus.mjs";
 import { DEFAULT_BPM } from "../tempo.mjs";
+import { spacePlays } from "../space-play.mjs";
 
 export const etudeWalk = {
   id: "etude-walk",
@@ -126,6 +127,9 @@ export const etudeWalk = {
       soundCurrent();                        // the cold play sounds NOW
       announce(d, CLOCK, { run: true, owner: "transport" });
     });
+    /* THE SPACE BAR (2026-12-22) asks what the neck's own play and stop buttons ask: stop when the étude is walking, else play */
+    spacePlays(d, () => d.querySelector('#fdMini [data-role="play"]'),
+      () => (armed ? announce(d, CLOCK, { run: false }) : announce(d, PLAY, { run: true })));
     listen(d, BEAT, (ev) => {
       if (!armed) return;
       if (ev && ev.sub) return;   // a subdivision click is not a beat (260929)

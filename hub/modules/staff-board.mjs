@@ -26,7 +26,7 @@ import { positionOf, materialIn } from "../../engine/position.mjs";
 import { makeRun } from "../../engine/string-run.mjs";
 import { diatonicTones, objectOffsets, oneOfEach, everyOccurrence, scaleTake, orderBy, gripFit, materialFor, capOf } from "../../engine/selection.mjs";
 import { placeReference, centreDegreeOf, centreMaterialRef, reRead } from "../../engine/reference.mjs";
-import { progressionOf, chordAt, beatsOf, walkSchedule, movementWord } from "../../engine/progression.mjs";
+import { progressionOf, chordAt, beatsOf, walkSchedule, movementWord, keyAt } from "../../engine/progression.mjs";
 import { writtenValue } from "../../engine/drill.mjs";
 import { CONFIG_CHANGED, CLOCK_STATE, STEP_CHANGED, NOTE, listen, announce } from "../bus.mjs";
 import { mountMini } from "../mini.mjs";
@@ -75,7 +75,7 @@ ${stageSvg("#stSvg", ["inkLine", "inkText", "grayText", "midLine", "midText", "i
       movement: "arpeggiate",   // night 72: the neck opens on Line, arpeggiated
       address: "pattern", figure: "",
       source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0, split: null,
-      centreSrc: "fixed" };
+      centreSrc: "fixed", chartModes: false, chartKeys: null };   // 2026-12-21: modes from the chart
     let meter = 4;
     let index = 0;
     let barsX = [];                 // per-chord x ranges, for click-to-jump
@@ -94,13 +94,12 @@ ${stageSvg("#stSvg", ["inkLine", "inkText", "grayText", "midLine", "midText", "i
 
       /* the centre's SOURCE (260914): material on centreMaterialRef — the
        * window never jumps per bar; the reading shifts per bar */
-      const fld = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning,   // night 47
-        ref: cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref });
-      const run = makeRun(cfg.strings, fld.opens);   // the field's opens (night 44)
+      const fRef = cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref;
+      const home = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning, ref: fRef });   // night 47
+      const run = makeRun(cfg.strings, home.opens);   // the field's opens (night 44)
       const anchor = Math.max(...run.strings);
-      const pos = positionOf({ field: fld, anchorString: anchor,
+      const pos = positionOf({ field: home, anchorString: anchor,
         startDegree: cfg.startDeg, nearFret: cfg.nearFret, strings: run.strings });
-      const pool = materialIn(pos, run.strings, fld, cfg.gamut);   // the gamut narrows the offer (night 48)
 
       /* THE PROGRESSION (child 7): every bar derived through the ONE
        * derivation; the per-bar selection through the same take the single
@@ -109,7 +108,19 @@ ${stageSvg("#stSvg", ["inkLine", "inkText", "grayText", "midLine", "midText", "i
       const prog = progressionOf(cfg, cfg.key, cfg.scale);
       if (index >= prog.chords.length) index = 0;
       const N = prog.chords.length;
-      const scaleSel = cfg.object === "scale" ? scaleTake(pool).notes : null;
+      /* MODES FROM THE CHART (2026-12-21): every bar in the key the chart gives it (keyAt) — its own field, material,
+       * speller and altered-degree reader; the window stays the home key's. useBar(ci) points the board's readers at
+       * bar ci, so every derivation below reads the bar it is drawing. Off, every bar is the home key, as before. */
+      const barCtx = prog.chords.map((_, ci) => {
+        const k = keyAt(cfg, ci, prog);
+        const f = k.chart ? field({ key: k.key, scale: k.scale, tuning: cfg.tuning, ref: fRef }) : home;
+        const pl = materialIn(pos, run.strings, f, cfg.gamut);   // the gamut narrows the offer (night 48)
+        return { fld: f, pool: pl, scaleSel: cfg.object === "scale" ? scaleTake(pl).notes : null,
+          spell: chromaticSpeller(f.key, f.scale), altered: alteredDegree(f.key, f.scale) };   // v1.4: the degree a chromatic note alters, from the same speller
+      });
+      let fld, pool, scaleSel, spell, altered;
+      const useBar = (ci) => ({ fld, pool, scaleSel, spell, altered } = barCtx[ci]);
+      useBar(index);
       /* THE LEGEND (night 85, item 2 C): the staff shows many bars, each re-centred on its own chord under "follows" */
       byId("stLegend").innerHTML = legendHTML({ follows: cfg.object === "scale" && cfg.centreSrc === "follows", perBar: true,
         keepsKey: "the readout's dot and the bass clef", ref: !!cfg.ref });
@@ -166,8 +177,6 @@ ${stageSvg("#stSvg", ["inkLine", "inkText", "grayText", "midLine", "midText", "i
        * lived here (letter + one accidental, `|| cfg.key === "F"`) drew a WRONG
        * PITCH whenever the neighbour already carried an accidental (Db major,
        * pc 2: "Eb"). One speller, the law resolveRoman's; the role test stays. */
-      const spell = chromaticSpeller(cfg.key, cfg.scale);
-      const altered = alteredDegree(cfg.key, cfg.scale);   // v1.4: the degree a chromatic note alters, from the same speller
       const stepOf = (m0, role, member, spelled) => {
         const m2 = m0 + WRITTEN, pc = mod(m2, 12);
         /* CR-1 §3: off the field is drawable only wearing a role — an approach, or (role A, night 46)
@@ -187,19 +196,20 @@ ${stageSvg("#stSvg", ["inkLine", "inkText", "grayText", "midLine", "midText", "i
 
       /* the label band above the HIGHEST note in the whole étude (v0.9's
        * register fix), so no bar's run collides with the names */
-      const chords = prog.chords.map((_, ci) => chordAt(prog, ci, fld, cfg.object, pickOf(cfg)));
-      const rs = chords.map((c) => selOf(c));
+      const chords = prog.chords.map((_, ci) => { useBar(ci); return chordAt(prog, ci, fld, cfg.object, pickOf(cfg)); });
+      const rs = chords.map((c, ci) => { useBar(ci); return selOf(c); });
       const sels = rs.map((r) => r.notes || r.partial || []);   // 260923: one-of-each's PARTIAL draws beside its refusal (ruling 260922b/3), the same in every view
       /* EVERY BAR WEARS THE FIGURE (260911, item 5 — Daniel's ruling,
        * superseding v0.9's current-bar-only display kept on 260910): the
        * figure resolves against EACH bar's own selection, exactly as the
        * walk will sound it when the bar arrives. A bar whose selection
        * cannot honour it prints the refusal in the bar. */
-      const figs = sels.map((sl, i) => orderBy(cfg.address, cfg.figure, sl, { fld, strings: cfg.strings, pos, absent: rs[i].absent || null, tones: cfg.object === "scale" ? null : chords[i].tones, chord: cfg.object === "scale" ? null : chords[i], gamut: cfg.gamut }));   // 260923: the window, for the approach reach; 261011c: what the placement dropped
+      const figs = sels.map((sl, i) => useBar(i) && orderBy(cfg.address, cfg.figure, sl, { fld, strings: cfg.strings, pos, absent: rs[i].absent || null, tones: cfg.object === "scale" ? null : chords[i].tones, chord: cfg.object === "scale" ? null : chords[i], gamut: cfg.gamut }));   // 260923: the window, for the approach reach; 261011c: what the placement dropped
       const fig = figs[index] || { order: null, err: null };
       const allSteps = [];
-      for (const sl of sels) for (const nt of sl) allSteps.push(stepOf(nt.midi, nt.role, nt.member, nt.name));
-      for (const fg of figs) if (fg.order) for (const nt of fg.order) allSteps.push(stepOf(nt.midi, nt.role));
+      sels.forEach((sl, i) => { useBar(i); for (const nt of sl) allSteps.push(stepOf(nt.midi, nt.role, nt.member, nt.name)); });
+      figs.forEach((fg, i) => { useBar(i); if (fg.order) for (const nt of fg.order) allSteps.push(stepOf(nt.midi, nt.role)); });
+      useBar(index);
       const topStep = allSteps.length ? Math.max(...allSteps) : (4 * 7 + 2) + 8;
       /* a sequenced bar's stems rise 24 above the top head and the tuplet
        * numeral 4 more (260910, item 3) — the label band clears the BEAM,
@@ -210,6 +220,7 @@ ${stageSvg("#stSvg", ["inkLine", "inkText", "grayText", "midLine", "midText", "i
 
       barsX = [];
       chords.forEach((c, ci) => {
+        useBar(ci);
         const x0 = X0 + ci * BW;
         barsX.push([x0, x0 + BW]);
         if (ci) el("line", { x1: x0, y1: TY, x2: x0, y2: TY + GAP * 8, stroke: "#D8D8DC", "stroke-width": 1 }, svg);

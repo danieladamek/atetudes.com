@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Triadetudes: user guide – At-Etudes</title>
+  <meta name="description" content="How to use Triadetudes, the triad étude designer: key, string set, pivots, progressions, placement, figures, the bass beneath, sound, and the practice log. With a complete example.">
+  <link rel="canonical" href="https://atetudes.com/guides/triadetudes/">
+  <meta property="og:title" content="Triadetudes: user guide">
+  <meta property="og:description" content="How to use Triadetudes, the triad étude designer: key, string set, pivots, progressions, placement, figures, the bass beneath, sound, and the practice log. With a complete example.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://atetudes.com/guides/triadetudes/">
+  <meta property="og:image" content="https://atetudes.com/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/theme.js"></script>
+  <script src="/assets/site.js" defer></script>
+  <script src="/assets/guide.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <!-- SHARED HEADER: the same on every page. The Sitebuilder changes all of them together. -->
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-logo" href="/"><img src="/assets/logo-stage.svg" alt="At-Etudes" width="150" height="48"></a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="/studies/">At-Etudes</a>
+        <a href="/tools/">Tools</a>
+        <a href="/blog/">Slog</a>
+      </nav>
+      <button class="site-search" type="button" data-search data-locked="the search button" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg><span>Search</span><kbd>/</kbd></button>
+      <button class="theme-toggle" type="button" data-theme-toggle data-locked="the light/After Hours toggle" aria-label="Light mode" aria-pressed="false"><svg class="moon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></button>
+    </div>
+  </header>
+  <main id="content">
+    <article class="guide">
+<p class="kicker">User guide</p>
+<h1>Triadetudes</h1>
+<p class="guide-for" data-version="0.9.14">Written for Triadetudes v0.9.14. The guide's pictures and examples are taken from that version of the app.</p>
+<div class="guide-bar"><a href="/studies/triadetudes/">Open Triadetudes</a> <a href="/studies/triadetudes/study.html" download="triadetudes.html">Download</a> <a href="#example">Jump to the complete example</a> <button type="button" data-guide-pdf hidden>Save as PDF</button></div>
+<p class="lead">Triadetudes designs a triad isolation étude: pick a key, a string set and three pivot notes, cycle triads through a progression with minimal voice movement, and see it on the neck, the staff and the keys while you hear it.</p><nav class="toc" aria-label="In this guide"><ol><li><a href="#screen">The screen at a glance</a></li><li><a href="#ground">The key and the progression</a></li><li><a href="#shape">Strings, pivots and placement</a></li><li><a href="#play">Play it</a></li><li><a href="#notes">Notes, the practice log and the Focus journal</a></li><li><a href="#colors">What the colors mean</a></li><li><a href="#example">The complete example</a></li></ol></nav>
+<h2 id="screen">The screen at a glance</h2>
+<p>From the top: the <b>Metronome</b>, then <b>Transport</b> and <b>Mixer</b>, then <b>Centricity</b> (the key and the chords) and <b>Shape &amp; Motion</b> (the strings and the figure), the chart line, and three boards: <b>On the neck</b>, the étude <b>end to end</b> on the staff, and <b>On the keys</b>. The Notepad and Practice log close the page. Each card's ⓘ explains it.</p>
+
+<h2 id="ground">The key and the progression</h2>
+<figure><img class="on-dark" src="shots/controls.webp" alt="The Centricity card: key, scale and progression" loading="lazy"><img class="on-light" src="shots/controls-light.webp" alt="" loading="lazy">
+<figcaption>Centricity: the key, its scale and the progression.</figcaption></figure>
+<ul>
+<li><span class="ui" data-ui="keySel">Key</span> and <span class="ui" data-ui="scaleSel">Scale</span> (major, harmonic minor or melodic minor) set the seven notes the neck draws faintly.</li>
+<li><span class="ui" data-ui="progSel">Progression</span>: cycling 4ths, 6ths or 3rds, the scale up or down, chromatic up or down, or <b>Custom…</b>, the progression you actually face: type it, or grow it chip by chip with +.</li>
+<li><span class="ui" data-ui="startSel">Start on</span> chooses the first chord; <span class="ui" data-ui="lenSel">length</span> how many chords.</li>
+<li><span class="ui" data-ui="extSel">Below the triad</span> adds meaning underneath: the root as its own bass, a diatonic 3rd below (the triad becomes a seventh chord), or a 5th below. With a bass, every dot is relabeled against the new root: the same shape changes meaning.</li>
+</ul>
+
+<h2 id="shape">Strings, pivots and placement</h2>
+<figure><img class="on-dark" src="shots/shape.webp" alt="The Shape & Motion card" loading="lazy"><img class="on-light" src="shots/shape-light.webp" alt="" loading="lazy">
+<figcaption>Shape &amp; Motion: the string set, the placement and the figure.</figcaption></figure>
+<p><b>Pivots</b>: click any scale note on a string of the set. That note and the next two scale notes up the same string become your pivots, drawn as dashed rings. The triads are found from there.</p>
+<p><b>Placement</b> decides where the figure's notes live:</p>
+<ul>
+<li><b>Grip</b>: one note per string, playable as a chord, anchored to your pivots.</li>
+<li><b>Line</b>: notes placed freely along the set, up to three per string, played in sequence rather than as a chord.</li>
+<li><b>Free</b>: the grip chosen by the smoothest voice-leading, the anchor released.</li>
+</ul>
+<p>The dashed box shows where the figure ended up living. The <span class="ui" data-ui="figSel">Figure</span> list plays each triad pivot first, low to high, high to low or up and back, or your own order. Changing the set, the key or the scale carries your figure and pivots along: the same figure, the same degrees, a new context.</p>
+<figure><img class="on-dark" src="shots/neck.webp" alt="On the neck: a triad on strings 3, 2 and 1" loading="lazy"><img class="on-light" src="shots/neck-light.webp" alt="" loading="lazy">
+<figcaption>On the neck. Badges on the sounding notes show each string's place in the figure.</figcaption></figure>
+
+<h2 id="play">Play it</h2>
+<figure class="half"><img class="on-dark" src="shots/transport.webp" alt="The Transport card" loading="lazy"><img class="on-light" src="shots/transport-light.webp" alt="" loading="lazy">
+<figcaption>Transport: step back, play, step forward, the click and the tempo.</figcaption></figure>
+<p><span class="ui" data-ui="playBtn">Play</span> plays from the first chord, or from the chord you stepped to; ◀ and ▶ step one chord. On a computer keyboard, <kbd>Space</kbd> plays and stops. If the metronome is running, Play joins it at the next bar; tick <span class="ui" data-ui="countChk">count-in</span> for one clicked bar first. The <span class="ui" data-ui="splitSel">split</span> says how a bar's beats are shared between chords. The <b>Mixer</b> picks the sound and sets the triad's and the bass's levels: mute the triad and play the chords yourself over the bass and the click.</p>
+<figure class="guide-live" data-guide-live="try-neck" data-app="triadetudes" data-cards="chords,neck" data-etude="{&quot;arpPattern&quot;:[2,3,1],&quot;bassVol&quot;:1,&quot;bpm&quot;:72,&quot;breakProg&quot;:[{&quot;sym&quot;:&quot;Dm7&quot;,&quot;us&quot;:null},{&quot;sym&quot;:&quot;G7&quot;,&quot;us&quot;:null},{&quot;sym&quot;:&quot;Cmaj7&quot;,&quot;us&quot;:null}],&quot;chromLen&quot;:6,&quot;clickAccent&quot;:true,&quot;clickOn&quot;:true,&quot;clickSub&quot;:1,&quot;clickVoice&quot;:&quot;beep&quot;,&quot;clickVol&quot;:0.8,&quot;countIn&quot;:false,&quot;custom&quot;:&quot;ii V I vi&quot;,&quot;ext&quot;:&quot;third&quot;,&quot;harmonyMode&quot;:&quot;build&quot;,&quot;key&quot;:&quot;G&quot;,&quot;meter&quot;:4,&quot;motionMode&quot;:&quot;pattern&quot;,&quot;motionSrc&quot;:null,&quot;noteVoice&quot;:&quot;tone&quot;,&quot;pivotFrets&quot;:[8,10,12],&quot;pivotString&quot;:2,&quot;placement&quot;:&quot;grip&quot;,&quot;playback&quot;:&quot;arpeggiated&quot;,&quot;prog&quot;:&quot;cycle6&quot;,&quot;roots&quot;:false,&quot;scaleType&quot;:&quot;major&quot;,&quot;set&quot;:[1,2,3],&quot;splitIdx&quot;:1,&quot;startDeg&quot;:0,&quot;triadVol&quot;:1}">
+<div class="live-poster"><img class="on-dark" src="shots/try-neck.webp" alt="The example on the neck: G major triads around a cycle of sixths" loading="lazy"><img class="on-light" src="shots/try-neck-light.webp" alt="" loading="lazy"></div>
+<div class="live-seat"></div>
+<figcaption><button type="button" class="live-go" hidden>Try it here</button><span>The example on the neck, live. Try it here: tap a chord in the chart line, or click a note to hear it.</span></figcaption></figure><figure><img class="on-dark" src="shots/staff.webp" alt="The étude end to end on the staff" loading="lazy"><img class="on-light" src="shots/staff-light.webp" alt="" loading="lazy">
+<figcaption>The whole étude on the staff.</figcaption></figure><figure><img class="on-dark" src="shots/keys.webp" alt="On the keys" loading="lazy"><img class="on-light" src="shots/keys-light.webp" alt="" loading="lazy">
+<figcaption>On the keys.</figcaption></figure><h2 id="notes">Notes, the practice log and the Focus journal</h2>
+<p>Every At-Etudes app has the same <b>Notepad</b>. Write about the session in plain words and press <span class="ui" data-ui="saveEntry">Save entry</span>. The note is filed in the <b>Practice log</b> with the app's settings at that moment, and the pad clears for the next idea.</p>
+<figure><img class="on-dark" src="shots/notes.webp" alt="The practice log with one saved note, and the notepad with the next note being written" loading="lazy"><img class="on-light" src="shots/notes-light.webp" alt="" loading="lazy">
+<figcaption>One note saved from the example, and the next one being written.</figcaption></figure>
+<p>Each note in the log shows when it was saved and the settings it keeps. <b>Restore étude</b> brings the app back to that moment, <b>Export</b> saves that one note as a file, and <b>Delete</b> removes it.</p>
+<p><span class="ui" data-ui="exportLog">Export (.atchart.md)</span> writes all your notes to one file that any At-Etudes app can open. <span class="ui" data-ui="importBtn">Import</span> merges one back, and <span class="ui" data-ui="copyBtn">Copy</span> puts the same file on the clipboard. <span class="ui" data-ui="paletteBtn">Palette</span> inserts musical symbols, chords and figures into the pad.</p>
+<p><b>Focus journal</b> opens a quiet page over the app for a longer piece of writing. It starts with a paragraph describing this étude, written from its settings, then the parts of the app you choose, still playing, with room for your words under each. Move sections up or down, remove them, or add another étude to the same page. <b>Save</b> keeps it as a web page that still plays, a PDF, a Word file or a Markdown note. For the PDF and the Word file you tick the necks to print, and an étude that has a link carries it there, with a code a phone can scan. <b>Done</b> takes you back to the app. The same journal is also first on <a href="/blog/">the Slog</a>, where you can go on writing beside its newest étude. Only you see it there.</p>
+<figure><img class="on-dark" src="shots/journal.webp" alt="The Focus journal, with a paragraph about the example and the app below it" loading="lazy"><img class="on-light" src="shots/journal-light.webp" alt="" loading="lazy">
+<figcaption>The Focus journal, opened from the example.</figcaption></figure>
+<p>Notes stay in this browser on this computer. Nothing is uploaded. The app works offline: <b>Download</b> saves it as one file you can open with no connection.</p>
+<h2 id="colors">What the colors mean</h2>
+<p>Every note is colored by its job in the key, never by its pitch: red is the root, green the 2 or 9, blue the 3, silver the 4 or 11, black the 5, cyan the 6 or 13, amber the 7. A flat or sharp keeps its family's color. The number on a note is its role in the chord.</p><figure class="narrow"><img class="on-dark" src="shots/phone.webp" alt="The neck on a phone" loading="lazy"><img class="on-light" src="shots/phone-light.webp" alt="" loading="lazy">
+<figcaption>On a phone the boards stack.</figcaption></figure><section class="guide-example" id="example" data-guide-example="triadetudes">
+<p class="ex-badge">The complete example</p>
+<h2>G major triads around a cycle of sixths, each over the 3rd below</h2>
+<p class="ex-said" data-said>This étude moves triads around a cycle of sixths in G major. Every triad sits on strings 3, 2 and 1, each close to the last. The notes are played one at a time. It is set at 72 beats a minute in 4/4.</p>
+<figure><img class="on-dark" src="shots/example.webp" alt="Triadetudes holding the guide's complete example" loading="lazy"><img class="on-light" src="shots/example-light.webp" alt="" loading="lazy">
+<figcaption>The example, as it opens.</figcaption></figure>
+<p>The example opens in its own tab, separate from your own work. Each triad of G major walks the cycle of sixths on the top three strings, with a diatonic 3rd sounding below it, so every triad becomes a seventh chord.</p>
+<button type="button" class="ex-ask" aria-expanded="false" aria-controls="exConfirm-triadetudes" hidden>Open the example…</button>
+<div class="ex-confirm" id="exConfirm-triadetudes" hidden>
+<p><b>This opens the guide's example, not your own work.</b> A new tab opens a separate copy of Triadetudes with this example loaded. Nothing you do there is saved, and your own notes, practice log and settings are not shown or changed. Close the tab when you are done.</p>
+<a class="ex-go" href="/guides/triadetudes/example/" target="_blank" rel="noopener">Yes, open the example in a new tab ↗</a><button type="button" class="ex-cancel">Cancel</button>
+</div>
+<p class="ex-print">Open the example at atetudes.com/guides/triadetudes/example/</p>
+</section>
+    </article>
+  </main>
+
+  <!-- SHARED FOOTER: the same on every page. -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© At-Etudes. Studies are single self-contained pages — download one and it keeps working offline.</p>
+    </div>
+  </footer>
+</body>
+</html>

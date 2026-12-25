@@ -132,10 +132,51 @@ def wake_lock():
     return src[src.index("export function keepAwake"):].removeprefix("export ").rstrip("\n")
 
 
+def space_play():
+    """THE SPACE BAR STARTS AND STOPS (Daniel, 2026-12-22): hub/space-play.mjs's spacePlays, its source verbatim, as
+    tools/wake_lock.py puts it into the hand pages. One copy, read live."""
+    src = (REPO / "hub" / "space-play.mjs").read_text()
+    return src[src.index("export function spacePlays"):].removeprefix("export ").rstrip("\n")
+
+
 def stage_rules(scope, kinds):
     """hub/stage.mjs's STAGE_RULES for one board, scoped — the page's own drawing asks for the kinds it draws"""
     rules = stage_bits()["rules"]
     return "\n".join(rules[k].replace("SCOPE", scope) for k in kinds)
+
+
+def door_page():
+    """A DOOR'S PAGE FOR A GENERATED STUDY (2026-12-22, Daniel: "consistent with the family of tools"): the shell's own page
+    grammar, containers, row, readout, legend and collapse/info/dimmer behaviour, read live from the modules the door
+    build reads, so a generated page is laid out by the same bytes as a door. {css, js: {name: source}}"""
+    r = subprocess.run(["node", "--input-type=module", "-e",
+                        'import { SHELL_STYLES, WRAPPERS } from "./hub/shell.mjs"; import * as C from "./hub/card-shell.mjs"; '
+                        'import { READOUT_CSS } from "./hub/readout-grammar.mjs"; import { fieldDimmer } from "./hub/field-dimmer.mjs"; '
+                        'const seg = WRAPPERS.strips.styles.replace(C.STRIP_FRAME_CSS, ""); '
+                        'process.stdout.write(JSON.stringify({ css: [SHELL_STYLES, WRAPPERS.cards.styles, WRAPPERS.boards.styles, seg, READOUT_CSS].join("\\n"), '
+                        'js: { initCollapse: String(C.initCollapse), initInfo: String(C.initInfo), fieldDimmer: String(fieldDimmer) } }));'],
+                       cwd=REPO, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise ValueError(f"the door shell could not be read (node exit {r.returncode}): {r.stderr.strip()[:200]}")
+    page = json.loads(r.stdout)
+    # the row's, the legend's and the clock's looks are build grammar: they live in hub/tools/build.mjs, which runs a build
+    # when imported, so they are read from its source
+    build = (HUB / "tools" / "build.mjs").read_text()
+    for name in ("ROW_WRAPPER", "LEGEND_GRAMMAR", "CLOCK_GRAMMAR"):
+        m = re.search(rf"^const {name} = \{{[\s\S]*?styles: `([^`$]*)`", build, re.M)
+        if not m:
+            raise ValueError(f"hub/tools/build.mjs states no {name} styles")
+        page["css"] += "\n" + m.group(1).strip("\n")
+    return page
+
+
+def degree_colors():
+    """the Spec's seven hexes by degree family, read from engine/degree-palette.mjs, never typed"""
+    body = re.search(r"FAM_COLOR = \{([^}]*)\}", module_source("degree-palette")).group(1)
+    out = {k.strip('"'): v for k, v in re.findall(r'("?\w"?): "(#[0-9A-F]{6})"', body)}
+    if sorted(out) != sorted("R234567"):
+        raise ValueError(f"engine/degree-palette.mjs did not read as seven families: {out}")
+    return out
 
 
 def _card_literal(card, key):

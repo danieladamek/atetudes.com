@@ -39,6 +39,11 @@ def main():
         ("focus-apps", ["python3", "hub/tests/focus_apps.py"]),   # 261217: one journal, études of every app, live and saved
         ("foot", ["python3", "hub/tests/neck_foot.py"]),   # 261120: the sequence above the legend, still through every chord
         ("key-colours", ["python3", "hub/tests/key_colours.py"]),   # 261218: every lit note in the three early studies wears its degree in the KEY
+        ("modes-boxes", ["python3", "hub/tests/modes_boxes.py"]),   # 261222: Modes from Pentatonic Boxes, neck = box = data in every key and mode, and nothing moves
+        ("journal-file", ["node", "tools/slog_journal.mjs", "--check"]),   # 261223: the Slog's journal box is what its sources make
+        ("journal-box", ["python3", "hub/tests/journal_box.py"]),   # 261223: your journal, first on the Slog: written, kept, saved, opened, never lost
+        ("journal-paper", ["python3", "hub/tests/journal_paper.py"]),   # 261224: the Focus journal as a PDF and a Word file: the notes printed are the engine's
+        ("space", ["python3", "hub/tests/space_play.py"]),   # 261222: the space bar starts and stops, in every app with a play control
         ("color-spelling", ["python3", "tools/color_spelling.py"]),   # 261218: "color", never "colour", in what a visitor reads (Daniel)
     ("parity", ["python3", "hub/tests/player_parity.py"]),   # 261121: the player plays what Multetudes plays, every object
         ("voices", ["python3", "hub/tests/voice_render.py"]),   # 261121b: the voices, offline-rendered — the pad holds the barline, no click, the ceiling
@@ -49,7 +54,8 @@ def main():
         ("songs", ["node", "tools/song_library.mjs", "--check"]),    # 261220: the Song Library — chords only, the title rule, the record, the copies (charter §6)
         ("feeds", ["python3", "tools/feeds.py", "--check"]),         # the feeds, the sitemap and the search index say what the pages say
         ("check_site", ["python3", "tools/check_site.py"]),          # the site: links, CNAME, .nojekyll, deploy records
-        ("fence", ["python3", "tools/etude_fence.py"]),              # 261120: an étude block becomes a player; bad/custom fails
+        ("fence", ["python3", "tools/etude_fence.py"]),
+        ("guides", ["python3", "tools/user_guides.py", "--check"]),  # 261221: every app has a user guide, and it keeps up with its app              # 261120: an étude block becomes a player; bad/custom fails
         ("slog", ["python3", "tools/slog_post.py", "--selftest"]),   # 261218: the Slog desk's one writer: Markdown to a post, refusals by line
         ("check_studies", ["python3", "tools/check_studies.py"]),    # the locks: every study, player and étude as published
         ("check_tools", ["python3", "tools/check_tools.py", "--offline"]),  # the pinned tools, and each one offline from file://

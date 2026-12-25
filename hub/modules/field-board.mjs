@@ -37,7 +37,8 @@
  * keep their mutation proofs (bite 10–15).
  */
 import { field, notesOn, OPEN_MIDI, STRINGS } from "../../engine/field.mjs";
-import { NAMED_TUNINGS, nameOf, readTuning, describeTuning, openLabel, canStep, stepped, canStepAll, steppedAll, totalOffsets, STANDARD_NAME } from "../../engine/tunings.mjs";
+import { tuningEditor } from "../tuning-editor.mjs";
+import { totalOffsets } from "../../engine/tunings.mjs";
 import { pentatonicBreak, describeGamut } from "../../engine/gamut.mjs";
 import { inGamut } from "../../engine/position.mjs";
 import { SHARED } from "../../engine/shared-config.mjs";
@@ -48,7 +49,7 @@ import { diatonicTones, objectOffsets, oneOfEach, everyOccurrence, scaleTake, or
 import { placeReference, referenceChoicesFor, centreDegreeOf, centreMaterialRef, reRead, soundedBass, soundedChoicesFor, compositeOver } from "../../engine/reference.mjs";
 // 260917 item 5: the mode names, the one table
 import { MODES } from "../../engine/field.mjs";
-import { progressionOf, chordAt, movementWord } from "../../engine/progression.mjs";
+import { progressionOf, chordAt, movementWord, keyAt } from "../../engine/progression.mjs";
 import { STRING_SETS } from "../../engine/tetrad-sequence.mjs";
 import { NOTE_VOICE_NAMES } from "../../engine/voices.mjs";
 import { SPLITS } from "../../engine/drill.mjs";
@@ -395,6 +396,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
        * motion lives: block · arpeggio, his two words. A typed figure still
        * sequences regardless (the night-7 ruling, now in its proper home). */
       movement: "arpeggiate", repeat: false, centreSrc: "fixed",   // night 72: arpeggiate (a line is not held together)
+      chartModes: false, chartKeys: null,   // 2026-12-21: modes from the chart (progression.mjs keyAt)
       /* the figure (child 3b): the address vocabulary and the user's text,
        * verbatim — every consumer parses through selection.mjs's orderBy,
        * nothing pre-digested */
@@ -420,103 +422,29 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
       return e;
     };
 
-    /* THE EDITOR (night 47). Six cells, one per string 6 → 1: a down step, the open
-     * string's name (spelled by the direction of its move — item 1's rule), an up step;
-     * a moved string wears ONE cue, the underline, and its offset beside the string number.
-     * A step that would cross a neighbour or leave the window is inert (aria-disabled, the
-     * reason in its title) and, when attempted, says why under the cell — there, not in a
-     * toast. The named row is tunings.mjs's table, read forward by a click and backward by
-     * nameOf, which also lights the matching name. `standard` is one click from anywhere.
-     * THE 261009 INJECTION: a GLOBAL pair after the name moves all six from where they are
-     * (canStepAll — refused whole, naming the string that ran out); the name field reads
-     * exact-first then by shape ("drop D, a whole step down" — describeTuning, the one wording;
-     * the shape-matched name's button wears data-shifted and the same words in its title);
-     * a label prefers the name's own spelling on an exact match (openLabel — open D's F♯). */
-    let tuneWhy = {};   // string → the reason shown under its cell after an attempt
-    const he = (t, a, parent) => { const e = d.createElement(t); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };   // an HTML element (the board's `el` is SVG)
-    const setTuning = (next) => {
-      const t = next && !STRINGS.every((s) => totalOffsets(next)[s] === 0) ? totalOffsets(next) : null;
-      if (JSON.stringify(totalOffsets(t)) === JSON.stringify(totalOffsets(cfg.tuning))) return;
-      cfg = { ...cfg, tuning: t }; tuneWhy = {};
-      push();
-    };
-    const paintTuning = () => {
-      const host = byId("fdTuning"), names = byId("fdTuneNames"), nameEl = byId("fdTuneName");
-      if (!host) return;
-      host.textContent = ""; names.textContent = "";
-      const t = totalOffsets(cfg.tuning), opens = curB.fld.opens;
-      for (const s of STRINGS) {
-        const cell = he("span", { class: "fd-tune", "data-string": s }, host);
-        const ctl = he("span", { class: "fd-tunectl" }, cell);
-        for (const dir of [-1, 1]) {
-          const r = canStep(cfg.tuning, s, dir);
-          const b = he("button", { type: "button", "data-string": s, "data-step": dir > 0 ? "up" : "down",
-            "aria-label": `string ${s} ${dir > 0 ? "up" : "down"} a semitone`, "aria-disabled": r.ok ? "false" : "true",
-            title: r.ok ? `string ${s} ${dir > 0 ? "up" : "down"} a semitone` : r.reason }, ctl);
-          b.textContent = dir > 0 ? "+" : "−";
-          b.addEventListener("click", () => {
-            const rr = canStep(cfg.tuning, s, dir);
-            if (!rr.ok) { tuneWhy = { [s]: rr.reason }; paintTuning(); return; }   // inert, and says why, there
-            setTuning(stepped(cfg.tuning, s, dir));
-          });
-          if (dir < 0) {
-            const name = he("span", { class: "fd-open", "data-string": s, "data-moved": t[s] !== 0 ? "true" : "false",
-              "data-offset": t[s] }, ctl);
-            name.textContent = openLabel(cfg.tuning, s);   // the name's own spelling on an exact match, else the direction rule
-          }
-        }
-        const under = he("span", { class: "fd-tunestr" }, cell);
-        under.textContent = `string ${s}` + (t[s] ? ` ${t[s] > 0 ? "+" : ""}${t[s]}` : "");
-        if (tuneWhy[s]) { const why = he("span", { class: "fd-tunewhy", "data-role": "refusal", "data-string": s }, cell); why.textContent = tuneWhy[s]; }
-      }
-      const current = nameOf(cfg.tuning), reading = readTuning(cfg.tuning), said = describeTuning(cfg.tuning);
-      nameEl.textContent = said;
-      nameEl.setAttribute("data-named", reading ? "true" : "false");
-      nameEl.setAttribute("data-shift", reading ? String(reading.shift) : "");
-      const shiftedFrom = reading && reading.shift !== 0 ? reading.name : null;
-      const nameBtn = (name, offsets, title) => {
-        const b = he("button", { type: "button", "data-tuning": name, class: current === name ? "on" : "",
-          "data-shifted": shiftedFrom === name ? "true" : "false",
-          title: shiftedFrom === name ? `${said} — back to ${name}` : title }, names);
-        b.textContent = name;
-        b.addEventListener("click", () => setTuning(offsets));
-      };
-      nameBtn(STANDARD_NAME, null, "every string back to standard");
-      for (const n of NAMED_TUNINGS)
-        nameBtn(n.name, n.offsets, `retune to ${n.name}: ${STRINGS.map((s) => openLabel(n.offsets, s)).join(" ")}`);
-      // THE GLOBAL PAIR: all six together, from where they are
-      const all = byId("fdTuneAll"); all.textContent = "";
-      const actl = he("span", { class: "fd-tunectl" }, all);
-      for (const dir of [-1, 1]) {
-        const r = canStepAll(cfg.tuning, dir);
-        const b = he("button", { type: "button", "data-string": "all", "data-step": dir > 0 ? "up" : "down",
-          "aria-label": `all strings ${dir > 0 ? "up" : "down"} a semitone`, "aria-disabled": r.ok ? "false" : "true",
-          title: r.ok ? `all strings ${dir > 0 ? "up" : "down"} a semitone` : r.reason }, actl);
-        b.textContent = dir > 0 ? "+" : "−";
-        b.addEventListener("click", () => {
-          const rr = canStepAll(cfg.tuning, dir);
-          if (!rr.ok) { tuneWhy = { all: rr.reason }; paintTuning(); return; }   // refused whole, and says which string
-          setTuning(steppedAll(cfg.tuning, dir));
-        });
-        if (dir < 0) { const mark = he("span", { class: "fd-open", "data-string": "all", "data-moved": "false" }, actl); mark.textContent = "all"; }
-      }
-      const under = he("span", { class: "fd-tunestr" }, all); under.textContent = "all strings";
-      if (tuneWhy.all) { const why = he("span", { class: "fd-tunewhy", "data-role": "refusal", "data-string": "all" }, all); why.textContent = tuneWhy.all; }
-    };
+    /* THE EDITOR (night 47) — the steppers, the names and the refusals — is hub/tuning-editor.mjs since 2026-12-22, when
+     * Substitute Teacher took the same card: one editor, two boards. This board still owns the tuning (the field's fact). */
+    const paintTuning = tuningEditor(d, byId, { get: () => cfg.tuning, set: (tuning) => { cfg = { ...cfg, tuning }; push(); } });
 
     const build = () => {
       /* the centre's SOURCE (260914): material on centreMaterialRef — the
        * window never jumps per bar; the reading shifts per bar */
-      const fld = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning,   // the tuning is the field's fact (night 47)
-        ref: cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref });
+      const fRef = cfg.object === "scale" ? centreMaterialRef(cfg.centreSrc, cfg.ref) : cfg.ref;
+      const home = field({ key: cfg.key, scale: cfg.scale, tuning: cfg.tuning, ref: fRef });   // the tuning is the field's fact (night 47)
+      /* MODES FROM THE CHART (2026-12-21): the bar's own key, when the chart gives it one (keyAt). The WINDOW stays
+       * the home key's position — it never jumps per bar (the window law) — and only the notes in it change. */
+      const prog = progressionOf(cfg, cfg.key, cfg.scale);
+      if (index >= prog.chords.length) index = 0;
+      const kb = keyAt(cfg, index, prog);
+      const fld = kb.chart ? field({ key: kb.key, scale: kb.scale, tuning: cfg.tuning, ref: fRef }) : home;
       const dots = deriveField(fld);
       const run = makeRun(cfg.strings, fld.opens);   // the field's opens (night 44)
       const anchor = Math.max(...run.strings);
-      const pos = positionOf({ field: fld, anchorString: anchor,
+      const pos = positionOf({ field: home, anchorString: anchor,
         startDegree: cfg.startDeg, nearFret: cfg.nearFret, strings: run.strings });
       const region = regionOf(pos, run.strings);
-      const aNotes = notesOn(anchor, fld);
-      curB = { fld, run, pos, region, aNotes };
+      const aNotes = notesOn(anchor, home);
+      curB = { fld: home, run, pos, region, aNotes };   // the window's own field: drag, step and re-anchor read the home key
 
       const svg = byId("fieldSvg");
       svg.textContent = "";
@@ -562,8 +490,6 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
        * night-6 successor to the night-5 tonic rule, which the timeline now
        * owns as promised. THREE ABSENCES, each by name: the chord's own
        * missing slot, the key's missing tone, and the frame's. */
-      const prog = progressionOf(cfg, cfg.key, cfg.scale);
-      if (index >= prog.chords.length) index = 0;
       const cur = chordAt(prog, index, fld, cfg.object, pickOf(cfg));
       let sel = [], selMsg = "", lossMsg = "";   // lossMsg: the sentence that goes ON THE WINDOW when something is wrong with what was placed (260923)
       let absent = null;   // what the placement dropped, for the figure's refusal (injection 261011c)
@@ -617,7 +543,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
          * degree the speller derives (♭7, ♯4). "Not in the key — the field cannot carry it" was true
          * until tonight and is half-false now: the chord carries it. */
         if (cur.offKey.length) {
-          const alt = alteredDegree(cfg.key, cfg.scale);
+          const alt = alteredDegree(fld.key, fld.scale);
           const labels = cur.tones.filter((t) => t.offKey).map((t) => alt(t.pc + 60, t.name).label);
           parts.push(chordSuppliedSentence(labels, cur.symbol));
         }
@@ -753,7 +679,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
           d: `M${x1},${y1} Q${(x1 + x2) / 2},${Math.min(y1, y2) - bulge} ${x2},${y2}`,
           fill: "none", stroke: ANNOTATION_GRAY, "stroke-width": 1.2, "pointer-events": "none" }, svg);
       }
-      const alteredSel = alteredDegree(cfg.key, cfg.scale);
+      const alteredSel = alteredDegree(fld.key, fld.scale);
       for (const x of sel) {
         /* CR-1 §3, THE GUARD GETS STRONGER (night 46): an off-field note reaches the neck only
          * wearing a role — a chord-supplied MEMBER (role A) or an approach (drawn below); one that
@@ -814,7 +740,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
        * alteredDegree — the speller's answer, never a table); a diatonic one
        * stays a circle in its own degree colour. Weight is unchanged: 0.6 of
        * the host, hollow, no label. Violet is retired. */
-      const altered = alteredDegree(cfg.key, cfg.scale);
+      const altered = alteredDegree(fld.key, fld.scale);
       for (const ap of approaches) {
         const famOfAp = ap.chromatic ? FAM[altered(ap.midi).deg] : FAM[ap.deg];
         const stroke = FAM_COLOR[famOfAp];
@@ -1048,7 +974,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
           ? named + (approaches.some((a2) => a2.chromatic) ? " A chromatic approach is a starburst in the color of the degree it alters; a diatonic one keeps its degree color." : "")
           : cfg.address === "pattern"
           ? "A pattern is a sequence of string numbers: 4,3,4,3,2,1. Repeats walk that string's notes low → high; the bracket shows where each step lands."
-          : "Tones name roles — R, 3, 5, 7, 9, 11, 13; a 9, 11 or 13 the chord does not hold sounds from the field under Line, greyed on the neck and ringed as it passes; under a scale they are degrees from the CENTRE. The bracket still shows the order, greyed, because it is derived rather than typed.";
+          : "Tones name roles — R, 3, 5, 7, 9, 11, 13; a 9, 11 or 13 the chord does not hold, or a 7 over a chord with no seventh, sounds from the field under Line, greyed on the neck and ringed as it passes; under a scale they are degrees from the CENTRE. The bracket still shows the order, greyed, because it is derived rather than typed.";
       }
 
       const isScale = cfg.object === "scale";
@@ -1114,7 +1040,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
           : motifOf({ fig, sel, movement: cfg.movement });
         let html = "";
         if (motif) {
-          const nameOf = motifNamer(cfg.key, cfg.scale);
+          const nameOf = motifNamer(fld.key, fld.scale);
           const pair = (n) => `<span class="fd-mp" data-midi="${n.midi}" data-str="${n.string}"${n.role === "approach" ? ' data-approach="true"' : ""}>`
             + `<b${n.role === "approach" ? ' style="color:#73737A;font-weight:600"' : ""}>${nameOf(n)}</b><i>${n.string}</i></span>`;
           /* ONE together-mark, the same everywhere (Daniel's pick, 261014): a thin bracket over the names. Inline, because
@@ -1414,7 +1340,7 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
     listen(d, CONFIG_CHANGED, (m) => {
       if (!m || typeof m !== "object") return;
       let changed = false;
-      for (const k of ["key", "scale", "ref", "startDeg", "nearFret", "object", "take", "notesPer", "address", "figure", "movement", "bass", "sounded", "pad", "source", "cycle", "form", "custom", "start", "repeat", "centreSrc"])   // night 57: sounded, pad
+      for (const k of ["key", "scale", "ref", "startDeg", "nearFret", "object", "take", "notesPer", "address", "figure", "movement", "bass", "sounded", "pad", "source", "cycle", "form", "custom", "start", "repeat", "centreSrc", "chartModes"])   // night 57: sounded, pad
         if (k in m && m[k] !== cfg[k]) {
           /* a restored v0.1.0 étude says movement "block"/"arpeggio" — the
            * alias map is the one place the old words are known (260913) */
@@ -1429,6 +1355,9 @@ ${STAGE} .fd-str:hover .fd-sq,${STAGE} .fd-str:focus-visible .fd-sq{stroke:#FFFF
       }
       if ("tuning" in m && JSON.stringify(totalOffsets(m.tuning)) !== JSON.stringify(totalOffsets(cfg.tuning))) {
         cfg = { ...cfg, tuning: m.tuning ? totalOffsets(m.tuning) : null }; changed = true;
+      }
+      if ("chartKeys" in m && JSON.stringify(m.chartKeys || null) !== JSON.stringify(cfg.chartKeys || null)) {
+        cfg = { ...cfg, chartKeys: Array.isArray(m.chartKeys) ? m.chartKeys.map((e) => (Array.isArray(e) ? [...e] : e)) : null }; changed = true;
       }
       if ("gamut" in m && JSON.stringify(m.gamut || null) !== JSON.stringify(cfg.gamut || null)) {
         cfg = { ...cfg, gamut: m.gamut ? [...m.gamut] : null }; changed = true;   // degrees, or null = the whole field (night 48)

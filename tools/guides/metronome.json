@@ -1,0 +1,103 @@
+{
+ "title": "Metronome",
+ "example": {
+  "steps": [
+   [
+    "range",
+    "#bpmRange",
+    "96"
+   ],
+   [
+    "select",
+    "#meterSel",
+    "3"
+   ],
+   [
+    "select",
+    "#subSel",
+    "3"
+   ],
+   [
+    "select",
+    "#voiceSel",
+    "wood"
+   ]
+  ],
+  "poster": ".card"
+ },
+ "live": [
+  {
+   "name": "try-click",
+   "start": "example",
+   "cards": "metronome",
+   "poster": ".card"
+  }
+ ],
+ "shots": [
+  {
+   "name": "metronome",
+   "start": "default",
+   "target": ".cards"
+  },
+  {
+   "name": "phone",
+   "start": "example",
+   "width": 390,
+   "target": ".card",
+   "max": 1000
+  },
+  {
+   "name": "notepad",
+   "start": "example",
+   "steps": [
+    [
+     "fill",
+     "#journalIn",
+     "Waltz at 96 in triplets. The third triplet keeps rushing."
+    ],
+    [
+     "click",
+     "#saveEntry"
+    ],
+    [
+     "fill",
+     "#journalIn",
+     "Tomorrow: the same, from memory."
+    ]
+   ],
+   "target": "div:has(> #noteCol)"
+  },
+  {
+   "name": "practice-log",
+   "start": "example",
+   "steps": [
+    [
+     "fill",
+     "#journalIn",
+     "Waltz at 96 in triplets. The third triplet keeps rushing."
+    ],
+    [
+     "click",
+     "#saveEntry"
+    ],
+    [
+     "fill",
+     "#journalIn",
+     "Tomorrow: the same, from memory."
+    ]
+   ],
+   "target": ".board:has(#histList)"
+  },
+  {
+   "name": "journal",
+   "start": "example",
+   "direct": true,
+   "steps": [
+    [
+     "journal"
+    ]
+   ],
+   "target": "viewport"
+  }
+ ]
+}

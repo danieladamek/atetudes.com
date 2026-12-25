@@ -168,7 +168,8 @@ export default {
     /* v0.6.27 (261217, Daniel): Focus journal sits at the end of the Notepad's row, as in every app. */
     /* v0.6.28 (261218, Daniel): colour is function against the KEY, the number the role in the chord — the neck's
      * voicing, the staff's heads, the keys' dots and the root rings no longer recolour against each chord's root. */
-    blurb: "four voices, moving as little as they have to — hub door #1 · v0.6.28",
+    /* v0.6.29 (2026-12-22, Daniel): the space bar starts and stops the étude, as in Substitute Teacher (hub/space-play.mjs) */
+    blurb: "four voices, moving as little as they have to — hub door #1 · v0.6.29",
     footer: "A hub door built from hub/doors/tetradetudes.door.mjs · At-Etudes.",
   },
 };

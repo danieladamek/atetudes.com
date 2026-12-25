@@ -44,6 +44,7 @@ import { parseChord, resolveRoman, spellRole } from "./chord.mjs";
 import { parseAtchart, serializeAtchart } from "./atchart.mjs";
 import { diatonicTones, objectTones, fieldPartition, objectOffsets } from "./selection.mjs";
 import { compositeOver } from "./reference.mjs";
+import { field, MODES } from "./field.mjs";
 
 const mod7 = (x) => ((x % 7) + 7) % 7;
 const mod12 = (x) => ((x % 12) + 12) % 12;
@@ -330,6 +331,62 @@ export function chordAt(prog, index, fld, object, pick) {   // pick: tonePick(cf
       ...part.offKey.map((t) => ({ ...t, offKey: true, name: spellRole(c.parsed.root.name, t.role, t.pc) }))], absent: ot.absent, offKey: part.offKey.map((t) => t.role) };
 }
 
+/* MODES FROM THE CHART (2026-12-21 — Daniel: Substitute Teacher's charts open in Multetudes BY FILE, each chord
+ * carrying its key; ruled 2026-12-20). The file's `apps.multetudes.chartKeys` is a list, one entry per chord of the
+ * chart in order: [symbol, tonic, scale], or null for a chord that came without a key. ONLY THE KEY IS STORED: the
+ * mode is the degree the chord's root takes in that key, derived here every time (charter §7 — a stored mode name
+ * could disagree with its own key). The symbol rides along so a list that no longer lines up with the chart (the
+ * changes edited by hand) falls back BY NAME, chord by chord, never by guessing.
+ *
+ * keyAt(cfg, index, prog?) → the key bar `index` is played in:
+ *   { key, scale, chart: true,  degree, mode, keyName }   the chart's key for this chord (degree −1, mode null when
+ *                                                          the chord's root is outside its own key: a stand-in)
+ *   { key, scale, chart: false, why }                     the home key (cfg.key/scale); `why` says why the chart's
+ *                                                          key did not apply, or is null when modes are off
+ * Only a seven-note key reaches the field (major, harmonic and melodic minor): a whole-tone or diminished key is
+ * named and refused, and that chord stays in the home key. */
+export const CHART_SCALES = Object.freeze(["major", "harm", "mel"]);
+export const KEY_WORDS = Object.freeze({ major: "major", harm: "harmonic minor", mel: "melodic minor",
+  "whole-tone": "whole tone", "octatonic-hw": "half–whole diminished", "octatonic-wh": "whole–half diminished" });
+const sameChord = (a, b) => {
+  try { return parseChord(String(a)).symbol === parseChord(String(b)).symbol; } catch (_) { return false; }
+};
+export function keyAt(cfg, index, prog = null) {
+  const home = { key: cfg.key, scale: cfg.scale || "major", chart: false, why: null };
+  if (!cfg.chartModes || !Array.isArray(cfg.chartKeys) || cfg.source !== "custom") return home;
+  const p = prog || progressionOf(cfg, cfg.key, cfg.scale);
+  if (!p.chords.length || p.err) return home;
+  const i = ((index % p.chords.length) + p.chords.length) % p.chords.length;
+  const c = p.chords[i], e = cfg.chartKeys[i];
+  const name = c.kind === "abs" ? c.symbol : `chord ${i + 1}`;
+  if (e == null) return { ...home, why: `${name} came without a key` };
+  if (!Array.isArray(e) || e.length !== 3 || e.some((x) => typeof x !== "string"))
+    return { ...home, why: `the key the file gives chord ${i + 1} is not a [chord, tonic, scale] entry` };
+  const [sym, tonic, scale] = e;
+  if (c.kind !== "abs" || !sameChord(sym, c.symbol))
+    return { ...home, why: `chord ${i + 1} is ${name} now, not the ${sym} the file gave a key` };
+  if (!CHART_SCALES.includes(scale))
+    return { ...home, why: `${name}'s key, ${tonic} ${KEY_WORDS[scale] || scale}, is not a seven-note key, which the neck's field needs` };
+  let f;
+  try { f = field({ key: tonic, scale }); } catch (err) { return { ...home, why: `${name}'s key (${tonic}) is not a key: ${err.message}` }; }
+  const degree = f.pcs.indexOf(mod12(c.parsed.root.pc));
+  return { key: tonic, scale, chart: true, degree, keyName: `${tonic} ${KEY_WORDS[scale]}`,
+    mode: degree >= 0 ? `${f.notes[degree].name} ${MODES[scale][degree]}` : null, why: null };
+}
+
+/** chartKeysFrom(symbols, keys) → the list the file carries: one [symbol, tonic, scale] per chord, null where a chord
+ * has no key (keys[i] is { tonic, scale } or null) — the writer's half of keyAt, so both halves share one shape */
+export function chartKeysFrom(symbols, keys) {
+  if (!Array.isArray(symbols) || !Array.isArray(keys) || symbols.length !== keys.length)
+    throw new Error("chartKeysFrom: one key (or null) per chord");
+  return symbols.map((sym, i) => {
+    const k = keys[i];
+    if (k == null) return null;
+    if (typeof k.tonic !== "string" || typeof k.scale !== "string") throw new Error(`chartKeysFrom: chord ${i + 1}'s key is not { tonic, scale }`);
+    return [parseChord(String(sym)).symbol, k.tonic, k.scale];
+  });
+}
+
 /* ---------------- load-time structural assertions (golden rule 1) ---------------- */
 
 {
@@ -352,4 +409,12 @@ export function chordAt(prog, index, fld, object, pick) {   // pick: tonePick(cf
   const bad = progressionOf({ source: "custom", custom: "Cm7 Qx7" }, "Bb");
   if (!bad.err || !bad.err.includes('"Qx7"') || bad.chords.length !== 1)
     throw new Error("progression: a bad token must refuse by name and fall back to the tonic bar");
+  // modes from the chart: A7 in D harmonic minor is A Phrygian dominant; a whole-tone key is refused by name
+  const mc = { key: "C", scale: "major", source: "custom", custom: "| Dm7 G7 | A7 | C7 |", chartModes: true,
+    chartKeys: chartKeysFrom(["Dm7", "G7", "A7", "C7"], [{ tonic: "C", scale: "major" }, { tonic: "C", scale: "major" },
+      { tonic: "D", scale: "harm" }, { tonic: "C", scale: "whole-tone" }]) };
+  const said = [0, 1, 2, 3].map((i) => keyAt(mc, i));
+  if (said[0].mode !== "D Dorian" || said[1].mode !== "G Mixolydian" || said[2].mode !== "A Phrygian dominant"
+      || said[3].chart || !/whole tone/.test(said[3].why))
+    throw new Error("progression: modes from the chart must read Dm7 G7 in C as D Dorian, G Mixolydian, A7 in D harmonic minor as A Phrygian dominant, and refuse a whole-tone key by name");
 }

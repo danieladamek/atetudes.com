@@ -27,7 +27,7 @@
  * grammar every board gets.
  */
 import { field, MODES } from "../engine/field.mjs";
-import { progressionOf, chordAt } from "../engine/progression.mjs";
+import { progressionOf, chordAt, keyAt } from "../engine/progression.mjs";
 import { pickOf } from "../engine/selection.mjs";
 import { FAM, FAM_COLOR } from "./palette.mjs";
 import { CONFIG_CHANGED, STEP_CHANGED, listen } from "./bus.mjs";
@@ -36,14 +36,16 @@ import { CONFIG_CHANGED, STEP_CHANGED, listen } from "./bus.mjs";
  * family's (harmony announces them; every mirror boots to the same) */
 const BOOT = () => ({ key: "Bb", scale: "major", ref: 0, object: "tetrad",
   take: "one", notesPer: 3, tones: [1, 3, 5, 7],   // night 72: the neck opens on Line
-  source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0 });
+  source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0,
+  chartModes: false, chartKeys: null });   // 2026-12-21: modes from the chart — each chord named in the mode its key gives it
 
 /** the chord at one position of one configuration — the ONE derivation chordNow and seatReadout both run; `n` is how
  * many chords the chart line holds (the positions a seat must hold) */
 function deriveAt(cfg, index) {
   try {
-    const fld = field({ key: cfg.key, scale: cfg.scale, ref: cfg.ref });
     const prog = progressionOf(cfg, cfg.key, cfg.scale);
+    const kb = keyAt(cfg, index, prog);
+    const fld = field(kb.chart ? { key: kb.key, scale: kb.scale, ref: cfg.ref } : { key: cfg.key, scale: cfg.scale, ref: cfg.ref });
     return { fld, cur: chordAt(prog, index, fld, cfg.object, pickOf(cfg)), cfg, index, n: prog.chords.length };
   } catch (e) { return { err: String(e && e.message || e), cfg, index }; }
 }
@@ -63,7 +65,7 @@ function paintText(d, text, now) {
   const ch = d.createElement("b"); ch.className = "readchord"; ch.textContent = cur.symbol;
   const md = d.createElement("span"); md.className = "readmode";
   md.textContent = cur.degree >= 0
-    ? ` — ${fld.notes[cur.degree].name} ${MODES[cfg.scale][cur.degree]}`
+    ? ` — ${fld.notes[cur.degree].name} ${MODES[fld.scale][cur.degree]}`
     : " — not in the key";
   text.appendChild(ch); text.appendChild(md);
 }

@@ -152,10 +152,14 @@ export function announce(doc, name, detail) {
  * hearing a message may correct it; announced from INSIDE its listener the correction is delivered while the
  * outer message is still being delivered, and a listener registered later hears the correction FIRST and the
  * stale outer value LAST. So it is announced in a microtask: after the outer dispatch has reached everyone,
- * before anything is painted. */
+ * before anything is painted.
+ *
+ * A CORRECTION THAT SPEAKS FOR ITS OWNER'S STATE IS A FUNCTION, read when it LANDS (2026-12-24). Two études restored
+ * in one turn (a journal opening) queue two corrections, and a value read when it was queued is the first étude's:
+ * said over the second it started the two correcting each other without end, and the page froze. */
 export function announceAfter(doc, name, detail) {
   if (!doc.defaultView) return;
-  doc.defaultView.queueMicrotask(() => announce(doc, name, detail));
+  doc.defaultView.queueMicrotask(() => announce(doc, name, typeof detail === "function" ? detail() : detail));
 }
 
 /** Listen for a message. Returns an unsubscribe, so a module can be mounted

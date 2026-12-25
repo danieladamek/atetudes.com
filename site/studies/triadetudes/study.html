@@ -331,7 +331,7 @@ html:not([data-theme="light"]) #playBtn{color:#FFFFFF}
 <header>
 <button type="button" id="themeBtn" data-control="themeBtn" aria-pressed="false" aria-label="Light mode" title="Light mode / After Hours"><svg class="tsMoon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z"/></svg><svg class="tsSun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></button>
   <h1>Triadetudes</h1>
-  <div class="tag">the triad étude designer · isolate, see it, hear it, practice it — At-Etudes · v0.9.13</div>
+  <div class="tag">the triad étude designer · isolate, see it, hear it, practice it — At-Etudes · v0.9.14</div>
 </header>
 
 <div class="cards">
@@ -660,7 +660,7 @@ html:not([data-theme="light"]) #playBtn{color:#FFFFFF}
   logs and bare étude configs (.json) still open.</div>
 </div>
 
-<footer>Triadetudes v0.9.13 — triad isolation étude designer. Colors per At-Etudes Design Spec v1.8
+<footer>Triadetudes v0.9.14 — triad isolation étude designer. Colors per At-Etudes Design Spec v1.8
 (red R · green 2 · blue 3 · silver 4 · black 5 · cyan 6 · amber 7): color is function against the
 key, and the number on a note is its role in the chord. The score shows the whole étude; the arpeggio pattern's note count against each
 chord's beats sets the subdivision (4 notes over 2 beats = 8ths). Audio is synthesized; click any
@@ -6805,6 +6805,32 @@ function keepAwake(doc) {
 }
 /* /WAKE LOCK */
 const awake = keepAwake(document);   // the screen stays on while this page sounds (2026-12-18, Daniel)
+/* SPACE PLAY — hub/space-play.mjs's spacePlays, verbatim: tools/wake_lock.py writes it, never by hand */
+function spacePlays(doc, control, toggle) {
+  if (doc.getElementById("focusGuest")) return;
+  const press = toggle || (() => control().click());
+  let pointed = null, ours = false;   // what the mouse or finger last pressed
+  doc.addEventListener("pointerdown", (ev) => { pointed = ev.target; }, true);
+  doc.addEventListener("keydown", (ev) => {
+    if (ev.key === "Tab") pointed = null;
+    if (ev.key !== " " || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.isComposing) return;
+    const t = ev.target && ev.target.closest ? ev.target : doc.body, c = control();
+    if (!c || c.closest("[inert],[hidden]")) return;
+    if (t.closest('input:not([type="checkbox"],[type="radio"],[type="range"]), textarea, select, [contenteditable]')) return;
+    const own = t.closest('button, a, input:not([type="range"]), summary, [role="button"]');
+    if (own && !(pointed && [own, ...(own.labels || [])].some((n) => n.contains(pointed)))) return;
+    ev.preventDefault(); ev.stopPropagation(); ours = true;
+    if (!ev.repeat) press();
+  }, true);
+  doc.addEventListener("keyup", (ev) => {   // some browsers press a focused button on the way up
+    if (ev.key === " " && ours) { ours = false; ev.preventDefault(); }
+  }, true);
+  queueMicrotask(() => {   // once the page is built, the button says so
+    const c = control(); if (!c) return;
+    c.title = `${c.title || "start or stop"} (Space)`; c.setAttribute("aria-keyshortcuts", "Space");
+  });
+}
+/* /SPACE PLAY */
 function metroToggle(){
   const ac=ctx(); if(!ac)return;
   if(METRO.running){ stopAll(); return; }   // the metronome owns the clock: its Stop stops everything
@@ -8351,6 +8377,7 @@ function initControls(){
   document.getElementById("prevBtn").addEventListener("click",()=>{st.cur=(st.cur-1+SEQ.length)%SEQ.length;renderActive();strum(st.cur);});
   document.getElementById("nextBtn").addEventListener("click",()=>{st.cur=(st.cur+1)%SEQ.length;renderActive();strum(st.cur);});
   document.getElementById("playBtn").addEventListener("click",etudeToggle);
+  spacePlays(document,()=>document.getElementById("playBtn"));   // the space bar is this button (2026-12-22, Daniel)
   document.getElementById("metroBtn").addEventListener("click",metroToggle);
   document.getElementById("tapBtn").addEventListener("click",()=>{
     const b=tapTempo(performance.now()/1000);

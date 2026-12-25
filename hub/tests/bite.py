@@ -3088,8 +3088,8 @@ def m150_a_maintained_generator_drifts():
     # still hold — a MAINTAINED generator that stops reproducing its published page is named, and the frozen one is
     # still printed EXMT, never a pass. Both halves, or no bite.
     p, original, mutated = patch("generators/modes_pent_interactive.py",
-        "  state.bpm = +this.value; METRO.setBpm(state.bpm); syncMetro(); });\n",
-        "  state.bpm = +this.value; METRO.setBpm(state.bpm); syncMetro();  });\n")
+        "function metroToggle() { met.on = !met.on; met.borrowed = false; clock(); }\n",
+        "function metroToggle() { met.on = !met.on; met.borrowed = false; clock();  }\n")
     if PREFLIGHT["on"]:
         return
     try:

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RiffRaft: user guide – At-Etudes</title>
+  <meta name="description" content="How to use RiffRaft: catch a riff from a MIDI controller or step it in, with chords, tracks and a metronome, and keep it as a plain-text file. With a complete example.">
+  <link rel="canonical" href="https://atetudes.com/guides/riffraft/">
+  <meta property="og:title" content="RiffRaft: user guide">
+  <meta property="og:description" content="How to use RiffRaft: catch a riff from a MIDI controller or step it in, with chords, tracks and a metronome, and keep it as a plain-text file. With a complete example.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://atetudes.com/guides/riffraft/">
+  <meta property="og:image" content="https://atetudes.com/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/theme.js"></script>
+  <script src="/assets/site.js" defer></script>
+  <script src="/assets/guide.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <!-- SHARED HEADER: the same on every page. The Sitebuilder changes all of them together. -->
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-logo" href="/"><img src="/assets/logo-stage.svg" alt="At-Etudes" width="150" height="48"></a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="/studies/">At-Etudes</a>
+        <a href="/tools/">Tools</a>
+        <a href="/blog/">Slog</a>
+      </nav>
+      <button class="site-search" type="button" data-search data-locked="the search button" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg><span>Search</span><kbd>/</kbd></button>
+      <button class="theme-toggle" type="button" data-theme-toggle data-locked="the light/After Hours toggle" aria-label="Light mode" aria-pressed="false"><svg class="moon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></button>
+    </div>
+  </header>
+  <main id="content">
+    <article class="guide">
+<p class="kicker">User guide</p>
+<h1>RiffRaft</h1>
+<p class="guide-for" data-version="build 2085c43d5c33">Written for RiffRaft as published (build 2085c43d5c33). The guide's pictures and examples are taken from that version of the app.</p>
+<div class="guide-bar"><a href="/tools/riffraft/">Open RiffRaft</a> <a href="/tools/riffraft/index.html" download="riffraft.html">Download</a> <a href="#example">Jump to the complete example</a> <button type="button" data-guide-pdf hidden>Save as PDF</button></div>
+<p class="lead">RiffRaft catches a riff from a MIDI controller, the computer keyboard or the on-screen piano, or lets you step it in by hand: melody, bass, drums and a pad. Play it back and keep it as a plain-text file.</p><nav class="toc" aria-label="In this guide"><ol><li><a href="#set">Set up the loop</a></li><li><a href="#record">Record or step it in</a></li><li><a href="#file">The riff file</a></li><li><a href="#example">The complete example</a></li></ol></nav>
+<h2 id="set">Set up the loop</h2>
+<figure><img class="on-dark" src="shots/settings.webp" alt="The settings panel" loading="lazy"><img class="on-light" src="shots/settings-light.webp" alt="" loading="lazy">
+<figcaption>The settings: tempo, time signature, measures, instrument, quantize, velocity, record speed, and the chord builder.</figcaption></figure>
+<ul>
+<li><span class="ui" data-ui="tempo">Tempo</span> (or <span class="ui" data-ui="tapBtn">Tap</span>), <b>Time sig</b> and <span class="ui" data-ui="bars">Measures</span> set the loop.</li>
+<li><span class="ui" data-ui="inst">Instrument</span>: piano, synth pad, bass or drums. Each track has its own; <b>+ Track</b> adds one.</li>
+<li><span class="ui" data-ui="quant">Quantize</span> snaps every note to a grid; <span class="ui" data-ui="vel">Velocity</span> sets how hard a new note is struck; <span class="ui" data-ui="recSpeed">Rec speed</span> records at a slower tempo (stored at full speed) so fast passages are playable.</li>
+<li>The <b>Chord</b> builder (<span class="ui" data-ui="chKey">Key</span>, <span class="ui" data-ui="chType">Type</span>, <span class="ui" data-ui="chInv">Inversion</span>): with <span class="ui" data-ui="chordBtn">Chord insert</span> on, each key you press plays the whole chord.</li>
+</ul>
+<h2 id="record">Record or step it in</h2>
+<figure><img class="on-dark" src="shots/roll.webp" alt="The transport and the piano roll holding four chords" loading="lazy"><img class="on-light" src="shots/roll-light.webp" alt="" loading="lazy">
+<figcaption>The transport, the tracks and the piano roll. The example: four chords, two beats each.</figcaption></figure>
+<ul>
+<li><span class="ui" data-ui="recBtn">Record</span>, then play with the keyboard, the on-screen piano or your MIDI controller (<span class="ui" data-ui="midiBtn">Connect MIDI</span>; Chrome, Edge or Firefox), then <span class="ui" data-ui="stopBtn">Stop</span>. <span class="ui" data-ui="countBtn">Count-in</span> gives a bar first.</li>
+<li><span class="ui" data-ui="stepBtn">Step input</span>: each key press drops a note at the cursor and moves on one grid step, at any speed. <kbd>Space</kbd> is a rest, <kbd>Backspace</kbd> undoes.</li>
+<li>Edit the roll: click empty space to add a note, drag to move, drag the right edge to resize, right-click to delete. <kbd>Shift</kbd>-drag selects.</li>
+<li>Keyboard: the home row plays the white keys, the row above the black; <kbd>Z</kbd>/<kbd>X</kbd> shift the octave.</li>
+</ul>
+<h2 id="file">The riff file</h2>
+<figure><img class="on-dark" src="shots/file.webp" alt="The riff as text" loading="lazy"><img class="on-light" src="shots/file-light.webp" alt="" loading="lazy">
+<figcaption>The riff, as the text that is stored. Edit it and press Apply edits to load the changes.</figcaption></figure>
+<p><span class="ui" data-ui="saveBtn">Save riff</span> keeps the riff as a <code>.md</code> file you can open here again, or paste into a note. <span class="ui" data-ui="openBtn">Open riff</span> reads one back; <span class="ui" data-ui="importBtn">Import MIDI</span> and <span class="ui" data-ui="exportBtn">Export MIDI</span> trade with other music software, and <span class="ui" data-ui="copyBtn">Copy</span> copies the text. Edit the text yourself and press <span class="ui" data-ui="applyBtn">Apply edits</span>. Nothing is uploaded.</p>
+<section class="guide-example" id="example" data-guide-example="riffraft">
+<p class="ex-badge">The complete example</p>
+<h2>I–vi–IV–V in C, stepped in with the chord builder</h2>
+<p class="ex-said" data-said>tempo: 120
+sig: 4/4
+bars: 2
+inst: piano
+---
+C4   v100  bar1 beat1  dur1/4
+E4   v100  bar1 beat1  dur1/4
+G4   v100  bar1 beat1  dur1/4
+C4   v100  bar1 beat2  dur1/4
+E4   v100  bar1 beat2  dur1/4
+G4   v100  bar1 beat2  dur1/4
+A4   v100  bar1 beat3  dur1/4
+C5   v100  bar1 beat3  dur1/4
+E5   v100  bar1 beat3  dur1/4
+A4   v100  bar1 beat4  dur1/4
+C5   v100  bar1 beat4  dur1/4
+E5   v100  bar1 beat4  dur1/4
+F4   v100  bar2 beat1  dur1/4
+A4   v100  bar2 beat1  dur1/4
+C5   v100  bar2 beat1  dur1/4
+F4   v100  bar2 beat2  dur1/4
+A4   v100  bar2 beat2  dur1/4
+C5   v100  bar2 beat2  dur1/4
+G4   v100  bar2 beat3  dur1/4
+B4   v100  bar2 beat3  dur1/4
+D5   v100  bar2 beat3  dur1/4
+G4   v100  bar2 beat4  dur1/4
+B4   v100  bar2 beat4  dur1/4
+D5   v100  bar2 beat4  dur1/4</p>
+<figure><img class="on-dark" src="shots/example.webp" alt="RiffRaft holding the guide's complete example" loading="lazy"><img class="on-light" src="shots/example-light.webp" alt="" loading="lazy">
+<figcaption>The example, as it opens.</figcaption></figure>
+<p>The example opens in its own tab, separate from your own work. Four chords stepped in with Chord insert, two beats each: C, A minor, F and G. Press Play, or record a melody over them on a second track.</p>
+<button type="button" class="ex-ask" aria-expanded="false" aria-controls="exConfirm-riffraft" hidden>Open the example…</button>
+<div class="ex-confirm" id="exConfirm-riffraft" hidden>
+<p><b>This opens the guide's example, not your own work.</b> A new tab opens a separate copy of RiffRaft with this example loaded. Nothing you do there is saved, and your own notes, practice log and settings are not shown or changed. Close the tab when you are done.</p>
+<a class="ex-go" href="/guides/riffraft/example/" target="_blank" rel="noopener">Yes, open the example in a new tab ↗</a><button type="button" class="ex-cancel">Cancel</button>
+</div>
+<p class="ex-print">Open the example at atetudes.com/guides/riffraft/example/</p>
+</section>
+    </article>
+  </main>
+
+  <!-- SHARED FOOTER: the same on every page. -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© At-Etudes. Studies are single self-contained pages — download one and it keeps working offline.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -3,7 +3,7 @@
  * same facts on the built page. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chordName, glyph } from "../modules/collection-board.mjs";
+import { chordName, glyph } from "./collection-board.mjs";
 import { KEYS, COLLECTIONS, collection, stackIntervals, walkChords, chordOn } from "../../engine/collection.mjs";
 import { walk, setsFor } from "../../engine/collection-walk.mjs";
 import { FAM_COLOR } from "../palette.mjs";

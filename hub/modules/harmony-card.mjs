@@ -484,7 +484,7 @@ ${STAGE} #hcKey{background:var(--red);border-color:var(--red);color:#FFFFFF}
       if (("gamut" in m || "object" in m || "tones" in m) && cfg.gamut && said !== "scale") {
         dropped = { letters: letterOfGamut(cfg.gamut), saved: "gamut" in m };
         cfg = { ...cfg, gamut: null }; changed = true;
-        announceAfter(d, CONFIG_CHANGED, { gamut: null });
+        announceAfter(d, CONFIG_CHANGED, () => ({ gamut: cfg.gamut }));   // as it stands when it lands
       }
       if (changed) render();
     });

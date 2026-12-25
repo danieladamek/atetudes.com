@@ -78,7 +78,7 @@ def run(p, theme, base):
     for app in BUTTON:
         g = page(f"{base}/studies/{app}/study.html")
         if app == "modes-from-pentatonic-boxes":
-            g.locator("#keySeg button", has_text=re.compile("^G$")).click()
+            g.select_option("#keySel", "G")
             g.locator("#boxes .boxrow").first.locator('[data-act="melt"]').click()
         g.fill("#journalIn", f"a word about {app}")
         g.click("#saveEntry")
@@ -140,9 +140,9 @@ def run(p, theme, base):
         check(bar.locator("button").inner_text() == "Show the cards only", f"{tag} {app} opens with all its settings")
         if n == 1:
             shot(g, "2-all-settings")
-            f.locator("#keySeg button", has_text=re.compile("^D$")).click()
+            f.select_option("#keySel", "D")
         if n == 6:
-            f.locator("#keySeg button", has_text=re.compile("^E$")).click()
+            f.select_option("#keySel", "E")
         if app == "triadetudes":
             f.select_option("#keySel", "F")
         g.wait_for_timeout(350)

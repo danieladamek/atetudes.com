@@ -16,7 +16,7 @@
  *
  * Pure: no DOM. Load-time assertions at the foot (golden rule 1).
  */
-import { resolveRomans, resolvePreset, FORMS } from "./chart-link.mjs";
+import { resolveRomans, resolvePreset, FORMS, plainRoot } from "./chart-link.mjs";
 import { parseRoman, parseChord } from "./chord.mjs";
 import { keysHolding } from "./key-finder.mjs";
 
@@ -165,8 +165,6 @@ export const FILLS = [
   { id: "subs-falling", n: 4, name: "each V as its tritone sub, falling by half steps", romans: ["iii7", "bIII7", "ii7", "bII7"] },
   { id: "flat-turnaround", n: 4, name: "the I–♭III–♭VI–♭II turnaround", romans: ["Imaj7", "bIII7", "bVI7", "bII7"], major: true },
 ];
-const PLAIN = { Fb: "E", Cb: "B", "E#": "F", "B#": "C" };
-const plainRoot = (sym) => sym.replace(/^([A-G](?:bb|##|b|#)?)/, (r) => PLAIN[r] || r);
 /** fillsToward({ symbol, key }, n) → [{ id, name, romans, chords: [{ symbol, key }] }] for the fills of n chords */
 export function fillsToward(target, n) {
   const t = parseChord(target.symbol), q = t.symbol.slice(t.root.name.length), minor = /^m(?!aj)/.test(q);

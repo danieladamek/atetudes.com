@@ -30,6 +30,7 @@ import { CONFIG_CHANGED, CLOCK, CLOCK_STATE, BEAT, STEP_CHANGED, MIXER, PLAY, AT
 import { DEFAULT_BPM } from "../tempo.mjs";
 import { bpmField } from "../bpm-field.mjs";
 import { STAGE } from "../stage.mjs";
+import { spacePlays } from "../space-play.mjs";
 
 const METERS = Object.keys(SPLITS).map(Number).sort((a, b) => a - b);
 
@@ -202,6 +203,7 @@ ${STAGE} #playBtn{color:#FFFFFF}
     });
 
     byId("playBtn").addEventListener("click", () => setPlaying(!armed));
+    spacePlays(d, () => byId("playBtn"));   // 2026-12-22: the space bar is this button
     byId("prevBtn").addEventListener("click", () => announce(d, STEP_CHANGED, { index: position - 1, request: true }));
     byId("nextBtn").addEventListener("click", () => announce(d, STEP_CHANGED, { index: position + 1, request: true }));
     /* THE TEMPO IS THE CLOCK'S (night 77, rule 10): the slider and the field (#bpmVal2, hub/bpm-field.mjs's one bpm field)

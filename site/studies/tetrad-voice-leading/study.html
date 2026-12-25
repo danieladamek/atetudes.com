@@ -7,6 +7,7 @@
 <meta name="description" content="Watch four-note chords walk through a scale one smooth voice-leading move at a time — on a guitar neck and a keyboard. Any key, major or minor scales, five cycles, sound included.">
 <meta property="og:title" content="Tetrad Voice Leading — Cycling Through a Scale">
 <meta property="og:description" content="Four-note chords connected by the smallest possible moves. See it on the neck and the keyboard, in any key and scale — and hear it.">
+<script id="themeBoot">(function(){var t=null;try{t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("atetudes-theme")}catch(e){}if(t==="light")document.documentElement.setAttribute("data-theme","light")})();</script>
 <style>
   :root { --ink:#212126; --gray:#73737A; --light:#CCCCCE; }
   /* ===== hub/shell.mjs · the door shell's tokens and its .hint rule, VERBATIM (the bridge) ===== */
@@ -213,10 +214,49 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
     .ibv { font-size:24px; }
     .ibc { padding:8px 16px 10px; }
   }
+  /* ===== AFTER HOURS (Daniel, 2026-12-17, option C): the stage by default, html[data-theme="light"] the paper look —
+     hub/stage.mjs's tokens, boot, toggle and board rules through the bridge; only the neutrals move, no degree color does ===== */
+html:not([data-theme="light"]) body{--ground:#0B0B0E;--card:#17171C;--ink:#FFFFFF;--gray:#9A9AA3;--line:#4A4A54;--edge:#2A2A31;--field:#222229;--onink:#0B0B0E;--barline:#4A4A54;--curbar:#26262D;--ring5:#FFFFFF;--mark:#FFFFFF;color-scheme:dark}
+html:not([data-theme="light"]) body{background:var(--ground);--light:#4A4A54}
+html:not([data-theme="light"]) .seg,html:not([data-theme="light"]) .seg button{background:var(--field);color:var(--ink);border-color:#33333B}
+html:not([data-theme="light"]) .seg button+button{border-left-color:#33333B}
+html:not([data-theme="light"]) .seg button.on{background:#FFFFFF;color:#0B0B0E}
+html:not([data-theme="light"]) select,html:not([data-theme="light"]) input[type=text],html:not([data-theme="light"]) textarea{background:var(--field)}
+html:not([data-theme="light"]) .transport button:not(.primary){background:var(--field)} html:not([data-theme="light"]) .transport button.primary{color:var(--onink)}
+html:not([data-theme="light"]) #infoBlock{background:var(--card);border-color:#4A4A54}
+html:not([data-theme="light"]) .ibc+.ibc,html:not([data-theme="light"]) #ibTones{border-left-color:#4A4A54} html:not([data-theme="light"]) #ibTones button+button{border-top-color:#33333B}
+html:not([data-theme="light"]) .ibc:hover{background:var(--field)}
+html:not([data-theme="light"]) #ibTones button:not(.on){background:var(--card)!important}
+html:not([data-theme="light"]) #ibTones button[style*="33, 33, 38"]{-webkit-text-stroke:3px #FFFFFF;paint-order:stroke fill}
+html:not([data-theme="light"]) #ibTones button.on[style*="33, 33, 38"]{-webkit-text-stroke:0;box-shadow:inset 0 0 0 2px #FFFFFF}
+html:not([data-theme="light"]) .pop{background:var(--card);border-color:#33333B;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+html:not([data-theme="light"]) .pop button{background:var(--field);color:var(--ink);border-color:#33333B}
+html:not([data-theme="light"]) .pop button.on{background:#FFFFFF;color:#0B0B0E;border-color:#FFFFFF}
+html:not([data-theme="light"]) #stageCard{background:var(--card);border-color:#33333B;box-shadow:none}
+html:not([data-theme="light"]) .card,html:not([data-theme="light"]) .board{background:var(--card);border-color:#33333B}
+html:not([data-theme="light"]) .card.metro .hint{color:var(--gray)}
+#neck text[fill="#73737A"]:not([class*="lab"]){fill:#9A9AA3}
+html:not([data-theme="light"]) #neck line[stroke="\23 CCCCCE"]{stroke:#4A4A54}
+html:not([data-theme="light"]) #neck line[stroke="\23 EBEBED"]{stroke:#2A2A31}
+html:not([data-theme="light"]) #neck circle[fill="\23 DDDDE1"]{fill:#3A3A42}
+html:not([data-theme="light"]) #neck .strlab circle[fill="\23 212126"]{fill:#FFFFFF;stroke:#FFFFFF}
+html:not([data-theme="light"]) #neck .strlab circle[fill="\23 fff"]{fill:var(--card);stroke:#4A4A54}
+html:not([data-theme="light"]) #neck .strlab text[fill="\23 fff"]{fill:#0B0B0E}
+html:not([data-theme="light"]) .dotg .ring{stroke:#FFFFFF}
+html:not([data-theme="light"]) .dotg .mk[fill="\23 212126"]{stroke:#FFFFFF;stroke-width:1.5px}
+html:not([data-theme="light"]) #kbd text[fill="\23 CCCCCE"]{fill:#6E6E78}
+#themeBtn{float:right;display:grid;place-items:center;width:34px;height:34px;padding:0;margin:2px 0 0 12px;cursor:pointer;
+  border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--ink)}
+#themeBtn:hover{border-color:var(--ink)}
+#themeBtn svg{width:16px;height:16px}
+#themeBtn .tsSun{display:none}
+html[data-theme="light"] #themeBtn .tsSun{display:block}
+html[data-theme="light"] #themeBtn .tsMoon{display:none}
 </style>
 </head>
 <body>
 <header>
+<button type="button" id="themeBtn" data-control="themeBtn" aria-pressed="false" aria-label="Light mode" title="Light mode / After Hours"><svg class="tsMoon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z"/></svg><svg class="tsSun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></button>
   <h1>Tetrad Voice Leading — Cycling Through a Scale</h1>
   <p>Four-note chords — tetrads — connected by the smallest possible moves. Set the <b>key center and scale</b>, choose the <b>bottom note</b> of the starting tetrad, then pick a cycle and press play: at every step the voices that must move slide one scale step, while the others hold still. A note's color is its function in the key and its number is its role in the chord, so a held note keeps its color and takes a new number. The same pitches light up on the neck and on the keyboard. Click a <b>string name</b> on the neck to choose which four strings carry the voicing.</p>
 </header>
@@ -4853,6 +4893,31 @@ function keepAwake(doc) {
   return (why, on) => { if (on) held.add(why); else held.delete(why); sync(); };
 }
 const awake = keepAwake(document);
+/* The space bar starts and stops — hub/space-play.mjs's spacePlays, verbatim (the bridge) */
+function spacePlays(doc, control, toggle) {
+  if (doc.getElementById("focusGuest")) return;
+  const press = toggle || (() => control().click());
+  let pointed = null, ours = false;   // what the mouse or finger last pressed
+  doc.addEventListener("pointerdown", (ev) => { pointed = ev.target; }, true);
+  doc.addEventListener("keydown", (ev) => {
+    if (ev.key === "Tab") pointed = null;
+    if (ev.key !== " " || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.isComposing) return;
+    const t = ev.target && ev.target.closest ? ev.target : doc.body, c = control();
+    if (!c || c.closest("[inert],[hidden]")) return;
+    if (t.closest('input:not([type="checkbox"],[type="radio"],[type="range"]), textarea, select, [contenteditable]')) return;
+    const own = t.closest('button, a, input:not([type="range"]), summary, [role="button"]');
+    if (own && !(pointed && [own, ...(own.labels || [])].some((n) => n.contains(pointed)))) return;
+    ev.preventDefault(); ev.stopPropagation(); ours = true;
+    if (!ev.repeat) press();
+  }, true);
+  doc.addEventListener("keyup", (ev) => {   // some browsers press a focused button on the way up
+    if (ev.key === " " && ours) { ours = false; ev.preventDefault(); }
+  }, true);
+  queueMicrotask(() => {   // once the page is built, the button says so
+    const c = control(); if (!c) return;
+    c.title = `${c.title || "start or stop"} (Space)`; c.setAttribute("aria-keyshortcuts", "Space");
+  });
+}
 
 function el(t, a, p) { const e = document.createElementNS(SVGNS, t);
   for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
@@ -5108,6 +5173,7 @@ DATA.engines.forEach((e, i) => {
   engSeg.appendChild(b);
 });
 document.getElementById("playBtn").addEventListener("click", () => play(!state.playing));
+spacePlays(document, () => document.getElementById("playBtn"));   // the space bar is this button (2026-12-22, Daniel)
 document.getElementById("fwdBtn").addEventListener("click", () => { play(false); setStep(state.step + 1, false); });
 document.getElementById("backBtn").addEventListener("click", () => { play(false); setStep(state.step - 1, false); });
 document.getElementById("soundBtn").addEventListener("click", function () {
@@ -5263,6 +5329,23 @@ const NOTE = M_NOTEPAD_SURFACE.createNotepadSurface({
 { const t = document.getElementById("npTitle"); t.placeholder = npFallback();   // the title's seat: the shell's rule, the host's placement
   t.style.position = "absolute"; t.style.top = "8px"; t.style.right = "10px";
   const card = document.getElementById("notepadCard"); card.insertBefore(t, card.firstChild); }
+/* After Hours or light — hub/stage.mjs's wireThemeToggle, verbatim (the bridge) */
+function wireThemeToggle(doc, btn) {
+  const root = doc.documentElement, KEY = "atetudes-theme";
+  const light = () => root.getAttribute("data-theme") === "light";
+  const show = () => {
+    btn.setAttribute("aria-pressed", String(light()));
+    btn.setAttribute("aria-label", light() ? "After Hours (dark) mode" : "Light mode");
+  };
+  const set = (lt) => { if (lt) root.setAttribute("data-theme", "light"); else root.removeAttribute("data-theme"); show(); };
+  btn.addEventListener("click", () => {
+    set(!light());
+    try { doc.defaultView.localStorage.setItem(KEY, light() ? "light" : "dark"); } catch (e) { /* storage refused: the choice holds for this visit */ }
+  });
+  doc.defaultView.addEventListener("storage", (e) => { if (e.key === KEY) set(e.newValue === "light"); });
+  show();
+}
+wireThemeToggle(document, document.getElementById("themeBtn"));
 </script>
 </body>
 </html>

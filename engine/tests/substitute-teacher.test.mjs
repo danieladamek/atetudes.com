@@ -15,8 +15,9 @@ import { parseChord, SCALE_STEPS } from "../chord.mjs";
 import { OPEN_MIDI } from "../field.mjs";
 import { COLLECTIONS } from "../collection.mjs";
 import { tetradCandidates } from "../tetrad-voicings.mjs";
-import { keysHolding, readIn, nameStack, SEVEN, SYMMETRIC } from "../key-finder.mjs";
+import { keysHolding, readIn, nameStack, nameNotes, SEVEN, SYMMETRIC } from "../key-finder.mjs";
 import { gripsThrough, voiceLead, chordShape, shapeText, buildOn, spanOf, REACH, setsFor, placeChain, campfire, SHELL_SETS, NFRETS } from "../grips.mjs";
+import { positionsFor, CATEGORIES } from "../positions.mjs";
 import { linkBetween, substitutionsFor, rootMotion, chordsOfKey, borrowedChords, FORMS, resolvePreset, searchBehind, standInKey, guessKeys, asEtude, etudeChords } from "../chart-link.mjs";
 import { readFileSync } from "node:fs";
 import { progressionOf } from "../progression.mjs";
@@ -68,6 +69,8 @@ test("keys: the plan's worked readings", () => {
   eq(keysHolding("C7", { scales: SYMMETRIC }).map((k) => `${k.keyName}|${k.degreeName}`), ["C half–whole diminished|R"], "C7: C half–whole, on R");
 });
 
+const P1 = (r) => parseChord(r).root.pc;
+
 test("naming by read-back: the symbol reproduces the stack", () => {
   const P = (s) => parseChord(s).pcs;
   for (const r of ROOTS) for (const q of ["", "m", "maj7", "m7", "7", "6", "maj9", "m9", "9", "add9", "sus4", "dim7"]) {
@@ -76,6 +79,33 @@ test("naming by read-back: the symbol reproduces the stack", () => {
     eq([...new Set(parseChord(sym).pcs.map(mod12))].sort((a, b) => a - b), [...new Set(P(r + q).map(mod12))].sort((a, b) => a - b), `${r}${q} → ${sym}: the same tones`);
   }
   eq(nameStack("Bb", P("Bbmaj7").concat(P("C")[0])), "Bbmaj9", "B♭maj7 + C is B♭maj9");
+});
+
+test("a name for every stack: all 2,047 sets of tones over all twelve roots, each read back exactly", () => {
+  let read = 0, both = 0;
+  for (const r of ROOTS) for (let m = 1; m < 2048; m++) {
+    const rel = [0, ...Array.from({ length: 11 }, (_, i) => i + 1).filter((iv) => m >> (iv - 1) & 1)];
+    const n = nameNotes(r, rel.map((iv) => mod12(P1(r) + iv)));
+    const got = parseChord(n.symbol).pcs.map((p) => mod12(p - P1(r))).sort((a, b) => a - b);
+    if (parseChord(n.symbol).root.name !== r) throw new Error(`${n.symbol} is not on ${r}`);
+    const want = rel.includes(10) && rel.includes(11) ? rel.filter((iv) => iv !== 11) : rel;
+    if (got.join() !== want.join()) throw new Error(`${r} ${rel}: ${n.symbol} says ${got}`);
+    if (want.length !== rel.length) { both++; eq(n.unsaid, [mod12(P1(r) + 11)], "the 7 beside a ♭7 is handed back, never dropped in silence"); }
+    read++;
+  }
+  eq([read, both], [2047 * ROOTS.length, 512 * ROOTS.length], "every stack read");
+  const over = (r, ivs, b) => nameNotes(r, ivs.map((x) => mod12(x + P1(r))), mod12(b + P1(r))).symbol;
+  eq([over("C", [0, 2, 4, 9], 9), over("C", [0, 3, 6, 9], 9), over("A", [0, 2, 7, 8, 10], 8), over("C", [0, 4, 8], 8), over("C", [0, 3, 4, 7, 10], 3)],
+    ["C6add9no5/A", "Cdim7/Bbb", "A9b13no3/F", "Caug/G#", "C7#9/D#"], "the bass is spelled as the name says it");
+  eq(nameNotes("C", [0]), null, "a lone root is a chord still being placed");
+});
+
+test("numerals: one third, one fifth, one seventh, whatever order the notes come in", () => {
+  const rn = (root, ivs, key) => keysHolding({ root: { name: root, pc: P1(root) }, intervals: ivs, pcs: ivs.map((x) => mod12(x + P1(root))) }).find((k) => k.keyName === key).roman;
+  eq(rn("A", [10, 2, 7, 8, 0], "C major"), "vi7", "no third: the key's own");
+  eq(rn("A", [10, 2, 8, 0], "C major"), "vi7", "no third and no 5: a ♭13, nothing augmented");
+  eq(rn("G", [0, 5, 7, 10], "C major"), "V7", "G7sus4 is still V7");
+  eq(rn("F", [6, 0, 4, 7], "C major"), "IV", "a ♯11 heard first is not a diminished fifth");
 });
 
 test("grips: every offered grip sounds the tapped note, one note per string, inside the reach", () => {
@@ -314,6 +344,40 @@ test("an étude's chords, read for import, are the timeline's own: the whole cor
     for (const form of STRUCTURES.map((x) => x.id)) { const sn = { ...base, key, tones, source: "form", form }; eq(etudeChords(sn), tl(sn), `${form} in ${key}, tones ${tones}`); }
   }
   for (const custom of ["| Fmaj7 Dm7 | Gm7 C7 |", "ii7 V7 Imaj7", "Dm7, G7, Cmaj7 vi7"]) { const sn = { ...base, key: "F", source: "custom", custom }; eq(etudeChords(sn), tl(sn), `custom ${custom}`); }
+});
+
+test("Change position (v1.21): every option is the chord, one note a string, in reach; the categories keep their promises", () => {
+  const ROOTS12 = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+  const mean = (ns) => ns.reduce((a, x) => a + x.fret, 0) / ns.length;
+  for (const r of ROOTS12) for (const q of ["", "m", "7", "maj7", "m7", "m7b5", "dim7", "9"]) {
+    const sym = r + q, pcs = parseChord(sym).pcs.map((p) => ((p % 12) + 12) % 12);
+    const first = positionsFor(sym);
+    const now = (first.options.find((o) => o.cat === "Positions") || first.options[0]).notes.map((x) => ({ string: x.string, fret: x.fret }));
+    const before = parseChord(sym).pcs.length <= 4 ? first.options[first.options.length - 1].notes.map((x) => ({ string: x.string, fret: x.fret })) : null;
+    const p = positionsFor(sym, { now, before });
+    ok(p.options.length > 0, `${sym}: no options`);
+    const keys = new Set();
+    for (const o of p.options) {
+      ok(CATEGORIES.includes(o.cat), `${sym}: unknown category ${o.cat}`);
+      // pitch recomputed from the open strings, not read from the option
+      ok(o.notes.every((x) => pcs.includes((OPEN_MIDI[x.string] + x.fret) % 12)), `${sym} ${o.tag}: a note outside the chord`);
+      eq(new Set(o.notes.map((x) => x.string)).size, o.notes.length, `${sym} ${o.tag}: two notes on a string`);
+      const fr = o.notes.map((x) => x.fret).filter((f) => f > 0);
+      ok(!fr.length || Math.max(...fr) - Math.min(...fr) <= REACH, `${sym} ${o.tag}: wider than the reach`);
+      const k = o.notes.map((x) => x.string + "/" + x.fret).sort().join(); ok(!keys.has(k), `${sym} ${o.tag}: shown twice`); keys.add(k);
+      if (before) eq(o.moves, Math.round(Math.abs(mean(o.notes) - mean(before))), `${sym} ${o.tag}: distance`);
+    }
+    eq(p.options.filter((o) => o.now).length, 1, `${sym}: the chord now is marked once`);
+    const pos = p.options.filter((o) => o.cat === "Positions");
+    ok(pos.every((o) => o.notes.map((x) => x.string).sort().join() === pos[0].notes.map((x) => x.string).sort().join()), `${sym}: Positions change strings`);
+    ok(pos.every((o, i) => !i || mean(o.notes) >= mean(pos[i - 1].notes)), `${sym}: Positions not up the neck`);
+    const set0 = pos.length ? pos[0].notes.map((x) => x.string).sort().join() : null;
+    ok(p.options.filter((o) => o.cat === "String sets").every((o) => o.notes.map((x) => x.string).sort().join() !== set0), `${sym}: a String set is the chord's own set`);
+    for (const o of p.options.filter((o) => o.cat === "Fuller")) {
+      const own = o.notes.filter((x) => !x.added), extra = o.notes.filter((x) => x.added);
+      ok(extra.length > 0 && extra.every((x) => own.some((y) => (OPEN_MIDI[y.string] + y.fret) % 12 === (OPEN_MIDI[x.string] + x.fret) % 12)), `${sym} ${o.tag}: a doubled note is not a doubling`);
+    }
+  }
 });
 
 test("the gate ran: the assertion count reached its floor", () => {

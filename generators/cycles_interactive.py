@@ -257,6 +257,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta name="description" content="Watch four-note chords walk through a scale one smooth voice-leading move at a time — on a guitar neck and a keyboard. Any key, major or minor scales, five cycles, sound included.">
 <meta property="og:title" content="Tetrad Voice Leading — Cycling Through a Scale">
 <meta property="og:description" content="Four-note chords connected by the smallest possible moves. See it on the neck and the keyboard, in any key and scale — and hear it.">
+<script id="themeBoot">__THEME_BOOT__</script>
 <style>
   :root { --ink:#212126; --gray:#73737A; --light:#CCCCCE; }
   /* ===== hub/shell.mjs · the door shell's tokens and its .hint rule, VERBATIM (the bridge) ===== */
@@ -334,10 +335,14 @@ __CLOCK_FIELD_CSS__
     .ibv { font-size:24px; }
     .ibc { padding:8px 16px 10px; }
   }
+  /* ===== AFTER HOURS (Daniel, 2026-12-17, option C): the stage by default, html[data-theme="light"] the paper look —
+     hub/stage.mjs's tokens, boot, toggle and board rules through the bridge; only the neutrals move, no degree color does ===== */
+__STAGE_CSS__
 </style>
 </head>
 <body>
 <header>
+__THEME_TOGGLE__
   <h1>Tetrad Voice Leading — Cycling Through a Scale</h1>
   <p>Four-note chords — tetrads — connected by the smallest possible moves. Set the <b>key center and scale</b>, choose the <b>bottom note</b> of the starting tetrad, then pick a cycle and press play: at every step the voices that must move slide one scale step, while the others hold still. A note's color is its function in the key and its number is its role in the chord, so a held note keeps its color and takes a new number. The same pitches light up on the neck and on the keyboard. Click a <b>string name</b> on the neck to choose which four strings carry the voicing.</p>
 </header>
@@ -415,6 +420,8 @@ let audio = null, dotEls = [], geom = null, kb = null;
 /* The screen stays on while this page sounds — hub/wake-lock.mjs's keepAwake, verbatim (the bridge) */
 __WAKE_LOCK__
 const awake = keepAwake(document);
+/* The space bar starts and stops — hub/space-play.mjs's spacePlays, verbatim (the bridge) */
+__SPACE_PLAY__
 
 function el(t, a, p) { const e = document.createElementNS(SVGNS, t);
   for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
@@ -670,6 +677,7 @@ DATA.engines.forEach((e, i) => {
   engSeg.appendChild(b);
 });
 document.getElementById("playBtn").addEventListener("click", () => play(!state.playing));
+spacePlays(document, () => document.getElementById("playBtn"));   // the space bar is this button (2026-12-22, Daniel)
 document.getElementById("fwdBtn").addEventListener("click", () => { play(false); setStep(state.step + 1, false); });
 document.getElementById("backBtn").addEventListener("click", () => { play(false); setStep(state.step - 1, false); });
 document.getElementById("soundBtn").addEventListener("click", function () {
@@ -825,13 +833,63 @@ const NOTE = M_NOTEPAD_SURFACE.createNotepadSurface({
 { const t = document.getElementById("npTitle"); t.placeholder = npFallback();   // the title's seat: the shell's rule, the host's placement
   t.style.position = "absolute"; t.style.top = "8px"; t.style.right = "10px";
   const card = document.getElementById("notepadCard"); card.insertBefore(t, card.firstChild); }
+/* After Hours or light — hub/stage.mjs's wireThemeToggle, verbatim (the bridge) */
+__THEME_WIRE__
+wireThemeToggle(document, document.getElementById("themeBtn"));
 </script>
 </body>
 </html>
 """
 
+# AFTER HOURS ON THIS PAGE (Daniel, 2026-12-21: "tetrad voice leading didn't get the light/dark mode conversion"):
+# the same pieces Modes from Pentatonic Boxes carries, and the board rules hub/stage.mjs names for the neutrals this
+# page draws. Light mode is the paper drawing, untouched: every rule below sits under the STAGE prefix.
+ST = bridge.stage_bits()
+S = ST["stage"]
+_hexsel = lambda h: "\\23 " + h[1:]   # a hex in an attribute selector, as the CSS escape the Modes page uses
+STAGE_CSS = "\n".join([
+    ST["body"],
+    f"{S} body{{background:var(--ground);--light:#4A4A54}}",
+    f"{S} .seg,{S} .seg button{{background:var(--field);color:var(--ink);border-color:#33333B}}",
+    f"{S} .seg button+button{{border-left-color:#33333B}}",
+    f"{S} .seg button.on{{background:#FFFFFF;color:#0B0B0E}}",
+    f"{S} select,{S} input[type=text],{S} textarea{{background:var(--field)}}",
+    f"{S} .transport button:not(.primary){{background:var(--field)}} {S} .transport button.primary{{color:var(--onink)}}",
+    f"{S} #infoBlock{{background:var(--card);border-color:#4A4A54}}",
+    f"{S} .ibc+.ibc,{S} #ibTones{{border-left-color:#4A4A54}} {S} #ibTones button+button{{border-top-color:#33333B}}",
+    f"{S} .ibc:hover{{background:var(--field)}}",
+    f"{S} #ibTones button:not(.on){{background:var(--card)!important}}",
+    # the bottom tone 5 in its own black, ringed white as every 5 on the stage is (Spec §2.3)
+    f'{S} #ibTones button[style*="33, 33, 38"]{{-webkit-text-stroke:3px #FFFFFF;paint-order:stroke fill}}',
+    f'{S} #ibTones button.on[style*="33, 33, 38"]{{-webkit-text-stroke:0;box-shadow:inset 0 0 0 2px #FFFFFF}}',
+    f"{S} .pop{{background:var(--card);border-color:#33333B;box-shadow:0 6px 24px rgba(0,0,0,.6)}}",
+    f"{S} .pop button{{background:var(--field);color:var(--ink);border-color:#33333B}}",
+    f"{S} .pop button.on{{background:#FFFFFF;color:#0B0B0E;border-color:#FFFFFF}}",
+    f"{S} #stageCard{{background:var(--card);border-color:#33333B;box-shadow:none}}",
+    f"{S} .card,{S} .board{{background:var(--card);border-color:#33333B}}",
+    f"{S} .card.metro .hint{{color:var(--gray)}}",
+    # the neck: the strings and frets go dark gray, the inlays dim, the fret numbers light; the active group's string
+    # names turn white with dark type, the others hollow; the armed ring and the 5's ring go white
+    bridge.stage_rules("#neck", ["grayText"]),
+    f'{S} #neck line[stroke="{_hexsel(DATA["light"])}"]{{stroke:#4A4A54}}',
+    f'{S} #neck line[stroke="\\23 EBEBED"]{{stroke:#2A2A31}}',
+    f'{S} #neck circle[fill="\\23 DDDDE1"]{{fill:#3A3A42}}',
+    f'{S} #neck .strlab circle[fill="{_hexsel(DATA["ink"])}"]{{fill:#FFFFFF;stroke:#FFFFFF}}',
+    f'{S} #neck .strlab circle[fill="\\23 fff"]{{fill:var(--card);stroke:#4A4A54}}',
+    f'{S} #neck .strlab text[fill="\\23 fff"]{{fill:#0B0B0E}}',
+    f"{S} .dotg .ring{{stroke:#FFFFFF}}",
+    f'{S} .dotg .mk[fill="{_hexsel(DATA["ink"])}"]{{stroke:#FFFFFF;stroke-width:1.5px}}',
+    # the keyboard keeps its white and black keys, as the Multetudes keys do; its octave names read on the stage
+    f'{S} #kbd text[fill="{_hexsel(DATA["light"])}"]{{fill:#6E6E78}}',
+    ST["styles"].strip("\n"),
+])
 html = (TEMPLATE
+        .replace("__THEME_BOOT__", ST["boot"])
+        .replace("__STAGE_CSS__", STAGE_CSS)
+        .replace("__THEME_TOGGLE__", ST["markup"])
+        .replace("__THEME_WIRE__", ST["wire"])
         .replace("__WAKE_LOCK__", bridge.wake_lock())
+        .replace("__SPACE_PLAY__", bridge.space_play())
         .replace("__GRAMMAR_CSS__", bridge.FAMILY_GRAMMAR_CSS.strip("\n"))
         .replace("__SHELL_CSS__", bridge.shell_css())
         .replace("__NOTEPAD_CSS__", bridge.card_styles("notepad-card").strip("\n"))

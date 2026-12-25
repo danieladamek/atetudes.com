@@ -1,0 +1,168 @@
+{
+ "title": "Modes from Pentatonic Boxes",
+ "example": {
+  "steps": [
+   [
+    "select",
+    "#keySel",
+    "G"
+   ],
+   [
+    "click",
+    "#setSeg button:has-text('Mixolydian')"
+   ]
+  ],
+  "poster": "#boxes > .boxrow:nth-child(1)"
+ },
+ "live": [
+  {
+   "name": "try-box",
+   "start": "example",
+   "cards": "box-2",
+   "poster": "#boxes > .boxrow:nth-child(1)"
+  }
+ ],
+ "shots": [
+  {
+   "name": "top",
+   "start": "default",
+   "target": "#centricity"
+  },
+  {
+   "name": "fourth",
+   "start": "default",
+   "steps": [
+    [
+     "click",
+     "#setSeg button:has-text('dominant')"
+    ]
+   ],
+   "target": "#centricity"
+  },
+  {
+   "name": "pentatonic",
+   "start": "default",
+   "steps": [
+    [
+     "click",
+     "#setSeg button:has-text('Dorian')"
+    ],
+    [
+     "click",
+     "#meltSeg [data-melt='out']"
+    ]
+   ],
+   "target": "#centricity"
+  },
+  {
+   "name": "neck",
+   "start": "default",
+   "steps": [
+    [
+     "click",
+     "#setSeg button:has-text('Dorian')"
+    ],
+    [
+     "click",
+     "#boxSeg button:nth-child(3)"
+    ]
+   ],
+   "target": "#neckBoard"
+  },
+  {
+   "name": "box",
+   "start": "default",
+   "target": "#boxes > .boxrow:nth-child(1)"
+  },
+  {
+   "name": "box-out",
+   "start": "default",
+   "steps": [
+    [
+     "click",
+     "#meltSeg [data-melt='out']"
+    ]
+   ],
+   "target": "#boxes > .boxrow:nth-child(1)"
+  },
+  {
+   "name": "chord",
+   "start": "default",
+   "steps": [
+    [
+     "click",
+     "#setSeg button:has-text('dominant')"
+    ],
+    [
+     "click",
+     "#boxes > .boxrow:nth-child(1) .chordrow button:nth-child(2)"
+    ],
+    [
+     "click",
+     "#boxes > .boxrow:nth-child(1) [data-act='pad']"
+    ]
+   ],
+   "target": "#boxes > .boxrow:nth-child(1)"
+  },
+  {
+   "name": "phone",
+   "start": "example",
+   "width": 390,
+   "target": "#neckBoard",
+   "max": 1000
+  },
+  {
+   "name": "notepad",
+   "start": "example",
+   "steps": [
+    [
+     "fill",
+     "#journalIn",
+     "Clean at this tempo. Next time: a little faster."
+    ],
+    [
+     "click",
+     "#saveEntry"
+    ],
+    [
+     "fill",
+     "#journalIn",
+     "Tomorrow: the same, from memory."
+    ]
+   ],
+   "target": "#notepadCard"
+  },
+  {
+   "name": "practice-log",
+   "start": "example",
+   "steps": [
+    [
+     "fill",
+     "#journalIn",
+     "Clean at this tempo. Next time: a little faster."
+    ],
+    [
+     "click",
+     "#saveEntry"
+    ],
+    [
+     "fill",
+     "#journalIn",
+     "Tomorrow: the same, from memory."
+    ]
+   ],
+   "target": "#logBoard"
+  },
+  {
+   "name": "journal",
+   "start": "example",
+   "direct": true,
+   "steps": [
+    [
+     "journal"
+    ]
+   ],
+   "target": "viewport"
+  }
+ ]
+}

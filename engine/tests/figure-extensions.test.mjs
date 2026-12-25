@@ -177,3 +177,40 @@ test("the gamut narrows the offer: an extension the gamut omits is refused by na
   assert.equal(r.order, null);
   assert.match(r.err, /the 9 of G7 \(A\) is outside the gamut/);
 });
+
+/* THE 7 OVER A TRIAD (Daniel, 2026-12-21 — "I should be able to include 7th's right?"): r113137 on an Em bar in C, Line,
+ * tones. A chord that holds no seventh lends the figure the key's 7th, as it lends the 9, 11 and 13; a seventh chord
+ * whose 7 Tones left out does not (its own 7 is not the key's to replace). */
+const emIn = (o = {}) => scene({ key: "C", scale: "major", chart: "| Em | Dm7 | C6 |", index: 0, strings: [4, 3, 2], startDegree: 5, nearFret: 2, ...o });
+const name = (n) => ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"][n.midi % 12];
+
+test("a 7 over Em in C sounds D from the key, the b7, as an extension in the figure's order", () => {
+  const s = emIn();
+  assert.equal(s.cur.symbol, "Em");
+  assert.equal(s.fig("r113137").err, null, "the figure Daniel typed (it reads as r, 11, 3, 13, 7) plays");
+  const r = s.fig("r,3,5,7");
+  assert.equal(r.err, null, r.err);
+  const last = r.order[r.order.length - 1];
+  assert.equal(last.role, "extension");
+  assert.equal(last.label, "b7", "stackRole spells D over E as the b7");
+  assert.equal(name(last), "D");
+  assert.ok(!s.sel.includes(last), "the 7 is never promoted into the chord's selection");
+  assert.equal(extensionSentence(r, "Em"), "Em · the figure adds b7 — beyond the chord, taken from the field");
+});
+
+test("a 6 chord is not a triad: its 6 fills the 7's slot, so a 7 names that 6 (C6 in C: A), never the key's B", () => {
+  const s = emIn({ index: 2 });
+  assert.equal(s.cur.symbol, "C6");
+  const r = s.fig("r,3,5,7");
+  assert.equal(r.err, null, r.err);
+  const last = r.order[r.order.length - 1];
+  assert.notEqual(last.role, "extension"); assert.equal(name(last), "A");
+});
+
+test("a seventh chord whose 7 Tones left out keeps refusing the 7 (Dm7 with Tones R 3 5)", () => {
+  const s = emIn({ index: 1, tones: [1, 3, 5] });
+  assert.equal(s.cur.symbol, "Dm7");
+  const r = s.fig("r,3,5,7");
+  assert.ok(r.err, "the 7 is the chord's own, not the key's to lend");
+  assert.doesNotMatch(String(r.err), /beyond/);
+});

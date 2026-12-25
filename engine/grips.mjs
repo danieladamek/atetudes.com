@@ -111,14 +111,15 @@ export function voiceLead(fromNotes, chord, { stretch = false, nfrets = NFRETS, 
 /* ---------------- the whole-neck shape: the library and Campfire Chords ---------------- */
 
 /** a barre is the index finger lying across from the bass string: when the shape counts one, the bass is on its fret */
-function barreFromBass(sounded) {
+export function barreFromBass(sounded) {
   const fretted = sounded.filter((n) => n.fret > 0);
   if (!fretted.length || sounded.some((n) => n.fret === 0)) return true;
   const lo = Math.min(...fretted.map((n) => n.fret));
   return fretted.filter((n) => n.fret === lo).length < 2 || sounded[0].fret === lo;
 }
 
-function fingersOf(sounded) {
+/** the fingers a set of sounded notes takes (a barre at the lowest fret is one finger, and only with no open string) */
+export function fingersOf(sounded) {
   const fretted = sounded.filter((n) => n.fret > 0);
   if (!fretted.length) return 0;
   const lo = Math.min(...fretted.map((n) => n.fret)), atLo = fretted.filter((n) => n.fret === lo).length;
@@ -129,7 +130,7 @@ function fingersOf(sounded) {
 /** two fingers on one fret (no barre) with BOTH a higher-fretted note and an open string between them: one finger
  * arching over a higher note while leaving an open string clear is not a grip (D's 2–3–2 passes, G's 3…3 passes,
  * B♭ as x10331 does not) */
-function splitFret(notes) {
+export function splitFret(notes) {
   const barre = !notes.some((n) => n.fret === 0);   // a barre lies under everything at its fret; it crosses nothing
   return notes.some((a) => a.fret > 0 && notes.some((b) => b.string < a.string && b.fret === a.fret &&
     !(barre && a.fret === Math.min(...notes.filter((n) => n.fret > 0).map((n) => n.fret))) &&
@@ -226,6 +227,12 @@ function placements(ch, sets, kind, stretch, nfrets, opens) {
     }
   }
   return out;
+}
+
+/** placementsOf(chord, { sets, kind, stretch, nfrets, opens }) → every placement of ONE chord on the sets, inside the reach
+ *  (the same candidates placeChain chooses among): kind "grip", "shell", "swing" or "neo" */
+export function placementsOf(chord, { sets, kind = "grip", stretch = false, nfrets = NFRETS, opens = OPEN_MIDI } = {}) {
+  return placements(parsed(chord), sets, kind, stretch, nfrets, opens);
 }
 
 /**

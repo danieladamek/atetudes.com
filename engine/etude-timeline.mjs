@@ -26,7 +26,7 @@ import { field } from "./field.mjs";
 import { positionOf, materialIn } from "./position.mjs";
 import { makeRun } from "./string-run.mjs";
 import { oneOfEach, everyOccurrence, scaleTake, orderBy, gripFit, materialFor, capOf, pickOf, tonePick, objectOf } from "./selection.mjs";
-import { progressionOf, chordAt, beatsOf, walkSchedule, movementWord } from "./progression.mjs";
+import { progressionOf, chordAt, beatsOf, walkSchedule, movementWord, keyAt } from "./progression.mjs";
 import { bassSeat, padSeat } from "./voices.mjs";
 import { placeReference, centreDegreeOf, centreMaterialRef, reRead, soundedBass } from "./reference.mjs";
 
@@ -34,7 +34,8 @@ import { placeReference, centreDegreeOf, centreMaterialRef, reRead, soundedBass 
 export const ETUDE_DEFAULTS = Object.freeze({ key: "Bb", scale: "major", ref: 0, tuning: null, gamut: null, strings: [4, 3, 2, 1],
   startDeg: 4, nearFret: 3, object: "tetrad", take: "one", notesPer: 3, sounded: "none", pad: false,
   tones: [1, 3, 5, 7], bass: "root", address: "pattern", figure: "", movement: "arpeggiate", repeat: false, centreSrc: "fixed",
-  source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0, split: null });
+  source: "cycle", cycle: "fourths", form: "ii-V-I", custom: "", start: 0, split: null,
+  chartModes: false, chartKeys: null });   // 2026-12-21: modes from the chart (progression.mjs keyAt) — off unless a chart brings keys
 export const DEFAULT_METER = 4;
 
 /** a saved étude → the configuration the derivation reads, by RESTORE's rules (hub/etude-record.mjs restore and the
@@ -76,12 +77,15 @@ export function beatsAt(cfg, index, meter = DEFAULT_METER) {
 
 /** one chord of the étude: { index, symbol, degree, roman, beats, events } — events in beats from the chord's downbeat */
 export function barAt(cfg, index, meter = DEFAULT_METER) {
-  const fld = fieldOf(cfg);
+  const home = fieldOf(cfg);
   const prog = progressionOf(cfg, cfg.key, cfg.scale);
+  /* MODES FROM THE CHART (2026-12-21): the bar sounds in the key the chart gives it; the window is the home key's */
+  const kb = keyAt(cfg, index, prog);
+  const fld = kb.chart ? fieldOf({ ...cfg, key: kb.key, scale: kb.scale }) : home;
   const cur = chordAt(prog, index, fld, cfg.object, pickOf(cfg));
   const beats = beatsAt(cfg, index, meter);
   const run = makeRun(cfg.strings, fld.opens);   // the field's opens (night 44)
-  const pos = positionOf({ field: fld, anchorString: Math.max(...run.strings),
+  const pos = positionOf({ field: home, anchorString: Math.max(...run.strings),
     startDegree: cfg.startDeg, nearFret: cfg.nearFret, strings: run.strings });
   const pool = materialIn(pos, run.strings, fld, cfg.gamut);   // the gamut narrows the offer (night 48)
   let sel = [], walkAbsent = null;   // walkAbsent: what the placement dropped, for the figure's refusal (261011c)

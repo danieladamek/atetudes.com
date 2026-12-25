@@ -27,7 +27,7 @@ PARTS = {
     "triadetudes": "[document.querySelector('#timeline'), document.querySelector('.board')]",
     "tetradetudes": "[document.querySelector('.tl-strip'), document.querySelector('.board')]",
     "tetrad-voice-leading": "[document.querySelector('#stageCard')]",
-    "modes-from-pentatonic-boxes": "[document.querySelector('.boxrow')]",
+    "modes-from-pentatonic-boxes": "[document.querySelector('#neckBoard')]",
     # a cold page holds no chord, so the card first presses the preset panel's own "Use" (I-vi-ii-V in F, led from the
     # top strings): the app's pixels with its default preset in place, nothing drawn
     "substitute-teacher": "(document.querySelector('#tchPUse').click(), [document.querySelector('#tchAreaBuild')])",

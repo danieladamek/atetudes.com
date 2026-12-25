@@ -12,8 +12,8 @@
 export default {
   id: "substitute-teacher",
   /* what a note written here carries beside its own chart, and what this door may take from a foreign note: the clock's
-   * two concepts, as the metronome and Scribe (2026-12-19). A chart is not a shared concept; it rides the note whole. */
-  shared: { carries: ["bpm", "meter"] },
+   * two concepts, as the metronome and Scribe (2026-12-19), and the guitar's tuning. A chart is not a shared concept; it rides the note whole. */
+  shared: { carries: ["bpm", "meter", "tuning"] },   // tuning joined 2026-12-22, with its card (v1.28)
   lock: {
     surface: "substitute-teacher",
     notepad: true,
@@ -27,7 +27,7 @@ export default {
   ],
   present: {
     title: "The Substitute Teacher",
-    blurb: "build a chord chart on the neck, one chord at a time, each in its own key · v1.19.0",
-    footer: "A hub door built from hub/doors/substitute-teacher.door.mjs · At-Etudes.",
+    blurb: "build a chord chart on the neck, one chord at a time, each in its own key · v1.30.0",
+    footer: "The Substitute Teacher · At-Etudes. Works offline; nothing you make leaves this computer.",
   },
 };
