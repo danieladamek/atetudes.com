@@ -12,11 +12,16 @@ Nothing here lists the generators: each generator DECLARES where its output is p
 and this scans generators/*.py for those declarations. Each declared generator is run in a
 scratch directory with generators/ on the path and its emitted bytes compared to the published
 page. Byte-identical, or a failure that says what to do.
+
+A print PDF is the same (Daniel, 2026-12-25): its generator declares `PUBLISHED_PDF` and `out_pdf`. It is compared page by
+page on the drawing instructions, uncompressed, because the bytes around them belong to the reportlab and zlib that ran.
 """
+import base64
 import re
 import subprocess
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -36,6 +41,50 @@ def declared():
             raise SystemExit(f"{py.name} declares PUBLISHED but no `out = \"….html\"` — the pin cannot find what it emits")
         out.append((py, emit.group(1), REPO / pub.group(1)))
     return out
+
+
+def pdf_pages(data):
+    """[the drawing instructions of each page], in order — what is printed, not how the file packs it"""
+    pages = []
+    for m in re.finditer(rb"<<([^<>]*)>>\s*stream\r?\n(.*?)endstream", data, re.S):
+        body = m.group(2).strip()
+        if b"/ASCII85Decode" in m.group(1):
+            body = base64.a85decode(body.removesuffix(b"~>"))
+        pages.append(zlib.decompress(body) if b"/FlateDecode" in m.group(1) else body)
+    return pages
+
+
+def check_pdfs():
+    """→ (problems, PDFs compared): every print PDF on the site is what a generator draws, and every one is declared"""
+    problems, declared_pdfs = [], set()
+    for py in sorted(GENERATORS.glob("*.py")):
+        src = py.read_text()
+        pub, emit = (re.search(rf'^{k} = "([^"]+)"', src, re.M) for k in ("PUBLISHED_PDF", "out_pdf"))
+        if not pub:
+            continue
+        published = REPO / pub.group(1)
+        declared_pdfs.add(published)
+        if not emit or not published.is_file():
+            problems.append(f"generator identity: {py.name} declares {pub.group(1)}, but "
+                            + ("that file does not exist" if emit else "no `out_pdf`"))
+            continue
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run([sys.executable, str(py)], cwd=tmp, capture_output=True, text=True)
+            if r.returncode != 0 or not (Path(tmp) / emit.group(1)).exists():
+                problems.append(f"generator identity: {py.name} did not emit {emit.group(1)} ({r.stderr.strip()[-300:]})")
+                continue
+            a, b = pdf_pages((Path(tmp) / emit.group(1)).read_bytes()), pdf_pages(published.read_bytes())
+        if not a:
+            problems.append(f"generator identity: no page could be read in {emit.group(1)} — the pin has nothing to compare")
+        elif a != b:
+            k = next((i for i in range(min(len(a), len(b))) if a[i] != b[i]), min(len(a), len(b)))
+            problems.append(f"generator identity: {pub.group(1)} is NOT what {py.name} draws (first difference on page {k + 1}; "
+                            f"{len(a)} pages drawn, {len(b)} published). Run the generator and publish its {emit.group(1)} again.")
+        else:
+            print(f"generator identity: {pub.group(1)} draws what {py.name} draws ({len(a)} pages)")
+    problems += [f"generator identity: {f.relative_to(REPO)} is a PDF no generator declares"
+                 for f in sorted((REPO / "site").rglob("*.pdf")) if f not in declared_pdfs]
+    return problems, len(declared_pdfs)
 
 
 def register():
@@ -104,7 +153,7 @@ def check():
 
 
 if __name__ == "__main__":
-    ps = check()
+    ps = check() + check_pdfs()[0]
     for p in ps:
         print("PROBLEM: " + p)
     sys.exit(1 if ps else 0)

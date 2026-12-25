@@ -30,6 +30,7 @@ page /studies/metronome/
 page /studies/metronome/study.html
 page /studies/modes-from-pentatonic-boxes/
 page /studies/modes-from-pentatonic-boxes/study.html
+file /studies/modes-from-pentatonic-boxes/modes-from-pentatonics.pdf
 page /studies/multetudes/
 page /studies/multetudes/study.html
 page /studies/substitute-teacher/

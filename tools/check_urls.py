@@ -12,7 +12,7 @@ Ledger lines are `<kind> <path>`:
     redirect  a published redirect: must exist and point at an address that serves
     stub-ok   may stay a page or become a redirect stub; either way it must exist (and a stub must point somewhere real)
 
-A page or feed in the folder that the ledger does not list also fails: a new address is permanent from the day it is
+A page, feed or PDF in the folder that the ledger does not list also fails: a new address is permanent from the day it is
 published, so it joins the ledger in the same change.
 """
 import re
@@ -70,7 +70,7 @@ def check(root, ledger=None):
         if to and kind in ("redirect", "stub-ok") and not file_for(root, to).is_file():
             problems.append(f"{url}: redirects to {to}, which does not exist")
     listed = {file_for(root, u) for _, u in rows}
-    for f in sorted(p for ext in ("*.html", "*.xml") for p in root.rglob(ext)):
+    for f in sorted(p for ext in ("*.html", "*.xml", "*.pdf") for p in root.rglob(ext)):
         if f not in listed:
             problems.append(f"/{f.relative_to(root)}: published but not in tools/url_ledger.txt; add its line")
     return problems, len(rows)

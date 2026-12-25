@@ -233,7 +233,7 @@ code { font: .9em ui-monospace, Menlo, monospace; background: var(--panel-up); p
   .post-item { padding: 24px 20px 26px; }
   .study-bar .wrap { flex-wrap: wrap; row-gap: 6px; padding-bottom: 12px; }
   .study-bar .note { display: none; } .study-bar h1 { font-size: 16px; flex: 1 1 100%; white-space: normal; overflow: visible; }
-  .study-bar .actions { gap: 18px; }   /* phones: the whole title on its own line, the links under it */
+  .study-bar .actions { gap: 4px 14px; flex-wrap: wrap; flex-shrink: 1; }   /* phones: the whole title on its own line, the links under it, on two lines where four do not fit */
   .find input { font-size: 17px; } .find li a { grid-template-columns: 76px 1fr; gap: 12px; padding: 10px 6px; } .find .thumb { height: 56px; }
 }
 

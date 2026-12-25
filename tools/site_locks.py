@@ -5,7 +5,7 @@ The site is hand-owned HTML in site/, except for what the apps and generators ma
 so a check could compare the copy with its source. Now site/ is the only copy, so each locked item's sha256 is recorded in
 tools/site_locks.txt and compared here. A change that did not come through a deliberate publish fails by name.
 
-Locked:  site/studies/<slug>/study.html · site/embed/<app>/** · every étude embedded in a page (<page>#etude-N).
+Locked:  site/studies/<slug>/study.html · site/studies/<slug>/*.pdf (a print edition) · site/embed/<app>/** · every étude embedded in a page (<page>#etude-N).
 A pinned tool (site/tools/<slug>/) is locked by its own PIN file: tools/check_tools.py.
 
     python3 tools/site_locks.py                         check
@@ -27,7 +27,7 @@ HEAD = """# THE LOCKS — sha256 of every generated file and embedded étude in 
 
 def is_locked(rel):
     """True for a path under site/ that is generated or pinned, never edited (rel is relative to site/)"""
-    return bool(re.fullmatch(r"studies/[^/]+/study\.html|embed/.+|tools/[^/]+/.+", rel))
+    return bool(re.fullmatch(r"studies/[^/]+/(study\.html|[^/]+\.pdf)|embed/.+|tools/[^/]+/.+", rel))
 
 
 def current(site=SITE):
