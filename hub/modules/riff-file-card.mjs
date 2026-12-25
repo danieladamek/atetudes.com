@@ -11,9 +11,13 @@
  * fifth track, is refused with the engine's own words and the riff on screen stays as it was.
  *
  * THE READOUT is computed from the riff (describeRiff), never kept by hand.
+ *
+ * ONE RIFF, MANY HANDS (step 2): the roll and the recorder change the riff too. This card says what it reads with
+ * setRiff and shows whatever riff was said last, from anyone — so the text box is always the file Save would write.
+ * An open file's other content (its frontmatter, its prose) stays with the card and is written around the riff.
  */
 import { readRiff, writeRiff, riffToMidiLoopBlock, describeRiff, emptyRiff } from "../../engine/riff.mjs";
-import { RIFF, announce } from "../bus.mjs";
+import { setRiff, listenRiff } from "../riff-bus.mjs";
 
 export const riffFileCard = {
   id: "riff-file-card",
@@ -41,7 +45,7 @@ export const riffFileCard = {
 .rf-readout{font-size:13px;color:var(--ink);margin:2px 0 10px;min-height:18px}
 #rfSrc{display:block;width:100%;min-height:220px;margin-top:10px;padding:9px 10px;resize:vertical;
   font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);
-  background:#fff;border:1px solid var(--line);border-radius:8px}
+  background:var(--card);border:1px solid var(--line);border-radius:8px}
 .rf-say{font-size:12px;color:var(--gray);margin-top:6px;min-height:16px}`,
 
   mount(ctx) {
@@ -52,24 +56,25 @@ export const riffFileCard = {
     /* a refusal reads in ink and bold, written on the line itself (no CSS rule waits on a state the page may never reach) */
     const tell = (msg, bad = false) => { say.textContent = msg; say.dataset.bad = bad ? "true" : "false";
       say.style.color = bad ? "var(--ink)" : ""; say.style.fontWeight = bad ? "600" : ""; };
-    const show = () => {
+    /* whatever riff was said last is the one shown, and the one saved */
+    listenRiff(d, (r) => {
+      riff = r;
       readout.textContent = describeRiff(riff);
-      announce(d, RIFF, riff);
+      if (d.activeElement !== src) src.value = writeRiff(riff, doc);
       ctx.changed();
-    };
+    });
     /** read text as the riff; on refusal nothing changes, and the reason is said in the engine's words */
     const take = (text, from) => {
       const r = readRiff(text);
       if (r.error) { tell(r.error, true); return false; }
-      riff = r.riff; doc = r.doc;
-      src.value = writeRiff(riff, doc);
+      doc = r.doc;
+      setRiff(d, r.riff);
+      src.value = writeRiff(r.riff, doc);
       tell(r.from === "midi-loop" ? `Read ${from} as an old midi-loop riff. Save writes it as a family file.` : `Read ${from}.`);
-      show();
       return true;
     };
 
-    src.value = writeRiff(riff);
-    show();
+    setRiff(d, riff, { undo: false });
 
     byId("rfApplyBtn").addEventListener("click", () => take(src.value, "the text"));
     byId("rfOpenBtn").addEventListener("click", () => byId("rfOpenIn").click());

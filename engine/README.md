@@ -220,6 +220,10 @@ engine/
 │                        chord symbol and the chip row's labels read it (pure)
 ├── riff.mjs             A RIFF AS A FAMILY FILE (RiffRaft, 261217): riff ↔ .atchart.md — changes in the chart
 │                        block, notes in a midi-loop fence, the loop length in apps.riffraft; old blocks import (pure)
+├── riff-edit.mjs        CHANGING A RIFF (RiffRaft Too, 261225): add, move, stretch, delete, quantize, a take, the
+│                        loop's shape — each a new riff, time in exact fractions, notes held inside the loop (pure)
+├── riff-voices.mjs      A RIFF'S INSTRUMENTS (RiffRaft Too, 261225): piano, synth and bass take the family's voices;
+│                        the drums are described by the General MIDI map's families (pure)
 ├── roman.mjs            ONE ROMAN SPELLING, one named reduction (261006 ruling): functionRoman —
 │                        the chip's function-only spelling from the full roman (viiø7 → vii°),
 │                        asserted equal to progression.mjs's on every diatonic tetrad (pure)

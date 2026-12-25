@@ -1,20 +1,34 @@
-/* riff-roll.mjs — THE ROLL: the riff's notes on a time-by-pitch grid (RiffRaft door, step 1, Daniel 261217 —
- * docs/riffraft-door.md §5). Step 1 draws; editing, recording and playback arrive in step 2.
+/* riff-roll.mjs — THE ROLL: the riff's notes on a time-by-pitch grid, and where they are changed by hand (RiffRaft Too,
+ * step 1 drawn, step 2 edited, Daniel 261217/261225 — docs/riffraft-door.md §5).
  *
- * A VIEW OF THE RIFF (rule 10): everything drawn is derived from the announced riff (RIFF) — the bars and beats from
- * its time signature and loop length, the pitch range from its notes, each note's box from its bar, beat and duration
- * (engine/midi-loop.mjs startOf). Nothing is kept here that the riff does not say.
+ * A VIEW OF THE RIFF (rule 10): everything drawn is derived from the riff last said (hub/riff-bus.mjs) — the bars and
+ * beats from its time signature and loop length, the pitch range from its notes, each note's box from its bar, beat and
+ * duration. Nothing is kept here that the riff does not say, except which notes are picked.
  *
- * LOOK (Spec §2.1, the family redesign brief §3.1): the furniture — rows, the black-key bands, beat and bar lines — is
- * in the grays; the notes are ink until step 4 gives them their degree colour against the riff's key. No hue is spent
- * on a track: tracks are told apart by name and order.
+ * EDITING, by pointer and by key. On an empty spot: a note is drawn there, in the track chosen in Into, on the quantize
+ * grid; drag right before letting go to make it longer. On a note: it is picked (Shift adds to the pick); drag it to
+ * move every picked note in time and pitch; drag its right edge to change its length. Delete or Backspace removes the
+ * pick, the arrow keys nudge it (up and down a semitone, left and right a grid step), Escape lets it go. Each gesture is
+ * one change to the riff and one undo. Every change is a function of engine/riff-edit.mjs.
+ *
+ * LOOK (Spec §2.1; the family's key-center rule, 2026-12-18): the furniture — rows, the black-key bands, beat and bar
+ * lines — is in the grays. A note's COLOR is its degree in the riff's key when the riff states one (a note the key
+ * lacks wears the color of the degree it alters); without a key the notes are ink. The label is the pitch as written.
+ * On the stage the 5's black box wears the white ring, as every black mark does there. Tracks are told apart by name
+ * and by which one is chosen (the others are drawn as thin bars), never by a hue or a fade.
  */
-import { notesOf, startOf, fracValue, nameOf } from "../../engine/midi-loop.mjs";
-import { RIFF, listen } from "../bus.mjs";
+import { notesOf, fracValue, frac } from "../../engine/midi-loop.mjs";
+import { startFrac, snap, gridOf, addNote, moveNotes, resizeNotes, removeNotes, quantizeNotes, fsub, fcmp, GRIDS,
+  pickedNotes } from "../../engine/riff-edit.mjs";
+import { alteredDegree } from "../../engine/chord.mjs";
+import { FAM, FAM_COLOR } from "../../engine/degree-palette.mjs";
+import { listen } from "../bus.mjs";
+import { setRiff, listenRiff, riffUi, setRiffUi, listenRiffUi, RIFF_HEAD } from "../riff-bus.mjs";
 
 const SVG = "http://www.w3.org/2000/svg";
 const BLACK = new Set([1, 3, 6, 8, 10]);
-const ROW = 11, GUTTER = 34, MIN_BAR_W = 150;
+const ROW = 12, GUTTER = 34, MIN_BAR_W = 150, EDGE = 6;
+const DARK_LABEL = new Set(["4", "6", "7"]);   // dark text on the light marks (silver, cyan, amber)
 
 /** the rows to draw: the notes' span plus a margin, never less than two octaves, centred on middle C when empty */
 export function rollRange(riff) {
@@ -24,80 +38,277 @@ export function rollRange(riff) {
   return { lo: Math.max(0, lo), hi: Math.min(127, hi) };
 }
 
+/** a note's family in the riff's key ("R".."7"), or null when the riff states no key the speller can take */
+export function keyFamilyOf(riff) {
+  const k = riff && riff.key ? String(riff.key).trim() : "";
+  const m = /^([A-G](?:#|b)?)(m|min|-)?$/.exec(k);
+  if (!m) return null;
+  let alt;
+  try { alt = alteredDegree(m[1], m[2] ? "harm" : "major"); } catch { return null; }
+  return (n) => {
+    const spelled = String(n.pitch).replace(/-?\d+$/, "");
+    try { return FAM[alt(n.midi, spelled).deg]; } catch { return FAM[alt(n.midi).deg]; }
+  };
+}
+
 export const riffRoll = {
   id: "riff-roll",
   layer: "surface",
   requires: { surface: "riffraft" },
   mount_point: "boards",
   order: 10,
-  controls: ["rfRoll", "rfTracks"],
+  controls: ["rfRoll", "rfTracks", "rfDelBtn", "rfQuantBtn", "rfPickSay"],
 
   markup: `
   <div class="bh"><span>Roll</span></div>
-  <div class="rf-tracks" id="rfTracks" data-control="rfTracks"></div>
-  <div class="rf-rollwrap" tabindex="0" role="region" aria-label="the roll; scroll sideways for later bars"><svg id="rfRoll" data-control="rfRoll" role="img" aria-label="the riff's notes"></svg></div>
-  <div class="hint info">The riff's notes, left to right in time and low to high in pitch. Thin lines are beats, darker lines are bars, and the gray bands are the black keys. Each box is a note, labelled with its pitch. Tracks are listed above in order. Editing in the roll, recording and playback come next; for now, change the riff in its file.</div>`,
+  <div class="rf-bar transport">
+    <div class="rf-tracks" id="rfTracks" data-control="rfTracks" role="group" aria-label="the track new notes go into"></div>
+    <span class="rf-pick" id="rfPickSay" data-control="rfPickSay"></span>
+    <button id="rfQuantBtn" data-control="rfQuantBtn" title="put the picked notes (or every note) on the quantize grid">Quantize</button>
+    <button id="rfDelBtn" data-control="rfDelBtn" title="delete the picked notes (Delete)" disabled>Delete</button>
+  </div>
+  <div class="rf-rollwrap" tabindex="0" role="region" aria-label="the roll: click to draw a note, drag a note to move it, drag its right edge to stretch it; arrow keys nudge, Delete removes"><svg id="rfRoll" data-control="rfRoll" role="img" aria-label="the riff's notes"></svg></div>
+  <div class="hint info">Time runs left to right and pitch low to high; thin lines are beats, darker lines bars, gray bands the black keys. Click an empty spot to draw a note in the chosen track, on the quantize grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked, Delete removes it, and Undo takes back any change. With a key in the riff, each note wears the color of its degree in that key.</div>`,
 
   styles: `
-.rf-tracks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--gray);margin:2px 2px 8px}
-.rf-tracks b{color:var(--ink);font-weight:600}
-.rf-rollwrap{overflow-x:auto;border:1px solid var(--edge);border-radius:8px;background:#fff}
-#rfRoll{display:block}
+.rf-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:2px 2px 8px}
+.rf-tracks{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto}
+.rf-bar .rf-tracks button,.rf-bar>button{font-size:12.5px;padding:4px 10px}
+.rf-pick{font-size:12px;color:var(--gray)}
+.rf-rollwrap{overflow-x:auto;border:1px solid var(--edge);border-radius:8px;background:var(--card);outline-offset:2px}
+#rfRoll{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 #rfRoll .rf-k{fill:var(--edge);opacity:.55}
 #rfRoll .rf-beat{stroke:var(--edge);stroke-width:1}
-#rfRoll .rf-bar{stroke:var(--line);stroke-width:1.5}
+#rfRoll .rf-barl{stroke:var(--line);stroke-width:1.5}
 #rfRoll .rf-lab{font-size:9px;fill:var(--gray)}
 `,
 
   mount(ctx) {
-    const d = ctx.doc, svg = ctx.byId("rfRoll"), tracks = ctx.byId("rfTracks");
+    const d = ctx.doc, w = d.defaultView, byId = ctx.byId;
+    const svg = byId("rfRoll"), tracks = byId("rfTracks"), wrap = svg.parentNode;
     const el = (tag, attrs, parent) => {
       const e = d.createElementNS(SVG, tag);
       for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
       parent.appendChild(e);
       return e;
     };
-    let last = null;
-    const draw = (riff) => {
-      if (!riff || !riff.tracks) return;
-      last = riff;
-      /* the bars share the board's width, never narrower than MIN_BAR_W (then the roll scrolls sideways) */
-      const avail = (svg.parentNode.clientWidth || 0) - 2;
+
+    let riff = null, picks = [], ours = false;
+    let geo = null;                         // the last drawing's geometry, for turning a pointer into a time and a pitch
+    let head = null, headLine = null, raf = null;
+    let frozen = null;                      // the rows' range, held during a drag
+
+    const draw = () => {
+      if (!riff) return;
+      const avail = (wrap.clientWidth || 0) - 2;
       const BAR_W = Math.max(MIN_BAR_W, (avail - GUTTER) / riff.bars);
-      const { lo, hi } = rollRange(riff);
+      /* while a drag is on, the rows hold still under the pointer: the range may grow to keep a note in view, never shift */
+      let { lo, hi } = rollRange(riff);
+      if (frozen) { lo = Math.min(frozen.lo, Math.max(lo + 3, 0)); hi = Math.max(frozen.hi, Math.min(hi - 3, 127)); frozen = { lo, hi }; }
       const rows = hi - lo + 1, barWhole = riff.sig.n / riff.sig.d;
       const W = GUTTER + riff.bars * BAR_W, H = rows * ROW;
       const x = (whole) => GUTTER + (whole / barWhole) * BAR_W;
       const y = (midi) => (hi - midi) * ROW;
+      geo = { lo, hi, W, H, BAR_W, barWhole, x, y };
       svg.textContent = "";
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.setAttribute("width", W);
       svg.setAttribute("height", H);
       for (let m = lo; m <= hi; m++) {
         if (BLACK.has(m % 12)) el("rect", { class: "rf-k", x: GUTTER, y: y(m), width: W - GUTTER, height: ROW }, svg);
-        if (m % 12 === 0) el("text", { class: "rf-lab", x: 3, y: y(m) + ROW - 2 }, svg).textContent = nameOf(m);
+        if (m % 12 === 0) el("text", { class: "rf-lab", x: 3, y: y(m) + ROW - 2 }, svg).textContent = `C${m / 12 - 1}`;
       }
       for (let b = 0; b < riff.bars; b++)
         for (let k = 0; k < riff.sig.n; k++)
-          el("line", { class: k === 0 ? "rf-bar" : "rf-beat", x1: x(b * barWhole + k / riff.sig.d), x2: x(b * barWhole + k / riff.sig.d), y1: 0, y2: H }, svg);
-      el("line", { class: "rf-bar", x1: W - 0.75, x2: W - 0.75, y1: 0, y2: H }, svg);
-      for (const t of riff.tracks)
-        for (const n of notesOf(t)) {
-          const x0 = x(startOf(n, riff.sig)), w = Math.max(3, x(startOf(n, riff.sig) + fracValue(n.dur)) - x0 - 1);
-          /* a note's look is written on the note (the door gate holds every CSS rule to something on the page, and an empty
-           * riff has no notes): ink box, white label */
-          el("rect", { class: "rf-n", style: "fill:var(--ink)", x: x0, y: y(n.midi) + 1, width: w, height: ROW - 2, rx: 2, "data-pitch": n.pitch }, svg);
-          if (w > 22) el("text", { class: "rf-nl", style: "font-size:8.5px;fill:#fff", x: x0 + 3, y: y(n.midi) + ROW - 3 }, svg).textContent = n.pitch;
-        }
-      tracks.textContent = "";
-      riff.tracks.forEach((t, i) => {
-        const s = d.createElement("span");
-        const b = d.createElement("b"); b.textContent = `${i + 1} · ${t.inst}`;
-        s.append(b, ` ${notesOf(t).length} note${notesOf(t).length === 1 ? "" : "s"}`);
-        tracks.appendChild(s);
+          el("line", { class: k === 0 ? "rf-barl" : "rf-beat", x1: x(b * barWhole + k / riff.sig.d), x2: x(b * barWhole + k / riff.sig.d), y1: 0, y2: H }, svg);
+      el("line", { class: "rf-barl", x1: W - 0.75, x2: W - 0.75, y1: 0, y2: H }, svg);
+      const fam = keyFamilyOf(riff), chosen = riffUi(d).track;
+      const picked = new Set(picks.map((p) => `${p.track}:${p.index}`));
+      riff.tracks.forEach((t, ti) => {
+        notesOf(t).forEach((n, ni) => {
+          const s = fracValue(startFrac(n, riff.sig));
+          const x0 = x(s), wd = Math.max(3, x(s + fracValue(n.dur)) - x0 - 1);
+          const f = fam ? fam(n) : null;
+          const fill = f ? FAM_COLOR[f] : "var(--ink)";
+          const ink = f ? (DARK_LABEL.has(f) ? "#212126" : "#FFFFFF") : "var(--onink,#fff)";
+          const isPick = picked.has(`${ti}:${ni}`);
+          /* a note's look is written on the note (the door gate holds every CSS rule to something on the page, and an
+           * empty riff has no notes) */
+          const mine = ti === chosen;
+          let style = `fill:${fill}`;
+          if (isPick) style += ";stroke:var(--mark,#212126);stroke-width:2px;stroke-dasharray:3 2";
+          else if (f === "5") style += ";stroke:var(--ring5,none);stroke-width:1.5px";
+          /* another track's note is drawn as a thin bar in its own color (fading it would turn the red root pink) */
+          el("rect", { class: "rf-n", style, x: x0, y: y(n.midi) + (mine ? 1 : 4), width: wd, height: mine ? ROW - 2 : ROW - 8, rx: mine ? 2 : 1.5,
+            "data-track": ti, "data-index": ni, "data-pitch": n.pitch }, svg);
+          if (mine && wd > 22) el("text", { class: "rf-nl", style: `font-size:8.5px;fill:${ink};pointer-events:none`,
+            x: x0 + 3, y: y(n.midi) + ROW - 3 }, svg).textContent = n.pitch;
+        });
       });
+      headLine = el("line", { class: "rf-head", style: "stroke:var(--mark,#212126);stroke-width:1.5px;pointer-events:none;display:none",
+        x1: 0, x2: 0, y1: 0, y2: H }, svg);
+      paintBar();
     };
-    listen(d, RIFF, draw);
-    d.defaultView.addEventListener("resize", () => draw(last));
+
+    const paintBar = () => {
+      tracks.textContent = "";
+      const chosen = riffUi(d).track;
+      riff.tracks.forEach((t, i) => {
+        const b = d.createElement("button");
+        b.type = "button";
+        const n = notesOf(t).length;
+        b.textContent = `${i + 1} · ${t.inst} · ${n} note${n === 1 ? "" : "s"}`;
+        b.setAttribute("aria-pressed", String(i === chosen));
+        if (i === chosen) b.className = "primary";
+        b.addEventListener("click", () => setRiffUi(d, { track: i }));
+        tracks.appendChild(b);
+      });
+      byId("rfDelBtn").disabled = !picks.length;
+      byId("rfPickSay").textContent = picks.length ? `${picks.length} picked` : "";
+    };
+
+    listenRiff(d, (r) => {
+      riff = r;
+      if (!ours) picks = [];                // a change from elsewhere (a file, undo, a take): the pick may name other notes
+      ours = false;
+      draw();
+    });
+    listenRiffUi(d, () => { if (riff) draw(); });
+    w.addEventListener("resize", draw);
+
+    /** say a change made here: the pick follows the notes it named */
+    const apply = (res, undo = true) => {
+      ours = true;
+      picks = res.picked;
+      setRiff(d, res.riff, { undo });
+    };
+
+    /* ---------- the pointer ---------- */
+    const at = (ev) => {
+      const r = svg.getBoundingClientRect();
+      const px = (ev.clientX - r.left) * (geo.W / r.width), py = (ev.clientY - r.top) * (geo.H / r.height);
+      const whole = ((px - GUTTER) / geo.BAR_W) * geo.barWhole;
+      const midi = Math.max(geo.lo, Math.min(geo.hi, geo.hi - Math.floor(py / ROW)));
+      return { px, py, whole, midi };
+    };
+    const grid = () => gridOf(riffUi(d).grid);
+    /* a drawn note's length: the grid's step, or an eighth when quantize is off (a 96th is too small to see or grab) */
+    const drawLen = () => (riffUi(d).grid === "off" ? GRIDS["1/8"] : grid());
+    const floorTo = (whole, g) => { const k = Math.floor((whole * g.d) / g.n + 1e-9); return frac(Math.max(0, k) * g.n, g.d); };
+
+    let drag = null;
+    svg.addEventListener("pointerdown", (ev) => {
+      if (!riff || !geo || ev.button !== 0) return;
+      const p = at(ev);
+      if (p.px < GUTTER) return;
+      ev.preventDefault();
+      wrap.focus({ preventScroll: true });
+      frozen = { lo: geo.lo, hi: geo.hi };
+      const hit = ev.target.closest && ev.target.closest(".rf-n");
+      const base = riff;
+      if (hit) {
+        const pick = { track: +hit.dataset.track, index: +hit.dataset.index };
+        const key = `${pick.track}:${pick.index}`, isPicked = picks.some((q) => `${q.track}:${q.index}` === key);
+        if (ev.shiftKey) {
+          picks = isPicked ? picks.filter((q) => `${q.track}:${q.index}` !== key) : [...picks, pick];
+          draw();
+          return;
+        }
+        if (!isPicked) picks = [pick];
+        const r = hit.getBoundingClientRect();
+        const nearEdge = ev.clientX > r.right - EDGE && r.width > EDGE * 2;
+        drag = { mode: nearEdge ? "size" : "move", base, from: p, pick, picks: [...picks], moved: false };
+        if (pick.track !== riffUi(d).track) setRiffUi(d, { track: pick.track });   // a note picked chooses its track
+        draw();
+      } else {
+        const g = grid();
+        const s = floorTo(p.whole, riffUi(d).grid === "off" ? GRIDS["1/16"] : g);
+        const res = addNote(base, riffUi(d).track, { midi: p.midi, start: s, dur: drawLen(), vel: 96 });
+        if (!res.picked.length) return;
+        apply(res);
+        drag = { mode: "size", base: res.riff, from: p, pick: res.picked[0], picks: res.picked, moved: true, drawn: true, start: s };
+      }
+      svg.setPointerCapture(ev.pointerId);
+    });
+    svg.addEventListener("pointermove", (ev) => {
+      if (drag) {
+        const p = at(ev), g = grid();
+        const dWhole = p.whole - drag.from.whole, dMidi = p.midi - drag.from.midi;
+        if (drag.mode === "move") {
+          const dt = snap(dWhole, g);
+          if (!drag.moved && fcmp(dt, frac(0)) === 0 && dMidi === 0) return;
+          const res = moveNotes(drag.base, drag.picks, dt, dMidi);
+          apply(res, !drag.moved);
+          drag.moved = true;
+        } else {
+          const n = pickedNotes(drag.base, [drag.pick])[0];
+          if (!n) return;
+          const s = startFrac(n.note, drag.base.sig);
+          const endW = Math.max(fracValue(s) + fracValue(g), p.whole);
+          let len = fsub(snap(endW, g), s);
+          if (fcmp(len, g) < 0) len = g;
+          if (drag.drawn && fcmp(len, n.note.dur) === 0 && !drag.resized) return;
+          const res = resizeNotes(drag.base, [drag.pick], len, g);
+          apply(res, !drag.moved);
+          drag.moved = true; drag.resized = true;
+        }
+        return;
+      }
+      /* the cursor says what a press would do */
+      const hit = ev.target.closest && ev.target.closest(".rf-n");
+      if (!hit) { svg.style.cursor = "crosshair"; return; }
+      const r = hit.getBoundingClientRect();
+      svg.style.cursor = ev.clientX > r.right - EDGE && r.width > EDGE * 2 ? "ew-resize" : "grab";
+    });
+    const end = () => { drag = null; if (frozen) { frozen = null; draw(); } };
+    svg.addEventListener("pointerup", end);
+    svg.addEventListener("pointercancel", end);
+
+    /* ---------- the keys, while the roll has focus ---------- */
+    const del = () => { if (picks.length) { apply(removeNotes(riff, picks)); picks = []; draw(); } };
+    wrap.addEventListener("keydown", (ev) => {
+      if (!riff || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); del(); return; }
+      if (ev.key === "Escape") { picks = []; draw(); return; }
+      if (!picks.length) return;
+      const g = grid() === GRIDS.off ? GRIDS["1/16"] : grid();
+      const nudge = { ArrowUp: [frac(0), ev.shiftKey ? 12 : 1], ArrowDown: [frac(0), ev.shiftKey ? -12 : -1],
+        ArrowLeft: [frac(-g.n, g.d), 0], ArrowRight: [g, 0] }[ev.key];
+      if (!nudge) return;
+      ev.preventDefault();
+      apply(moveNotes(riff, picks, nudge[0], nudge[1]));
+    });
+    byId("rfDelBtn").addEventListener("click", del);
+    byId("rfQuantBtn").addEventListener("click", () => {
+      if (!riff) return;
+      const g = grid();
+      const res = quantizeNotes(riff, picks.length ? picks : null, g);
+      apply(res);
+      if (!picks.length) picks = [];
+      byId("rfPickSay").textContent = `${picks.length ? `${picks.length} picked notes` : "Every note"} on the ${riffUi(d).grid === "off" ? "fine" : riffUi(d).grid} grid.`;
+    });
+
+    /* ---------- the playhead, carried between beats by the frame clock ---------- */
+    listen(d, RIFF_HEAD, (m) => {
+      if (!m || !m.playing) {
+        head = null;
+        if (raf) { w.cancelAnimationFrame(raf); raf = null; }
+        if (headLine) headLine.style.display = "none";
+        return;
+      }
+      head = { at: m.at, t: w.performance.now() / 1000 + m.lead, wholeSec: m.wholeSec };
+      if (!raf) raf = w.requestAnimationFrame(tick);
+    });
+    const tick = () => {
+      raf = null;
+      if (!head || !geo || !riff || !headLine) return;
+      const loop = riff.bars * geo.barWhole;
+      let pos = head.at + Math.max(0, w.performance.now() / 1000 - head.t) / head.wholeSec;
+      pos = ((pos % loop) + loop) % loop;
+      const X = geo.x(pos);
+      headLine.setAttribute("x1", X); headLine.setAttribute("x2", X);
+      headLine.style.display = "";
+      raf = w.requestAnimationFrame(tick);
+    };
   },
 };

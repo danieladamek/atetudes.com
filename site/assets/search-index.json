@@ -60,7 +60,7 @@
 "k": "Tool",
 "a": "riffraft",
 "t": "RiffRaft",
-"d": "Catch a riff from a MIDI controller or step it in by hand — melody, bass, drums and a pad — play it back, and save it as a plain-text file. MIDI input needs Chrome, Edge or Firefox.",
+"d": "Catch a riff from a MIDI controller or step it in by hand — melody, bass, drums and a pad — play it back, and save it as a plain-text file. MIDI input needs Chrome, Edge or Firefox. This is the original RiffRaft, a GrandsTech tool first built as an Obsidian plugin and brought to the web in October 2026. It is kept here exactly as it was. Its successor, RiffRaft Too, is being rebuilt from scratch as part of the At-Etudes family, sharing the family's look, metronome and chart files.",
 "b": ""
 },
 {

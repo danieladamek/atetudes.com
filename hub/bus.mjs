@@ -131,12 +131,7 @@ export const BEAT = "atetudes:beat";
  * gets a copy of a message it merely missed. Event-shaped messages (BEAT, a
  * STEP request) are not replayed — a late listener has no business hearing an
  * old beat. */
-/** THE RIFF (RiffRaft door, 261217): the whole riff as a plain value — tempo, sig, bars, key, changes, tracks and their
- * notes, exactly as the riff engine reads them. Whoever opens, edits or records a riff announces it whole; every view
- * (the roll, the readout) derives what it shows from it. State-shaped, so a late listener hears the current riff. */
-export const RIFF = "atetudes:riff";
-
-const REPLAYED = new Set([CONFIG_CHANGED, CLOCK_STATE, MIXER, RIFF]);
+const REPLAYED = new Set([CONFIG_CHANGED, CLOCK_STATE, MIXER]);
 const lastOf = (doc) => (doc.__atetudesLast ||= new Map());
 
 export function announce(doc, name, detail) {

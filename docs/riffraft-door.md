@@ -94,9 +94,40 @@ plays the same notes.
   byte-identical; each saves as an `.atchart.md`, the family parser reads it, and the notes come back the same.
 - `hub/doors/riffraft-too.door.mjs` with two new modules: `riff-file-card` (Open, Save, Copy block, Apply, the file
   as text, the readout) and `riff-roll` (the notes drawn on a time-by-pitch grid, ink on the Spec's grays).
-  The family metronome comes with the door. The `RIFF` message (`hub/bus.mjs`) carries the whole riff.
+  The family metronome comes with the door. The `RIFF` message carries the whole riff (moved to `hub/riff-bus.mjs`
+  in step 2, so the family's shared bus stays byte for byte what the published apps were built from).
 - Not yet: the metronome does not follow the riff's tempo and meter, nothing plays, the roll does not edit.
   Those are step 2.
+
+## 6c. Step 2, as built (2026-12-25)
+
+- `engine/riff-edit.mjs` with `engine/tests/riff-edit.test.mjs` (13 tests): every change to a riff is a pure function
+  that returns a new riff (add, add many, move, stretch, delete, quantize, clear a track, the loop's tempo, signature
+  and bars). Time is exact: positions and lengths are fractions of a whole note, quantized to quarters, 8ths, 16ths or
+  their triplets, or to a 96th of a whole note when quantize is off. Every note stays inside the loop and MIDI's range.
+  A played note is spelled in the riff's key when it states one (the family's chromatic speller), else with sharps.
+- `engine/riff-voices.mjs`: piano plays the family's tone voice, synth the sustain, bass the bass; the drums are
+  described by the General MIDI drum map's families (kick, snare, hats, toms, cymbals). A velocity scales the level.
+- `hub/riff-bus.mjs`: the riff said whole, with its undo history beside it (one gesture or one take is one undo), and
+  the two working choices more than one card reads (the track notes go into, the quantize grid). Not saved in the file.
+- `hub/voice-out.mjs`: the door's speaker. It realises the family's voices as the audio card does; it is its own file so
+  the published apps' bytes do not change. When those apps are next rebuilt, the audio card can use it instead of its
+  own copy.
+- `hub/modules/riff-transport.mjs` (the Play card): Play loops the riff on the metronome's clock, notes scheduled ahead
+  by each beat's lead. The riff's tempo and meter and the metronome's are one fact. Record writes what is played on the
+  computer's keys (A to ; from C, Z and X for the octave) or a MIDI keyboard into the chosen track, with a count-in
+  bar, add or replace, and quantize; each note lands as it is let go. Undo and Redo (also Ctrl or ⌘ Z), the loop's bars.
+  The space bar plays and stops. The screen stays on while it plays (the metronome card holds it while its clock runs).
+- `hub/modules/riff-roll.mjs` edits: click to draw (drag to lengthen), click to pick (Shift adds), drag to move, drag the
+  right edge to stretch, arrows to nudge, Delete, Quantize, Escape. The track buttons choose where notes go; the other
+  tracks' notes are drawn as thin bars. A playhead follows the loop.
+- After Hours by default with the light switch. Key colors: with a key in the riff, a note's color is its degree in
+  that key (a note the key lacks wears the color of the degree it alters, its pitch name carries the accidental); the
+  5's black box wears the white ring on the stage. Recording shows in weight and ink, never a degree color.
+- Checked: engine and hub tests 1,003 pass (0 fail); the door gate 17,406 assertions in After Hours and 17,438 in light,
+  0 failed; 28 browser checks of playing, recording (keys and a stand-in MIDI keyboard), count-in and editing.
+- Not yet (step 3): adding and naming tracks, instrument choice, a mixer, step input, MIDI file import and export.
+- To look at in step 4: whether a roll note the key lacks should carry the §2.6 starburst mark as the boards do.
 
 ## 7. Needs Daniel's approval when we get there
 
