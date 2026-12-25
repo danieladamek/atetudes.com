@@ -201,7 +201,10 @@ def main():
             check(len(bad) >= 1 and all(not e["linkable"] for e in bad), f"5. the custom études reached this section intact ({len(bad)})")
             for w in (1280, 390):
                 pg = ctx.new_page(); pg.set_viewport_size({"width": w, "height": 900})
-                pg.goto(f"{here}/studies/multetudes/study.html"); pg.wait_for_timeout(500)
+                # Multetudes v1.3.0 keeps the chart over a reload (Daniel, 2026-12-23): the custom blocks pasted at the last width
+                # are kept, so a FRESH bench is a page opened with no chart kept
+                pg.goto(f"{here}/studies/multetudes/study.html"); pg.evaluate("() => localStorage.removeItem('multetudes.v1.chart')")
+                pg.reload(); pg.wait_for_timeout(500)
                 fresh = bench_block(pg)
                 check(pg.is_enabled("#psCopyEmbed"), f"5. @{w}: a fresh bench may be embedded")
                 for e in bad:

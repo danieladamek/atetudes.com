@@ -121,7 +121,7 @@ export const teacherBoard = {
   order: 10,
   controls: ["tchView", "tchRoot", "tchChar", "tchStretch", "tchNeck", "tchGrips", "tchKeys", "tchColour", "tchPlay", "tchSave", "tchMulti", "tchOpen",
     "tchReset", "tchCards", "tchRemove", "tchAdd", "tchUndo", "tchRedo", "tchNext", "tchLook", "tchOrient", "tchSheet",
-    "tchPresetBtn", "tchBack", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchChordBtn", "tchDup", "tchEarlier", "tchLater", "tchPanels", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchPxEnd", "tchBpm", "tchClick", "tchSubs", "tchSixth", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchRepeat", "tchNew", "tchClear", "tchSure", "tchSureSave", "tchSureGo", "tchSureNo", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
+    "tchPresetBtn", "tchBack", "tchForm", "tchPKey", "tchPChords", "tchPPlace", "tchPSet", "tchPUse", "tchRegrip", "tchSelect", "tchSpan", "tchThenScale", "tchPrevC", "tchNextC", "tchStop", "tchChordBtn", "tchDup", "tchEarlier", "tchLater", "tchPanels", "tchChartMini", "tchPxMode", "tchPxClose", "tchPxFind", "tchPxCats", "tchPxList", "tchPxLevel", "tchPxStyle", "tchPxHear", "tchPxReplace", "tchPxEnd", "tchBpm", "tchClick", "tchSubs", "tchSixth", "tchSubOn", "tchBehind", "tchPlayOpts", "tchAsk", "tchAlso", "tchRun", "tchRepeat", "tchNew", "tchClear", "tchState", "tchStSave", "tchStOpen", "tchStNew", "tchStClear", "tchSure", "tchSureSave", "tchSureGo", "tchSureNo", "tchFileBtn", "tchPlayMore", "tchLibDo", "tchCaged", "tchGrow", "tchJoin",
     "tchImportBtn", "tchImpText", "tchImpGo", "tchEtudeBtn", "tchEtudeCopy", "tchEtudeSave",
     "tchPos", "tchPosCats", "tchPosSort", "tchPosList", "tchPosBack", "tchQuick", "tchQPrev", "tchQNext", "tchQClose", "tchQHear", "tchQNeck", "tchQRoot", "tchQChar", "tchQDone"],
 
@@ -142,6 +142,16 @@ export const teacherBoard = {
       <button id="tchNew" data-control="tchNew" class="tchChip" type="button" title="Start a new chart: the chords go, and the grips and the preset explorer go back to how the app opens">New</button>
       <button id="tchOpen" data-control="tchOpen" class="tchChip" type="button" title="Open a chart file (.atchart.md)">Open…</button>
       <button id="tchSave" data-control="tchSave" class="tchChip" type="button" title="Download the chart as a chart file: the file Multetudes' Import opens, each chord in its key">Save the chart</button><button id="tchMulti" data-control="tchMulti" type="button" title="Save the chart, then open Multetudes in a new tab with one button to open it">Open in Multetudes</button>
+      <!-- NOT SAVED (v1.30, 2026-12-23 — Daniel: "indicate that there are changes in memory and offer a new, save, clear
+           menu"; he picked the mockup "Build it in both apps", the toolbar kept as it is): one chip says whether the chart
+           has changes no file holds yet, and opens the chart's menu, as Multetudes' Progression card does -->
+      <span id="tchStateBox"><button id="tchState" data-control="tchState" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="tchStateMenu"><i id="tchStateDot"></i><span id="tchStateWord">Nothing to save</span> ▾</button>
+        <span class="tchMenu" id="tchStateMenu" role="group" aria-label="The chart, saved or not"><span id="tchStateSay"></span>
+          <button id="tchStSave" data-control="tchStSave" type="button">Save the chart<small>download it as a chart file, named with the date and time</small></button>
+          <button id="tchStOpen" data-control="tchStOpen" type="button">Open…<small>a chart file (.atchart.md); asks first while this one isn't saved</small></button>
+          <span id="tchStateRule"></span>
+          <button id="tchStNew" data-control="tchStNew" type="button">New chart<small>start fresh: no chords, and the grips and presets back to how the app opens</small></button>
+          <button id="tchStClear" data-control="tchStClear" type="button">Clear chart<small>take the chords out, keep your key, tempo, tuning and grips</small></button></span></span>
     </div>
     <div class="tchBarG" id="tchBarR">
       <button id="tchUndo" data-control="tchUndo" class="tchChip" type="button" aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
@@ -368,6 +378,14 @@ export const teacherBoard = {
 #tchBarR{position:relative}
 #tchBar button{white-space:nowrap}
 #tchFileMenu{right:0}
+#tchStateBox{position:relative;display:inline-flex}
+#tchState{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap;min-width:158px;justify-content:center}
+#tchStateDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+#tchStateMenu{left:0;width:min(310px,88vw)}
+#tchBar #tchStateMenu button{white-space:normal;width:100%}
+#tchStateSay{padding:6px 10px 5px;color:var(--gray);font-size:12px;line-height:1.4}
+#tchStateRule{border-top:1px solid var(--edge);margin:3px 0}
+
 #tchChordR{position:relative}
 #tchChordMenu{left:0}
 .tchMenu{position:absolute;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:2px;min-width:250px;max-width:min(320px,90vw);padding:6px;border:1px solid var(--line);border-radius:9px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.45)}
@@ -629,6 +647,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
      * (its mode: D Dorian on Dm7 in C) or from the key's root (the key's own scale, tonic to tonic, over the chord) */
     let playScale = true, scaleFrom = "chord";
     let panel = "pos", chordOpen = false;   // the open tab under the neck, and Chord ▾ (v1.27)
+    let stateOpen = false, stKind = null, stFile = "", stAt = null, stSince = null;   // v1.30: the Not saved chip — its menu, and what the last file was (saved here or opened), when, and since when the chart differs
     let playOpen = false, fileOpen = false, savedKey = null;   // savedKey: the chart as it was last saved or opened (v1.25)   // the ▾ beside Play and the File menu (2026-12-20 layout: grouped, labeled areas)
     let ask = null;   // the quiet bar after a root or character change: { i, field, was, d, fresh }
     const YOURS = "Your stand-in";   // the family name of a stand-in the player made by changing a chord
@@ -1769,6 +1788,22 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         hot(byId("tchPresetBtn"), blank); hot(byId("tchSave"), unsaved);
         byId("tchSave").title = unsaved ? "Changes not saved yet. Download the chart as a chart file: the file Multetudes' Import opens" : "Download the chart as a chart file: the file Multetudes' Import opens, each chord in its key";
         byId("tchMulti").disabled = blank;
+        /* THE NOT SAVED CHIP (v1.30): what the white Save already meant, in words, with the chart's menu under it */
+        if (unsaved && stSince == null) stSince = Date.now();
+        if (!unsaved) stSince = null;
+        const clk = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const chip = byId("tchState");
+        byId("tchStateWord").textContent = unsaved ? "Not saved" : blank ? "Nothing to save" : "Saved";
+        byId("tchStateDot").style.display = unsaved ? "" : "none";
+        chip.dataset.unsaved = String(unsaved); chip.setAttribute("aria-expanded", String(stateOpen));
+        chip.title = unsaved ? "This chart has changes no file holds yet: the menu saves it, opens another, or starts over" : "The chart's menu: save it, open another, or start over";
+        byId("tchStateMenu").style.display = stateOpen ? "" : "none";
+        byId("tchStateSay").textContent = blank ? "No chords in the chart yet: Presets… starts one, or open a chart file."
+          : unsaved ? `Not saved to a file since ${clk(stSince)}. This browser keeps it, so a reload brings it back.`
+          : stKind === "opened" ? `Opened from ${stFile}${stAt ? ` at ${clk(stAt)}` : ""}, with no changes since.`
+          : stKind === "saved" && stAt ? `Saved at ${clk(stAt)} as ${stFile}.` : "Saved to a file, with no changes since.";
+        byId("tchStSave").disabled = blank; hot(byId("tchStSave"), unsaved); chip.style.borderColor = unsaved ? "var(--ink)" : "";
+        byId("tchStSave").querySelector("small").style.color = unsaved ? "var(--ground)" : "";
         byId("tchEmpty").style.display = blank ? "" : "none"; byId("tchCards").style.display = blank ? "none" : ""; }
       byId("tchWhich").textContent = `chord ${cur + 1} of ${chart.length}` + (c.from ? ` · from ${c.from}` : "") + (tuning ? ` · ${tuningName()}` : "");
       { const bk = byId("tchBack"); bk.style.display = backTo && page === "neck" ? "" : "none"; bk.textContent = backTo === "library" ? "\u2039 Back to the library" : "\u2039 Back to the chart"; }
@@ -2654,7 +2689,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
       if (a === "subs" || a === "simp") { spanPanel = spanPanel === a ? null : a; render(); }
       else if (a === "lead") leadSpan();
       else if (a === "play") playChain(spanIdx().map((i) => chart[i]));
-      else if (a === "save") download(`${spanIdx().map((i) => symbolOf(chart[i])).slice(0, 4).join("-").replace(/[^A-Za-z0-9#-]+/g, "_")}.atchart.md`, fileText());
+      else if (a === "save") download(`${spanIdx().map((i) => symbolOf(chart[i])).slice(0, 4).join("-").replace(/[^A-Za-z0-9#-]+/g, "_")}-${stamp()}.atchart.md`, fileText());
       else if (a === "journal") { sayChart(); const fb = byId("focusBtn"); if (fb) fb.click(); }
       else if (a === "clear") { sel = null; selPending = false; spanPanel = null; update(); }
     });
@@ -2875,6 +2910,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
         ...(c.guess && c.key ? { guess: true } : {}),
         ...(c.sub ? { sub: { family: c.sub.family, ...(c.sub.family === HARRIS ? { as: c.sub.as, n: c.sub.n, dir: c.sub.dir, ...(c.sub.shift ? { shift: c.sub.shift } : {}) } : {}), ...(c.sub.depth ? { depth: c.sub.depth } : {}), ...(c.sub.chord ? { chord: c.sub.chord } : {}), on: c.subOn } } : {}),
       })), ...(playScale && scaleFrom === "chord" ? {} : { play: { scale: playScale, from: scaleFrom } }) });
+    const stamp = () => { const t = new Date(), z = (n) => String(n).padStart(2, "0");
+      return `${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}`; };
     const download = (name, text) => {
       const blob = new view.Blob([text], { type: "text/markdown" });
       const a = d.createElement("a");
@@ -2892,11 +2929,17 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     /* SAVE THE CHART IS THE WHOLE CHART (2026-12-22, testing Daniel's "didn't port to Multetudes"): a run of chords left
      * selected cut the toolbar's Save, and Open in Multetudes with it, down to that run; "Save these…" is the run's own */
     const wholeText = () => { const s0 = sel; sel = null; try { return fileText(); } finally { sel = s0; } };
-    byId("tchSave").addEventListener("click", () => { download(`${chart.map(symbolOf).slice(0, 4).join("-").replace(/[^A-Za-z0-9#-]+/g, "_")}.atchart.md`, wholeText()); savedKey = stateKey(); render(); keepChart(); });
-    byId("tchOpen").addEventListener("click", () => byId("tchFileIn").click());
+    /* A NAME OF ITS OWN (v1.30, 2026-12-23): the date and time follow the first four chords, so a second save of the same
+     * chart is a second file beside the first, never "(1)" or one written over */
+    byId("tchSave").addEventListener("click", () => {
+      const name = `${chart.map(symbolOf).slice(0, 4).join("-").replace(/[^A-Za-z0-9#-]+/g, "_")}-${stamp()}.atchart.md`;
+      download(name, wholeText()); savedKey = stateKey(); stKind = "saved"; stFile = name; stAt = Date.now(); render(); keepChart();
+    });
+    byId("tchOpen").addEventListener("click", () => askWipe("open"));
     byId("tchFileIn").addEventListener("change", (ev) => {
       const f = ev.target.files && ev.target.files[0]; if (!f) return;
-      f.text().then((t) => { openText(t); ev.target.value = ""; });
+      f.text().then((t) => { openText(t); ev.target.value = "";
+        if (/^Opened/.test(note) && savedKey === stateKey()) { stKind = "opened"; stFile = f.name; stAt = Date.now(); render(); keepChart(); } });
     });
 
     const ok2 = (a) => Array.isArray(a) && a.length === 2 && a.every(Number.isInteger) && a[0] >= 1 && a[0] <= 6 && a[1] >= 0 && a[1] <= NFRETS;
@@ -3036,23 +3079,31 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const showSure = () => {
       const box = byId("tchSure"); box.style.display = sure ? "" : "none"; if (!sure) return;
       const n = chart.filter(placed).length;
-      byId("tchSureSay").textContent = `${sure === "new" ? "Start a new chart?" : "Clear the chart?"} This one has ${n === 1 ? "one chord" : `${n} chords`}, and it goes (Undo brings it back).`;
-      byId("tchSureGo").textContent = sure === "new" ? "New chart without saving" : "Clear without saving";
+      byId("tchSureSay").textContent = sure === "open" ? "Open another chart? This one has changes no file holds yet, and they go."
+        : `${sure === "new" ? "Start a new chart?" : "Clear the chart?"} This one has ${n === 1 ? "one chord" : `${n} chords`}, and it goes (Undo brings it back).`;
+      byId("tchSureGo").textContent = sure === "new" ? "New chart without saving" : sure === "open" ? "Open without saving" : "Clear without saving";
     };
     const wipe = (kind) => {
+      if (kind === "open") { sure = null; showSure(); byId("tchFileIn").click(); return; }   // v1.30: Open asks first too, while the chart is not saved
       stopRun(); hush(); sel = null; preview = null; spanPanel = null; posState.had = null;
       chart = [fresh()]; cur = 0;
       if (kind === "new") { setOpens(null); stretch = false; grow = false; pre = { ...pre, form: "I-vi-ii-V", tonic: "F", chords: "sevenths", place: "led", set: null, regrip: "swing", adv: false, level: 0, style: "none", cat: "all", find: "" }; }
       note = kind === "new" ? "A new chart. Undo brings the last one back." : "The chart is clear. Undo brings it back.";
       sure = null; showSure(); update();
     };
-    const askWipe = (kind) => { if (!hasChords()) { wipe(kind); return; } sure = kind; showSure(); byId("tchSureSave").focus(); };
+    const askWipe = (kind) => { if (!hasChords() || (kind === "open" && savedKey === stateKey())) { wipe(kind); return; } sure = kind; showSure(); byId("tchSureSave").focus(); };
     byId("tchNew").addEventListener("click", () => askWipe("new"));
     byId("tchClear").addEventListener("click", () => askWipe("clear"));
     byId("tchSureNo").addEventListener("click", () => { sure = null; showSure(); });
     byId("tchSureGo").addEventListener("click", () => wipe(sure));
     byId("tchSureSave").addEventListener("click", () => { const k = sure; sel = null; byId("tchSave").click(); wipe(k); });
     byId("tchSure").addEventListener("keydown", (ev) => { if (ev.key === "Escape") { sure = null; showSure(); } });
+    /* THE CHIP'S MENU (v1.30): each item is the toolbar's own button, so the two can never act differently */
+    byId("tchState").addEventListener("click", () => { stateOpen = !stateOpen; render(); });
+    for (const [id, to] of [["tchStSave", "tchSave"], ["tchStOpen", "tchOpen"], ["tchStNew", "tchNew"], ["tchStClear", "tchClear"]])
+      byId(id).addEventListener("click", () => { stateOpen = false; render(); byId(to).click(); });
+    d.addEventListener("click", (ev) => { if (stateOpen && !byId("tchStateBox").contains(ev.target)) { stateOpen = false; render(); } });
+    byId("tchStateBox").addEventListener("keydown", (ev) => { if (ev.key === "Escape" && stateOpen) { stateOpen = false; render(); byId("tchState").focus(); } });
     /* THE NOTEPAD'S IMPORT ANSWERS BESIDE ITS BUTTON (v1.24, as Multetudes now does: Daniel imported a file and "got nothing",
      * because the shared Notepad prints Import's message under the Practice log, a screen away): moved at mount into the
      * Notepad's own message line, so the shared card's markup stays as every other page carries it */
@@ -3067,7 +3118,7 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
     const keepChart = () => {
       if (!keeping) return;
       const s0 = sel; sel = null; const block = appBlock(); sel = s0;
-      const str = JSON.stringify({ v: 1, cur, teacher: block, ...(tuning ? { tuning: sparse() } : {}), ...(savedKey === stateKey() ? { saved: true } : {}) });
+      const str = JSON.stringify({ v: 1, cur, teacher: block, ...(tuning ? { tuning: sparse() } : {}), ...(savedKey === stateKey() ? { saved: true } : {}), ...(stKind ? { file: { kind: stKind, name: stFile, at: stAt } } : {}), ...(stSince ? { since: stSince } : {}) });
       if (str === kept) return;
       kept = str; try { view.localStorage.setItem(KEEP, str); } catch (err) { /* no storage: the chart lives as long as the page */ }
     };
@@ -3081,6 +3132,8 @@ ${stageSvg("#tchNeck", ["inkLine", "grayLine", "grayText", "midLine", "inlay", "
           if (next.length && next.some((c) => placed(c) || c.anchor)) {
             chart = next; cur = Number.isInteger(back.cur) && back.cur >= 0 && back.cur < next.length ? back.cur : 0;
             note = "Your chart from last time is back. New starts over."; kept = raw; wasSaved = back.saved === true;
+            if (back.file && ["saved", "opened"].includes(back.file.kind)) { stKind = back.file.kind; stFile = String(back.file.name || ""); stAt = typeof back.file.at === "number" ? back.file.at : null; }
+            if (typeof back.since === "number") stSince = back.since;
           }
         }
       } catch (err) { /* a chart that will not read starts the page fresh */ }

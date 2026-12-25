@@ -31,7 +31,7 @@ REPO = Path(__file__).resolve().parent.parent
 
 SETS = {
     "app":  ["hub/", "engine/", "generators/", "docs/", "build/vendor/",   # build/vendor: the engine bundle RiffRaft vendors (261011c)
-             "site/studies/*/study.html", "site/embed/"],                  # the published apps; everything else in site/ is the site's
+             "site/studies/*/study.html", "site/studies/*/*.pdf", "site/embed/"],                  # the published apps; everything else in site/ is the site's
     "site": ["site/index.html", "site/404.html", "site/studies/index.html", "site/studies/index.xml", "site/studies/*/index.html",
              "site/blog/", "site/tools/", "site/tags/", "site/categories/", "site/assets/", "site/index.xml", "site/sitemap.xml",
              "site/robots.txt", "site/site.webmanifest", "site/CNAME", "site/.nojekyll", "site/favicon.ico", "site/favicon.svg",
@@ -103,6 +103,7 @@ def selftest():
         if not c: fails.append(what)
     pin(sets_of("hub/modules/x.mjs") == ["app"], "a hub module is app")
     pin(sets_of("site/studies/metronome/study.html") == ["app"], "a published study is app")
+    pin(sets_of("site/studies/modes-from-pentatonic-boxes/modes-from-pentatonics.pdf") == ["app"], "a print PDF is app: its generator is checked")
     pin(sets_of("site/blog/post/index.html") == ["site"], "a blog post is site")
     pin(sets_of("site/assets/logo.svg") == ["site"], "a site asset is site")
     pin(sets_of("site/tools/riffraft/index.html") == ["site"], "a pinned tool is site (its own gate: tools/check_tools.py)")

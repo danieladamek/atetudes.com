@@ -28,7 +28,7 @@ const ADAPT = { "tetrad-voice-leading": `focusSeam({ doc: document, app: HOST.ap
     { id: "metronome", title: "Metronome", hint: "the click", find: () => document.querySelector(".card.metro") }],
   link: () => false, bury: ["header", "footer", "#notepadCard", ".board"] });` };
 /** an app's page as a frame takes it: marked as a guest, with the seam brought along where the page has none */
-const guestPage = (app, html) => {
+export const guestPage = (app, html) => {
   const end = "</" + "script>", marked = html.replace(/<head>/i, () => `<head><script type="application/json" id="focusGuest">{}${end}`);
   if (!ADAPT[app]) return marked;
   const at = marked.lastIndexOf("</body>");

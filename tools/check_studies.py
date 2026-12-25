@@ -6,7 +6,7 @@ never modify it, and may never be required for it to work. This check is that se
 
     python3 tools/check_studies.py            every study, embedded player and embedded étude is what was published: its
                                               sha256 is the one recorded in tools/site_locks.txt
-    python3 tools/check_studies.py FOLDER     also: FOLDER (the assembled upload) carries every study and player, byte for
+    python3 tools/check_studies.py FOLDER     also: FOLDER (the assembled upload) carries every study, print PDF and player, byte for
                                               byte, and none the repo lacks
 
 It runs on EVERY publish, whatever changed. tools/deploy_record.py is its live-side twin (the published bytes, fetched).
@@ -22,7 +22,7 @@ SITE = site_locks.SITE
 
 
 def files(root):
-    return {f.relative_to(root).as_posix(): f for pat in ("studies/*/study.html", "embed/*/index.html") for f in sorted(root.glob(pat))}
+    return {f.relative_to(root).as_posix(): f for pat in ("studies/*/study.html", "studies/*/*.pdf", "embed/*/index.html") for f in sorted(root.glob(pat))}
 
 
 def check_upload(out, src=SITE):
@@ -46,5 +46,5 @@ if __name__ == "__main__":
         print("PROBLEM: " + p)
     if probs:
         sys.exit(1)
-    print(f"studies: {len(seen)} studies and players; {n} locked item(s), each as published"
+    print(f"studies: {len(seen)} studies, print PDFs and players; {n} locked item(s), each as published"
           + ("; byte-identical in the upload" if len(sys.argv) > 1 else "") + f": {', '.join(seen)}")

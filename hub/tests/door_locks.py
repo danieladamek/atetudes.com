@@ -3488,6 +3488,38 @@ console.log(JSON.stringify(out));
             check("in sequence: E G B D" in m7_ro and "Em has no 7 of its own — the figure takes it from the key" in m7_ro
                   and "cannot fill that slot" not in m7_ro and "the figure adds b7" in m7_note,
                   f"{tag} a 7 over Em in C sounds D from the key and the readout says so: {m7_ro[-160:]!r} {m7_note!r}")
+            # NOT SAVED (2026-12-23 — Daniel: "indicate that there are changes in memory and offer a new, save, clear menu"): the
+            # chip reads the chart against the last file; Save names the file with the date and time and the file opens back
+            # as the same chart; a reload keeps the chart; Clear asks first while unsaved; New goes back to how the page opens
+            ns = mctx.new_page(); ns.on("pageerror", lambda e: m_err.append(str(e)))
+            ns.goto(page_uri); ns.wait_for_selector("#cards", state="attached"); ns.wait_for_timeout(400)
+            ns_w = lambda: [ns.inner_text("#pgStateWord"), ns.get_attribute("#tlScroll", "data-tlline")]
+            ns.evaluate("() => localStorage.removeItem('multetudes.v1.chart')"); ns.reload(); ns.wait_for_selector("#cards", state="attached"); ns.wait_for_timeout(400)
+            n_open = ns_w()
+            ns.evaluate("() => document.querySelector('#pgSrcSeg [data-src=\"custom\"]').click()"); ns.fill("#pgCustom", "| Dm7 | G7 | Cmaj7 |"); ns.wait_for_timeout(200)
+            n_edit = ns_w() + [ns.inner_text("#pgStateSay")[:28]]
+            ns.reload(); ns.wait_for_selector("#cards", state="attached"); ns.wait_for_timeout(600)
+            n_back = ns_w()
+            ns.click("#pgStateBtn")
+            with ns.expect_download() as _nsd:
+                ns.click("#pgStSave")
+            n_name = _nsd.value.suggested_filename; n_file = BUILD / "_not_saved.atchart.md"; _nsd.value.save_as(str(n_file))
+            n_saved = ns_w()
+            ns.click("#pgStateBtn"); ns.click("#pgStClear"); ns.wait_for_timeout(200)
+            n_clear = [ns.is_visible("#pgSure"), ns.inner_text("#pgStateWord")]   # saved: Clear does not ask
+            ns.set_input_files("#importFile", str(n_file)); ns.wait_for_timeout(1500)
+            n_reopen = ns_w()
+            ns.fill("#pgCustom", "| Dm7 | G7 |"); ns.wait_for_timeout(200)
+            ns.click("#pgStateBtn"); ns.click("#pgStNew"); ns.wait_for_timeout(200)
+            n_ask = [ns.is_visible("#pgSure"), ns.inner_text("#pgSureGo")]
+            ns.click("#pgSureGo"); ns.wait_for_timeout(400)
+            n_new = ns_w()
+            ns.close()
+            check(n_open[0] == "Nothing to save" and n_edit[:2] == ["Not saved", "Dm7 G7 Cmaj7"] and n_edit[2].startswith("Not saved to a file since ")
+                  and n_back == n_edit[:2] and re.fullmatch(r"Dm7-G7-Cmaj7-\d{4}-\d\d-\d\d-\d{4}\.atchart\.md", n_name or "") is not None
+                  and n_saved == ["Saved", "Dm7 G7 Cmaj7"] and n_clear == [False, "Nothing to save"] and n_reopen == ["Saved", "Dm7 G7 Cmaj7"]
+                  and n_ask == [True, "New chart without saving"] and n_new == n_open,
+                  f"{tag} Not saved: the chip, a reload, Save's dated name, the file back, Clear and New: {n_open} {n_edit} {n_back} {n_name} {n_saved} {n_clear} {n_reopen} {n_ask} {n_new}")
             check(not m_err, f"{tag} modes from the chart: page errors {m_err}")
             mctx.close()
 
@@ -6631,7 +6663,7 @@ console.log(JSON.stringify(out));
         hot25 = lambda: page.evaluate("() => ['tchPresetBtn', 'tchSave'].map(i => document.getElementById(i).dataset.hot)")
         vis25 = lambda: page.evaluate("() => [getComputedStyle(document.getElementById('tchEmpty')).display, document.getElementById('tchCards').style.display]")
         menu25 = lambda: page.evaluate("() => document.getElementById('tchFileMenu').style.display")
-        bar25 = page.eval_on_selector_all("#tchBar button:not(#tchFileMenu button)", "bs => bs.map(b => b.id)")
+        bar25 = page.eval_on_selector_all("#tchBar button:not(#tchFileMenu button):not(#tchStateMenu button)", "bs => bs.map(b => b.id)")
         h_saved = hot25()
         page.evaluate("() => document.querySelector('#tchAdd').click()"); h_edit = hot25()
         click("#tchFileBtn"); m_open = [menu25(), page.evaluate("() => document.activeElement.id")]
@@ -6641,7 +6673,7 @@ console.log(JSON.stringify(out));
         click("#tchSureGo"); h_blank = hot25(); v_blank = vis25()
         page.keyboard.press("Control+z"); h_back = hot25(); v_back = vis25()
         page.keyboard.press("Control+z"); n25 = len(page.eval_on_selector_all("#tchCards button:not(#tchMore)", "bs => bs"))   # the chord + Add chord put in goes too
-        check(bar25 == ["tchPresetBtn", "tchNew", "tchOpen", "tchSave", "tchMulti", "tchUndo", "tchRedo", "tchSelect", "tchFileBtn"]
+        check(bar25 == ["tchPresetBtn", "tchNew", "tchOpen", "tchSave", "tchMulti", "tchState", "tchUndo", "tchRedo", "tchSelect", "tchFileBtn"]
               and h_saved == ["false", "false"] and h_edit == ["false", "true"] and m_open == ["", "tchImportBtn"] and m_esc == "none" and m_out == "none"
               and m_pick == ["none", ""] and h_blank == ["true", "false"] and v_blank == ["block", "none"] and h_back == ["false", "true"] and v_back == ["none", ""] and n25 == n24,
               f"{tag} v1.25: the toolbar in order; Save the chart turns white with a change, Presets on an empty chart (which says how to start), never both; More opens to its first item and shuts on Esc, a click outside and a choice: "
@@ -6766,6 +6798,25 @@ console.log(JSON.stringify(out));
         n27b = len(re.findall(r"\[\"?[A-G]", mk27b.group(1))) if mk27b else -1
         check(n27 > 3 and n27b == n27 and re.search(r"(?m)^tempo: \d+$", got27b) is not None,
               f"{tag} v1.29.2: with a run selected, Save the chart still writes the whole chart ({n27b} of {n27} chords), with its tempo: {re.search(r'(?m)^tempo:.*$', got27b)}")
+        # v1.30 NOT SAVED (2026-12-23 — Daniel: "indicate that there are changes in memory and offer a new, save, clear menu"):
+        # the chip says it in words, Save's file name carries the date and time, a reload keeps the chip's word, and Open asks
+        # first while the chart is not saved
+        w30 = lambda: p27.inner_text("#tchStateWord")
+        name30 = _dl27b.value.suggested_filename
+        e27("() => document.getElementById('tchUndo').click()"); p27.wait_for_timeout(150)
+        u30 = [w30(), p27.get_attribute("#tchSave", "data-hot")]
+        c27("#tchState"); m30 = p27.is_visible("#tchStateMenu")
+        with p27.expect_download():
+            c27("#tchStSave")
+        s30 = [w30(), p27.is_visible("#tchStateMenu"), p27.inner_text("#tchStateSay")[:9]]
+        p27.reload(); p27.wait_for_selector("#tchState"); p27.wait_for_timeout(400)
+        r30 = w30()
+        e27("() => document.getElementById('tchDup') && document.getElementById('tchDup').click()"); p27.wait_for_timeout(150)
+        d30 = w30(); c27("#tchState"); c27("#tchStOpen"); p27.wait_for_timeout(100)
+        o30 = [p27.is_visible("#tchSure"), p27.inner_text("#tchSureGo")]; c27("#tchSureNo")
+        check(re.fullmatch(r".+-\d{4}-\d\d-\d\d-\d{4}\.atchart\.md", name30) is not None and u30 == ["Not saved", "true"] and m30
+              and s30 == ["Saved", False, "Saved at "] and r30 == "Saved" and d30 == "Not saved" and o30 == [True, "Open without saving"],
+              f"{tag} v1.30: Not saved in words, a dated file name, kept over a reload, and Open asks first: {name30} {u30} {m30} {s30} {r30} {d30} {o30}")
         p27.close()
         t27 = page.context.browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
         h27 = t27.new_page(); h27.goto(page.url.split("#")[0]); h27.wait_for_timeout(400)
@@ -7209,6 +7260,8 @@ console.log(JSON.stringify(out));
         check({"h1", "h2", "h3", "quote", "ul", "ol", "hr", "nil"} <= set(kinds) and page.query_selector("#fj .fj-el #kySvg") is not None
               and page.query_selector("#fj .fj-pic svg") is not None,
               f"{tag} the focus journal did not enter its states for the orphan check: {kinds}")
+        page.click("#fjSave"); page.click("#fjWord"); page.wait_for_selector("#fjPaperGo:not([disabled])")   # the necks to print (261224)
+        check(page.query_selector("#fjPaperList input:checked ~ svg") is not None, f"{tag} the necks to print did not come up for the orphan check")
         released = []
         for sel in [o for o in orphans if re.search(r"#fj|\.fj-", o)]:
             probe = re.sub(r"::?[a-zA-Z-]+(\([^)]*\))?", "", sel.replace('[data-theme="light"]', "")).strip()
@@ -7216,7 +7269,7 @@ console.log(JSON.stringify(out));
                 if page.query_selector(probe) is not None:
                     released.append(sel)
         orphans = [o for o in orphans if o not in released]
-        page.click("#fjDone")
+        page.click("#fjPaperNo"); page.click("#fjDone")
         check(page.evaluate("() => !document.getElementById('kySvg').closest('#fj') && document.getElementById('fj').hidden"), f"{tag} the focus journal kept a card after Done")
     check(not orphans,
           f"{tag} CSS with nothing to match in this door: {orphans}\n"
@@ -9249,6 +9302,7 @@ console.log(JSON.stringify(out));
         for w84, cases in ((1280, (("major", "tetrad"), ("major", "triad"), ("harm", "tetrad"))), (390, (("major", "tetrad"),))):
             p84.set_viewport_size({"width": w84, "height": 900})
             for scale84, obj84 in cases:
+                p84.evaluate("() => { try { localStorage.removeItem('multetudes.v1.chart'); } catch (e) {} }")   # v1.3.0 keeps the chart over a reload: a fresh page starts from none
                 p84.goto(page_uri); p84.wait_for_selector("#cards", state="attached"); p84.wait_for_timeout(300)
                 p84.select_option("#hcKey", "Bb"); p84.select_option("#hcScale", scale84)
                 if obj84 != "tetrad": p84.select_option("#hcObj", obj84)

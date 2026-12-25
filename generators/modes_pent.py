@@ -14,7 +14,11 @@ from reportlab.lib.pagesizes import letter, landscape
 from reportlab.pdfgen import canvas
 
 W, H = landscape(letter)
-c = canvas.Canvas("Modes_From_Pentatonics.pdf", pagesize=(W, H))
+PUBLISHED_PDF = "site/studies/modes-from-pentatonic-boxes/modes-from-pentatonics.pdf"   # Print PDF, beside the app (Daniel, 2026-12-25)
+out_pdf = "Modes_From_Pentatonics.pdf"
+c = canvas.Canvas(out_pdf, pagesize=(W, H), invariant=1)   # invariant: no clock in the file, so a rebuild with no change is the same file
+c.setTitle("Modes from Pentatonics")
+c.setAuthor("At-Etudes")
 
 INK = (0.13, 0.13, 0.15)
 RED = (0.72, 0.16, 0.16)      # root

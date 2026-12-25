@@ -72,6 +72,10 @@ engine/
 │                        The phrases are fixed; every fact is read off etude-timeline's notes (pure)
 ├── focus-journal.mjs    THE FOCUS JOURNAL as a value (261217): sections of { title, text, element }, and the two
 │                        files it is saved as: the app's own page with the journal in it, and a Markdown note (pure)
+├── paper.mjs            THE FOCUS JOURNAL ON PAPER (2026-12-24): a journal → printed blocks, which necks are ticked at first, the
+│                        code's shorter link (pure; the drawings come in ready, hub/paper-figures.mjs)
+├── docx.mjs             A WORD FILE FROM PRINTED BLOCKS: the zip and its XML, no library (pure)
+├── qr.mjs               A QR CODE FROM ITS TEXT: ISO 18004, bytes, level L (pure)
 ├── progression.mjs      THE PROGRESSION (Multetudes child 7): cycle · form ·
 │                        custom into one walkable shape. The bar count is
 │                        DERIVED (the walk comes home; nothing says "eight");
