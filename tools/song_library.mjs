@@ -4,6 +4,12 @@
  *   node tools/song_library.mjs            copy library/songs/*.atchart.md to site/songs/ and write the song list on /songs/
  *   node tools/song_library.mjs --check    the library gate: fail, by name, on anything §6 refuses or anything out of date
  *   node tools/song_library.mjs seed       write the first songs from the song-form catalog (engine/song-forms.mjs), once
+ *   node tools/song_library.mjs add FILE --slug S --kind K --title T --contributor NAME [--credit NAME] [--key K]
+ *        [--form F] [--year Y --source S --composer C] [--approved YYYY-MM-DD]
+ *                                          take in an offered song: only its chords are kept (no app entry, melody,
+ *                                          substitutions, log or prose), retitled by the title rule, and recorded with the
+ *                                          contributor's statement. Without --approved the gate stays red: a song is published
+ *                                          only once Daniel's approval date is written (run add again with it, or edit index.json)
  *
  * THE SOURCE is library/songs/: one .atchart.md file a song, and index.json, the record of each (where its title comes from,
  * who offered it, their statement, the day Daniel approved it). site/songs/ holds byte-identical copies of the files and the
@@ -30,7 +36,7 @@ import { SONGS, songChart, PD_CUTOFF } from "../engine/song-forms.mjs";
 
 const REPO = fileURLToPath(new URL("..", import.meta.url));
 const LIB = path.join(REPO, "library", "songs"), INDEX = path.join(LIB, "index.json");
-const SITE = path.join(REPO, "site", "songs"), PAGE = path.join(SITE, "index.html");
+const SITE = path.join(REPO, "site", "songs"), PAGE = path.join(SITE, "index.html"), OFFER = path.join(SITE, "offer", "index.html");
 const rel = (f) => path.relative(REPO, f);
 
 /** the contributor's statement, word for word as the Offer a song page gives it (plan, 2026-12-20) */
@@ -80,6 +86,42 @@ function seed() {
   }
   fs.writeFileSync(INDEX, JSON.stringify(index, null, 2) + "\n");
   console.log(`song library seed: wrote ${wrote.join(", ") || "nothing; every seed song is in"}`);
+}
+
+/* ---------------- add: an offered song, taken in (Offer a song, release 2) */
+function add(argv) {
+  const file = argv[0], opt = {};
+  for (let i = 1; i < argv.length; i += 2) {
+    if (!/^--[a-z]+$/.test(argv[i]) || argv[i + 1] === undefined) throw new Error(`add: "${argv[i]}" needs a value (--name value)`);
+    opt[argv[i].slice(2)] = argv[i + 1];
+  }
+  for (const k of ["slug", "kind", "title", "contributor"]) if (!opt[k]) throw new Error(`add: --${k} is required`);
+  if (!SLUG.test(opt.slug)) throw new Error(`add: --slug "${opt.slug}" is not a lowercase slug`);
+  if (!KINDS.includes(opt.kind)) throw new Error(`add: --kind is one of ${KINDS.join(", ")}`);
+  const doc = parseAtchart(fs.readFileSync(file, "utf8"));
+  const key = opt.key || doc.meta.key;
+  if (!/^[A-G](?:b|#)?m?$/.test(String(key))) throw new Error(`add: the file's key "${key}" is not a key name: give --key`);
+  // only the chords: each section's bars, as the engine read them; melody, app entries, substitutions, log and prose are left behind
+  const bars = doc.sections.flatMap((x) => x.bars);
+  for (const [i, b] of bars.entries()) for (const c of b.chords) if (!c.parsed) throw new Error(`add: bar ${i + 1}: "${c.symbol}" is not a chord the engine reads`);
+  const named = doc.sections.length > 1;
+  const chart = doc.sections.map((x) => { const rows = [];
+    for (let r = 0; r < x.bars.length; r += 4) rows.push(`${r === 0 && named ? `@${x.name} ` : ""}${x.bars.slice(r, r + 4).map((b) => `${b.repeatStart ? "|:" : "|"} ${b.chords.map((c) => c.parsed.symbol).join(" ")}${b.repeatEnd ? " :|" : ""}`).join(" ")}${x.bars.length && !x.bars[Math.min(r + 3, x.bars.length - 1)].repeatEnd ? " |" : ""}`);
+    return rows.join("\n"); }).join("\n");
+  const composer = opt.kind === "traditional" ? "Traditional" : opt.kind === "public-domain" ? opt.composer : null;
+  if (opt.kind === "public-domain" && (!opt.year || !opt.source || !opt.composer)) throw new Error("add: a public-domain song needs --year, --source and --composer");
+  const text = serializeAtchart(parseAtchart(`---\natchart: 1\ntitle: ${opt.title}${composer ? `\ncomposer: ${composer}` : ""}\nkey: ${key}\nmeter: ${doc.meta.meter || "4/4"}` +
+    (opt.form ? `\nform: ${opt.form}` : "") + (named ? `\nsections: [${doc.sections.map((x) => x.name).join(", ")}]` : "") + `\n---\n\n# ${opt.title}\n\n\`\`\`chart\n${chart}\n\`\`\`\n`));
+  const index = JSON.parse(fs.readFileSync(INDEX, "utf8"));
+  const rec = { slug: opt.slug, kind: opt.kind, ...(opt.kind === "public-domain" ? { year: Number(opt.year), source: opt.source } : {}), ...(opt.kind === "invented" ? { invented: true } : {}),
+    contributor: opt.contributor, credit: opt.credit && opt.credit !== "none" ? opt.credit : null, statement: STATEMENT, approved: opt.approved || null };
+  const at = index.songs.findIndex((x) => x.slug === opt.slug);
+  if (at >= 0) index.songs[at] = rec; else index.songs.push(rec);
+  fs.writeFileSync(path.join(LIB, opt.slug + ".atchart.md"), text);
+  fs.writeFileSync(INDEX, JSON.stringify(index, null, 2) + "\n");
+  console.log(`song library add: wrote library/songs/${opt.slug}.atchart.md (${bars.length} bars, ${bars.reduce((t, b) => t + b.chords.length, 0)} chords) and its record` +
+    (rec.approved ? `, approved ${rec.approved}` : "; not approved yet, so the gate stays red until Daniel's approval date is written") + "\n\n" + text);
+  console.log(`Add "file /songs/${opt.slug}.atchart.md" to tools/url_ledger.txt when it is approved, then run node tools/song_library.mjs.`);
 }
 
 /* ---------------- read and assert every song */
@@ -185,16 +227,24 @@ function want(songs) {
   if (!MARK.test(page)) throw new Error("site/songs/index.html has lost its <!-- SONG LIBRARY --> marks");
   const list = [...songs].sort((a, b) => a.doc.meta.title.localeCompare(b.doc.meta.title) || a.slug.localeCompare(b.slug)).map(card).join("");
   out[PAGE] = page.replace(MARK, (_, a, b) => a + list + b);
+  // the Offer a song page: the public-domain year rolls every January 1, so the build writes it; the statement is the gate's own words
+  const offer = fs.readFileSync(OFFER, "utf8"), YEAR = /(<!-- PD YEAR -->)\d{4}(<!-- \/PD YEAR -->)/g;
+  if (!(offer.match(YEAR) || []).length) throw new Error("site/songs/offer/index.html has lost its <!-- PD YEAR --> marks");
+  if (!offer.includes(`<blockquote class="statement" data-statement>${STATEMENT}</blockquote>`)) throw new Error("site/songs/offer/index.html does not give the contributor's statement word for word (STATEMENT in tools/song_library.mjs)");
+  if (!offer.includes(encodeURIComponent(STATEMENT))) throw new Error("site/songs/offer/index.html: the email link does not carry the statement word for word");
+  out[OFFER] = offer.replace(YEAR, (_, a, b) => a + PD_CUTOFF + b);
   return out;
 }
 
 /* ---------------- run */
 if (process.argv[2] === "seed") { seed(); process.exit(0); }
+if (process.argv[2] === "add") { add(process.argv.slice(3)); process.exit(0); }
 const { songs, problems } = read();
-const files = problems.length ? {} : want(songs);
+let files = {};
+if (!problems.length) try { files = want(songs); } catch (e) { problems.push(e.message); }
 const stale = Object.keys(files).filter((f) => !fs.existsSync(f) || fs.readFileSync(f, "utf8") !== files[f]);
 const listed = new Set(JSON.parse(fs.readFileSync(INDEX, "utf8")).songs.map((s) => `${s.slug}.atchart.md`));
-const extra = fs.existsSync(SITE) ? fs.readdirSync(SITE).filter((f) => f !== "index.html" && !listed.has(f)) : [];
+const extra = fs.existsSync(SITE) ? fs.readdirSync(SITE).filter((f) => f !== "index.html" && f !== "offer" && !listed.has(f)) : [];
 if (process.argv.includes("--check")) {
   for (const p of problems) console.log(`PROBLEM: ${p}`);
   for (const f of stale) console.log(`PROBLEM: ${rel(f)} is not what the library says — run node tools/song_library.mjs`);

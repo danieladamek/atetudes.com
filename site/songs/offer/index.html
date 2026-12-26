@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offer a song – At-Etudes</title>
+  <meta name="description" content="Send a chord chart to the At-Etudes song library: chords only, made in The Substitute Teacher, reviewed by hand before it appears.">
+  <link rel="canonical" href="https://atetudes.com/songs/offer/">
+  <meta property="og:title" content="Offer a song">
+  <meta property="og:description" content="Send a chord chart to the At-Etudes song library: chords only, made in The Substitute Teacher, reviewed by hand before it appears.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://atetudes.com/songs/offer/">
+  <meta property="og:image" content="https://atetudes.com/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/theme.js"></script>
+  <script src="/assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <!-- SHARED HEADER: the same on every page. The Sitebuilder changes all of them together. -->
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-logo" href="/"><img src="/assets/logo-stage.svg" alt="At-Etudes" width="150" height="48"></a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="/studies/">At-Etudes</a>
+        <a href="/tools/">Tools</a>
+        <a href="/blog/">Slog</a>
+      </nav>
+      <button class="site-search" type="button" data-search data-locked="the search button" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg><span>Search</span><kbd>/</kbd></button>
+      <button class="theme-toggle" type="button" data-theme-toggle data-locked="the light/After Hours toggle" aria-label="Light mode" aria-pressed="false"><svg class="moon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></button>
+    </div>
+  </header>
+
+  <main id="content" class="wrap">
+    <div class="page-head">
+      <h1>Offer a song</h1>
+      <p>The <a href="/songs/">song library</a> takes chord charts from anyone. Each one is read and approved by hand before it appears, so give it a little time.</p>
+    </div>
+    <div class="offer">
+      <h2>What a song can be</h2>
+      <ul>
+        <li><b>Chords only.</b> No melody, no lyrics, no arrangement: the changes, bar by bar.</li>
+        <li><b>A song published in <!-- PD YEAR -->1930<!-- /PD YEAR --> or earlier</b> is in the US public domain and keeps its own title.</li>
+        <li><b>Any later song</b> comes in under a name we give it. Its original title never appears on the site.</li>
+        <li><b>Your own tune or form</b> is welcome too.</li>
+      </ul>
+
+      <h2>How to send one</h2>
+      <ol>
+        <li>Build the chart in <a href="/studies/substitute-teacher/">The Substitute Teacher</a> and press <b>Save the chart</b>. You get an <code>.atchart.md</code> file.</li>
+        <li><b>Email it</b> to <a href="mailto:barryelderwine@gmail.com?subject=A%20song%20for%20the%20At-Etudes%20library&body=This%20chart%20is%20chords%20only%2C%20with%20no%20melody%2C%20lyrics%20or%20arrangement.%20It%20is%20my%20own%20work%20or%20in%20the%20public%20domain%2C%20and%20At-Etudes%20may%20publish%20it.%0A%0ACredit%20me%20as%3A%20%28your%20name%2C%20or%20%22no%20credit%22%29%0A">barryelderwine@gmail.com</a>, attached, with the statement below in the message and the name you want credited, or "no credit". The link starts the email for you; attach the file yourself.</li>
+        <li>Or, if you use GitHub, open a pull request that adds the file to <code>library/songs/</code> in <a href="https://github.com/danieladamek/atetudes.com">danieladamek/atetudes.com</a>, with the statement in its description.</li>
+      </ol>
+
+      <h2>The statement</h2>
+      <blockquote class="statement" data-statement>This chart is chords only, with no melody, lyrics or arrangement. It is my own work or in the public domain, and At-Etudes may publish it.</blockquote>
+      <p><button type="button" class="offer-copy" data-copy-statement>Copy the statement</button> <span class="caption" data-copied hidden>Copied.</span></p>
+
+      <h2>What happens next</h2>
+      <p>We keep only the chords, check that every one reads, and give the song its title or a name of ours. Once it is approved it appears on <a href="/songs/">Songs</a> for anyone to download, with your name if you asked for credit. If a song can't go in, we'll say why.</p>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var b = document.querySelector("[data-copy-statement]"), said = document.querySelector("[data-copied]");
+      b.addEventListener("click", function () {
+        var text = document.querySelector("[data-statement]").textContent;
+        var done = function () { said.hidden = false; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { said.textContent = "Select the statement and copy it."; done(); });
+        else { said.textContent = "Select the statement and copy it."; done(); }
+      });
+    })();
+  </script>
+
+  <!-- SHARED FOOTER: the same on every page. -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© At-Etudes. Studies are single self-contained pages — download one and it keeps working offline.</p>
+    </div>
+  </footer>
+</body>
+</html>
