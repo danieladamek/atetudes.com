@@ -83,6 +83,7 @@ file /tags/index.xml
 file /tools/index.xml
 file /tools/riffraft/PIN
 page /songs/
+page /songs/offer/
 file /songs/amazing-grace.atchart.md
 file /songs/bebop-blues.atchart.md
 file /songs/house-of-the-rising-sun.atchart.md
