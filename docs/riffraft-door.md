@@ -129,6 +129,26 @@ plays the same notes.
 - Not yet (step 3): adding and naming tracks, instrument choice, a mixer, step input, MIDI file import and export.
 - To look at in step 4: whether a roll note the key lacks should carry the §2.6 starburst mark as the boards do.
 
+## 6d. The Recorder layout (2026-12-26)
+
+Daniel on step 2: not ergonomic, not pleasing, wants a notepad and the focus journal. He picked the **Recorder** layout over
+a notebook layout.
+
+- **One transport bar** (`riff-transport`, a card, sticky at the top): Play, Record, the beat lamp, tempo, time, bars; then
+  count-in, quantize, take (adds or replaces), click, Undo, Redo; then the readout, the octave and Connect MIDI. The
+  metronome card is mounted **hidden** (`hide`): its clock is the bar's clock, and tempo and click are views of it. On a
+  phone the bar docks at the bottom with Play, Record and Tempo only; the page keeps room under its last card for it.
+- **The roll** (`riff-roll`): the track buttons and Quantize/Delete beside a wide roll with a keyboard gutter and a lane of
+  bar numbers and the riff's chord changes.
+- **The family notepad** below: a saved note carries the riff (the file card says it on the bus as `riff`, beside bpm and
+  meter), and Restore brings the riff back.
+- **Open and Save** sit in the header; the riff's file text is behind a collapsed card at the foot.
+- **Focus journal** (`riff-focus`, a focus-seam host): the button is there. Before it works on the site the journal needs
+  RiffRaft Too in its guest list (a shared file, so Multetudes is published again with it), a printed roll for PDF and Word,
+  and the journal's frame address checked from `/tools/`.
+- The door gate learned the doors that hide the metronome: what drives the clock is named per door, the first visible
+  panel may head with h2 or `.bh`, and a row of one card has no row-mates.
+
 ## 7. Needs Daniel's approval when we get there
 
 - Adopting `midi-loop` format v1 into At-Etudes `docs/` (a docs change is law).

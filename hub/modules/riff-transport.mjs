@@ -22,49 +22,78 @@ import { CLOCK, CLOCK_STATE, BEAT, announce, listen } from "../bus.mjs";
 import { setRiff, riffOf, listenRiff, undoRiff, redoRiff, canUndo, canRedo, riffUi, setRiffUi, listenRiffUi, RIFF_HEAD } from "../riff-bus.mjs";
 import { voiceOut } from "../voice-out.mjs";
 import { spacePlays } from "../space-play.mjs";
+import { bpmField } from "../bpm-field.mjs";
+import { describeRiff } from "../../engine/riff.mjs";
+import { parseSig } from "../../engine/midi-loop.mjs";
 
 const GRID_LABEL = { off: "off", "1/4": "quarters", "1/8": "8ths", "1/16": "16ths", "1/8T": "8th triplets", "1/16T": "16th triplets" };
+const SIGS = ["2/4", "3/4", "4/4", "5/4", "6/8", "7/8", "12/8"];
 
 export const riffTransport = {
   id: "riff-transport",
   layer: "surface",
   requires: { surface: "riffraft" },
   mount_point: "cards",
-  wrap_class: "rf-play",
-  order: 2,
-  controls: ["rfPlayBtn", "rfRecBtn", "rfUndoBtn", "rfRedoBtn", "rfTrackSel", "rfTakeSel", "rfQuantSel", "rfCountChk",
-    "rfBars", "rfMidiBtn", "rfOct", "rfPlaySay"],
+  wrap_class: "rf-bar-card",
+  order: 1,
+  controls: ["rfPlayBtn", "rfRecBtn", "rfLamp", "rfTempo", "rfSig", "rfBars", "rfCountChk", "rfQuantSel", "rfTakeSel",
+    "rfClickChk", "rfUndoBtn", "rfRedoBtn", "rfMidiBtn", "rfOct", "rfPlaySay", "rfReadout"],
 
+  /* THE RECORDER'S BAR (Daniel, 261226, the Recorder layout on his card): everything that runs the take on one line —
+   * Play and Record, the beat, the tempo, time and bars, then how a take lands — with the metronome folded into it. The
+   * metronome card itself is hidden on this door; its clock still runs, and this bar is a view of it. */
   markup: `
   <h2>Play</h2>
-  <div class="transport">
-    <button id="rfPlayBtn" data-control="rfPlayBtn" class="primary" title="play the loop">Play</button>
-    <button id="rfRecBtn" data-control="rfRecBtn" aria-pressed="false" title="record into the chosen track">Record</button>
-    <button id="rfUndoBtn" data-control="rfUndoBtn" title="undo (Ctrl or ⌘ Z)" disabled>Undo</button>
-    <button id="rfRedoBtn" data-control="rfRedoBtn" title="redo (Shift Ctrl or ⌘ Z)" disabled>Redo</button>
+  <div class="rf-tb">
+    <div class="rf-tb-main">
+      <button id="rfPlayBtn" data-control="rfPlayBtn" class="primary" title="play the loop">▶ Play</button>
+      <button id="rfRecBtn" data-control="rfRecBtn" aria-pressed="false" title="record into the chosen track">● Record</button>
+      <span class="rf-lamp" id="rfLamp" data-control="rfLamp" aria-hidden="true"></span>
+      <label class="rf-f">Tempo ${bpmField({ id: "rfTempo", value: 120 })}</label>
+      <label class="rf-f">Time <select id="rfSig" data-control="rfSig">${SIGS.map((g) => `<option value="${g}"${g === "4/4" ? " selected" : ""}>${g}</option>`).join("")}</select></label>
+      <label class="rf-f">Bars <input type="number" id="rfBars" data-control="rfBars" min="1" max="16" step="1" value="2"></label>
+    </div>
+    <div class="rf-tb-more">
+      <label class="rf-f rf-chk"><input type="checkbox" id="rfCountChk" data-control="rfCountChk" checked> Count in</label>
+      <label class="rf-f">Quantize <select id="rfQuantSel" data-control="rfQuantSel">${GRID_NAMES.map((g) => `<option value="${g}"${g === "1/8" ? " selected" : ""}>${GRID_LABEL[g]}</option>`).join("")}</select></label>
+      <label class="rf-f">Take <select id="rfTakeSel" data-control="rfTakeSel"><option value="overdub" selected>adds</option><option value="replace">replaces</option></select></label>
+      <label class="rf-f rf-chk"><input type="checkbox" id="rfClickChk" data-control="rfClickChk" checked> Click</label>
+      <button id="rfUndoBtn" data-control="rfUndoBtn" title="undo (Ctrl or ⌘ Z)" disabled>Undo</button>
+      <button id="rfRedoBtn" data-control="rfRedoBtn" title="redo (Shift Ctrl or ⌘ Z)" disabled>Redo</button>
+    </div>
   </div>
-  <div class="rf-grid">
-    <label>Into <select id="rfTrackSel" data-control="rfTrackSel"></select></label>
-    <label>Take <select id="rfTakeSel" data-control="rfTakeSel"><option value="overdub" selected>add to the track</option><option value="replace">replace the track</option></select></label>
-    <label>Quantize <select id="rfQuantSel" data-control="rfQuantSel">${GRID_NAMES.map((g) => `<option value="${g}"${g === "1/8" ? " selected" : ""}>${GRID_LABEL[g]}</option>`).join("")}</select></label>
-    <label>Bars <input type="number" id="rfBars" data-control="rfBars" min="1" max="16" step="1" value="2"></label>
-  </div>
-  <div class="rf-grid transport">
-    <label class="rf-chk"><input type="checkbox" id="rfCountChk" data-control="rfCountChk" checked> count in a bar</label>
+  <div class="rf-tb-foot">
+    <span class="rf-readout" id="rfReadout" data-control="rfReadout"></span>
+    <span class="rf-oct" id="rfOct" data-control="rfOct"></span>
     <button id="rfMidiBtn" data-control="rfMidiBtn" title="play and record from a MIDI keyboard">Connect MIDI</button>
-    <span class="rf-oct" id="rfOct" data-control="rfOct">keys A–; play C4 up · Z X move the octave</span>
+    <span class="rf-psay" id="rfPlaySay" data-control="rfPlaySay" role="status"></span>
   </div>
-  <div class="rf-psay" id="rfPlaySay" data-control="rfPlaySay" role="status"></div>
-  <div class="hint info">Play loops the riff on the metronome's clock, at the riff's tempo: move the metronome's tempo and the riff follows. Record plays the loop and writes what you play into the track chosen in Into, from the computer's keys (the row A S D F G H J K is the white keys from C, the row above the black keys) or from a MIDI keyboard. Quantize puts each note you play or draw on that grid. The space bar plays and stops.</div>`,
+  <div class="hint info">Play loops the riff; the click is the family metronome, at the riff's tempo. Record plays the loop and writes what you play into the track picked beside the roll, from the computer's keys (the row A S D F G H J K is the white keys from C, the row above the black keys; Z and X move the octave) or from a MIDI keyboard. Count in gives a bar of clicks first. Quantize puts each note you play or draw on that grid; a take adds to the track or replaces it. The space bar plays and stops.</div>`,
 
   styles: `
-.rf-grid{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--gray)}
-.rf-grid label{display:flex;gap:6px;align-items:center}
-.rf-grid input[type=number]{font:inherit;color:var(--ink);background:var(--field,#fff);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
-.rf-grid input[type=number]{width:56px}
-.rf-grid.transport button{font-size:12.5px;padding:4px 10px}
-.rf-oct{font-size:12px}
-.rf-psay{font-size:12px;color:var(--gray);margin-top:8px;min-height:16px}`,
+.rf-bar-card{position:sticky;top:0;z-index:50}
+.rf-tb{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.rf-tb-main,.rf-tb-more{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.rf-tb button{font:inherit;font-size:13.5px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
+.rf-tb button.primary{background:var(--ink);border-color:var(--ink);color:var(--onink,#fff);font-weight:bold;min-width:84px}
+.rf-tb button:disabled{opacity:.45;cursor:default}
+.rf-f{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--gray)}
+.rf-f select,.rf-f input[type=number]{font:inherit;font-size:13.5px;color:var(--ink);background:var(--field,#fff);border:1px solid var(--line);border-radius:7px;padding:4px 6px}
+#rfBars{width:52px}
+.rf-lamp{display:flex;gap:5px}
+.rf-lamp i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
+.rf-tb-foot{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:8px;font-size:12px;color:var(--gray);min-height:26px}
+.rf-readout{color:var(--ink)}
+.rf-tb-foot button{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:7px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
+@media (max-width:600px){
+  .rf-bar-card{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0!important;border-radius:14px 14px 0 0!important;padding:10px 12px!important}
+  .rf-tb-more,.rf-tb-foot,.rf-lamp,.rf-bar-card>.infoBtn{display:none!important}
+  .rf-bar-card>h2{font-size:11px;margin:0 0 6px;line-height:20px}
+  .rf-tb-main{flex-wrap:nowrap;gap:8px}
+  .rf-tb-main .rf-f:nth-of-type(n+2){display:none}
+  .rf-tb button{padding:9px 12px}
+  .rf-f .clk-bpm{width:58px}
+}`,
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId, w = d.defaultView;
@@ -89,36 +118,38 @@ export const riffTransport = {
 
     /* ---------- the riff, heard ---------- */
     const syncHistory = () => { byId("rfUndoBtn").disabled = !canUndo(d); byId("rfRedoBtn").disabled = !canRedo(d); };
-    const paintTracks = () => {
-      const sel = byId("rfTrackSel"), ui = riffUi(d);
-      sel.textContent = "";
-      riff.tracks.forEach((t, i) => {
-        const o = d.createElement("option");
-        o.value = String(i); o.textContent = `track ${i + 1} · ${t.inst}`;
-        sel.appendChild(o);
-      });
-      const track = Math.min(ui.track, riff.tracks.length - 1);
-      sel.value = String(track);
-      if (track !== ui.track) setRiffUi(d, { track });
-    };
     listenRiff(d, (r) => {
       const first = !riff;
       riff = r; events = eventsOf(r);
       byId("rfBars").value = String(r.bars);
-      paintTracks(); syncHistory();
+      byId("rfSig").value = `${r.sig.n}/${r.sig.d}`;
+      byId("rfReadout").textContent = describeRiff(r);
+      syncHistory();
       /* the metronome takes the riff's tempo and meter (it echoes CLOCK_STATE, which equals the riff then) */
       if (first || clock.bpm !== r.tempo || clock.meter !== r.sig.n) announce(d, CLOCK, { bpm: r.tempo, meter: r.sig.n });
     });
     listenRiffUi(d, (ui) => {
       if (byId("rfQuantSel").value !== ui.grid) byId("rfQuantSel").value = ui.grid;
-      if (riff && byId("rfTrackSel").value !== String(ui.track)) byId("rfTrackSel").value = String(ui.track);
     });
+
+    /* the beat lamp: one dot a beat of the bar, the beat sounding lit in ink (emphasis is ink, never a degree color) */
+    const paintLamp = (n) => {
+      const w0 = byId("rfLamp");
+      if (w0.children.length === n) return;
+      w0.textContent = "";
+      for (let i = 0; i < n; i++) w0.appendChild(d.createElement("i"));
+    };
+    const lightLamp = (beat) => { [...byId("rfLamp").children].forEach((dot, i) => { dot.style.background = i === beat ? "var(--ink)" : ""; }); };
+    paintLamp(4);
 
     /* ---------- the clock, heard: the metronome is the tempo's other face ---------- */
     listen(d, CLOCK_STATE, (m) => {
       if (!m) return;
       const was = clock.running;
       clock = { ...clock, ...m };
+      if (typeof m.bpm === "number" && d.activeElement !== byId("rfTempo")) byId("rfTempo").value = String(m.bpm);
+      if (typeof m.click === "boolean") byId("rfClickChk").checked = m.click;
+      if (typeof m.meter === "number") paintLamp(m.meter);
       if (riff && typeof m.bpm === "number" && m.bpm !== riff.tempo && m.bpm >= 20) {
         setRiff(d, setShape(riff, { tempo: m.bpm }).riff, { undo: !lastTempoPush });
         lastTempoPush = true;
@@ -134,9 +165,9 @@ export const riffTransport = {
     /* ---------- playing ---------- */
     const paintButtons = () => {
       const p = byId("rfPlayBtn"), r = byId("rfRecBtn");
-      p.textContent = playing ? "Stop" : "Play";
+      p.textContent = playing ? "■ Stop" : "▶ Play";
       r.setAttribute("aria-pressed", String(recording));
-      r.textContent = recording ? "● Recording" : "Record";
+      r.textContent = recording ? "● Recording" : "● Record";
       /* recording is shown in weight and neutral ink, never in a degree color (golden rule 8): the button inverts, like
        * a pressed primary, written on the button (a state the empty page never shows) */
       r.style.background = recording ? "var(--ink)" : "";
@@ -157,6 +188,7 @@ export const riffTransport = {
       flushHeld();
       playing = false; recording = false; waiting = false; anchor = null; held.clear();
       if (askClock) announce(d, CLOCK, { run: false, owner: "riff" });
+      lightLamp(-1);
       announce(d, RIFF_HEAD, { playing: false });
       say("");
       paintButtons();
@@ -164,6 +196,7 @@ export const riffTransport = {
     listen(d, BEAT, (m) => {
       if (!m) return;
       if (clock.click !== false) out.click(m);
+      if (!m.sub) { const t0 = Math.max(0, (m.lead || 0) * 1000); w.setTimeout(() => lightLamp(clock.running ? m.beat : -1), t0); }
       if (!playing || m.sub || !riff) return;
       if (waiting) {
         if (m.beat !== 0) return;                                   // the loop starts on a downbeat
@@ -244,7 +277,7 @@ export const riffTransport = {
     /* the computer's keys: never while typing in a box, never with a modifier (those are the browser's and undo's) */
     let octave = 4;
     const typing = (t) => t && t.closest && t.closest('input:not([type="checkbox"],[type="radio"],[type="range"]), textarea, select, [contenteditable]');
-    const paintOct = () => { byId("rfOct").textContent = `keys A–; play C${octave} up · Z X move the octave`; };
+    const paintOct = () => { byId("rfOct").textContent = `keys A to ; play C${octave} up · Z X move the octave`; };
     const down = new Set(), keyMidi = new Map();
     d.addEventListener("keydown", (ev) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey || typing(ev.target)) return;
@@ -298,7 +331,21 @@ export const riffTransport = {
       say(r.dropped ? `${r.dropped} note${r.dropped === 1 ? "" : "s"} past bar ${n} left out (Undo brings them back).` : "");
       ctx.changed();
     });
-    byId("rfTrackSel").addEventListener("change", (e) => setRiffUi(d, { track: +e.target.value }));
+    byId("rfSig").addEventListener("change", (e) => {
+      const sig = parseSig(e.target.value);
+      if (!riff || !sig) return;
+      const r = setShape(riff, { sig });
+      setRiff(d, r.riff); lastTempoPush = false;
+      say(r.dropped ? `${r.dropped} note${r.dropped === 1 ? "" : "s"} past the end of the loop left out (Undo brings them back).` : "");
+      ctx.changed();
+    });
+    /* the tempo field and the click are views of the clock: they ask, and paint what the clock says back */
+    byId("rfTempo").addEventListener("change", (e) => {
+      const v = e.target.value === "" ? NaN : +e.target.value;
+      if (Number.isFinite(v)) announce(d, CLOCK, { bpm: v });
+      e.target.value = String(clock.bpm);   // the owner's answer (its clamp), painted even while the box keeps focus
+    });
+    byId("rfClickChk").addEventListener("change", (e) => announce(d, CLOCK, { click: e.target.checked }));
     byId("rfQuantSel").addEventListener("change", (e) => setRiffUi(d, { grid: e.target.value }));
     setRiffUi(d, { grid: byId("rfQuantSel").value });
 
@@ -314,5 +361,11 @@ export const riffTransport = {
       else if ((k === "z" && ev.shiftKey) || k === "y") { ev.preventDefault(); redo(); }
     });
     paintButtons(); paintOct();
+
+    /* ON A PHONE THE BAR DOCKS AT THE BOTTOM, like a recorder's buttons; the page keeps room under its last card for it */
+    const bar = byId("rfPlayBtn").closest(".card"), mq = w.matchMedia ? w.matchMedia("(max-width:600px)") : null;
+    const room = () => { d.body.style.paddingBottom = mq && mq.matches && bar ? `${bar.offsetHeight + 16}px` : ""; };
+    if (mq) { (mq.addEventListener ? mq.addEventListener("change", room) : mq.addListener(room)); w.addEventListener("resize", room); room(); }
+    if (bar && w.ResizeObserver) new w.ResizeObserver(room).observe(bar);   // a collapsed bar is shorter: the room follows it
   },
 };

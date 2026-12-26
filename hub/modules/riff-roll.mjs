@@ -27,7 +27,7 @@ import { setRiff, listenRiff, riffUi, setRiffUi, listenRiffUi, RIFF_HEAD } from 
 
 const SVG = "http://www.w3.org/2000/svg";
 const BLACK = new Set([1, 3, 6, 8, 10]);
-const ROW = 12, GUTTER = 34, MIN_BAR_W = 150, EDGE = 6;
+const ROW = 14, GUTTER = 42, LANE = 22, MIN_BAR_W = 150, EDGE = 6;
 const DARK_LABEL = new Set(["4", "6", "7"]);   // dark text on the light marks (silver, cyan, amber)
 
 /** the rows to draw: the notes' span plus a margin, never less than two octaves, centred on middle C when empty */
@@ -36,6 +36,12 @@ export function rollRange(riff) {
   let lo = all.length ? Math.min(...all) - 3 : 48, hi = all.length ? Math.max(...all) + 3 : 72;
   while (hi - lo < 24) { lo -= 1; hi += 1; }
   return { lo: Math.max(0, lo), hi: Math.min(127, hi) };
+}
+
+/** the lane's chords, bar by bar: the riff's changes lines read as "| a | b c |", one entry per bar */
+export function chordsByBar(riff) {
+  const bars = (riff.changes || []).join(" ").split("|").map((t) => t.trim().replace(/\s+/g, " ")).filter((t, i, a) => t || (i > 0 && i < a.length - 1));
+  return bars;
 }
 
 /** a note's family in the riff's key ("R".."7"), or null when the riff states no key the speller can take */
@@ -55,32 +61,48 @@ export const riffRoll = {
   id: "riff-roll",
   layer: "surface",
   requires: { surface: "riffraft" },
-  mount_point: "boards",
-  order: 10,
+  mount_point: "cards",
+  wrap_class: "rf-roll-card",
+  order: 2,
   controls: ["rfRoll", "rfTracks", "rfDelBtn", "rfQuantBtn", "rfPickSay"],
 
   markup: `
-  <div class="bh"><span>Roll</span></div>
-  <div class="rf-bar transport">
-    <div class="rf-tracks" id="rfTracks" data-control="rfTracks" role="group" aria-label="the track new notes go into"></div>
-    <span class="rf-pick" id="rfPickSay" data-control="rfPickSay"></span>
-    <button id="rfQuantBtn" data-control="rfQuantBtn" title="put the picked notes (or every note) on the quantize grid">Quantize</button>
-    <button id="rfDelBtn" data-control="rfDelBtn" title="delete the picked notes (Delete)" disabled>Delete</button>
+  <h2>Roll</h2>
+  <div class="rf-work">
+    <div class="rf-side">
+      <div class="rf-tracks" id="rfTracks" data-control="rfTracks" role="group" aria-label="the track new notes go into"></div>
+      <div class="rf-edit">
+        <button id="rfQuantBtn" data-control="rfQuantBtn" title="put the picked notes (or every note) on the quantize grid">Quantize</button>
+        <button id="rfDelBtn" data-control="rfDelBtn" title="delete the picked notes (Delete)" disabled>Delete</button>
+      </div>
+      <div class="rf-pick" id="rfPickSay" data-control="rfPickSay" role="status"></div>
+    </div>
+    <div class="rf-rollwrap" tabindex="0" role="region" aria-label="the roll: click to draw a note, drag a note to move it, drag its right edge to stretch it; arrow keys nudge, Delete removes"><svg id="rfRoll" data-control="rfRoll" role="img" aria-label="the riff's notes"></svg></div>
   </div>
-  <div class="rf-rollwrap" tabindex="0" role="region" aria-label="the roll: click to draw a note, drag a note to move it, drag its right edge to stretch it; arrow keys nudge, Delete removes"><svg id="rfRoll" data-control="rfRoll" role="img" aria-label="the riff's notes"></svg></div>
-  <div class="hint info">Time runs left to right and pitch low to high; thin lines are beats, darker lines bars, gray bands the black keys. Click an empty spot to draw a note in the chosen track, on the quantize grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked, Delete removes it, and Undo takes back any change. With a key in the riff, each note wears the color of its degree in that key.</div>`,
+  <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the quantize grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. With a key in the riff, each note wears the color of its degree in that key; the other tracks show as thin bars.</div>`,
 
   styles: `
-.rf-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:2px 2px 8px}
-.rf-tracks{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto}
-.rf-bar .rf-tracks button,.rf-bar>button{font-size:12.5px;padding:4px 10px}
-.rf-pick{font-size:12px;color:var(--gray)}
+.rf-work{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:start}
+.rf-side{display:flex;flex-direction:column;gap:10px}
+.rf-tracks{display:flex;flex-direction:column;gap:6px}
+.rf-tracks button,.rf-edit button{font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink);cursor:pointer;text-align:left}
+.rf-edit{display:flex;gap:6px}
+.rf-edit button{flex:1;text-align:center;font-size:12.5px;padding:5px 8px}
+.rf-edit button:disabled{opacity:.45;cursor:default}
+.rf-pick{font-size:12px;color:var(--gray);min-height:16px}
 .rf-rollwrap{overflow-x:auto;border:1px solid var(--edge);border-radius:8px;background:var(--card);outline-offset:2px}
 #rfRoll{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 #rfRoll .rf-k{fill:var(--edge);opacity:.55}
 #rfRoll .rf-beat{stroke:var(--edge);stroke-width:1}
 #rfRoll .rf-barl{stroke:var(--line);stroke-width:1.5}
-#rfRoll .rf-lab{font-size:9px;fill:var(--gray)}
+#rfRoll .rf-key{stroke:var(--card);stroke-width:1}
+#rfRoll .rf-lab{font-size:9px}
+#rfRoll .rf-num{font-size:10px;fill:var(--gray)}
+@media (max-width:600px){
+  .rf-work{grid-template-columns:minmax(0,1fr)}
+  .rf-side{flex-direction:row;flex-wrap:wrap;align-items:center}
+  .rf-tracks{flex-direction:row;flex-wrap:wrap}
+}
 `,
 
   mount(ctx) {
@@ -106,21 +128,30 @@ export const riffRoll = {
       let { lo, hi } = rollRange(riff);
       if (frozen) { lo = Math.min(frozen.lo, Math.max(lo + 3, 0)); hi = Math.max(frozen.hi, Math.min(hi - 3, 127)); frozen = { lo, hi }; }
       const rows = hi - lo + 1, barWhole = riff.sig.n / riff.sig.d;
-      const W = GUTTER + riff.bars * BAR_W, H = rows * ROW;
+      const W = GUTTER + riff.bars * BAR_W, H = LANE + rows * ROW;
       const x = (whole) => GUTTER + (whole / barWhole) * BAR_W;
-      const y = (midi) => (hi - midi) * ROW;
+      const y = (midi) => LANE + (hi - midi) * ROW;
       geo = { lo, hi, W, H, BAR_W, barWhole, x, y };
       svg.textContent = "";
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.setAttribute("width", W);
       svg.setAttribute("height", H);
+      /* THE LANE: each bar's number, then its chords as the riff's changes write them */
+      const lane = chordsByBar(riff);
+      for (let b = 0; b < riff.bars; b++) {
+        el("text", { class: "rf-num", x: x(b * barWhole) + 4, y: 15 }, svg).textContent = String(b + 1);
+        if (lane[b]) el("text", { class: "rf-chd", x: x(b * barWhole) + 18, y: 15, style: "font-size:12.5px;font-weight:700;fill:var(--ink)" }, svg).textContent = lane[b];
+      }
+      /* THE KEYBOARD down the side: the white keys light, the black keys dark, each C named (the keys are furniture: grays) */
       for (let m = lo; m <= hi; m++) {
-        if (BLACK.has(m % 12)) el("rect", { class: "rf-k", x: GUTTER, y: y(m), width: W - GUTTER, height: ROW }, svg);
-        if (m % 12 === 0) el("text", { class: "rf-lab", x: 3, y: y(m) + ROW - 2 }, svg).textContent = `C${m / 12 - 1}`;
+        const blk = BLACK.has(m % 12);
+        if (blk) el("rect", { class: "rf-k", x: GUTTER, y: y(m), width: W - GUTTER, height: ROW }, svg);
+        el("rect", { class: "rf-key", x: 0, y: y(m), width: GUTTER - 4, height: ROW, style: `fill:${blk ? "#3A3A42" : "#D9D9DE"}` }, svg);
+        if (m % 12 === 0) el("text", { class: "rf-lab", x: 3, y: y(m) + ROW - 3, style: "fill:#212126" }, svg).textContent = `C${m / 12 - 1}`;
       }
       for (let b = 0; b < riff.bars; b++)
         for (let k = 0; k < riff.sig.n; k++)
-          el("line", { class: k === 0 ? "rf-barl" : "rf-beat", x1: x(b * barWhole + k / riff.sig.d), x2: x(b * barWhole + k / riff.sig.d), y1: 0, y2: H }, svg);
+          el("line", { class: k === 0 ? "rf-barl" : "rf-beat", x1: x(b * barWhole + k / riff.sig.d), x2: x(b * barWhole + k / riff.sig.d), y1: k === 0 ? 0 : LANE, y2: H }, svg);
       el("line", { class: "rf-barl", x1: W - 0.75, x2: W - 0.75, y1: 0, y2: H }, svg);
       const fam = keyFamilyOf(riff), chosen = riffUi(d).track;
       const picked = new Set(picks.map((p) => `${p.track}:${p.index}`));
@@ -158,8 +189,9 @@ export const riffRoll = {
         b.type = "button";
         const n = notesOf(t).length;
         b.textContent = `${i + 1} · ${t.inst} · ${n} note${n === 1 ? "" : "s"}`;
+        b.style.borderColor = i === chosen ? "var(--ink)" : "";   // the picked track: an ink edge and weight, never a hue
+        b.style.fontWeight = i === chosen ? "bold" : "";
         b.setAttribute("aria-pressed", String(i === chosen));
-        if (i === chosen) b.className = "primary";
         b.addEventListener("click", () => setRiffUi(d, { track: i }));
         tracks.appendChild(b);
       });
@@ -188,7 +220,7 @@ export const riffRoll = {
       const r = svg.getBoundingClientRect();
       const px = (ev.clientX - r.left) * (geo.W / r.width), py = (ev.clientY - r.top) * (geo.H / r.height);
       const whole = ((px - GUTTER) / geo.BAR_W) * geo.barWhole;
-      const midi = Math.max(geo.lo, Math.min(geo.hi, geo.hi - Math.floor(py / ROW)));
+      const midi = Math.max(geo.lo, Math.min(geo.hi, geo.hi - Math.floor((py - LANE) / ROW)));
       return { px, py, whole, midi };
     };
     const grid = () => gridOf(riffUi(d).grid);
@@ -200,7 +232,7 @@ export const riffRoll = {
     svg.addEventListener("pointerdown", (ev) => {
       if (!riff || !geo || ev.button !== 0) return;
       const p = at(ev);
-      if (p.px < GUTTER) return;
+      if (p.px < GUTTER || p.py < LANE) return;
       ev.preventDefault();
       wrap.focus({ preventScroll: true });
       frozen = { lo: geo.lo, hi: geo.hi };

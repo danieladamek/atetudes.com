@@ -176,6 +176,14 @@ def _door(browser, check, html, door, excluded, place, all_ids, old_entry, saved
             rows[0].query_selector(".acts button[data-cap='apply']").click()   # by role (rule 12), never its caption
         page.wait_for_timeout(450)
 
+    def press(el):
+        """a real click where the control is shown; where a door hides its card by design (hide: [...] in the door — the
+        player's metronome, RiffRaft Too's, whose clock still runs behind a view) the control's own click, as its view
+        would press it — never skipped, so every check below still runs"""
+        el = page.query_selector(el) if isinstance(el, str) else el
+        if el.is_visible(): el.click()
+        else: el.evaluate("(e) => e.click()")
+
     def differ(a, b):
         return {i: (a.get(i), b.get(i)) for i in ids if a.get(i) != b.get(i)}
 
@@ -183,7 +191,7 @@ def _door(browser, check, html, door, excluded, place, all_ids, old_entry, saved
         page.evaluate(DRIVE_JS, ids); page.wait_for_timeout(250)
         # THE CLICK MUTED — the setting Daniel named ("the click stays muted"); the mute is the level at zero
         if page.get_attribute("#clickMute", "aria-pressed") != "true":
-            page.click("#clickMute"); page.wait_for_timeout(120)
+            press("#clickMute"); page.wait_for_timeout(120)
         check(page.get_attribute("#clickMute", "aria-pressed") == "true", f"{tag} the click is muted before the save")
 
     # ---- 2a: an entry saved AT BOOT — every bench setting must be said at its default to be recorded there
@@ -193,7 +201,7 @@ def _door(browser, check, html, door, excluded, place, all_ids, old_entry, saved
     drive_off_defaults()
     with absent_ok("a door without the étude's Play has only the metronome's own Start"):
         play = page.query_selector("#playBtn")
-    (play or page.query_selector("#metroBtn")).click()
+    press(play or page.query_selector("#metroBtn"))
     page.wait_for_timeout(350)
     check(state().get("running") is True, f"{tag} the clock is PLAYING when the entry is saved: {state()}")
     v_moved = values()

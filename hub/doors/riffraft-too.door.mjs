@@ -13,17 +13,33 @@
  * edited in the roll (draw, move, stretch, delete, nudge, quantize, undo). The door wears After Hours with the light
  * switch, the notes take their color from the riff's key, the space bar plays, and the screen stays on while it plays.
  *
+ * THE RECORDER LAYOUT (Daniel 261226, picked on a card after "It's not very ergonomic, nor is it very pleasing to look
+ * at"): one bar runs the take (Play, Record, the beat, tempo, time, bars, count-in, quantize, the click, undo), sticky at
+ * the top and docked at the bottom of a phone; the roll fills the width beside its tracks, with a keyboard and the
+ * chords; the family notepad below it files notes and takes, and its Focus button sends the riff to the journal. Open
+ * and Save sit in the header; the file's text is a shut card at the foot.
+ *
+ *   hide: metronome-card   the metronome is folded into the Play bar (Daniel's pick on the Recorder card, 261226). Its
+ *                          clock still runs, mounted hidden: the bar's tempo, time, click and beat lamp are views of it.
+ *
  * The lock:
  *   surface: "riffraft"   the riff card (file and readout), the play card (playback and recording) and the roll —
  *                         this door's own modules.
- *   The metronome card needs no lock (requires {}): every family door carries it, first.
+ *   notepad: true          the family notepad (and its practice log): notes on the riff, takes kept with them.
+ *   The metronome card needs no lock (requires {}): every family door carries it; this door hides it (above).
  */
 export default {
   id: "riffraft-too",
-  lock: { surface: "riffraft" },
+  lock: { surface: "riffraft", notepad: true },
+  shared: { carries: ["bpm", "meter"] },   // a note from another app brings its tempo and meter; a riff takes nothing else from one
+  hide: ["metronome-card"],
+  rows: [
+    { template: "1fr", cards: ["riff-transport"] },
+    { template: "1fr", cards: ["riff-roll"] },
+  ],
   present: {
     title: "RiffRaft Too",
-    blurb: "catch it, ride it, own it · v0.2.0, step 2 of the new build",
+    blurb: "catch it, ride it, own it · v0.2.1, step 2 of the new build, in the Recorder layout",
     footer: "RiffRaft Too, an At-Etudes tool, built from hub/doors/riffraft-too.door.mjs. Everything stays on your computer.",
   },
 };

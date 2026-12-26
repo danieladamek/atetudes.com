@@ -10,30 +10,35 @@
  * Every reading goes through engine/riff.mjs; this card never parses a line itself. A text that holds no riff, or a
  * fifth track, is refused with the engine's own words and the riff on screen stays as it was.
  *
- * THE READOUT is computed from the riff (describeRiff), never kept by hand.
+ * THE READOUT (describeRiff) now sits in the Play bar, computed from the riff, never kept by hand.
  *
  * ONE RIFF, MANY HANDS (step 2): the roll and the recorder change the riff too. This card says what it reads with
  * setRiff and shows whatever riff was said last, from anyone — so the text box is always the file Save would write.
  * An open file's other content (its frontmatter, its prose) stays with the card and is written around the riff.
  */
-import { readRiff, writeRiff, riffToMidiLoopBlock, describeRiff, emptyRiff } from "../../engine/riff.mjs";
+import { readRiff, writeRiff, riffToMidiLoopBlock, emptyRiff } from "../../engine/riff.mjs";
 import { setRiff, listenRiff } from "../riff-bus.mjs";
+import { CONFIG_CHANGED, announce, listen } from "../bus.mjs";
 
 export const riffFileCard = {
   id: "riff-file-card",
   layer: "surface",
   requires: { surface: "riffraft" },
-  mount_point: "cards",
+  mount_point: "boards",
   wrap_class: "rf-file",
-  controls: ["rfReadout", "rfOpenBtn", "rfOpenIn", "rfSaveBtn", "rfCopyBtn", "rfApplyBtn", "rfSrc", "rfSay"],
+  order: 95,
+  collapsed: true,
+  controls: ["rfFileBar", "rfOpenBtn", "rfOpenIn", "rfSaveBtn", "rfCopyBtn", "rfApplyBtn", "rfSrc", "rfSay"],
 
   markup: `
-  <h2>Riff</h2>
-  <div class="rf-readout" id="rfReadout" data-control="rfReadout"></div>
-  <div class="transport">
-    <button id="rfOpenBtn" data-control="rfOpenBtn">Open…</button>
+  <div class="bh"><span>The riff's file</span></div>
+  <span class="clpsum" hidden>The riff as text: read it, type or paste into it, or copy it as a midi-loop block for a note.</span>
+  <div class="rf-filebar" id="rfFileBar" data-control="rfFileBar">
+    <button id="rfOpenBtn" data-control="rfOpenBtn" title="open a riff file, an old midi-loop block, or a note holding one">Open…</button>
     <input type="file" id="rfOpenIn" data-control="rfOpenIn" hidden>
-    <button id="rfSaveBtn" data-control="rfSaveBtn" class="primary">Save</button>
+    <button id="rfSaveBtn" data-control="rfSaveBtn" class="primary" title="save the riff as an atchart file">Save</button>
+  </div>
+  <div class="transport">
     <button id="rfCopyBtn" data-control="rfCopyBtn" title="the riff as a midi-loop block, for a note">Copy block</button>
     <button id="rfApplyBtn" data-control="rfApplyBtn" title="read the text below as the riff">Apply</button>
   </div>
@@ -42,7 +47,9 @@ export const riffFileCard = {
   <div class="hint info">This is the riff's file, as text: what you see is what Save writes. Open takes a riff file, an old RiffRaft midi-loop block, or a note that holds one, and nothing in it is lost. Type or paste here and press Apply to read it. Save writes an atchart file that every At-Etudes app opens: the chord changes in its chart, the notes in its midi-loop block. Copy block gives you the riff as a plain midi-loop block for a note. Nothing is uploaded or stored in the browser; the file is yours.</div>`,
 
   styles: `
-.rf-readout{font-size:13px;color:var(--ink);margin:2px 0 10px;min-height:18px}
+.rf-filebar{display:flex;gap:8px;float:right;margin:2px 0 0 10px}
+.rf-filebar button{font:inherit;font-size:13.5px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
+.rf-filebar button.primary{background:var(--ink);border-color:var(--ink);color:var(--onink,#fff);font-weight:bold}
 #rfSrc{display:block;width:100%;min-height:220px;margin-top:10px;padding:9px 10px;resize:vertical;
   font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);
   background:var(--card);border:1px solid var(--line);border-radius:8px}
@@ -50,7 +57,11 @@ export const riffFileCard = {
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId;
-    const src = byId("rfSrc"), say = byId("rfSay"), readout = byId("rfReadout");
+    const src = byId("rfSrc"), say = byId("rfSay");
+    /* OPEN AND SAVE LIVE IN THE HEADER (the Recorder layout, Daniel 261226): the file's text stays in this card, shut until
+     * asked for; its two everyday buttons move up beside the title, where every app keeps its page-wide actions */
+    const head = d.querySelector("header");
+    if (head) head.insertBefore(byId("rfFileBar"), head.firstChild);
     let riff = emptyRiff(), doc = null, name = "riff.atchart.md";
 
     /* a refusal reads in ink and bold, written on the line itself (no CSS rule waits on a state the page may never reach) */
@@ -59,9 +70,21 @@ export const riffFileCard = {
     /* whatever riff was said last is the one shown, and the one saved */
     listenRiff(d, (r) => {
       riff = r;
-      readout.textContent = describeRiff(riff);
       if (d.activeElement !== src) src.value = writeRiff(riff, doc);
+      /* THE NOTEPAD SAVES THE RIFF WITH A NOTE (Daniel 261226: "this could also have a notepad"): the family notepad files
+       * every card's settings from the configuration the page announces, so the riff is said there too — as its plain
+       * midi-loop block, the words a note can hold — and a restored note's riff is read back through the engine */
+      said = riffToMidiLoopBlock(riff);
+      announce(d, CONFIG_CHANGED, { riff: said, key: riff.key || null });
       ctx.changed();
+    });
+    let said = null;
+    listen(d, CONFIG_CHANGED, (m) => {
+      if (!m || typeof m.riff !== "string" || m.riff === said) return;
+      const r = readRiff(m.riff);
+      if (r.error) { tell(`That note's riff could not be read: ${r.error}`, true); return; }
+      said = m.riff;
+      setRiff(d, r.riff);
     });
     /** read text as the riff; on refusal nothing changes, and the reason is said in the engine's words */
     const take = (text, from) => {

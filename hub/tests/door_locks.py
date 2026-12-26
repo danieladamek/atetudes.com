@@ -226,6 +226,12 @@ assert code_namings(f'/* the header names {_P} */\nconst a = 1; // also {_P}\n<!
 for _code in [f'const p = "{_P}";', f"import x from './{_P}';", f"x = `{_P}`;", f'const u = "http://x/"; f("{_P}")', f'const s = "// {_P}";']:
     assert code_namings(_code, _P), f"code_namings must find the name in code: {_code}"
 
+# WHAT DRIVES A HIDDEN METRONOME'S CLOCK, per door that hides the card: (play, stop, bpm field) — each driven through what
+# the door SHOWS. The player's neck mini (261120); RiffRaft Too's Play bar, the metronome folded in (Daniel, 261226).
+HIDDEN_CLOCK_DRIVERS = {"player": ('#fdMini [data-role="play"]', '#fdMini [data-role="stop"]', "#fdBpm"),
+                        "riffraft-too": ("#rfPlayBtn", "#rfPlayBtn", "#rfTempo")}
+
+
 def run_door(pw, door_id):
     r = node(door_id, "--json")
     html_path = BUILD / f"{door_id}.html"
@@ -4167,19 +4173,24 @@ console.log(JSON.stringify(out));
         # card is shown nowhere. The same clock is driven through what the player DOES show: the neck's transport and
         # its bpm field. The hidden card's own controls still read the clock (it is one state), so they are the probe.
         check(not page.is_visible("#metroBtn") and page.query_selector("#metroBtn") is not None,
-              f"{tag} the player hides the metronome card — its clock must be mounted, and nothing of it shown")
-        page.click('#fdMini [data-role="play"]')
+              f"{tag} the door hides the metronome card — its clock must be mounted, and nothing of it shown")
+        # WHAT DRIVES THE HIDDEN CLOCK is the door's own transport: the player's neck mini, or RiffRaft Too's Play bar
+        # (Daniel, 261226: the metronome folded into the Recorder layout's bar). Each is driven through what it SHOWS.
+        drivers = HIDDEN_CLOCK_DRIVERS
+        check(door_id in drivers, f"{tag} a door that hides the metronome must name the transport that drives its clock here")
+        go, halt, bpm_field = drivers.get(door_id, drivers["player"])
+        page.click(go)
         page.wait_for_timeout(400)
-        check(page.inner_text("#metroBtn") == "Stop", f"{tag} the player's Play did not start the clock")
+        check(page.inner_text("#metroBtn") == "Stop", f"{tag} the door's Play did not start the clock")
         check(page.eval_on_selector_all("#beatLamp span.on", "e => e.length") >= 1,
-              f"{tag} the beat lamp never lit — the clock is not running under the player's Play")
-        page.fill("#fdBpm", "96"); page.dispatch_event("#fdBpm", "change"); page.wait_for_timeout(100)
-        check(page.input_value("#bpmVal") == "96" and page.input_value("#fdBpm") == "96",
-              f"{tag} the player's bpm did not reach the clock (hidden card reads {page.input_value('#bpmVal')})")
-        page.click('#fdMini [data-role="stop"]'); page.wait_for_timeout(150)
-        check(page.inner_text("#metroBtn") == "Start", f"{tag} the player's Stop did not stop the clock")
-        page.click('#fdMini [data-role="play"]'); page.wait_for_timeout(300)   # left RUNNING, as the card's block leaves it
-        check(page.inner_text("#metroBtn") == "Stop", f"{tag} the player's Play did not restart the clock")
+              f"{tag} the beat lamp never lit — the clock is not running under the door's Play")
+        page.fill(bpm_field, "96"); page.dispatch_event(bpm_field, "change"); page.wait_for_timeout(100)
+        check(page.input_value("#bpmVal") == "96" and page.input_value(bpm_field) == "96",
+              f"{tag} the door's bpm did not reach the clock (hidden card reads {page.input_value('#bpmVal')})")
+        page.click(halt); page.wait_for_timeout(150)
+        check(page.inner_text("#metroBtn") == "Start", f"{tag} the door's Stop did not stop the clock")
+        page.click(go); page.wait_for_timeout(300)   # left RUNNING, as the card's block leaves it
+        check(page.inner_text("#metroBtn") == "Stop", f"{tag} the door's Play did not restart the clock")
 
     if "journalIn" in r["controlsPresent"]:
         page.fill("#journalIn", "a note from the door lock suite\n\nwith `inline code` and a fence:\n\n```\nCmaj7\n```\n")
@@ -5517,11 +5528,11 @@ console.log(JSON.stringify(out));
         panel = page.query_selector(".card")                 # the metronome card, first panel
         body = panel.query_selector("h2 ~ *:not(.clpsSum):not(.clpsBtn)")
     else:
-        # the player (261120): the metronome card is hidden, so the first panel a visitor SEES is the neck's board —
-        # exercised the same way, its body the first thing after its header band
+        # a door that hides the metronome card (the player 261120, RiffRaft Too 261226): the first panel a visitor SEES is
+        # exercised the same way — a board (.bh) or a card (h2) — its body the first thing after its header band
         panel = next((p for p in page.query_selector_all(".card, .board") if p.is_visible()), None)
-        check(panel is not None, f"{tag} the player shows no panel at all")
-        body = panel.query_selector(".bh ~ *:not(.clpsSum):not(.clpsBtn):not(.clpsum)")
+        check(panel is not None, f"{tag} the door shows no panel at all")
+        body = panel.query_selector(":is(h2, .bh) ~ *:not(.clpsSum):not(.clpsBtn):not(.clpsum):not(.infoBtn)")
     check(body is not None and body.is_visible(), f"{tag} the panel body is not visible before collapse")
     before_h = panel.bounding_box()["height"]
     panel.query_selector(".clpsBtn").click()
@@ -5537,8 +5548,9 @@ console.log(JSON.stringify(out));
       if (!row || !row.classList.contains('cardrow')) return { rowed: false };
       const kids = [...row.children];
       return { rowed: true, allCollapsed: kids.every(k => k.classList.contains('clpsd')),
-        titles: kids.map(k => k.querySelector('.clpsBtn').title) }; }""", panel)
-    if row_state["rowed"]:
+        titles: kids.map(k => k.querySelector('.clpsBtn').title), mates: kids.length }; }""", panel)
+    # a row of ONE card (RiffRaft Too's bar and roll, 261226) has no row-mates: its chevron is an unrowed card's, below
+    if row_state["rowed"] and row_state["mates"] > 1:
         check(row_state["allCollapsed"],
               f"{tag} 6a: collapsing one card collapsed its whole row — the row moves as one: {row_state}")
         check(all(t.startswith("expand this row: ") and " and " in t for t in row_state["titles"]),
@@ -9428,8 +9440,9 @@ console.log(JSON.stringify(out));
         p72c.evaluate("() => { window.__b72 = []; document.addEventListener('atetudes:beat', e => { if (!e.detail || !e.detail.sub) window.__b72.push(performance.now()); }); }")
         if "metronome-card" not in r.get("hide", []):
             p72c.click("#metroBtn"); p72c.wait_for_timeout(2300); p72c.click("#metroBtn")
-        else:   # the player (261120): the clock is started and stopped by what it shows — the neck's transport
-            p72c.click('#fdMini [data-role="play"]'); p72c.wait_for_timeout(2300); p72c.click('#fdMini [data-role="stop"]')
+        else:   # the player (261120), RiffRaft Too (261226): the clock is started and stopped by what the door shows
+            go72, halt72, _ = HIDDEN_CLOCK_DRIVERS.get(door_id, HIDDEN_CLOCK_DRIVERS["player"])
+            p72c.click(go72); p72c.wait_for_timeout(2300); p72c.click(halt72)
         ts72 = p72c.evaluate("() => window.__b72"); iv72 = [ts72[i + 1] - ts72[i] for i in range(len(ts72) - 1)]
         med72 = sorted(iv72)[len(iv72) // 2] if iv72 else 0
         check(len(iv72) >= 3 and 480 <= med72 <= 520, f"{tag} night 72: the heard beat is 500 ms at the boot tempo (median {med72:.0f} ms of {[round(x) for x in iv72]})")
@@ -9445,7 +9458,7 @@ console.log(JSON.stringify(out));
         errs77 = []; p77.on("pageerror", lambda e: errs77.append(str(e)))
         p77.goto(page_uri); p77.wait_for_selector("#cards", state="attached"); p77.wait_for_timeout(300)
         # night 81: the seats are the door's FACT, read before the lookup — a carried seat that failed to render dropped out
-        seats77 = [i for i in ("bpmVal", "bpmVal2", "fdBpm") if f'id="{i}"' in html_path.read_text()]
+        seats77 = [i for i in ("bpmVal", "bpmVal2", "fdBpm", "rfTempo") if f'id="{i}"' in html_path.read_text()]   # rfTempo: RiffRaft Too's bar (261226)
         # ONE DEFINITION: every seat is the same field — the clock view's attributes, byte for byte, bar the address
         defn77 = p77.evaluate("""(ids) => ids.map(i => { const e = document.getElementById(i);
           return [e.tagName, e.type, e.className, e.dataset.role, e.min, e.max, e.step, e.title].join('|'); })""", seats77)
@@ -9453,7 +9466,7 @@ console.log(JSON.stringify(out));
               f"{tag} night 77: every tempo seat is hub/bpm-field.mjs's one bpm field, typeable 15–300 — {dict(zip(seats77, defn77))}")
         faces77 = """() => { const v = i => { const e = document.getElementById(i); return e ? e.value : null; };
           const st = (document.__atetudesLast && document.__atetudesLast.get('atetudes:clock-state')) || {};
-          return { clock: String(st.bpm), bpmRange: v('bpmRange'), bpmVal: v('bpmVal'), bpmRange2: v('bpmRange2'), bpmVal2: v('bpmVal2'), fdBpm: v('fdBpm') }; }"""
+          return { clock: String(st.bpm), bpmRange: v('bpmRange'), bpmVal: v('bpmVal'), bpmRange2: v('bpmRange2'), bpmVal2: v('bpmVal2'), fdBpm: v('fdBpm'), rfTempo: v('rfTempo') }; }"""
         def agree77(want):
             with absent_ok("WRONG-DOOR, LEFT: faces read family-wide; a carried tempo face that died drops out unasserted"):
                 f = p77.evaluate(faces77)
