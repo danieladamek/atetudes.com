@@ -1,0 +1,129 @@
+{
+ "title": "RiffRaft Too",
+ "example": {
+  "about": "Four bars in Bb, Cm7 F7 Bbmaj7 G7, with the Comp the app writes for them",
+  "steps": [
+   [
+    "click",
+    ".rf-file .clpsBtn"
+   ],
+   [
+    "fill",
+    "#rfSrc",
+    "---\natchart: 1.1\nkey: Bb\nmeter: 4/4\ntempo: 108\napps:\n  riffraft: {v: 1, bars: 4}\n---\n\n```chart\n| Cm7 | F7 | Bbmaj7 | G7 |\n```\n\n```midi-loop\ntrack: piano\n```\n"
+   ],
+   [
+    "click",
+    "#rfApplyBtn"
+   ],
+   [
+    "click",
+    ".rf-file .clpsBtn"
+   ],
+   [
+    "click",
+    "#rfCompBtn"
+   ],
+   [
+    "click",
+    "#rfTracks .rf-trk:nth-child(2) .rf-trk-num"
+   ],
+   [
+    "wait",
+    400
+   ]
+  ],
+  "poster": ".rf-roll-card"
+ },
+ "live": [
+  {
+   "name": "try-riff",
+   "start": "example",
+   "cards": "roll,play",
+   "poster": ".rf-roll-card"
+  }
+ ],
+ "shots": [
+  {
+   "name": "play-bar",
+   "start": "example",
+   "target": ".rf-bar-card"
+  },
+  {
+   "name": "roll",
+   "start": "example",
+   "target": ".rf-roll-card"
+  },
+  {
+   "name": "step-input",
+   "start": "example",
+   "steps": [
+    [
+     "click",
+     "#rfStepBtn"
+    ]
+   ],
+   "target": ".rf-roll-card"
+  },
+  {
+   "name": "phone",
+   "start": "example",
+   "width": 390,
+   "target": ".rf-roll-card",
+   "max": 900
+  },
+  {
+   "name": "file",
+   "start": "example",
+   "steps": [
+    [
+     "click",
+     ".rf-file .clpsBtn"
+    ]
+   ],
+   "target": ".rf-file"
+  },
+  {
+   "name": "notepad",
+   "start": "example",
+   "steps": [
+    [
+     "fill",
+     "#journalIn",
+     "Comp under the ii–V. Play the 3rds of each chord on top, then try it at 132."
+    ],
+    [
+     "click",
+     "#saveEntry"
+    ],
+    [
+     "fill",
+     "#journalIn",
+     "Next: record a line over it on track 1."
+    ]
+   ],
+   "target": "div:has(> #noteCol)"
+  },
+  {
+   "name": "practice-log",
+   "start": "example",
+   "steps": [
+    [
+     "fill",
+     "#journalIn",
+     "Comp under the ii–V. Play the 3rds of each chord on top, then try it at 132."
+    ],
+    [
+     "click",
+     "#saveEntry"
+    ],
+    [
+     "fill",
+     "#journalIn",
+     "Next: record a line over it on track 1."
+    ]
+   ],
+   "target": ".board:has(#histList)"
+  }
+ ]
+}

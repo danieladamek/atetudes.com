@@ -56,11 +56,19 @@
 "b": "Triadetudes Metronome Start Tap Time Subdivision beats 8ths triplets 16ths Voice beep wood tick accents full metronome on its own clock use it with or without the étude The subscribes to this grid Shared component every At-Etudes app carries first block look Transport Play count-in sig Bar split per chord Chords take bar's slots in order next new bar If is running joins at click you already hear your isn't starts adds one clicked Stopping leaves self-started metronome's Stop stops everything owns What sounds voice and each bus's level lives Mixer card beside click's sound tone pluck sustain Each slider's speaker icon mutes that slider zero muted bass sounding play-along supply chords Centricity Key Db Eb Gb Ab Bb Scale Major Harmonic minor Melodic Harmony mode Build up Break down Progression Cycling 4ths 6ths 3rds Scalar Chromatic Custom ii iii IV vi vii Steps 12 Bass reference none plain triad root grounded diatonic 3rd below seventh 5th bigger color romans Dm G7 changes Dm7 Cmaj7 ii7 V7 Imaj7 G7alt Triads meaning added underneath dot relabeled relative same shape Type progression actually face grow chip by derives upper-structure string set grounds chord's edit where holds more than honest grows Romans resolve selected key Shape Motion String named high low as writes pivots placement badges Pivots any scale note of two notes become dashed rings Placement decides figure's live Grip playable anchored Line placed freely along three preferring pivot window sequence rather Free grip chosen smoothest voice-leading anchor released box simply draws figure ended living consequence not setting Changing pattern degrees context Order show string's position tones Figure Pivot Low High Up back numbers set's strings approaches parens -1 Movement strum arpeggiate both Show lower quarter-note triplet over default pivot's slot 32 semitones movement across cycle would 24 CI FIV Emiii Amvi Dmii GV No entries yet Design an jot then save Full configuration JSON Copy Save entry Clear Export atchart md Import Palette Focus journal F# major bare maj7 m7 m7b5 dim7 m6 maj9 m9 sus4 aug 7#5 7b9 mMaj7 Insert turnaround twelve-bar blues rhythm section fourths Chart Changes line enclosure chromatic step above double arpeggio two-figure cell L-M-H L-H-M M-L-H M-H-L H-L-M H-M-L filed nowhere clear Discard keep writing files étude's clears pad emptied confirmation appears log Restore row rebuilds exercise exactly Saving empty fine captures alone anything still rides top uncommitted scratch are committed merges nothing deleted duplicates skipped old exported logs configs json open Your stay computer uploaded Moving anywhere happens only through file"
 },
 {
+"u": "/tools/riffraft-too/",
+"k": "Tool",
+"a": "riffraft-too",
+"t": "RiffRaft Too",
+"d": "Catch a riff from your computer keys or a MIDI keyboard, or step it in a note at a time, on up to four tracks. Type the chords over the bars and it writes a piano part and a bass line that move as little as they can. Save it as a chart file the other At-Etudes apps open, or as a MIDI file, with your practice notes kept beside it. MIDI keyboards need Chrome, Edge or Firefox.",
+"b": ""
+},
+{
 "u": "/tools/riffraft/",
 "k": "Tool",
 "a": "riffraft",
 "t": "RiffRaft",
-"d": "Catch a riff from a MIDI controller or step it in by hand — melody, bass, drums and a pad — play it back, and save it as a plain-text file. MIDI input needs Chrome, Edge or Firefox. This is the original RiffRaft, a GrandsTech tool first built as an Obsidian plugin and brought to the web in October 2026. It is kept here exactly as it was. Its successor, RiffRaft Too, is being rebuilt from scratch as part of the At-Etudes family, sharing the family's look, metronome and chart files.",
+"d": "Catch a riff from a MIDI controller or step it in by hand — melody, bass, drums and a pad — play it back, and save it as a plain-text file. MIDI input needs Chrome, Edge or Firefox. This is the original RiffRaft, a GrandsTech tool first built as an Obsidian plugin and brought to the web in October 2026. It is kept here exactly as it was. Its successor, RiffRaft Too, is above.",
 "b": ""
 },
 {

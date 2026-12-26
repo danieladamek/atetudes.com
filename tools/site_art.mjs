@@ -24,6 +24,7 @@ import { placeChain } from "../engine/grips.mjs";
 import { resolvePreset } from "../engine/chart-link.mjs";
 import { songChart } from "../engine/song-forms.mjs";
 import { scaleNotes } from "../engine/chord.mjs";
+import { compVoicings, bassOf } from "../engine/riff-comp.mjs";
 
 const mod=(n,m=12)=>((n%m)+m)%m, MAJ=[0,2,4,5,7,9,11];
 const DARKTEXT=new Set(["4","6","7"]);
@@ -145,6 +146,15 @@ function roll(th,{key="F",cycle="fourths",w=1000,h=460}={}){const p=tetradPass({
   for(let i=0;i<=16;i++)b+=`<line x1="${i*cw}" x2="${i*cw}" y1="0" y2="${h}" stroke="${th.fret}" stroke-width="${i%4?1:3}"/>`;
   ev.forEach(e=>b+=`<rect x="${r1(e.t*cw+3)}" y="${r1((hi-e.m+pad)*rh-rh*.25)}" width="${r1(cw-6)}" height="${r1(rh*1.5)}" rx="6" fill="${FAM_COLOR[e.f]}" ${th.dark&&e.f==="5"?'stroke="#fff" stroke-width="2.5"':""}/>`);
   return svg(w,h,b)}
+/* COMP: RiffRaft Too's backing for a ii–V–I–VI in Bb, the engine's least-movement voicings and their bass, each note
+ * colored by its role in its own chord */
+function comp(th,{w=1000,h=300}={}){const syms=["Cm7","F7","Bbmaj7","G7"],cs=syms.map(parseChord),vs=compVoicings(cs);
+  const ev=cs.flatMap((c,i)=>[bassOf(c),...vs[i]].map(m=>{const iv=mod(m-c.root.pc);ok(c.pcs.includes(mod(m)),"comp tone");const l=({0:"R",3:"b3",4:"3",7:"5",9:"6",10:"b7",11:"7"})[iv];ok(l,"comp role");return{i,m,f:fam(l)}}));
+  const ms=ev.map(e=>e.m),lo=Math.min(...ms),hi=Math.max(...ms),pad=1,rh=h/(hi-lo+1+2*pad),cw=w/4;let b="";
+  for(let m=lo;m<=hi;m++)if([1,3,6,8,10].includes(mod(m)))b+=`<rect x="0" y="${r1((hi-m+pad)*rh)}" width="${w}" height="${r1(rh)}" fill="${th.ink}" opacity=".06"/>`;
+  for(let i=0;i<=4;i++)b+=`<line x1="${i*cw}" x2="${i*cw}" y1="0" y2="${h}" stroke="${th.fret}" stroke-width="3"/>`;
+  ev.forEach(e=>b+=`<rect x="${r1(e.i*cw+6)}" y="${r1((hi-e.m+pad)*rh-rh*.2)}" width="${r1(cw-12)}" height="${r1(rh*1.4)}" rx="5" fill="${FAM_COLOR[e.f]}" ${th.dark&&e.f==="5"?'stroke="#fff" stroke-width="2.5"':""}/>`);
+  return svg(w,h,b)}
 /* GUIDE TONES: the 3rd and 7th of each chord of C major in fourths */
 function guides(th,{w=1000,h=460}={}){let prev=null;const D=[0,3,6,2,5,1,4,0];const rows=D.map(d=>{const t=tetradOnDegree("C","major",d).chord;const pc=[t.intervals[1],t.intervals[3]].map(iv=>mod(t.root.pc+iv));
     const near=(pc,m)=>{let x=m-mod(m-pc);return m-x>6?x+12:x};let a;if(!prev)a=[near(pc[0],64),near(pc[1],71)];else{ /* each line moves to the nearest guide tone */
@@ -170,7 +180,7 @@ for (const [dir, th] of [["", STAGE], ["paper/", PAPER]]) {
     multetudes: neckStep(th, pass[4], { cw: 100, rh: 72, f1: 12, faint: .34 }),
     triadetudes: triads(th, "D", { f1: 12, rh: 120, cw: 84, r: 33 }),
     tetradetudes: grips(th), metronome: meter(th), "tetrad-voice-leading": ribbons(th, { r: 24 }),
-    "modes-from-pentatonic-boxes": box(th), riffraft: roll(th, { h: 300 }), slog: guides(th),
+    "modes-from-pentatonic-boxes": box(th), riffraft: roll(th, { h: 300 }), "riffraft-too": comp(th), slog: guides(th),
     "substitute-teacher": bars(th),
   }).map(([k, v]) => [dir + k, v])));
 }

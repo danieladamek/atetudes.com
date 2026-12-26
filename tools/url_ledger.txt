@@ -17,6 +17,8 @@ page /guides/multetudes/
 page /guides/multetudes/example/
 page /guides/riffraft/
 page /guides/riffraft/example/
+page /guides/riffraft-too/
+page /guides/riffraft-too/example/
 page /guides/substitute-teacher/
 page /guides/substitute-teacher/example/
 page /guides/tetrad-voice-leading/
@@ -43,6 +45,7 @@ page /studies/triadetudes/
 page /studies/triadetudes/study.html
 page /tools/
 page /tools/riffraft/
+page /tools/riffraft-too/
 stub-ok /blog/page/1/
 stub-ok /categories/
 stub-ok /tags/
@@ -78,3 +81,4 @@ file /studies/index.xml
 file /tags/index.xml
 file /tools/index.xml
 file /tools/riffraft/PIN
+file /tools/riffraft-too/PIN

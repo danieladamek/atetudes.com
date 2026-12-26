@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RiffRaft Too: user guide – At-Etudes</title>
+  <meta name="description" content="How to use RiffRaft Too: record a riff from your computer keys or a MIDI keyboard, step it in, edit it on up to four tracks, type the chords and let Comp write a piano part and a bass line, and save it as a chart or MIDI file. With a complete example.">
+  <link rel="canonical" href="https://atetudes.com/guides/riffraft-too/">
+  <meta property="og:title" content="RiffRaft Too: user guide">
+  <meta property="og:description" content="How to use RiffRaft Too: record a riff from your computer keys or a MIDI keyboard, step it in, edit it on up to four tracks, type the chords and let Comp write a piano part and a bass line, and save it as a chart or MIDI file. With a complete example.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://atetudes.com/guides/riffraft-too/">
+  <meta property="og:image" content="https://atetudes.com/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/theme.js"></script>
+  <script src="/assets/site.js" defer></script>
+  <script src="/assets/guide.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <!-- SHARED HEADER: the same on every page. The Sitebuilder changes all of them together. -->
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-logo" href="/"><img src="/assets/logo-stage.svg" alt="At-Etudes" width="150" height="48"></a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="/studies/">At-Etudes</a>
+        <a href="/tools/">Tools</a>
+        <a href="/blog/">Slog</a>
+      </nav>
+      <button class="site-search" type="button" data-search data-locked="the search button" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg><span>Search</span><kbd>/</kbd></button>
+      <button class="theme-toggle" type="button" data-theme-toggle data-locked="the light/After Hours toggle" aria-label="Light mode" aria-pressed="false"><svg class="moon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z"/></svg><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></button>
+    </div>
+  </header>
+  <main id="content">
+    <article class="guide">
+<p class="kicker">User guide</p>
+<h1>RiffRaft Too</h1>
+<p class="guide-for" data-version="0.4.0">Written for RiffRaft Too v0.4.0. The guide's pictures and examples are taken from that version of the app.</p>
+<div class="guide-bar"><a href="/tools/riffraft-too/">Open RiffRaft Too</a> <a href="/tools/riffraft-too/index.html" download="riffraft-too.html">Download</a> <a href="#example">Jump to the complete example</a> <button type="button" data-guide-pdf hidden>Save as PDF</button></div>
+<p class="lead">RiffRaft Too catches a musical idea before it gets away. Play it on your computer keys or a MIDI keyboard, or step it in a note at a time, then tidy it on the roll. Type the chords over the bars and it writes a piano part and a bass line to play along with. A riff is saved as a chart file the other At-Etudes apps open, or as a MIDI file for any music program.</p><nav class="toc" aria-label="In this guide"><ol><li><a href="#play">Play and record</a></li><li><a href="#roll">The roll and the tracks</a></li><li><a href="#chords">Chords and Comp</a></li><li><a href="#step">Step input</a></li><li><a href="#files">Files</a></li><li><a href="#notes">Notes and the practice log</a></li><li><a href="#example">The complete example</a></li></ol></nav>
+<h2 id="play">Play and record</h2>
+<figure><img class="on-dark" src="shots/play-bar.webp" alt="The Play bar: Play, Record, tempo, time, bars, count-in, quantize, take, click, undo" loading="lazy"><img class="on-light" src="shots/play-bar-light.webp" alt="" loading="lazy">
+<figcaption>The Play bar. On a phone it sits at the bottom of the screen.</figcaption></figure>
+<ul>
+<li><span class="ui" data-ui="rfPlayBtn">Play</span> plays the loop round and round; <kbd>Space</kbd> does the same. <span class="ui" data-ui="rfRecBtn">Record</span> plays it too and keeps what you play.</li>
+<li>Set the <span class="ui" data-ui="rfTempo">Tempo</span>, the <span class="ui" data-ui="rfSig">Time</span> signature and how many <span class="ui" data-ui="rfBars">Bars</span> the loop has, up to 64.</li>
+<li><span class="ui" data-ui="rfCountChk">Count in</span> gives you one bar of clicks before recording starts. <span class="ui" data-ui="rfClickChk">Click</span> keeps the click going while it plays.</li>
+<li><span class="ui" data-ui="rfQuantSel">Quantize</span> puts each note you play or draw on the nearest 8th, 16th or other step. <span class="ui" data-ui="rfTakeSel">Take</span> says whether a new take adds to the track or replaces it.</li>
+<li><span class="ui" data-ui="rfUndoBtn">Undo</span> and <span class="ui" data-ui="rfRedoBtn">Redo</span> take back any change, a whole take or a single note.</li>
+</ul>
+<p>To play notes, use the computer keys: the row from <kbd>A</kbd> to <kbd>;</kbd> plays the white keys from middle C up, the row above plays the black keys, and <kbd>Z</kbd> and <kbd>X</kbd> move down and up an octave. <span class="ui" data-ui="rfMidiBtn">Connect MIDI</span> lets you play a MIDI keyboard instead (in Chrome, Edge or Firefox). Once a MIDI device is connected, a <b>Send to</b> menu appears too, which sends the riff out to a synth or another program as it plays.</p>
+<h2 id="roll">The roll and the tracks</h2>
+<figure><img class="on-dark" src="shots/roll.webp" alt="The roll: three tracks on the left, the notes on a keyboard grid under the chords" loading="lazy"><img class="on-light" src="shots/roll-light.webp" alt="" loading="lazy">
+<figcaption>The roll, with the example's chords and the Comp written for them.</figcaption></figure>
+<p>The roll shows the riff's notes against a keyboard, bar by bar, under its chords. Each note is colored by its place in the key, as in every At-Etudes app. The track you pick is drawn in full and edits; the others are drawn faint behind it. Drums have their own strip under the keyboard, one row per sound.</p>
+<ul>
+<li>Click an empty spot to add a note, drag a note to move it, drag its end to make it longer. Click a note to pick it; <span class="ui" data-ui="rfQuantBtn">Quantize</span> lines the picked notes up and <span class="ui" data-ui="rfDelBtn">Delete</span> removes them.</li>
+<li>A riff has up to four tracks. <span class="ui" data-ui="rfAddTrack">+ Track</span> adds one; the arrows move the picked track up or down, and <span class="ui" data-ui="rfDropTrack">Remove</span> takes it out.</li>
+<li>Each track has a name, a sound (piano, synth, bass or drums), a level and a pan. <b>M</b> mutes it and <b>S</b> plays it alone. On a phone only the picked track shows its sliders.</li>
+</ul>
+<figure class="guide-live" data-guide-live="try-riff" data-app="riffraft-too" data-src="/tools/riffraft-too/index.html" data-cards="roll,play" data-etude="{&quot;accents&quot;:true,&quot;bpm&quot;:108,&quot;chart&quot;:null,&quot;click&quot;:true,&quot;clickLevel&quot;:0.8,&quot;clickVoice&quot;:&quot;beep&quot;,&quot;key&quot;:&quot;Bb&quot;,&quot;meter&quot;:4,&quot;riff&quot;:&quot;---\natchart: 1.1\nkey: Bb\nmeter: 4/4\ntempo: 108\napps:\n  riffraft: {v: 1, bars: 4, tracks: [{}, {name: Comp}, {name: \&quot;Comp bass\&quot;}]}\n---\n\n```chart\n| Cm7 | F7 | Bbmaj7 | G7 |\n```\n\n```midi-loop\ntrack: piano\ntrack: piano\nBb3  v80  bar1 beat1  dur1\nC4   v80  bar1 beat1  dur1\nEb4  v80  bar1 beat1  dur1\nG4   v80  bar1 beat1  dur1\nA3   v80  bar2 beat1  dur1\nC4   v80  bar2 beat1  dur1\nEb4  v80  bar2 beat1  dur1\nF4   v80  bar2 beat1  dur1\nA3   v80  bar3 beat1  dur1\nBb3  v80  bar3 beat1  dur1\nD4   v80  bar3 beat1  dur1\nF4   v80  bar3 beat1  dur1\nG3   v80  bar4 beat1  dur1\nB3   v80  bar4 beat1  dur1\nD4   v80  bar4 beat1  dur1\nF4   v80  bar4 beat1  dur1\ntrack: bass\nC2   v96  bar1 beat1  dur1\nF2   v96  bar2 beat1  dur1\nBb2  v96  bar3 beat1  dur1\nG2   v96  bar4 beat1  dur1\n```\n&quot;,&quot;sub&quot;:1}">
+<div class="live-poster"><img class="on-dark" src="shots/try-riff.webp" alt="The example's roll" loading="lazy"><img class="on-light" src="shots/try-riff-light.webp" alt="" loading="lazy"></div>
+<div class="live-seat"></div>
+<figcaption><button type="button" class="live-go" hidden>Try it here</button><span>The complete example. Try it here: press Play, then change a chord and press Comp from chords again.</span></figcaption></figure>
+<h2 id="chords">Chords and Comp</h2>
+<p>The strip across the top of the roll holds the chords, one bar at a time. Click a bar to type its chords: up to four in a bar, with a space between them, such as <code>Cm7 F7</code>. <kbd>Enter</kbd> keeps them, <kbd>Tab</kbd> moves to the next bar and <kbd>Esc</kbd> leaves. A chord the app cannot read is refused, and it says which one.</p>
+<p><span class="ui" data-ui="rfCompBtn">Comp from chords</span> writes a backing for the chords: a piano part of three or four notes that moves as little as it can from chord to chord, and a bass line on each chord's root. They go into two tracks called <b>Comp</b> and <b>Comp bass</b>. Change the chords and press it again, and it writes them again. One Undo takes it all back.</p>
+<p class="tip">A chart from Substitute Teacher or Multetudes opens here with its chords already in the strip. Press Comp from chords and you have something to play over.</p>
+<h2 id="step">Step input</h2>
+<figure><img class="on-dark" src="shots/step-input.webp" alt="The roll in step input, with the cursor and the step buttons" loading="lazy"><img class="on-light" src="shots/step-input-light.webp" alt="" loading="lazy">
+<figcaption>Step input: the cursor shows where the next note goes.</figcaption></figure>
+<p><span class="ui" data-ui="rfStepBtn">Step input</span> writes notes one at a time, without playing in time. Each key you play goes in at the cursor and the cursor moves on by the quantize step; keys held together go in as one chord. <span class="ui" data-ui="rfRestBtn">Rest</span> (or <kbd>→</kbd>) moves on without a note, <span class="ui" data-ui="rfBackBtn">Back</span> (or <kbd>←</kbd>) moves back, and <kbd>Backspace</kbd> removes the last step. Click the roll to move the cursor. When the drum track is picked, the keys <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>W</kbd> play kick, snare, hat, open hat, tom, cymbal and stick.</p>
+<figure><img class="on-dark" src="shots/phone.webp" alt="The roll on a phone" loading="lazy"><img class="on-light" src="shots/phone-light.webp" alt="" loading="lazy">
+<figcaption>The roll on a phone.</figcaption></figure>
+<h2 id="files">Files</h2>
+<p><span class="ui" data-ui="rfSaveBtn">Save</span> saves the riff as a chart file (<code>.atchart.md</code>): plain text, with the chords as a chart and the notes in a list anyone can read. <span class="ui" data-ui="rfOpenBtn">Open…</span> opens one again, or a MIDI file from any music program. <span class="ui" data-ui="rfMidBtn">Save MIDI</span> saves a MIDI file, one track for each of the riff's tracks.</p>
+<figure><img class="on-dark" src="shots/file.webp" alt="The riff's file, as text" loading="lazy"><img class="on-light" src="shots/file-light.webp" alt="" loading="lazy">
+<figcaption>The riff's file, open at the bottom of the page.</figcaption></figure>
+<p><b>The riff's file</b> at the bottom of the page shows the same file as text. You can read it, change it, or paste a riff in and press <span class="ui" data-ui="rfApplyBtn">Apply</span>. <span class="ui" data-ui="rfCopyBtn">Copy block</span> copies the notes as a block to paste into a note, and <span class="ui" data-ui="rfChartBtn">Copy chart</span> copies only the chords, as a chart the other apps read.</p>
+<h2 id="notes">Notes and the practice log</h2>
+<p>RiffRaft Too has the same <b>Notepad</b> as every At-Etudes app. Write about the riff and press <span class="ui" data-ui="saveEntry">Save note</span>: the note is filed in the <b>Practice log</b> with the whole riff as it stood, and the pad clears for the next idea.</p>
+<figure><img class="on-dark" src="shots/notepad.webp" alt="The notepad, with a note being written" loading="lazy"><img class="on-light" src="shots/notepad-light.webp" alt="" loading="lazy">
+<figcaption>The notepad, with the next note being written.</figcaption></figure>
+<figure><img class="on-dark" src="shots/practice-log.webp" alt="The practice log with one saved note" loading="lazy"><img class="on-light" src="shots/practice-log-light.webp" alt="" loading="lazy">
+<figcaption>A note saved from the example, in the practice log.</figcaption></figure>
+<p><b>Apply settings</b> on a saved note brings that riff back. <span class="ui" data-ui="exportLog">Export (.atchart.md)</span> writes all your notes to one file, <span class="ui" data-ui="importBtn">Import</span> merges one back, and <span class="ui" data-ui="paletteBtn">Palette</span> inserts musical symbols into the pad.</p>
+<p>Riffs and notes stay in this browser on this computer. Nothing is uploaded. The app works offline: <b>Download</b> saves it as one file you can open with no connection.</p>
+<section class="guide-example" id="example" data-guide-example="riffraft-too">
+<p class="ex-badge">The complete example</p>
+<h2>A ii–V–I in Bb, with its Comp</h2>
+<p class="ex-said" data-said>A riff: 4 bars of 4/4 in Bb at 108 · piano, Comp, Comp bass · 20 notes · changes: Cm7 F7 Bbmaj7 G7.</p>
+<figure><img class="on-dark" src="shots/example.webp" alt="RiffRaft Too holding the guide's complete example" loading="lazy"><img class="on-light" src="shots/example-light.webp" alt="" loading="lazy">
+<figcaption>The example, as it opens.</figcaption></figure>
+<p>The example opens in its own tab, separate from your own work. It holds four bars at 108, Cm7, F7, Bbmaj7 and G7, with the piano part and bass line Comp from chords wrote for them. Record a line of your own over it on track 1.</p>
+<button type="button" class="ex-ask" aria-expanded="false" aria-controls="exConfirm-riffraft-too" hidden>Open the example…</button>
+<div class="ex-confirm" id="exConfirm-riffraft-too" hidden>
+<p><b>This opens the guide's example, not your own work.</b> A new tab opens a separate copy of RiffRaft Too with this example loaded. Nothing you do there is saved, and your own riff, notes and practice log are not shown or changed. Close the tab when you are done.</p>
+<a class="ex-go" href="/guides/riffraft-too/example/" target="_blank" rel="noopener">Yes, open the example in a new tab ↗</a><button type="button" class="ex-cancel">Cancel</button>
+</div>
+<p class="ex-print">Open the example at atetudes.com/guides/riffraft-too/example/</p>
+</section>
+    </article>
+  </main>
+
+  <!-- SHARED FOOTER: the same on every page. -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© At-Etudes. Studies are single self-contained pages — download one and it keeps working offline.</p>
+    </div>
+  </footer>
+</body>
+</html>
