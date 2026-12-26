@@ -75,7 +75,7 @@ export function readRiff(text) {
     const sig = parseSig(doc.meta.meter) || parseSig("4/4");
     const riff = {
       header: [], tempo: Number(doc.meta.tempo) > 0 ? Number(doc.meta.tempo) : 120, sig,
-      bars: Number(app.bars) >= 1 ? Number(app.bars) : (barsInChart || 2),
+      bars: Math.min(64, Number(app.bars) >= 1 ? Number(app.bars) : (barsInChart || 2)),   // the loop's ceiling (riff-edit's setShape)
       inst: notes.tracks[0] ? notes.tracks[0].inst : "piano",
       key: statesKey(src) ? String(doc.meta.key) : null,
       changes: lane, tracks: notes.tracks.length ? notes.tracks : emptyRiff().tracks, error: null,
@@ -121,8 +121,11 @@ export function writeRiff(riff, doc = null) {
   } else {
     doc = JSON.parse(JSON.stringify(doc));
     // the chart block: re-read from the lane text through the format's own parser, never assembled here
-    const laneDoc = parseAtchart(`---\natchart: 1\n---\n\`\`\`chart\n${lane}\n\`\`\`\n`);
-    doc.sections = laneDoc.sections;
+    /* a chart opened from another app keeps its own sections, lines and repeats until its chords are changed here */
+    if (lane !== laneOf(doc).join("\n")) {
+      const laneDoc = parseAtchart(`---\natchart: 1\n---\n\`\`\`chart\n${lane}\n\`\`\`\n`);
+      doc.sections = laneDoc.sections;
+    }
     doc.meta.meter = meter;
     doc.meta.tempo = riff.tempo;
     if (riff.key) doc.meta.key = riff.key;

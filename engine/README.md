@@ -220,6 +220,8 @@ engine/
 │                        chord symbol and the chip row's labels read it (pure)
 ├── riff.mjs             A RIFF AS A FAMILY FILE (RiffRaft, 261217): riff ↔ .atchart.md — changes in the chart
 │                        block, notes in a midi-loop fence, the loop length in apps.riffraft; old blocks import (pure)
+├── riff-comp.mjs        THE CHANGES AND THE BACKING (RiffRaft Too, 261226): the lane bar by bar, every symbol read
+│                        by chord.mjs; Comp — least-movement close voicings (DP) and the root bass, asserted (pure)
 ├── riff-edit.mjs        CHANGING A RIFF (RiffRaft Too, 261225): add, move, stretch, delete, quantize, a take, the
 │                        loop's shape — each a new riff, time in exact fractions, notes held inside the loop; from
 │                        261226 the tracks (add, remove, move, instrument), each track's mix, and step input (pure)

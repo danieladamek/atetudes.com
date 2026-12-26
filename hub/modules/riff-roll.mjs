@@ -22,6 +22,7 @@ import { startFrac, snap, gridOf, addNote, moveNotes, resizeNotes, removeNotes, 
   pickedNotes, addTrack, removeTrack, moveTrack, setTrackInst, setMix, mixOf, trackName, fadd } from "../../engine/riff-edit.mjs";
 import { INSTRUMENTS, MAX_TRACKS } from "../../engine/midi-loop.mjs";
 import { drumName, DRUM_ROWS, drumRowOf } from "../../engine/riff-voices.mjs";
+import { barsOf, setBarChords, compRiff } from "../../engine/riff-comp.mjs";
 import { alteredDegree } from "../../engine/chord.mjs";
 import { FAM, FAM_COLOR } from "../../engine/degree-palette.mjs";
 import { listen } from "../bus.mjs";
@@ -40,12 +41,6 @@ export function rollRange(riff) {
   let lo = all.length ? Math.min(...all) - 3 : 48, hi = all.length ? Math.max(...all) + 3 : 72;
   while (hi - lo < 24) { lo -= 1; hi += 1; }
   return { lo: Math.max(0, lo), hi: Math.min(127, hi) };
-}
-
-/** the lane's chords, bar by bar: the riff's changes lines read as "| a | b c |", one entry per bar */
-export function chordsByBar(riff) {
-  const bars = (riff.changes || []).join(" ").split("|").map((t) => t.trim().replace(/\s+/g, " ")).filter((t, i, a) => t || (i > 0 && i < a.length - 1));
-  return bars;
 }
 
 /** a note's family in the riff's key ("R".."7"), or null when the riff states no key the speller can take */
@@ -69,7 +64,7 @@ export const riffRoll = {
   wrap_class: "rf-roll-card",
   order: 2,
   controls: ["rfRoll", "rfTracks", "rfAddTrack", "rfUpTrack", "rfDownTrack", "rfDropTrack", "rfDelBtn", "rfQuantBtn",
-    "rfStepBtn", "rfStepKeys", "rfRestBtn", "rfBackBtn", "rfPickSay"],
+    "rfLaneIn", "rfCompBtn", "rfStepBtn", "rfStepKeys", "rfRestBtn", "rfBackBtn", "rfPickSay"],
 
   markup: `
   <h2>Roll</h2>
@@ -87,6 +82,9 @@ export const riffRoll = {
         <button id="rfDelBtn" data-control="rfDelBtn" title="delete the picked notes (Delete)" disabled>Delete</button>
       </div>
       <div class="rf-edit">
+        <button id="rfCompBtn" data-control="rfCompBtn" title="write a backing from the chords: voiced chords in a Comp track, the roots in a Comp bass track (again rewrites them)">Comp from chords</button>
+      </div>
+      <div class="rf-edit">
         <button id="rfStepBtn" data-control="rfStepBtn" aria-pressed="false" title="step input: play a note or a chord and it lands at the cursor, one step long; the cursor moves on">Step input</button>
       </div>
       <div class="rf-edit" id="rfStepKeys" data-control="rfStepKeys">
@@ -95,9 +93,9 @@ export const riffRoll = {
       </div>
       <div class="rf-pick" id="rfPickSay" data-control="rfPickSay" role="status"></div>
     </div>
-    <div class="rf-rollwrap" tabindex="0" role="region" aria-label="the roll: click to draw a note, drag a note to move it, drag its right edge to stretch it; arrow keys nudge, Delete removes"><svg id="rfRoll" data-control="rfRoll" role="img" aria-label="the riff's notes"></svg></div>
+    <div class="rf-rollwrap" tabindex="0" role="region" aria-label="the roll: click to draw a note, drag a note to move it, drag its right edge to stretch it; arrow keys nudge, Delete removes"><svg id="rfRoll" data-control="rfRoll" role="img" aria-label="the riff's notes"></svg><input type="text" id="rfLaneIn" data-control="rfLaneIn" spellcheck="false" autocomplete="off" hidden aria-label="this bar's chords, space between them (Enter keeps them, Tab goes to the next bar, Escape leaves them)"></div>
   </div>
-  <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the quantize grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. With a key in the riff, each note wears the color of its degree in that key (a drum hit has no degree: it is ink, named by its sound); the other tracks show as thin bars. Each track has its instrument, M (mute), S (solo: only soloed tracks sound), a level and a pan; the tracks you aren't editing are faded. A drum track's hits sit in their own strip under the keyboard, one row a sound: click a row to add a hit, and with the drum track picked the keys play drums (A kick, S snare, D hat, F open hat, G tom, H cymbal, W stick). Step input places notes without the clock: play a note or a chord and it lands at the dashed cursor, one quantize step long, and the cursor moves on; → leaves a rest, Backspace takes a step back, and a click on the bar numbers moves the cursor.</div>`,
+  <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the quantize grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. With a key in the riff, each note wears the color of its degree in that key (a drum hit has no degree: it is ink, named by its sound); the other tracks show as thin bars. Each track has its instrument, M (mute), S (solo: only soloed tracks sound), a level and a pan; the tracks you aren't editing are faded. A drum track's hits sit in their own strip under the keyboard, one row a sound: click a row to add a hit, and with the drum track picked the keys play drums (A kick, S snare, D hat, F open hat, G tom, H cymbal, W stick). Click the strip above the roll to type a bar's chords (space between two in a bar; Enter keeps them, Tab goes to the next bar). Comp from chords writes a backing from them: the chords voiced to move as little as possible, in a Comp track, and their roots in a Comp bass track; press it again after changing the chords. Step input places notes without the clock: play a note or a chord and it lands at the dashed cursor, one quantize step long, and the cursor moves on; → leaves a rest, Backspace takes a step back, and a click on the bar numbers moves the cursor.</div>`,
 
   styles: `
 .rf-work{display:grid;grid-template-columns:236px minmax(0,1fr);gap:12px;align-items:start}
@@ -117,7 +115,8 @@ export const riffRoll = {
 .rf-tkops button:first-child,.rf-edit button{flex:1;text-align:center}
 .rf-tkops button:disabled,.rf-edit button:disabled{opacity:.45;cursor:default}
 .rf-pick{font-size:12px;color:var(--gray);min-height:16px}
-.rf-rollwrap{overflow-x:auto;border:1px solid var(--edge);border-radius:8px;background:var(--card);outline-offset:2px}
+.rf-rollwrap{position:relative;overflow-x:auto;border:1px solid var(--edge);border-radius:8px;background:var(--card);outline-offset:2px}
+#rfLaneIn{position:absolute;top:1px;height:20px;box-sizing:border-box;font:inherit;font-size:12.5px;font-weight:700;padding:0 6px;border:1.5px solid var(--ink);border-radius:5px;background:var(--card);color:var(--ink)}
 #rfRoll{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 #rfRoll .rf-k{fill:var(--edge);opacity:.55}
 #rfRoll .rf-beat{stroke:var(--edge);stroke-width:1}
@@ -169,11 +168,14 @@ export const riffRoll = {
       svg.setAttribute("width", W);
       svg.setAttribute("height", H);
       /* THE LANE: each bar's number, then its chords as the riff's changes write them */
-      const lane = chordsByBar(riff);
+      const lane = barsOf(riff).map((b) => b.join("  "));
       for (let b = 0; b < riff.bars; b++) {
         el("text", { class: "rf-num", x: x(b * barWhole) + 4, y: 15 }, svg).textContent = String(b + 1);
         if (lane[b]) el("text", { class: "rf-chd", x: x(b * barWhole) + 18, y: 15, style: "font-size:12.5px;font-weight:700;fill:var(--ink)" }, svg).textContent = lane[b];
       }
+      /* an empty lane says how to fill it (step input uses the lane for its cursor, so it says nothing then) */
+      if (!lane.length && !riffUi(d).step)
+        el("text", { class: "rf-num", x: x(0) + 18, y: 15, style: "font-style:italic" }, svg).textContent = "click here to type the chords";
       /* THE KEYBOARD down the side: the white keys light, the black keys dark, each C named (the keys are furniture: grays) */
       for (let m = lo; m <= hi; m++) {
         const blk = BLACK.has(m % 12);
@@ -235,6 +237,8 @@ export const riffRoll = {
      * built once for a number of tracks and painted in place after, so a level being dragged is never rebuilt under the
      * pointer; a box being typed in keeps what is typed. */
     let rows = [];
+    let note = "";                          // the last thing said here (a refusal, what Comp wrote), until the next press
+    const tell = (msg) => { note = msg; byId("rfPickSay").textContent = msg; };
     const toggleLook = (b, on) => {   // a pressed M or S inverts in ink, never a hue
       b.setAttribute("aria-pressed", String(on));
       b.style.background = on ? "var(--ink)" : ""; b.style.color = on ? "var(--onink,#fff)" : ""; b.style.borderColor = on ? "var(--ink)" : "";
@@ -298,7 +302,7 @@ export const riffRoll = {
       toggleLook(byId("rfStepBtn"), !!ui.step);
       byId("rfBackBtn").disabled = byId("rfRestBtn").disabled = !ui.step;
       byId("rfStepKeys").style.display = ui.step ? "" : "none";   // Back and Rest belong to step input: shown only while it is on
-      byId("rfPickSay").textContent = picks.length ? `${picks.length} picked` : ui.step ? stepSay() : "";
+      byId("rfPickSay").textContent = note || (picks.length ? `${picks.length} picked` : ui.step ? stepSay() : "");
     };
     const stepSay = () => {
       const at = riffUi(d).stepAt, bl = riff.sig.n / riff.sig.d, v = fracValue(at);
@@ -307,12 +311,12 @@ export const riffRoll = {
     };
     byId("rfAddTrack").addEventListener("click", () => {
       const res = addTrack(riff);
-      if (res.refused) { byId("rfPickSay").textContent = res.refused; return; }
+      if (res.refused) { tell(res.refused); return; }
       apply(res); setRiffUi(d, { track: res.track });
     });
     byId("rfDropTrack").addEventListener("click", () => {
       const i = riffUi(d).track, res = removeTrack(riff, i);
-      if (res.refused) { byId("rfPickSay").textContent = res.refused; return; }
+      if (res.refused) { tell(res.refused); return; }
       apply(res); setRiffUi(d, { track: Math.max(0, Math.min(i, res.riff.tracks.length - 1)) });
     });
     for (const [id, dir] of [["rfUpTrack", -1], ["rfDownTrack", 1]])
@@ -371,7 +375,13 @@ export const riffRoll = {
     let drag = null;
     svg.addEventListener("pointerdown", (ev) => {
       if (!riff || !geo || ev.button !== 0) return;
+      note = "";
       const p = at(ev);
+      if (p.py < LANE && p.px >= GUTTER && !riffUi(d).step) {   // a click in the lane types that bar's chords
+        ev.preventDefault();
+        editBar(Math.max(0, Math.min(riff.bars - 1, Math.floor(p.whole / geo.barWhole))));
+        return;
+      }
       if (p.py < LANE && p.px >= GUTTER && riffUi(d).step) {   // a click on the bar numbers moves the step cursor
         const g = riffUi(d).grid === "off" ? GRIDS["1/16"] : grid();
         const c = floorTo(Math.max(0, p.whole), g);
@@ -446,13 +456,56 @@ export const riffRoll = {
       }
       /* the cursor says what a press would do */
       const hit = ev.target.closest && ev.target.closest(".rf-n");
-      if (!hit) { svg.style.cursor = "crosshair"; return; }
+      if (!hit) { const q = at(ev); svg.style.cursor = q.py < LANE && q.px >= GUTTER ? (riffUi(d).step ? "pointer" : "text") : "crosshair"; return; }
       const r = hit.getBoundingClientRect();
       svg.style.cursor = ev.clientX > r.right - EDGE && r.width > EDGE * 2 ? "ew-resize" : "grab";
     });
     const end = () => { drag = null; if (frozen) { frozen = null; draw(); } };
     svg.addEventListener("pointerup", end);
     svg.addEventListener("pointercancel", end);
+
+    /* ---------- THE LANE, typed into (step 4): one bar at a time, over the bar it names ---------- */
+    const laneIn = byId("rfLaneIn");
+    let laneBar = -1;
+    const editBar = (b) => {
+      laneBar = b;
+      const bars = barsOf(riff);
+      laneIn.value = bars[b] ? bars[b].join(" ") : "";
+      const k = svg.getBoundingClientRect().width / geo.W;
+      laneIn.style.left = `${(geo.x(b * geo.barWhole) + 14) * k}px`;
+      laneIn.style.width = `${Math.max(90, geo.BAR_W * k - 20)}px`;
+      laneIn.hidden = false;
+      laneIn.focus(); laneIn.select();
+      tell(`Bar ${b + 1}'s chords: type them with a space between, then Enter.`);
+    };
+    const keepBar = () => {
+      if (laneBar < 0) return true;
+      const res = setBarChords(riff, laneBar + 1, laneIn.value);
+      if (res.error) { tell(res.error); return false; }
+      if (res.riff !== riff && JSON.stringify(res.riff.changes) !== JSON.stringify(riff.changes)) apply({ riff: res.riff, picked: picks });
+      return true;
+    };
+    const closeLane = () => { laneBar = -1; laneIn.hidden = true; };
+    laneIn.addEventListener("keydown", (ev) => {
+      ev.stopPropagation();   // typing chords never plays the keys or nudges notes
+      if (ev.key === "Escape") { closeLane(); tell(""); wrap.focus({ preventScroll: true }); return; }
+      if (ev.key === "Enter" || ev.key === "Tab") {
+        ev.preventDefault();
+        const b = laneBar;
+        if (!keepBar()) return;
+        closeLane();
+        if (ev.key === "Tab" && b + (ev.shiftKey ? -1 : 1) >= 0 && b + (ev.shiftKey ? -1 : 1) < riff.bars) editBar(b + (ev.shiftKey ? -1 : 1));
+        else { tell(""); wrap.focus({ preventScroll: true }); }
+      }
+    });
+    laneIn.addEventListener("blur", () => { if (laneBar >= 0 && keepBar()) closeLane(); });
+    byId("rfCompBtn").addEventListener("click", () => {
+      if (!riff) return;
+      const res = compRiff(riff);
+      if (res.error) { tell(res.error); return; }
+      apply({ riff: res.riff, picked: [] });
+      tell(res.said);
+    });
 
     /* ---------- the keys, while the roll has focus ---------- */
     const del = () => { if (picks.length) { apply(removeNotes(riff, picks)); picks = []; draw(); } };
@@ -475,7 +528,7 @@ export const riffRoll = {
       const res = quantizeNotes(riff, picks.length ? picks : null, g);
       apply(res);
       if (!picks.length) picks = [];
-      byId("rfPickSay").textContent = `${picks.length ? `${picks.length} picked notes` : "Every note"} on the ${riffUi(d).grid === "off" ? "fine" : riffUi(d).grid} grid.`;
+      tell(`${picks.length ? `${picks.length} picked notes` : "Every note"} on the ${riffUi(d).grid === "off" ? "fine" : riffUi(d).grid} grid.`);
     });
 
     /* ---------- the playhead, carried between beats by the frame clock ---------- */

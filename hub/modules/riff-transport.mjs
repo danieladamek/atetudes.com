@@ -21,6 +21,7 @@ import { instVoice, levelOf, drumSpec, DRUM_KEYS } from "../../engine/riff-voice
 import { CLOCK, CLOCK_STATE, BEAT, announce, listen } from "../bus.mjs";
 import { setRiff, riffOf, listenRiff, undoRiff, redoRiff, canUndo, canRedo, riffUi, setRiffUi, listenRiffUi, RIFF_HEAD } from "../riff-bus.mjs";
 import { voiceOut } from "../voice-out.mjs";
+import { channelsOf } from "../../engine/smf.mjs";
 import { spacePlays } from "../space-play.mjs";
 import { bpmField } from "../bpm-field.mjs";
 import { describeRiff } from "../../engine/riff.mjs";
@@ -37,7 +38,7 @@ export const riffTransport = {
   wrap_class: "rf-bar-card",
   order: 1,
   controls: ["rfPlayBtn", "rfRecBtn", "rfLamp", "rfTempo", "rfSig", "rfBars", "rfCountChk", "rfQuantSel", "rfTakeSel",
-    "rfClickChk", "rfUndoBtn", "rfRedoBtn", "rfMidiBtn", "rfOct", "rfPlaySay", "rfReadout"],
+    "rfClickChk", "rfUndoBtn", "rfRedoBtn", "rfMidiBtn", "rfMidiOut", "rfOct", "rfPlaySay", "rfReadout"],
 
   /* THE RECORDER'S BAR (Daniel, 261226, the Recorder layout on his card): everything that runs the take on one line —
    * Play and Record, the beat, the tempo, time and bars, then how a take lands — with the metronome folded into it. The
@@ -51,7 +52,7 @@ export const riffTransport = {
       <span class="rf-lamp" id="rfLamp" data-control="rfLamp" aria-hidden="true"></span>
       <label class="rf-f">Tempo ${bpmField({ id: "rfTempo", value: 120 })}</label>
       <label class="rf-f">Time <select id="rfSig" data-control="rfSig">${SIGS.map((g) => `<option value="${g}"${g === "4/4" ? " selected" : ""}>${g}</option>`).join("")}</select></label>
-      <label class="rf-f">Bars <input type="number" id="rfBars" data-control="rfBars" min="1" max="16" step="1" value="2"></label>
+      <label class="rf-f">Bars <input type="number" id="rfBars" data-control="rfBars" min="1" max="64" step="1" value="2"></label>
     </div>
     <div class="rf-tb-more">
       <label class="rf-f rf-chk"><input type="checkbox" id="rfCountChk" data-control="rfCountChk" checked> Count in</label>
@@ -66,6 +67,7 @@ export const riffTransport = {
     <span class="rf-readout" id="rfReadout" data-control="rfReadout"></span>
     <span class="rf-oct" id="rfOct" data-control="rfOct"></span>
     <button id="rfMidiBtn" data-control="rfMidiBtn" title="play and record from a MIDI keyboard">Connect MIDI</button>
+    <select id="rfMidiOut" data-control="rfMidiOut" hidden aria-label="send the riff to a MIDI output" title="send the riff to a synth or a music program as it plays, each track on its own channel (the drums on 10)"><option value="">Send MIDI: off</option></select>
     <span class="rf-psay" id="rfPlaySay" data-control="rfPlaySay" role="status"></span>
   </div>
   <div class="hint info">Play loops the riff; the click is the family metronome, at the riff's tempo. Record plays the loop and writes what you play into the track picked beside the roll, from the computer's keys (the row A S D F G H J K is the white keys from C, the row above the black keys; Z and X move the octave) or from a MIDI keyboard. Count in gives a bar of clicks first. Quantize puts each note you play or draw on that grid; a take adds to the track or replaces it. The space bar plays and stops.</div>`,
@@ -84,6 +86,7 @@ export const riffTransport = {
 .rf-lamp i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
 .rf-tb-foot{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:8px;font-size:12px;color:var(--gray);min-height:26px}
 .rf-readout{color:var(--ink)}
+.rf-tb-foot select{font:inherit;font-size:12px;padding:2px 6px;border:1px solid var(--line);border-radius:7px;background:var(--field,#fff);color:var(--ink)}
 .rf-tb-foot button{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:7px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
 @media (max-width:600px){
   .rf-bar-card{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0!important;border-radius:14px 14px 0 0!important;padding:10px 12px!important}
@@ -196,6 +199,7 @@ export const riffTransport = {
     const stop = (askClock = true) => {
       flushHeld();
       playing = false; recording = false; waiting = false; anchor = null; held.clear();
+      allOff();
       if (askClock) announce(d, CLOCK, { run: false, owner: "riff" });
       lightLamp(-1);
       announce(d, RIFF_HEAD, { playing: false });
@@ -223,6 +227,7 @@ export const riffTransport = {
         const when = at + (e.start - from) * ws;
         if (e.inst === "drums") out.drum(drumSpec(e.midi), when, levelOf("drums", e.vel), e.track);
         else out.note(instVoice(e.inst), e.midi, when, Math.max(0.05, e.dur * ws), levelOf(e.inst, e.vel), e.track);
+        if (midiOut) send(e.track, e.midi, e.vel, when, Math.max(0.05, e.dur * ws));
       }
       announce(d, RIFF_HEAD, { playing: true, at: from, lead: Math.max(0, m.lead || 0), wholeSec: ws });
     });
@@ -273,6 +278,7 @@ export const riffTransport = {
       const inst = riff.tracks[target()].inst;
       if (inst === "drums") out.drum(drumSpec(midi), out.now() + 0.005, levelOf("drums", vel));
       else out.note(instVoice(inst), midi, out.now() + 0.005, 0.6, levelOf(inst, vel));
+      if (midiOut) send(target(), midi, vel, out.now(), 0.6);
       if (recording) { const p = posAt(out.now()); if (p !== null) held.set(midi, { at: p, vel }); }
       else if (riffUi(d).step) stepIn(midi, vel);
     };
@@ -374,15 +380,46 @@ export const riffTransport = {
           say(names.length ? `MIDI: ${names.join(", ")}.` : "MIDI is on, but no keyboard is plugged in. Plug one in and it is heard at once.");
           byId("rfMidiBtn").textContent = names.length ? "MIDI on" : "Connect MIDI";
         };
-        access.onstatechange = hook;
+        midiAccess = access;
+        const outs = byId("rfMidiOut");
+        const fill = () => {
+          outs.textContent = "";
+          outs.appendChild(new w.Option("Send MIDI: off", ""));
+          for (const o of access.outputs ? access.outputs.values() : []) outs.appendChild(new w.Option(`Send to ${o.name}`, o.id));
+          outs.value = [...outs.options].some((o) => o.value === (midiOut && midiOut.id)) ? midiOut.id : "";
+          outs.hidden = outs.options.length < 2;          // shown only when there is somewhere to send
+        };
+        access.onstatechange = () => { hook(); fill(); };
+        fill();
         hook();
       } catch { say("MIDI was not allowed. The computer's keys still play and record."); }
+    });
+
+    /* ---------- MIDI OUT (Daniel 261226: "if it doesn't cost too much"): the riff, as it plays, to a synth or a program.
+     * Off until an output is chosen, and the chooser appears only after Connect MIDI finds one. Each track on its own
+     * channel (engine/smf.mjs channelsOf, the MIDI file's rule), a muted or unsoloed track not sent, the browser's own
+     * timestamps carrying the timing; Stop sends all-notes-off on every channel used. ---------- */
+    let midiAccess = null, midiOut = null;
+    const chans = () => (riff ? channelsOf(riff) : []);
+    const send = (track, midi, vel, when, dur) => {
+      if (!midiOut || !riff || !riff.tracks[track] || heardLevels(riff)[track] === 0) return;
+      const ch = chans()[track], t = w.performance.now() + Math.max(0, (when - out.now()) * 1000);
+      try { midiOut.send([0x90 | ch, midi, vel], t); midiOut.send([0x80 | ch, midi, 0], t + dur * 1000); } catch { /* a port that went away */ }
+    };
+    const allOff = () => {
+      if (!midiOut) return;
+      for (const ch of new Set(chans())) try { midiOut.send([0xb0 | ch, 123, 0]); } catch { /* gone */ }
+    };
+    byId("rfMidiOut").addEventListener("change", (e) => {
+      allOff();
+      midiOut = e.target.value && midiAccess && midiAccess.outputs ? midiAccess.outputs.get(e.target.value) || null : null;
+      say(midiOut ? `Sending to ${midiOut.name}: each track on its own channel, the drums on 10.` : "MIDI out is off.");
     });
 
     /* ---------- the loop's shape and the take's choices ---------- */
     byId("rfBars").addEventListener("change", (e) => {
       const n = Math.round(+e.target.value);
-      if (!riff || !(n >= 1 && n <= 16)) { e.target.value = String(riff ? riff.bars : 2); return; }
+      if (!riff || !(n >= 1 && n <= 64)) { e.target.value = String(riff ? riff.bars : 2); return; }
       if (n === riff.bars) return;
       const r = setShape(riff, { bars: n });
       setRiff(d, r.riff); lastTempoPush = false;

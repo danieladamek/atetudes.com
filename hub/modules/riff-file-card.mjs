@@ -18,6 +18,7 @@
  */
 import { readRiff, writeRiff, riffToMidiLoopBlock, emptyRiff } from "../../engine/riff.mjs";
 import { readSmf, writeSmf, isSmf } from "../../engine/smf.mjs";
+import { chartBlockOf } from "../../engine/riff-comp.mjs";
 import { setRiff, listenRiff } from "../riff-bus.mjs";
 import { CONFIG_CHANGED, announce, listen } from "../bus.mjs";
 
@@ -29,7 +30,7 @@ export const riffFileCard = {
   wrap_class: "rf-file",
   order: 95,
   collapsed: true,
-  controls: ["rfFileBar", "rfOpenBtn", "rfOpenIn", "rfSaveBtn", "rfMidBtn", "rfCopyBtn", "rfApplyBtn", "rfSrc", "rfSay"],
+  controls: ["rfFileBar", "rfOpenBtn", "rfOpenIn", "rfSaveBtn", "rfMidBtn", "rfCopyBtn", "rfChartBtn", "rfApplyBtn", "rfSrc", "rfSay"],
 
   markup: `
   <div class="bh"><span>The riff's file</span></div>
@@ -42,11 +43,12 @@ export const riffFileCard = {
   </div>
   <div class="transport">
     <button id="rfCopyBtn" data-control="rfCopyBtn" title="the riff as a midi-loop block, for a note">Copy block</button>
+    <button id="rfChartBtn" data-control="rfChartBtn" title="the riff's chords as a family chart block, for a note or another At-Etudes app">Copy chart</button>
     <button id="rfApplyBtn" data-control="rfApplyBtn" title="read the text below as the riff">Apply</button>
   </div>
   <textarea id="rfSrc" data-control="rfSrc" spellcheck="false" aria-label="the riff's file"></textarea>
   <div class="rf-say" id="rfSay" data-control="rfSay" role="status"></div>
-  <div class="hint info">This is the riff's file, as text: what you see is what Save writes. Open takes a riff file, an old RiffRaft midi-loop block, or a note that holds one, and nothing in it is lost; it also takes a MIDI file from any music program (up to four parts and 64 bars come in, and it says what was left out). Save MIDI writes the riff as a MIDI file, a track per riff track with its instrument, level and pan. Type or paste here and press Apply to read it. Save writes an atchart file that every At-Etudes app opens: the chord changes in its chart, the notes in its midi-loop block. Copy block gives you the riff as a plain midi-loop block for a note. Nothing is uploaded or stored in the browser; the file is yours.</div>`,
+  <div class="hint info">This is the riff's file, as text: what you see is what Save writes. Open takes a riff file, an old RiffRaft midi-loop block, or a note that holds one, and nothing in it is lost; it also takes a MIDI file from any music program (up to four parts and 64 bars come in, and it says what was left out). Save MIDI writes the riff as a MIDI file, a track per riff track with its instrument, level and pan. Type or paste here and press Apply to read it. Save writes an atchart file that every At-Etudes app opens: the chord changes in its chart, the notes in its midi-loop block. Copy block gives you the riff as a plain midi-loop block for a note; Copy chart gives just its chords, as a chart block any At-Etudes app reads. Open also takes a chart from Substitute Teacher or Multetudes: its chords come in as the riff's changes, a bar each. Nothing is uploaded or stored in the browser; the file is yours.</div>`,
 
   styles: `
 .rf-filebar{display:flex;gap:8px;float:right;margin:2px 0 0 10px}
@@ -137,6 +139,12 @@ export const riffFileCard = {
       a.href = url; a.download = name; d.body.appendChild(a); a.click(); a.remove();
       w.setTimeout(() => w.URL.revokeObjectURL(url), 1000);
       tell(`Saved ${name}.`);
+    });
+    byId("rfChartBtn").addEventListener("click", async () => {
+      const block = chartBlockOf(riff), nav = d.defaultView.navigator;
+      if (!riff.changes.length) { tell("The riff has no chords yet: type them in the strip above the roll.", true); return; }
+      try { await nav.clipboard.writeText(block); tell("Copied the riff's chords as a chart block."); }
+      catch { src.value = block; tell("The clipboard isn't available here, so the chart block is in the text box to copy by hand.", true); }
     });
     byId("rfCopyBtn").addEventListener("click", async () => {
       const block = riffToMidiLoopBlock(riff), nav = d.defaultView.navigator;

@@ -172,6 +172,25 @@ a notebook layout.
   The phone's Play bar is fixed to the bottom of the screen and the page keeps room under its last card for it.
 - Not yet: velocity editing; choosing the step length on a phone (the quantize choice is hidden there).
 
+## 6f. Step 4, as built (2026-12-26)
+
+- `engine/riff-comp.mjs` (with `engine/tests/riff-comp.test.mjs`, 8 tests). The lane, bar by bar: `setBarChords` reads
+  every symbol with the family's chord parser and refuses one it cannot read, by name. The chart block keeps no empty
+  bar, so a bar typed past the end holds the last chord up to it, and a bar cleared in the middle holds the chord before.
+  **Comp** derives a backing from the changes: at most four voices (the fifth leaves first, then the root), close
+  position in F3..F4, chosen by dynamic programming for the least total movement, asserted (ascending, chord tones only,
+  3rd and 7th kept); the bass plays each root (or slash bass) in C2..B2; each chord sounds for its share of its bar. The
+  notes are spelled by their chord (`spellIn`, via chord.mjs `spellRole`). They go into two tracks named Comp and Comp
+  bass; Comp again rewrites them; one undo takes it all back.
+- The roll: click the lane to type a bar's chords (Enter keeps, Tab moves to the next bar, Escape leaves); Comp from chords.
+  An empty lane says how to fill it. Copy chart puts the chords on the clipboard as a chart block. A family chart opened
+  (from Substitute Teacher or Multetudes) brings its chords as the lane and its bars as the loop (up to 64), and keeps its
+  own chart block, repeats and all, until its chords are changed here.
+- **MIDI out** (Daniel: "if it doesn't cost too much"): about 40 lines. After Connect MIDI finds an output, a "Send to"
+  menu appears in the Play bar's foot; chosen, the riff is sent as it plays, each track on its own channel (`channelsOf`,
+  the MIDI file's rule: drums on 10), muted tracks not sent, timed by the browser's timestamps, all-notes-off at Stop.
+  Notes played on the keys or a controller go out too. Nothing runs while it is off.
+
 ## 7. Needs Daniel's approval when we get there
 
 - Adopting `midi-loop` format v1 into At-Etudes `docs/` (a docs change is law).

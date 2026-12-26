@@ -54,6 +54,17 @@ function keySig(key) {
   return i < 0 ? null : [i - 7, minor];
 }
 
+/** each track's MIDI channel (0-based): the drums on 10 (General MIDI), the others 1, 2, 3… in order, skipping 10.
+ * One rule for the file and for MIDI out. */
+export function channelsOf(riff) {
+  let ch = 0;
+  return riff.tracks.map((t) => {
+    if (t.inst === "drums") return DRUM_CH;
+    if (ch === DRUM_CH) ch++;
+    return ch++;
+  });
+}
+
 /** writeSmf(riff) → Uint8Array, a format-1 Standard MIDI File */
 export function writeSmf(riff) {
   const ticks = (whole) => Math.round(fracValue(whole) * WHOLE);
@@ -66,11 +77,10 @@ export function writeSmf(riff) {
   const ks = keySig(riff.key);
   if (ks) conductor.push({ tick: 0, order: 2, bytes: [0xff, 0x59, 0x02, ks[0] & 255, ks[1] ? 1 : 0] });
   const tracks = [trackBody(conductor, loopEnd)];
-  let ch = 0;
-  riff.tracks.forEach((t) => {
+  const chans = channelsOf(riff);
+  riff.tracks.forEach((t, ti) => {
     const drums = t.inst === "drums";
-    const c = drums ? DRUM_CH : (ch === DRUM_CH ? ++ch : ch);
-    if (!drums) ch++;
+    const c = chans[ti];
     const mix = mixOf(t), name = text(mix.name || t.inst);
     const ev = [{ tick: 0, order: 0, bytes: [0xff, 0x03, ...vlq(name.length), ...name] }];
     if (!drums) ev.push({ tick: 0, order: 1, bytes: [0xc0 | c, GM_PROGRAM[t.inst] ?? 0] });
