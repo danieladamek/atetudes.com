@@ -39,7 +39,7 @@ export default {
   ],
   present: {
     title: "RiffRaft Too",
-    blurb: "catch it, ride it, own it · v0.2.1, step 2 of the new build, in the Recorder layout",
+    blurb: "catch it, ride it, own it · v0.3.0, step 3 of the new build: tracks, mixer, step input, MIDI files",
     footer: "RiffRaft Too, an At-Etudes tool, built from hub/doors/riffraft-too.door.mjs. Everything stays on your computer.",
   },
 };

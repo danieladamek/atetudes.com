@@ -59,7 +59,7 @@ export function voiceOut(doc) {
   };
 
   /** one pitched note, from a voice description (voices.mjs) */
-  const note = (spec, midi, at, dur, vel) => {
+  const note = (spec, midi, at, dur, vel, ch = null) => {
     if (!ac || live > 240) return;
     const { points, start, stop } = envelopeOf(spec, at, dur, vel);
     const f = ac.createBiquadFilter();
@@ -83,7 +83,7 @@ export function voiceOut(doc) {
       else if (p.kind === "linear") g.gain.linearRampToValueAtTime(p.value * k, p.at);
       else g.gain.exponentialRampToValueAtTime(Math.max(1e-5, p.value * k), p.at);
     }
-    f.connect(g).connect(out);
+    f.connect(g).connect(strip(ch));
     let running = srcs.length;
     for (const src of srcs) {
       src.connect(f); src.start(start); src.stop(stop);
@@ -93,12 +93,12 @@ export function voiceOut(doc) {
   };
 
   /** one drum hit, from a drum description (riff-voices.mjs drumSpec) */
-  const drum = (d, at, level) => {
+  const drum = (d, at, level, ch = null) => {
     if (!ac || live > 240) return;
     const g = ac.createGain();
     g.gain.setValueAtTime(level, at);
     g.gain.exponentialRampToValueAtTime(0.0005, at + d.dur);
-    g.connect(out);
+    g.connect(strip(ch));
     if (d.sine) {
       const o = ac.createOscillator();
       o.type = "sine";
@@ -147,8 +147,31 @@ export function voiceOut(doc) {
     src.start(t); src.stop(t + spec.dur + 0.01);
   };
 
+  /** THE MIXER'S STRIPS (step 3): one per track, a level and a pan between the track's notes and the speaker. A note
+   * played with no track goes straight out. A change glides over 20 ms, so a fader moved while it plays never clicks. */
+  const strips = new Map();
+  const strip = (ch) => {
+    if (ch === null || ch === undefined) return out;
+    let s = strips.get(ch);
+    if (!s) {
+      const g = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : null;
+      g.gain.value = 0.8;
+      if (p) g.connect(p).connect(out); else g.connect(out);
+      s = { g, p }; strips.set(ch, s);
+    }
+    return s.g;
+  };
+  /** set a track's strip: level 0..1 (what is heard, mute and solo already applied), pan −1..1 */
+  const mix = (ch, level, pan = 0) => {
+    if (!ac) return;
+    const s = strips.get(ch) || (strip(ch), strips.get(ch));
+    s.g.gain.setTargetAtTime(level, ac.currentTime, 0.02);
+    if (s.p) s.p.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), ac.currentTime, 0.02);
+  };
+  const levelOfStrip = (ch) => { const s = strips.get(ch); return s ? s.g.gain.value : null; };
+
   /** how many sources are sounding or waiting: what a test counts to know a note was scheduled */
   const sounding = () => live;
 
-  return { audio, now, ready, note, drum, click, sounding };
+  return { audio, now, ready, note, drum, click, sounding, mix, levelOfStrip };
 }

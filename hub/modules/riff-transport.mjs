@@ -15,8 +15,8 @@
  * Every change to the riff goes through engine/riff-edit.mjs; every sound through the family's voices (hub/voice-out.mjs).
  */
 import { eventsOf, eventsBetween, wholeSeconds, loopLength, addNote, clearTrack, setShape, snap, gridOf, fcmp, GRID_NAMES,
-  KEY_SEMITONES, OCTAVE_KEYS } from "../../engine/riff-edit.mjs";
-import { fracValue, frac } from "../../engine/midi-loop.mjs";
+  KEY_SEMITONES, OCTAVE_KEYS, heardLevels, mixOf, fadd, stepBack, GRIDS, startFrac, removeNotes } from "../../engine/riff-edit.mjs";
+import { fracValue, frac, notesOf } from "../../engine/midi-loop.mjs";
 import { instVoice, levelOf, drumSpec } from "../../engine/riff-voices.mjs";
 import { CLOCK, CLOCK_STATE, BEAT, announce, listen } from "../bus.mjs";
 import { setRiff, riffOf, listenRiff, undoRiff, redoRiff, canUndo, canRedo, riffUi, setRiffUi, listenRiffUi, RIFF_HEAD } from "../riff-bus.mjs";
@@ -117,10 +117,17 @@ export const riffTransport = {
     const held = new Map();   // midi → { at: loop position in whole notes when pressed, vel }
 
     /* ---------- the riff, heard ---------- */
+    /* THE MIXER (step 3): each track's strip takes what is heard of it — mute and solo applied — and its pan */
+    const applyMix = () => {
+      if (!riff || !out.ready()) return;
+      const lv = heardLevels(riff);
+      riff.tracks.forEach((t, i) => out.mix(i, lv[i], mixOf(t).pan / 50));
+    };
     const syncHistory = () => { byId("rfUndoBtn").disabled = !canUndo(d); byId("rfRedoBtn").disabled = !canRedo(d); };
     listenRiff(d, (r) => {
       const first = !riff;
       riff = r; events = eventsOf(r);
+      applyMix();
       byId("rfBars").value = String(r.bars);
       byId("rfSig").value = `${r.sig.n}/${r.sig.d}`;
       byId("rfReadout").textContent = describeRiff(r);
@@ -177,7 +184,7 @@ export const riffTransport = {
     };
     const start = ({ record = false } = {}) => {
       if (!riff) return;
-      out.audio();
+      out.audio(); applyMix();
       playing = true; recording = record; waiting = true; anchor = null; beatsSinceAnchor = -1; takeOpen = false;
       counting = record && byId("rfCountChk").checked ? 1 : 0;
       say(counting ? "Counting in a bar…" : "");                    // said first: the clock's first beat may arrive inside the ask
@@ -212,8 +219,8 @@ export const riffTransport = {
       const from = k / riff.sig.d, to = (k + 1) / riff.sig.d, ws = wholeSeconds({ tempo: clock.bpm, sig: riff.sig });
       for (const e of eventsBetween(events, from, to)) {
         const when = at + (e.start - from) * ws;
-        if (e.inst === "drums") out.drum(drumSpec(e.midi), when, levelOf("drums", e.vel));
-        else out.note(instVoice(e.inst), e.midi, when, Math.max(0.05, e.dur * ws), levelOf(e.inst, e.vel));
+        if (e.inst === "drums") out.drum(drumSpec(e.midi), when, levelOf("drums", e.vel), e.track);
+        else out.note(instVoice(e.inst), e.midi, when, Math.max(0.05, e.dur * ws), levelOf(e.inst, e.vel), e.track);
       }
       announce(d, RIFF_HEAD, { playing: true, at: from, lead: Math.max(0, m.lead || 0), wholeSec: ws });
     });
@@ -265,13 +272,55 @@ export const riffTransport = {
       if (inst === "drums") out.drum(drumSpec(midi), out.now() + 0.005, levelOf("drums", vel));
       else out.note(instVoice(inst), midi, out.now() + 0.005, 0.6, levelOf(inst, vel));
       if (recording) { const p = posAt(out.now()); if (p !== null) held.set(midi, { at: p, vel }); }
+      else if (riffUi(d).step) stepIn(midi, vel);
     };
     const noteOff = (midi) => {
+      stepOut(midi);
       const h = held.get(midi);
       if (!h) return;
       held.delete(midi);
       const p = posAt(out.now());
       if (recording && p !== null) commit(h.at, p, midi, h.vel);
+    };
+
+    /* ---------- STEP INPUT (step 3): with no clock, each note or chord played lands at the step cursor ----------
+     * Keys held together are one chord at one step (one undo); when the last is let go the cursor moves a step on.
+     * The step is the quantize grid (a 16th when quantize is off). → adds a rest, ← steps back, Backspace takes back the
+     * step before the cursor. */
+    const stepLen = () => (riffUi(d).grid === "off" ? GRIDS["1/16"] : gridOf(riffUi(d).grid));
+    let chord = null;                                              // { at, down: Set } while a chord is held
+    const stepIn = (midi, vel) => {
+      const ui = riffUi(d);
+      if (!chord) chord = { at: ui.stepAt, down: new Set(), first: true };
+      chord.down.add(midi);
+      const r = addNote(riff, target(), { midi, start: chord.at, dur: stepLen(), vel });
+      if (!r.picked.length) return;
+      setRiff(d, r.riff, { undo: chord.first }); chord.first = false; lastTempoPush = false;
+    };
+    const stepOut = (midi) => {
+      if (!chord || !chord.down.delete(midi) || chord.down.size) return;
+      moveCursor(fadd(chord.at, stepLen()));
+      chord = null;
+    };
+    const moveCursor = (at) => {
+      if (!riff) return;
+      if (fcmp(at, loopLength(riff)) >= 0) at = frac(0);
+      setRiffUi(d, { stepAt: at });
+    };
+    const stepKey = (ev) => {
+      if (!riffUi(d).step || recording || ev.defaultPrevented) return false;
+      const ui = riffUi(d), len = stepLen();
+      if (ev.key === "ArrowRight") moveCursor(fadd(ui.stepAt, len));
+      else if (ev.key === "ArrowLeft") moveCursor(stepBack(riff, ui.stepAt, len));
+      else if (ev.key === "Backspace") {
+        const back = stepBack(riff, ui.stepAt, len), t = target();
+        const picks = notesOf(riff.tracks[t]).map((n, index) => ({ track: t, index, n }))
+          .filter((p) => fcmp(startFrac(p.n, riff.sig), back) === 0);
+        if (picks.length) { setRiff(d, removeNotes(riff, picks).riff); lastTempoPush = false; }
+        moveCursor(back);
+      } else return false;
+      ev.preventDefault();
+      return true;
     };
 
     /* the computer's keys: never while typing in a box, never with a modifier (those are the browser's and undo's) */
@@ -281,6 +330,7 @@ export const riffTransport = {
     const down = new Set(), keyMidi = new Map();
     d.addEventListener("keydown", (ev) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey || typing(ev.target)) return;
+      if (stepKey(ev)) return;
       if (ev.code in OCTAVE_KEYS) { octave = Math.max(0, Math.min(8, octave + OCTAVE_KEYS[ev.code])); paintOct(); ev.preventDefault(); return; }
       if (!(ev.code in KEY_SEMITONES)) return;
       ev.preventDefault();

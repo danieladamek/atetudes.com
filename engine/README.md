@@ -221,9 +221,12 @@ engine/
 ├── riff.mjs             A RIFF AS A FAMILY FILE (RiffRaft, 261217): riff ↔ .atchart.md — changes in the chart
 │                        block, notes in a midi-loop fence, the loop length in apps.riffraft; old blocks import (pure)
 ├── riff-edit.mjs        CHANGING A RIFF (RiffRaft Too, 261225): add, move, stretch, delete, quantize, a take, the
-│                        loop's shape — each a new riff, time in exact fractions, notes held inside the loop (pure)
+│                        loop's shape — each a new riff, time in exact fractions, notes held inside the loop; from
+│                        261226 the tracks (add, remove, move, instrument), each track's mix, and step input (pure)
 ├── riff-voices.mjs      A RIFF'S INSTRUMENTS (RiffRaft Too, 261225): piano, synth and bass take the family's voices;
 │                        the drums are described by the General MIDI map's families (pure)
+├── smf.mjs              A RIFF AS A STANDARD MIDI FILE (RiffRaft Too, 261226): writes format 1 at 480 a quarter,
+│                        reads format 0 and 1 — notes snapped to the fine grid, four parts at most, the rest said (pure)
 ├── roman.mjs            ONE ROMAN SPELLING, one named reduction (261006 ruling): functionRoman —
 │                        the chip's function-only spelling from the full roman (viiø7 → vii°),
 │                        asserted equal to progression.mjs's on every diatonic tetrad (pure)

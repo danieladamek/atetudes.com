@@ -56,11 +56,12 @@ export function listenRiff(doc, fn) {
   return off;
 }
 
-/* THE DOOR'S TWO CHOICES that more than one card acts on: the track a note goes into (drawn or played) and the grid it
- * lands on. Kept beside the riff, said as RIFF_UI, heard at once by a late listener. Not part of the riff: a choice
- * of how to work, so it is never saved in the file. */
+/* THE DOOR'S CHOICES that more than one card acts on: the track a note goes into (drawn or played), the grid it lands
+ * on, and step input (step 3): whether it is on, and its cursor `stepAt` (a fraction of a whole note from the loop's top).
+ * Kept beside the riff, said as RIFF_UI, heard at once by a late listener. Not part of the riff: a choice of how to work,
+ * so it is never saved in the file. */
 export const RIFF_UI = "atetudes:riff-ui";
-const uiOf = (doc) => (doc.__atetudesRiffUi ||= { track: 0, grid: "1/8" });
+const uiOf = (doc) => (doc.__atetudesRiffUi ||= { track: 0, grid: "1/8", step: false, stepAt: { n: 0, d: 1 } });
 export const riffUi = (doc) => ({ ...uiOf(doc) });
 export function setRiffUi(doc, patch) {
   Object.assign(uiOf(doc), patch);

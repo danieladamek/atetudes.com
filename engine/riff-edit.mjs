@@ -16,7 +16,7 @@
  * chromatic speller, the same one every app spells with), and sharps when it does not. A note already written keeps
  * the spelling it was written with when it moves in time; a note moved in pitch is spelled again.
  */
-import { frac, fracValue, notesOf, sortTrack, nameOf } from "./midi-loop.mjs";
+import { frac, fracValue, notesOf, sortTrack, nameOf, MAX_TRACKS, INSTRUMENTS } from "./midi-loop.mjs";
 import { chromaticSpeller } from "./chord.mjs";
 
 // ---------------- exact arithmetic on fractions of a whole note ----------------
@@ -261,6 +261,99 @@ export function setShape(riff, { tempo, sig, bars }) {
   return { riff: r, picked: [], dropped };
 }
 
+
+// ---------------- the tracks and the mixer (step 3, Daniel 261226) ----------------
+
+/** A TRACK'S MIX: its name, level (0–100), pan (−50 left … 50 right), mute and solo. Kept on the track as `mix`; a track
+ * without one is at the defaults. The file keeps it in RiffRaft's own app entry (engine/riff.mjs), never in the block. */
+export const MIX_DEFAULTS = Object.freeze({ name: "", level: 80, pan: 0, mute: false, solo: false });
+export const mixOf = (track) => ({ ...MIX_DEFAULTS, ...((track && track.mix) || {}) });
+/** a track's name as a player sees it: the name given, else its instrument */
+export const trackName = (track) => mixOf(track).name || track.inst;
+/** is a mix at the defaults (nothing to write)? */
+export const plainMix = (m) => Object.keys(MIX_DEFAULTS).every((k) => (m[k] ?? MIX_DEFAULTS[k]) === MIX_DEFAULTS[k]);
+
+/** each track's heard level, 0..1: a muted track is silent; with any track soloed, only the soloed ones sound */
+export function heardLevels(riff) {
+  const mixes = riff.tracks.map(mixOf);
+  const anySolo = mixes.some((m) => m.solo);
+  return mixes.map((m) => (m.mute || (anySolo && !m.solo) ? 0 : m.level / 100));
+}
+
+/** add a track (at most four): the first instrument no track plays yet, else piano. `refused` says why when none was added */
+export function addTrack(riff, inst = null) {
+  if (riff.tracks.length >= MAX_TRACKS)
+    return { riff, picked: [], refused: `A riff holds at most ${MAX_TRACKS} tracks.` };
+  const r = clone(riff);
+  const used = new Set(r.tracks.map((t) => t.inst));
+  const pick = inst && INSTRUMENTS.includes(inst) ? inst : (INSTRUMENTS.find((i) => !used.has(i)) || "piano");
+  for (const t of r.tracks) t.named = true;
+  r.tracks.push({ inst: pick, named: true, items: [] });
+  return { riff: r, picked: [], track: r.tracks.length - 1 };
+}
+
+/** remove a track, its notes with it (Undo brings it back); the last track stays */
+export function removeTrack(riff, track) {
+  if (riff.tracks.length <= 1) return { riff, picked: [], refused: "A riff keeps at least one track." };
+  if (!riff.tracks[track]) return { riff, picked: [] };
+  const r = clone(riff);
+  r.tracks.splice(track, 1);
+  return { riff: r, picked: [] };
+}
+
+/** move a track up (−1) or down (+1) in the list; its notes and mix go with it */
+export function moveTrack(riff, track, dir) {
+  const to = track + Math.sign(dir);
+  if (!riff.tracks[track] || to < 0 || to >= riff.tracks.length) return { riff, picked: [], track };
+  const r = clone(riff);
+  [r.tracks[track], r.tracks[to]] = [r.tracks[to], r.tracks[track]];
+  return { riff: r, picked: [], track: to };
+}
+
+/** give a track another instrument; its notes stay as written */
+export function setTrackInst(riff, track, inst) {
+  if (!riff.tracks[track] || !INSTRUMENTS.includes(inst)) return { riff, picked: [] };
+  const r = clone(riff);
+  r.tracks[track].inst = inst;
+  if (r.tracks.length === 1 && !r.tracks[0].named) r.inst = inst;
+  return { riff: r, picked: [] };
+}
+
+/** change a track's mix: level and pan are held to their ranges, the name trimmed to 24 characters */
+export function setMix(riff, track, patch) {
+  if (!riff.tracks[track]) return { riff, picked: [] };
+  const r = clone(riff);
+  const m = { ...mixOf(r.tracks[track]) };
+  if ("name" in patch) m.name = String(patch.name || "").replace(/[\r\n]+/g, " ").trim().slice(0, 24);
+  if ("level" in patch && Number.isFinite(+patch.level)) m.level = Math.max(0, Math.min(100, Math.round(+patch.level)));
+  if ("pan" in patch && Number.isFinite(+patch.pan)) m.pan = Math.max(-50, Math.min(50, Math.round(+patch.pan)));
+  if ("mute" in patch) m.mute = !!patch.mute;
+  if ("solo" in patch) m.solo = !!patch.solo;
+  if (m.name === r.tracks[track].inst) m.name = "";
+  if (plainMix(m)) delete r.tracks[track].mix; else r.tracks[track].mix = m;
+  return { riff: r, picked: [] };
+}
+
+// ---------------- step input ----------------
+
+/** STEP INPUT: notes typed one step at a time, no clock. `at` is the step cursor (whole notes from the loop's top); the
+ * notes land there, each `len` long; the cursor moves on by `len`, and comes round to the top at the loop's end. */
+export function stepNotes(riff, track, midis, at, len, vel = 96) {
+  const loop = loopLength(riff);
+  const res = addNotes(riff, midis.map((midi) => ({ track, midi, start: at, dur: len, vel })));
+  let next = fadd(at, len);
+  if (fcmp(next, loop) >= 0) next = frac(0);
+  return { ...res, at: next };
+}
+/** the cursor one step back (from the top it goes to the loop's last step) */
+export function stepBack(riff, at, len) {
+  const prev = fsub(at, len);
+  if (fcmp(prev, frac(0)) >= 0) return prev;
+  const loop = loopLength(riff);
+  const k = Math.floor(fracValue(loop) / fracValue(len) - 1e-9);
+  return fmul(len, Math.max(0, k));
+}
+
 // ---------------- playing it ----------------
 
 /** every note of the riff as a sounding event, in whole notes from the loop's top, sorted by start */
@@ -269,7 +362,7 @@ export function eventsOf(riff) {
   riff.tracks.forEach((t, track) => {
     for (const n of notesOf(t)) {
       const s = startFrac(n, riff.sig);
-      out.push({ track, inst: t.inst, midi: n.midi, vel: n.vel, start: fracValue(s), dur: fracValue(n.dur) });
+      out.push({ track, inst: t.inst, midi: n.midi, vel: n.vel, start: fracValue(s), dur: fracValue(n.dur) });   // the mix is heard at play time (heardLevels)
     }
   });
   return out.sort((a, b) => a.start - b.start || a.midi - b.midi);

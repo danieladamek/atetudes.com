@@ -3,6 +3,7 @@
  * Spec: docs/riffraft-door.md §3 (Daniel, 261217: "Go as planned"). A riff is an `.atchart.md`:
  *   - the frontmatter carries key, meter and tempo, as the format defines them (docs/atchart-format.md §2.1);
  *   - `apps: { riffraft: {v: 1, bars: N} }` carries the loop length, RiffRaft's own configuration (§2.6);
+ *     with `tracks: [{name, level, pan, mute, solo}, …]` beside it once a track's mix differs from the defaults;
  *   - the chart block carries the changes (the old `changes:` lane), one bar per `|` — empty when there are none;
  *   - a ```midi-loop fence in the body carries the notes (§2.5 keeps it verbatim for every other family app), one
  *     `track:` section per track, in midi-loop v1 note lines (engine/midi-loop.mjs).
@@ -14,8 +15,16 @@
  */
 import { parseAtchart, serializeAtchart, readApp, writeApp } from "./atchart.mjs";
 import { parseMidiLoop, writeMidiLoop, findMidiLoopFence, parseSig, notesOf, MAX_TRACKS } from "./midi-loop.mjs";
+import { MIX_DEFAULTS, plainMix, trackName } from "./riff-edit.mjs";
 
 export const RIFF_APP = "riffraft";
+/** the mix keys a file carries, each only when it is not the default (so a plain track writes `{}`) */
+function pickMix(m) {
+  const out = {};
+  for (const k of Object.keys(MIX_DEFAULTS))
+    if (k in m && m[k] !== MIX_DEFAULTS[k] && typeof m[k] === typeof MIX_DEFAULTS[k]) out[k] = m[k];
+  return out;
+}
 export const RIFF_APP_V = 1;
 const FENCE_OPEN = /^```midi-loop\b/;
 const FENCE_CLOSE = /^```\s*$/;
@@ -71,6 +80,12 @@ export function readRiff(text) {
       key: statesKey(src) ? String(doc.meta.key) : null,
       changes: lane, tracks: notes.tracks.length ? notes.tracks : emptyRiff().tracks, error: null,
     };
+    /* each track's mix (step 3): kept in RiffRaft's app entry, one entry per track in order; a missing one is the defaults */
+    if (Array.isArray(app.tracks))
+      riff.tracks.forEach((t, i) => {
+        const m = app.tracks[i];
+        if (m && typeof m === "object" && !plainMix(m)) t.mix = { ...MIX_DEFAULTS, ...pickMix(m) };
+      });
     return { riff, doc, from: "atchart", error: null };
   }
   const inner = findMidiLoopFence(src) ?? src;
@@ -120,7 +135,10 @@ export function writeRiff(riff, doc = null) {
       delete doc.meta.key;
     }
   }
-  doc = writeApp(doc, RIFF_APP, { v: RIFF_APP_V, bars: riff.bars });
+  const mixes = riff.tracks.map((t) => (t.mix && !plainMix(t.mix) ? pickMix(t.mix) : {}));
+  const entry = { v: RIFF_APP_V, bars: riff.bars };
+  if (mixes.some((m) => Object.keys(m).length)) entry.tracks = mixes;   // written only when a track's mix says something
+  doc = writeApp(doc, RIFF_APP, entry);
   return serializeAtchart(doc);
 }
 
@@ -134,7 +152,7 @@ export function describeRiff(riff) {
   const n = riff.tracks.reduce((a, t) => a + notesOf(t).length, 0);
   const parts = [`${riff.bars} bar${riff.bars === 1 ? "" : "s"} of ${riff.sig.n}/${riff.sig.d}` +
     (riff.key ? ` in ${riff.key}` : "") + ` at ${riff.tempo}`];
-  parts.push(riff.tracks.map((t) => t.inst).join(", "));
+  parts.push(riff.tracks.map(trackName).join(", "));
   parts.push(`${n} note${n === 1 ? "" : "s"}`);
   const chords = riff.changes.join(" ").split(/[|\s]+/).filter(Boolean);
   if (chords.length) parts.push(`changes: ${chords.join(" ")}`);

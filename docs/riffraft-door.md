@@ -126,7 +126,7 @@ plays the same notes.
   5's black box wears the white ring on the stage. Recording shows in weight and ink, never a degree color.
 - Checked: engine and hub tests 1,003 pass (0 fail); the door gate 17,406 assertions in After Hours and 17,438 in light,
   0 failed; 28 browser checks of playing, recording (keys and a stand-in MIDI keyboard), count-in and editing.
-- Not yet (step 3): adding and naming tracks, instrument choice, a mixer, step input, MIDI file import and export.
+- Step 3 (below) added the tracks, the mixer, step input and MIDI files.
 - To look at in step 4: whether a roll note the key lacks should carry the §2.6 starburst mark as the boards do.
 
 ## 6d. The Recorder layout (2026-12-26)
@@ -148,6 +148,25 @@ a notebook layout.
   and the journal's frame address checked from `/tools/`.
 - The door gate learned the doors that hide the metronome: what drives the clock is named per door, the first visible
   panel may head with h2 or `.bh`, and a row of one card has no row-mates.
+
+## 6e. Step 3, as built (2026-12-26)
+
+- `engine/riff-edit.mjs` gains the tracks (add up to four, remove but never the last, move up or down, change the
+  instrument; notes go with their track), each track's mix (`name`, `level` 0–100, `pan` −50…50, `mute`, `solo`;
+  `heardLevels` applies mute and solo), and step input (`stepNotes`, `stepBack`).
+- `engine/riff.mjs` keeps the mix in RiffRaft's app entry as `tracks: [{…}, …]`, one entry per track, each key only when
+  it differs from the default, and only when some track's mix says something (a plain riff's file is unchanged).
+- `engine/smf.mjs`: a riff as a Standard MIDI File. Writes format 1 at 480 a quarter: tempo, meter, key and the loop's end
+  in the first track; then a named track per riff track on its own channel (the drums on channel 10), with its General
+  MIDI program and its mix as volume and pan. Reads format 0 and 1: notes snapped to the fine grid, at most four parts
+  (the four with the most notes, the rest said), the loop as long as the notes or the tracks run, up to 64 bars.
+- `engine/tests/riff-tracks.test.mjs` (8 tests), on the file text and the MIDI bytes.
+- The roll's side column is the track list: pick, name, instrument, M, S, level and pan per track; + Track, ↑ ↓, Remove.
+  Step input: play a note or a chord and it lands at the dashed cursor, one quantize step long; → rests, Backspace takes
+  back the step before the cursor, a click on the bar numbers moves the cursor. A drum hit is ink, named by its sound.
+- `hub/voice-out.mjs` has a strip per track (level and pan); playback goes through it. Open takes a `.mid`; Save MIDI writes one.
+- Not yet (step 4 and later): a drum lane named by sound instead of pitch rows; velocity editing; choosing the step
+  length on a phone (the quantize choice is hidden there).
 
 ## 7. Needs Daniel's approval when we get there
 
