@@ -51,6 +51,7 @@ def main():
         ("art", ["node", "tools/site_art.mjs", "--check"]),          # the cover art is what the engine derives
         ("neck", ["node", "tools/neck_demo.mjs", "--check"]),        # the home neck's payload is what the engine derives
         ("search", ["python3", "tools/search_words.py", "--check"]), # search has read every study as it is published now
+        ("songs", ["node", "tools/song_library.mjs", "--check"]),    # 261220: the Song Library — chords only, the title rule, the record, the copies (charter §6)
         ("feeds", ["python3", "tools/feeds.py", "--check"]),         # the feeds, the sitemap and the search index say what the pages say
         ("check_site", ["python3", "tools/check_site.py"]),          # the site: links, CNAME, .nojekyll, deploy records
         ("fence", ["python3", "tools/etude_fence.py"]),

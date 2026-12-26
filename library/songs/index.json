@@ -1,0 +1,86 @@
+{
+  "songs": [
+    {
+      "slug": "twelve-bar-blues",
+      "kind": "form",
+      "contributor": "At-Etudes",
+      "credit": null,
+      "statement": "seed: engine/song-forms.mjs entry blues-12",
+      "approved": "2026-12-20"
+    },
+    {
+      "slug": "jazz-blues",
+      "kind": "form",
+      "contributor": "At-Etudes",
+      "credit": null,
+      "statement": "seed: engine/song-forms.mjs entry blues-jazz",
+      "approved": "2026-12-20"
+    },
+    {
+      "slug": "minor-blues",
+      "kind": "form",
+      "contributor": "At-Etudes",
+      "credit": null,
+      "statement": "seed: engine/song-forms.mjs entry blues-minor",
+      "approved": "2026-12-20"
+    },
+    {
+      "slug": "bebop-blues",
+      "kind": "form",
+      "contributor": "At-Etudes",
+      "credit": null,
+      "statement": "seed: engine/song-forms.mjs entry blues-bebop",
+      "approved": "2026-12-20"
+    },
+    {
+      "slug": "twelve-bar-rock-and-roll",
+      "kind": "form",
+      "contributor": "At-Etudes",
+      "credit": null,
+      "statement": "seed: engine/song-forms.mjs entry rock-12",
+      "approved": "2026-12-20"
+    },
+    {
+      "slug": "rhythm-changes",
+      "kind": "form",
+      "contributor": "At-Etudes",
+      "credit": null,
+      "statement": "seed: engine/song-forms.mjs entry rhythm-changes",
+      "approved": "2026-12-20"
+    },
+    {
+      "slug": "i-got-rhythm",
+      "kind": "public-domain",
+      "year": 1930,
+      "source": "George and Ira Gershwin, Girl Crazy (1930); the session changes, as rhythm changes",
+      "contributor": "At-Etudes",
+      "credit": null,
+      "statement": "seed: engine/song-forms.mjs entry i-got-rhythm",
+      "approved": "2026-12-20"
+    },
+    {
+      "slug": "when-the-saints",
+      "kind": "traditional",
+      "contributor": "At-Etudes",
+      "credit": null,
+      "statement": "seed: engine/song-forms.mjs entry saints",
+      "approved": "2026-12-20"
+    },
+    {
+      "slug": "amazing-grace",
+      "kind": "traditional",
+      "contributor": "At-Etudes",
+      "credit": null,
+      "statement": "seed: engine/song-forms.mjs entry amazing-grace",
+      "approved": "2026-12-20"
+    },
+    {
+      "slug": "house-of-the-rising-sun",
+      "kind": "traditional",
+      "contributor": "At-Etudes",
+      "credit": null,
+      "statement": "seed: engine/song-forms.mjs entry rising-sun",
+      "approved": "2026-12-20"
+    }
+  ]
+}
