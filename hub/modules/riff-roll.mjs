@@ -21,7 +21,7 @@ import { notesOf, fracValue, frac } from "../../engine/midi-loop.mjs";
 import { startFrac, snap, gridOf, addNote, moveNotes, resizeNotes, removeNotes, quantizeNotes, fsub, fcmp, GRIDS,
   pickedNotes, addTrack, removeTrack, moveTrack, setTrackInst, setMix, mixOf, trackName, fadd } from "../../engine/riff-edit.mjs";
 import { INSTRUMENTS, MAX_TRACKS } from "../../engine/midi-loop.mjs";
-import { drumName } from "../../engine/riff-voices.mjs";
+import { drumName, DRUM_ROWS, drumRowOf } from "../../engine/riff-voices.mjs";
 import { alteredDegree } from "../../engine/chord.mjs";
 import { FAM, FAM_COLOR } from "../../engine/degree-palette.mjs";
 import { listen } from "../bus.mjs";
@@ -29,12 +29,14 @@ import { setRiff, listenRiff, riffUi, setRiffUi, listenRiffUi, RIFF_HEAD } from 
 
 const SVG = "http://www.w3.org/2000/svg";
 const BLACK = new Set([1, 3, 6, 8, 10]);
-const ROW = 14, GUTTER = 42, LANE = 22, MIN_BAR_W = 150, EDGE = 6;
+const ROW = 14, GUTTER = 42, LANE = 22, MIN_BAR_W = 150, EDGE = 6, GAP = 12, DROW = 16;
+const DRUM_LABEL = { cymbal: "cymbal", "open hat": "open hat", "closed hat": "hat", tom: "tom", snare: "snare", stick: "stick", kick: "kick", perc: "perc" };
 const DARK_LABEL = new Set(["4", "6", "7"]);   // dark text on the light marks (silver, cyan, amber)
 
-/** the rows to draw: the notes' span plus a margin, never less than two octaves, centred on middle C when empty */
+/** the rows to draw: the pitched notes' span plus a margin, never less than two octaves, centred on middle C when empty
+ * (the drums have their own strip, so their numbers never stretch the keyboard) */
 export function rollRange(riff) {
-  const all = riff.tracks.flatMap(notesOf).map((n) => n.midi);
+  const all = riff.tracks.filter((t) => t.inst !== "drums").flatMap(notesOf).map((n) => n.midi);
   let lo = all.length ? Math.min(...all) - 3 : 48, hi = all.length ? Math.max(...all) + 3 : 72;
   while (hi - lo < 24) { lo -= 1; hi += 1; }
   return { lo: Math.max(0, lo), hi: Math.min(127, hi) };
@@ -67,7 +69,7 @@ export const riffRoll = {
   wrap_class: "rf-roll-card",
   order: 2,
   controls: ["rfRoll", "rfTracks", "rfAddTrack", "rfUpTrack", "rfDownTrack", "rfDropTrack", "rfDelBtn", "rfQuantBtn",
-    "rfStepBtn", "rfRestBtn", "rfBackBtn", "rfPickSay"],
+    "rfStepBtn", "rfStepKeys", "rfRestBtn", "rfBackBtn", "rfPickSay"],
 
   markup: `
   <h2>Roll</h2>
@@ -87,7 +89,7 @@ export const riffRoll = {
       <div class="rf-edit">
         <button id="rfStepBtn" data-control="rfStepBtn" aria-pressed="false" title="step input: play a note or a chord and it lands at the cursor, one step long; the cursor moves on">Step input</button>
       </div>
-      <div class="rf-edit">
+      <div class="rf-edit" id="rfStepKeys" data-control="rfStepKeys">
         <button id="rfBackBtn" data-control="rfBackBtn" title="take back the step before the cursor (Backspace)" disabled>← Back</button>
         <button id="rfRestBtn" data-control="rfRestBtn" title="leave a step empty (→)" disabled>Rest →</button>
       </div>
@@ -95,7 +97,7 @@ export const riffRoll = {
     </div>
     <div class="rf-rollwrap" tabindex="0" role="region" aria-label="the roll: click to draw a note, drag a note to move it, drag its right edge to stretch it; arrow keys nudge, Delete removes"><svg id="rfRoll" data-control="rfRoll" role="img" aria-label="the riff's notes"></svg></div>
   </div>
-  <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the quantize grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. With a key in the riff, each note wears the color of its degree in that key (a drum hit has no degree: it is ink, named by its sound); the other tracks show as thin bars. Each track has its instrument, M (mute), S (solo: only soloed tracks sound), a level and a pan. Step input places notes without the clock: play a note or a chord and it lands at the dashed cursor, one quantize step long, and the cursor moves on; → leaves a rest, Backspace takes a step back, and a click on the bar numbers moves the cursor.</div>`,
+  <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the quantize grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. With a key in the riff, each note wears the color of its degree in that key (a drum hit has no degree: it is ink, named by its sound); the other tracks show as thin bars. Each track has its instrument, M (mute), S (solo: only soloed tracks sound), a level and a pan; the tracks you aren't editing are faded. A drum track's hits sit in their own strip under the keyboard, one row a sound: click a row to add a hit, and with the drum track picked the keys play drums (A kick, S snare, D hat, F open hat, G tom, H cymbal, W stick). Step input places notes without the clock: play a note or a chord and it lands at the dashed cursor, one quantize step long, and the cursor moves on; → leaves a rest, Backspace takes a step back, and a click on the bar numbers moves the cursor.</div>`,
 
   styles: `
 .rf-work{display:grid;grid-template-columns:236px minmax(0,1fr);gap:12px;align-items:start}
@@ -152,10 +154,16 @@ export const riffRoll = {
       let { lo, hi } = rollRange(riff);
       if (frozen) { lo = Math.min(frozen.lo, Math.max(lo + 3, 0)); hi = Math.max(frozen.hi, Math.min(hi - 3, 127)); frozen = { lo, hi }; }
       const rows = hi - lo + 1, barWhole = riff.sig.n / riff.sig.d;
-      const W = GUTTER + riff.bars * BAR_W, H = LANE + rows * ROW;
+      /* THE DRUM STRIP (Daniel 261226): with a drum track, its hits get rows of their own under the keyboard, one a sound */
+      const hasDrums = riff.tracks.some((t) => t.inst === "drums");
+      const perc = hasDrums && riff.tracks.some((t) => t.inst === "drums" && notesOf(t).some((n) => drumRowOf(n.midi) >= DRUM_ROWS.length));
+      const drumN = hasDrums ? DRUM_ROWS.length + (perc ? 1 : 0) : 0;
+      const pitchH = LANE + rows * ROW, drumTop = pitchH + (hasDrums ? GAP : 0);
+      const W = GUTTER + riff.bars * BAR_W, H = drumTop + drumN * DROW;
       const x = (whole) => GUTTER + (whole / barWhole) * BAR_W;
       const y = (midi) => LANE + (hi - midi) * ROW;
-      geo = { lo, hi, W, H, BAR_W, barWhole, x, y };
+      const dy = (midi) => drumTop + drumRowOf(midi) * DROW;
+      geo = { lo, hi, W, H, BAR_W, barWhole, x, y, pitchH, drumTop, drumN };
       svg.textContent = "";
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.setAttribute("width", W);
@@ -173,6 +181,13 @@ export const riffRoll = {
         el("rect", { class: "rf-key", x: 0, y: y(m), width: GUTTER - 4, height: ROW, style: `fill:${blk ? "#3A3A42" : "#D9D9DE"}` }, svg);
         if (m % 12 === 0) el("text", { class: "rf-lab", x: 3, y: y(m) + ROW - 3, style: "fill:#212126" }, svg).textContent = `C${m / 12 - 1}`;
       }
+      /* the strip's rows: alternate bands in the grays, each sound named in the gutter */
+      for (let i = 0; i < drumN; i++) {
+        const name = i < DRUM_ROWS.length ? DRUM_ROWS[i].name : "perc";
+        if (i % 2 === 0) el("rect", { class: "rf-k", x: GUTTER, y: drumTop + i * DROW, width: W - GUTTER, height: DROW }, svg);
+        el("text", { class: "rf-num", x: 2, y: drumTop + i * DROW + DROW - 4, style: "font-size:9px" }, svg).textContent = DRUM_LABEL[name];
+      }
+      if (hasDrums) el("line", { class: "rf-barl", x1: 0, x2: W, y1: pitchH + GAP / 2, y2: pitchH + GAP / 2 }, svg);
       for (let b = 0; b < riff.bars; b++)
         for (let k = 0; k < riff.sig.n; k++)
           el("line", { class: k === 0 ? "rf-barl" : "rf-beat", x1: x(b * barWhole + k / riff.sig.d), x2: x(b * barWhole + k / riff.sig.d), y1: k === 0 ? 0 : LANE, y2: H }, svg);
@@ -183,7 +198,7 @@ export const riffRoll = {
         notesOf(t).forEach((n, ni) => {
           const s = fracValue(startFrac(n, riff.sig));
           const x0 = x(s), wd = Math.max(3, x(s + fracValue(n.dur)) - x0 - 1);
-          /* a drum hit has no degree: it is ink, named by its sound (golden rule 8: degree colors mean function only) */
+          /* a drum hit has no degree: it is ink, in its sound's row of the strip (golden rule 8: degree colors mean function only) */
           const drums = t.inst === "drums";
           const f = fam && !drums ? fam(n) : null;
           const fill = f ? FAM_COLOR[f] : "var(--ink)";
@@ -195,11 +210,13 @@ export const riffRoll = {
           let style = `fill:${fill}`;
           if (isPick) style += ";stroke:var(--mark,#212126);stroke-width:2px;stroke-dasharray:3 2";
           else if (f === "5") style += ";stroke:var(--ring5,none);stroke-width:1.5px";
-          /* another track's note is drawn as a thin bar in its own color (fading it would turn the red root pink) */
-          el("rect", { class: "rf-n", style, x: x0, y: y(n.midi) + (mine ? 1 : 4), width: wd, height: mine ? ROW - 2 : ROW - 8, rx: mine ? 2 : 1.5,
+          /* THE TRACKS YOU AREN'T EDITING step back (Daniel 261226): a thinner bar, faded; the picked track is drawn whole */
+          if (!mine) style += ";opacity:.38";
+          const top = drums ? dy(n.midi) : y(n.midi), h = drums ? DROW : ROW;
+          el("rect", { class: "rf-n", style, x: x0, y: top + (mine ? 1 : 4), width: wd, height: mine ? h - 2 : h - 8, rx: mine ? 2 : 1.5,
             "data-track": ti, "data-index": ni, "data-pitch": n.pitch }, svg);
           if (mine && wd > 22) el("text", { class: "rf-nl", style: `font-size:8.5px;fill:${ink};pointer-events:none`,
-            x: x0 + 3, y: y(n.midi) + ROW - 3 }, svg).textContent = drums ? drumName(n.midi) : n.pitch;
+            x: x0 + 3, y: top + h - (drums ? 4 : 3) }, svg).textContent = drums ? drumName(n.midi) : n.pitch;
         });
       });
       /* the step cursor: a dashed ink line, with a mark in the lane (step input only) */
@@ -247,12 +264,13 @@ export const riffRoll = {
           el.addEventListener("dblclick", () => mixChange(i, { [key]: key === "level" ? 80 : 0 }, true));   // back to the middle
         }
         tracks.appendChild(row);
-        return { row, pick, name, mute, solo, inst, level, pan };
+        return { row, pick, name, mute, solo, inst, level, pan, mix: row.querySelector(".rf-trk-mix") };
       });
     };
     const paintBar = () => {
       if (rows.length !== riff.tracks.length) buildRows();
       const chosen = riffUi(d).track, act = d.activeElement;
+      const phone = !!(w.matchMedia && w.matchMedia("(max-width:600px)").matches);
       riff.tracks.forEach((t, i) => {
         const r = rows[i], m = mixOf(t), n = notesOf(t).length;
         r.pick.textContent = String(i + 1);
@@ -267,6 +285,7 @@ export const riffRoll = {
         if (act !== r.inst) r.inst.value = t.inst;
         if (act !== r.level) r.level.value = String(m.level);
         if (act !== r.pan) r.pan.value = String(m.pan);
+        r.mix.style.display = phone && i !== chosen ? "none" : "";   // on a phone, only the picked track opens its mix
         r.level.title = `level ${m.level}`;
         r.pan.title = m.pan === 0 ? "pan: centre" : `pan: ${m.pan < 0 ? "left" : "right"} ${Math.abs(m.pan)}`;
       });
@@ -278,6 +297,7 @@ export const riffRoll = {
       const ui = riffUi(d);
       toggleLook(byId("rfStepBtn"), !!ui.step);
       byId("rfBackBtn").disabled = byId("rfRestBtn").disabled = !ui.step;
+      byId("rfStepKeys").style.display = ui.step ? "" : "none";   // Back and Rest belong to step input: shown only while it is on
       byId("rfPickSay").textContent = picks.length ? `${picks.length} picked` : ui.step ? stepSay() : "";
     };
     const stepSay = () => {
@@ -337,7 +357,11 @@ export const riffRoll = {
       const px = (ev.clientX - r.left) * (geo.W / r.width), py = (ev.clientY - r.top) * (geo.H / r.height);
       const whole = ((px - GUTTER) / geo.BAR_W) * geo.barWhole;
       const midi = Math.max(geo.lo, Math.min(geo.hi, geo.hi - Math.floor((py - LANE) / ROW)));
-      return { px, py, whole, midi };
+      /* in the drum strip: the row's sound (its General MIDI number), or null in the gap above it */
+      const inDrums = geo.drumN > 0 && py >= geo.pitchH + GAP / 2;
+      const row = Math.max(0, Math.min(geo.drumN - 1, Math.floor((py - geo.drumTop) / DROW)));
+      const drum = inDrums ? (row < DRUM_ROWS.length ? DRUM_ROWS[row].midi : null) : null;
+      return { px, py, whole, midi, inDrums, drum };
     };
     const grid = () => gridOf(riffUi(d).grid);
     /* a drawn note's length: the grid's step, or an eighth when quantize is off (a 96th is too small to see or grab) */
@@ -375,9 +399,17 @@ export const riffRoll = {
         if (pick.track !== riffUi(d).track) setRiffUi(d, { track: pick.track });   // a note picked chooses its track
         draw();
       } else {
+        /* where a drawn note goes: the strip draws into the drum track, the keyboard into the picked track when it is
+         * pitched (else the first pitched one) — and the track drawn into becomes the picked one */
+        const kinds = riff.tracks.map((t) => t.inst === "drums");
+        const ui = riffUi(d);
+        const into = p.inDrums ? (kinds[ui.track] ? ui.track : kinds.indexOf(true))
+          : (!kinds[ui.track] ? ui.track : kinds.indexOf(false));
+        if (into < 0 || (p.inDrums && p.drum === null) || (p.inDrums && p.py < geo.drumTop)) return;
+        if (into !== ui.track) setRiffUi(d, { track: into });
         const g = grid();
         const s = floorTo(p.whole, riffUi(d).grid === "off" ? GRIDS["1/16"] : g);
-        const res = addNote(base, riffUi(d).track, { midi: p.midi, start: s, dur: drawLen(), vel: 96 });
+        const res = addNote(base, into, { midi: p.inDrums ? p.drum : p.midi, start: s, dur: drawLen(), vel: 96 });
         if (!res.picked.length) return;
         apply(res);
         drag = { mode: "size", base: res.riff, from: p, pick: res.picked[0], picks: res.picked, moved: true, drawn: true, start: s };
@@ -387,7 +419,11 @@ export const riffRoll = {
     svg.addEventListener("pointermove", (ev) => {
       if (drag) {
         const p = at(ev), g = grid();
-        const dWhole = p.whole - drag.from.whole, dMidi = p.midi - drag.from.midi;
+        const dWhole = p.whole - drag.from.whole;
+        /* up and down: semitones on the keyboard; in the strip, a drum hit moves to the sound of the row it is dragged to */
+        const dragged = pickedNotes(drag.base, [drag.pick])[0];
+        const isDrum = dragged && drag.base.tracks[dragged.track].inst === "drums";
+        const dMidi = isDrum ? (p.inDrums && p.drum !== null && drag.picks.length === 1 && drumRowOf(p.drum) !== drumRowOf(dragged.note.midi) ? p.drum - dragged.note.midi : 0) : (p.inDrums ? 0 : p.midi - drag.from.midi);
         if (drag.mode === "move") {
           const dt = snap(dWhole, g);
           if (!drag.moved && fcmp(dt, frac(0)) === 0 && dMidi === 0) return;

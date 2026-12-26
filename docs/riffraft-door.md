@@ -165,8 +165,12 @@ a notebook layout.
   Step input: play a note or a chord and it lands at the dashed cursor, one quantize step long; → rests, Backspace takes
   back the step before the cursor, a click on the bar numbers moves the cursor. A drum hit is ink, named by its sound.
 - `hub/voice-out.mjs` has a strip per track (level and pan); playback goes through it. Open takes a `.mid`; Save MIDI writes one.
-- Not yet (step 4 and later): a drum lane named by sound instead of pitch rows; velocity editing; choosing the step
-  length on a phone (the quantize choice is hidden there).
+- Then, before step 4 (Daniel, 261226, after the step-3 pictures confused him): the drums get their own strip under the
+  keyboard, one row a sound (`DRUM_ROWS` in `engine/riff-voices.mjs`), drawn into by a click and played from the keys
+  when the drum track is picked (`DRUM_KEYS`: A kick, S snare, D hat, F open hat, G tom, H cymbal, W stick); the tracks
+  not being edited are faded; Back and Rest show only during step input; on a phone only the picked track opens its mix.
+  The phone's Play bar is fixed to the bottom of the screen and the page keeps room under its last card for it.
+- Not yet: velocity editing; choosing the step length on a phone (the quantize choice is hidden there).
 
 ## 7. Needs Daniel's approval when we get there
 

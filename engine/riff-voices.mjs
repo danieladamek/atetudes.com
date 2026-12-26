@@ -46,6 +46,17 @@ export function drumSpec(midi) {
 /** the drum names, for a readout: "kick", "snare"… */
 export const drumName = (midi) => drumSpec(midi).name;
 
+/** THE DRUM STRIP's rows, top to bottom (Daniel 261226: the drums get their own strip): one row a sound, each with the
+ * General MIDI number a note drawn in that row is written with. A note keeps its own number; it is shown in its family's row. */
+export const DRUM_ROWS = Object.freeze([
+  { name: "cymbal", midi: 49 }, { name: "open hat", midi: 46 }, { name: "closed hat", midi: 42 }, { name: "tom", midi: 45 },
+  { name: "snare", midi: 38 }, { name: "stick", midi: 37 }, { name: "kick", midi: 36 },
+]);
+/** a drum note's row in the strip; a number outside the families sits in an extra "perc" row at the bottom */
+export const drumRowOf = (midi) => { const i = DRUM_ROWS.findIndex((r) => r.name === drumName(midi)); return i < 0 ? DRUM_ROWS.length : i; };
+/** THE COMPUTER KEYS AS DRUMS, when the drum track is picked: the home row from the kick up */
+export const DRUM_KEYS = Object.freeze({ KeyA: 36, KeyS: 38, KeyD: 42, KeyF: 46, KeyG: 45, KeyH: 49, KeyW: 37 });
+
 {
   const seen = new Set();
   for (const d of DRUMS) for (const n of d.at) {
@@ -53,4 +64,6 @@ export const drumName = (midi) => drumSpec(midi).name;
     seen.add(n);
   }
   for (const i of ["piano", "synth", "bass"]) if (!instVoice(i)) throw new Error(`riff-voices: ${i} has no voice`);
+  for (const r of DRUM_ROWS) if (drumName(r.midi) !== r.name) throw new Error(`riff-voices: drum row ${r.name} is written with another sound`);
+  for (const [k, m] of Object.entries(DRUM_KEYS)) if (drumRowOf(m) >= DRUM_ROWS.length) throw new Error(`riff-voices: ${k} plays no drum row`);
 }

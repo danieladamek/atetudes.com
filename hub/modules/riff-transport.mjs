@@ -17,7 +17,7 @@
 import { eventsOf, eventsBetween, wholeSeconds, loopLength, addNote, clearTrack, setShape, snap, gridOf, fcmp, GRID_NAMES,
   KEY_SEMITONES, OCTAVE_KEYS, heardLevels, mixOf, fadd, stepBack, GRIDS, startFrac, removeNotes } from "../../engine/riff-edit.mjs";
 import { fracValue, frac, notesOf } from "../../engine/midi-loop.mjs";
-import { instVoice, levelOf, drumSpec } from "../../engine/riff-voices.mjs";
+import { instVoice, levelOf, drumSpec, DRUM_KEYS } from "../../engine/riff-voices.mjs";
 import { CLOCK, CLOCK_STATE, BEAT, announce, listen } from "../bus.mjs";
 import { setRiff, riffOf, listenRiff, undoRiff, redoRiff, canUndo, canRedo, riffUi, setRiffUi, listenRiffUi, RIFF_HEAD } from "../riff-bus.mjs";
 import { voiceOut } from "../voice-out.mjs";
@@ -105,7 +105,7 @@ export const riffTransport = {
     d.addEventListener("pointerdown", arm, true);
     d.addEventListener("keydown", arm, true);
 
-    let riff = null, events = [];
+    let riff = null, events = [], mounted = false;   // mounted: the keys' line can be painted (it is declared below)
     let clock = { running: false, bpm: 120, meter: 4, click: true, owner: null };
     let playing = false, recording = false;
     let anchor = null;        // { k, t }: the loop's beat k (counted from the loop's first downbeat) sounds at context time t
@@ -131,12 +131,14 @@ export const riffTransport = {
       byId("rfBars").value = String(r.bars);
       byId("rfSig").value = `${r.sig.n}/${r.sig.d}`;
       byId("rfReadout").textContent = describeRiff(r);
+      if (mounted) paintOct();   // the keys' line follows the picked track's instrument
       syncHistory();
       /* the metronome takes the riff's tempo and meter (it echoes CLOCK_STATE, which equals the riff then) */
       if (first || clock.bpm !== r.tempo || clock.meter !== r.sig.n) announce(d, CLOCK, { bpm: r.tempo, meter: r.sig.n });
     });
     listenRiffUi(d, (ui) => {
       if (byId("rfQuantSel").value !== ui.grid) byId("rfQuantSel").value = ui.grid;
+      if (mounted) paintOct();
     });
 
     /* the beat lamp: one dot a beat of the bar, the beat sounding lit in ink (emphasis is ink, never a degree color) */
@@ -326,16 +328,22 @@ export const riffTransport = {
     /* the computer's keys: never while typing in a box, never with a modifier (those are the browser's and undo's) */
     let octave = 4;
     const typing = (t) => t && t.closest && t.closest('input:not([type="checkbox"],[type="radio"],[type="range"]), textarea, select, [contenteditable]');
-    const paintOct = () => { byId("rfOct").textContent = `keys A to ; play C${octave} up · Z X move the octave`; };
+    const paintOct = () => {
+      const drums = riff && riff.tracks[target()] && riff.tracks[target()].inst === "drums";
+      byId("rfOct").textContent = drums ? "keys: A kick · S snare · D hat · F open hat · G tom · H cymbal · W stick"
+        : `keys A to ; play C${octave} up · Z X move the octave`;
+    };
     const down = new Set(), keyMidi = new Map();
     d.addEventListener("keydown", (ev) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey || typing(ev.target)) return;
       if (stepKey(ev)) return;
       if (ev.code in OCTAVE_KEYS) { octave = Math.max(0, Math.min(8, octave + OCTAVE_KEYS[ev.code])); paintOct(); ev.preventDefault(); return; }
-      if (!(ev.code in KEY_SEMITONES)) return;
+      /* with the drum track picked the keys are drums (A kick, S snare, D hat…), else the piano layout */
+      const drums = riff && riff.tracks[target()].inst === "drums";
+      if (!(ev.code in (drums ? DRUM_KEYS : KEY_SEMITONES))) return;
       ev.preventDefault();
       if (ev.repeat || down.has(ev.code)) return;
-      const midi = 12 * (octave + 1) + KEY_SEMITONES[ev.code];
+      const midi = drums ? DRUM_KEYS[ev.code] : 12 * (octave + 1) + KEY_SEMITONES[ev.code];
       if (midi > 127) return;
       down.add(ev.code); keyMidi.set(ev.code, midi);
       noteOn(midi, 96);
@@ -410,7 +418,7 @@ export const riffTransport = {
       if (k === "z" && !ev.shiftKey) { ev.preventDefault(); undo(); }
       else if ((k === "z" && ev.shiftKey) || k === "y") { ev.preventDefault(); redo(); }
     });
-    paintButtons(); paintOct();
+    paintButtons(); mounted = true; paintOct();
 
     /* ON A PHONE THE BAR DOCKS AT THE BOTTOM, like a recorder's buttons; the page keeps room under its last card for it */
     const bar = byId("rfPlayBtn").closest(".card"), mq = w.matchMedia ? w.matchMedia("(max-width:600px)") : null;
