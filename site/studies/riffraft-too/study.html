@@ -8309,8 +8309,10 @@ const riffRoll = {
         if (lane[b]) el("text", { class: "rf-chd", x: x(b * barWhole) + 18, y: 15, style: "font-size:12.5px;font-weight:700;fill:var(--ink)" }, svg).textContent = lane[b];
       }
       /* an empty lane says how to fill it (step input uses the lane for its cursor, so it says nothing then) */
-      if (!lane.length && !riffUi(d).step)
-        el("text", { class: "rf-num", x: x(0) + 18, y: 15, style: "font-style:italic" }, svg).textContent = "click here to type the chords";
+      if (!lane.length && !riffUi(d).step) {   // within the first bar, so it never runs over the next bar's number (a phone's bars are narrow)
+        const room = x(barWhole) - x(0) - 24, say = room >= 175 ? "click here to type the chords" : room >= 70 ? "type chords" : "";
+        if (say) el("text", { class: "rf-num", x: x(0) + 18, y: 15, style: "font-style:italic" }, svg).textContent = say;
+      }
       /* THE KEYBOARD down the side: the white keys light, the black keys dark, each C named (the keys are furniture: grays) */
       for (let m = lo; m <= hi; m++) {
         const blk = BLACK.has(m % 12);
@@ -9901,7 +9903,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_riff_file_card_mjs.riffFileCard, __m_hub_modules_riff_focus_mjs.riffFocus, __m_hub_modules_riff_roll_mjs.riffRoll, __m_hub_modules_riff_transport_mjs.riffTransport, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"riffraft-too","lock":{"surface":"riffraft","notepad":true},"present":{"title":"RiffRaft Too","blurb":"catch it, ride it, own it · v0.4.0, step 4 of the new build: chords, Comp, charts, MIDI out","footer":"RiffRaft Too, an At-Etudes tool, built from hub/doors/riffraft-too.door.mjs. Everything stays on your computer."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
+const DOOR = {"id":"riffraft-too","lock":{"surface":"riffraft","notepad":true},"present":{"title":"RiffRaft Too","blurb":"catch it, ride it, own it · v0.5.0","footer":"RiffRaft Too, an At-Etudes tool, built from hub/doors/riffraft-too.door.mjs. Everything stays on your computer."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>

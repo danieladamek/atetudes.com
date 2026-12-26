@@ -11,6 +11,7 @@ cropped by hand or retouched. A study with no light mode of its own is captured 
 Fails, by name, on a console error, a missing panel or a study that did not load.
 """
 import functools
+import json
 import http.server
 import sys
 import threading
@@ -31,6 +32,13 @@ PARTS = {
     # a cold page holds no chord, so the card first presses the preset panel's own "Use" (I-vi-ii-V in F, led from the
     # top strings): the app's pixels with its default preset in place, nothing drawn
     "substitute-teacher": "(document.querySelector('#tchPUse').click(), [document.querySelector('#tchAreaBuild')])",
+    # a cold page holds an empty riff, so the card opens the user guide's example riff through the app's own file text
+    # (tools/guides/riffraft-too.json: four bars of chords, no notes), presses Comp from chords and picks the Comp track:
+    # the notes are the app's
+    "riffraft-too": "(document.querySelector('#rfSrc').value = %s, document.querySelector('#rfApplyBtn').click(),"
+                    " document.querySelector('#rfCompBtn').click(), document.querySelector('#rfTracks .rf-trk:nth-child(2) .rf-trk-num').click(),"
+                    " [document.querySelector('.rf-roll-card')])"
+                    % json.dumps(next(st[2] for st in json.loads((REPO / "tools/guides/riffraft-too.json").read_text())["example"]["steps"] if st[0] == "fill")),
 }
 CLIP = """(src) => { const els = eval(src); if (!els.length || els.some(e => !e)) throw new Error('a panel is missing');
   const rs = els.map(e => e.getBoundingClientRect()), m = 14,

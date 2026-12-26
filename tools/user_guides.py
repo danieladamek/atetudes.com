@@ -344,11 +344,8 @@ def example_page(app, rec, data):
     pl = rec.get("page")
     plain = (f' data-page="{html.escape(pl["url"])}" data-write="{html.escape(pl["write"])}" data-apply="{html.escape(pl["apply"])}" '
              f'data-key="{html.escape(pl["key"])}"') if pl else ""
-    tool = not pl and app_file(app).parent.parent.name == "tools"   # an app published under /tools/, with its own seam
-    if tool:
-        plain = f' data-src="/tools/{app}/index.html"'
     return EXAMPLE_PAGE.format(app=app, title=html.escape(rec["title"]), data=html.escape(compact(data), quote=True),
-                               open=pl["open"] if pl else (f"/tools/{app}/" if tool else f"/studies/{app}/"), plain=plain)
+                               open=pl["open"] if pl else f"/studies/{app}/", plain=plain)
 
 
 # ---------------------------------------------------------------- review: do the recipes, write, stamp

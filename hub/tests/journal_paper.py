@@ -11,6 +11,7 @@ Multetudes is the build under test (hub/build/multetudes.html); every other app 
   3. the necks a player ticks are the necks that print; a long chart starts with each shape once, and its chart whole
   4. neither file makes the journal "saved" (neither opens here again), and nothing on the bench or in the draft changes
   5. a saved page, offline from a file, saves both too; an app that cannot be reached is said, and the words still print
+  7. a riff from RiffRaft Too joins the journal from the app itself, and prints as its roll, one picture for each track
   6. Cancel, Escape, a phone's width, WCAG 2 A and AA; zero console errors; nothing but the site is asked for
 
 The parts run side by side, each in its own browser; every part must report a count, so none can be skipped in silence.
@@ -194,6 +195,27 @@ def run(part):
             check("https://example.com/x?a=1&amp;b=2" in doc.links and "<i>typed</i>" in doc.text, "2. the player's link or text was changed")
             check(any("C" in c and "F" in c for c in doc.rows[0]) and len(doc.rows) == 1 + 2 + 2, f"2. the charts: {doc.rows}")
 
+        # ---- 7. a riff: RiffRaft Too opens the journal over itself, and the riff prints as its roll, a picture for each track
+        if part == "riff":
+            steps = json.loads((REPO / "tools/guides/riffraft-too.json").read_text())["example"]["steps"]
+            riff = next(st[2] for st in steps if st[0] == "fill")
+            pg = page(base + "/studies/riffraft-too/study.html")
+            pg.click(".rf-file .clpsBtn"); pg.fill("#rfSrc", riff); pg.click("#rfApplyBtn"); pg.click("#rfCompBtn"); pg.wait_for_timeout(300)
+            pg.click("#focusBtn"); pg.frame_locator('iframe[title="Focus journal"]').get_by_role("button", name="Open the journal").click(timeout=20000); pg.wait_for_timeout(3000)
+            jf = next(f for f in pg.frames if "focus=1" in f.url)
+            check(jf.evaluate("() => [...document.querySelectorAll('iframe')].map(f => f.title)") == ["RiffRaft Too"], "7. the riff is not in the journal as RiffRaft Too")
+            draft = json.loads(jf.evaluate("() => localStorage.getItem('multetudes.v1.focus')"))
+            check(draft["app"] == "riffraft-too" and draft["etude"].startswith("app: riffraft-too") and "Cm7" in draft["etude"], "7. the journal keeps no riff")
+            pg.close()
+            q = page(app, draft); d_ = word(q, "riff")
+            rolls = [a for a in d_.alts if a.startswith("The roll")]
+            check(rolls == ["The roll: Comp", "The roll: Comp bass"], f"7. the riff printed as {d_.alts}")
+            check(len(d_.pngs) == 2 and "could not be drawn" not in d_.text and "Cm7 F7 Bbmaj7 G7" in d_.text, "7. the Word file lost the riff's pictures or words")
+            ask(q, "#fjPdf"); q.click("#fjPaperGo"); q.wait_for_function("window.__printed === 1")
+            imgs = q.evaluate("() => [...document.querySelectorAll('#fjSheet img')].map(i => [i.alt, i.complete && i.naturalWidth > 0])")
+            check([i[0] for i in imgs] == d_.alts and all(i[1] for i in imgs), f"7. the PDF holds {imgs}")
+            q.close()
+
         # ---- 3. the ticks, on a long chart
         if part == "ticks":
             body = re.sub(r"(?m)^source: .*$", "source: custom", full); body = re.sub(r"(?m)^custom:.*$", "custom: ii V I vi ii V I I ii V I vi", body)
@@ -233,7 +255,7 @@ def run(part):
 def main():
     if "--part" in sys.argv: return run(sys.argv[sys.argv.index("--part") + 1])
     études = len(json.loads((REPO / "hub/tests/fixtures/etude-corpus.json").read_text()))
-    parts = ["apps", "ticks", "offline"] + [f"corpus{i}" for i in range(-(-études // CHUNK))]
+    parts = ["apps", "ticks", "offline", "riff"] + [f"corpus{i}" for i in range(-(-études // CHUNK))]
     more = ["--shots", str(SHOTS)] if SHOTS else []
     with ThreadPoolExecutor(3) as pool:
         done = list(pool.map(lambda x: subprocess.run([sys.executable, __file__, "--part", x, *more], capture_output=True, text=True), parts))

@@ -28,6 +28,7 @@ const CHORDS = "[data-tlchip],#tchCards>[role=listitem]:not(#tchMore)";
 export function printsOf(app, element, cards) {
   if (!element) return [];
   if (element.type !== "app") return { neck: ["neck"], staff: ["staff"], keys: ["keys"], "chart-line": ["chart"] }[element.type] || [];
+  if (app === "riffraft-too") return (element.cards || cards || []).filter((c) => c === "roll").map(() => "still roll");   // a riff prints as its roll
   return (element.cards || cards || []).flatMap((c) => (app === "modes-from-pentatonic-boxes" ? (/^box-\d$|^neck$/.test(c) ? [`still ${c}`] : [])
     : { neck: ["neck"], study: ["neck", "keys"], keys: ["keys"], staff: ["staff"], chords: ["chart"], play: ["chart"] }[c] || []));
 }
@@ -216,6 +217,17 @@ export const figuresOf = async (win, { app, html, data }) => {
       const still = new Map(), rows = [...g.querySelectorAll("#boxes .boxrow")]; rows.forEach((r, i) => still.set(`still box-${i + 1}`, stillArt(r.querySelector("svg"), r.querySelector(".boxtitle").textContent)));
       const neck = find("#neckBoard svg"); if (neck) still.set("still neck", stillArt(neck, "The whole neck"));
       return { cards, chart: [], necks: [], art: (kind) => (still.has(kind) ? [still.get(kind)] : []) };
+    }
+    if (app === "riffraft-too") {   /* THE ROLL AS RIFFRAFT TOO DRAWS IT, once for each track that holds notes, with that track
+       * picked: drawn whole and named note by note, the others faint behind it. Drawn now: the frame is gone when the page asks */
+      const still = [], rows = [...g.querySelectorAll("#rfTracks .rf-trk")];
+      for (const [i, row] of rows.entries()) {
+        if (!g.querySelector(`#rfRoll .rf-n[data-track="${i}"]`)) continue;
+        row.querySelector(".rf-trk-num").click(); await wait(60); await settled();
+        const name = row.querySelector("input"), called = (name && (name.value || name.placeholder)) || `track ${i + 1}`;
+        still.push(stillArt(find("#rfRoll"), rows.length > 1 ? `The roll: ${called}` : "The roll"));
+      }
+      return { cards, chart: [], necks: [], art: (kind) => (kind === "still roll" ? still : []) };
     }
     const chips = () => [...g.querySelectorAll(CHORDS)].filter((b) => !/^placing/.test(b.title));
     const first = chips(), bars = [...new Set(first.map((b) => b.closest(".tl-bar")))];

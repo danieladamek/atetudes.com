@@ -39,7 +39,9 @@ export default {
   ],
   present: {
     title: "RiffRaft Too",
-    blurb: "catch it, ride it, own it · v0.4.0, step 4 of the new build: chords, Comp, charts, MIDI out",
+    /* v0.5.0 (2026-12-26): the edition prepared for the site: the blurb drops the build-step note, and an empty lane's hint
+     * fits inside the first bar on a phone */
+    blurb: "catch it, ride it, own it · v0.5.0",
     footer: "RiffRaft Too, an At-Etudes tool, built from hub/doors/riffraft-too.door.mjs. Everything stays on your computer.",
   },
 };

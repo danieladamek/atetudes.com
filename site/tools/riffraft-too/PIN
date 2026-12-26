@@ -1,7 +1,0 @@
-# RiffRaft Too, published (docs/riffraft-door.md, step 5; Daniel named it 2026-12-17).
-# index.html beside this file is a BYTE-IDENTICAL copy of hub/build/riffraft-too.html, built by
-# node hub/tools/build.mjs riffraft-too at the commit below. The site never edits it. Updating is a deliberate re-pin:
-# rebuild, copy, record the new sha256 and commit here, run tools/user_guides.py review riffraft-too, one CHANGELOG line.
-source hub/build/riffraft-too.html
-commit 7c545be24c5d98a25aad6daccd7f159a88a3e0cb
-sha256 61e3c07214cca95757732c28a9f3fa67434143c6e7830a535bf0a16ae10e78a0

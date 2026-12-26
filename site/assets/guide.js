@@ -27,8 +27,7 @@
   var pages = {};
   var page = function (app) {
     if (!pages[app]) {
-      var at = document.querySelector("[data-app=\"" + app + "\"][data-src]");   /* an app published under /tools/ names its page */
-      pages[app] = fetch(at ? at.getAttribute("data-src") : "/studies/" + app + "/study.html").then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+      pages[app] = fetch("/studies/" + app + "/study.html").then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
       pages[app].catch(function () { delete pages[app]; });
     }
     return pages[app];

@@ -174,8 +174,10 @@ export const riffRoll = {
         if (lane[b]) el("text", { class: "rf-chd", x: x(b * barWhole) + 18, y: 15, style: "font-size:12.5px;font-weight:700;fill:var(--ink)" }, svg).textContent = lane[b];
       }
       /* an empty lane says how to fill it (step input uses the lane for its cursor, so it says nothing then) */
-      if (!lane.length && !riffUi(d).step)
-        el("text", { class: "rf-num", x: x(0) + 18, y: 15, style: "font-style:italic" }, svg).textContent = "click here to type the chords";
+      if (!lane.length && !riffUi(d).step) {   // within the first bar, so it never runs over the next bar's number (a phone's bars are narrow)
+        const room = x(barWhole) - x(0) - 24, say = room >= 175 ? "click here to type the chords" : room >= 70 ? "type chords" : "";
+        if (say) el("text", { class: "rf-num", x: x(0) + 18, y: 15, style: "font-style:italic" }, svg).textContent = say;
+      }
       /* THE KEYBOARD down the side: the white keys light, the black keys dark, each C named (the keys are furniture: grays) */
       for (let m = lo; m <= hi; m++) {
         const blk = BLACK.has(m % 12);

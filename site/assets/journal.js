@@ -2499,6 +2499,7 @@ const GUESTS = [
   { app: "tetrad-voice-leading", title: "Tetrad Voice Leading", hint: "seventh chords by the smallest moves" },
   { app: "metronome", title: "Metronome", hint: "a click with its own settings" },
   { app: "substitute-teacher", title: "Substitute Teacher", hint: "a chord chart, one chord at a time" },
+  { app: "riffraft-too", title: "RiffRaft Too", hint: "a riff, its chords and their backing" },
 ];
 /* A FROZEN STUDY IS NEVER EDITED (engine/tests/_family.mjs): tetrad-voice-leading keeps its published bytes and has no Focus
  * button. The journal brings the seam to it instead: this text joins the copy in the frame, after the page's own script. */
@@ -2645,7 +2646,7 @@ const LOCK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-
 const to = (path, name) => `<a href="/${path}/">${name}</a>`;
 const TOOLS = `Build a tune’s changes in ${to("studies/substitute-teacher", "Substitute Teacher")} and note which substitutions you’d play again. Run a cycle in ${to("studies/multetudes", "Multetudes")} and name the chord that trips you up.
 Work through ${to("studies/triadetudes", "Triadetudes")} or ${to("studies/tetradetudes", "Tetradetudes")}, then come back tomorrow and compare. Follow one voice through ${to("studies/tetrad-voice-leading", "Tetrad Voice Leading")}, or find a mode inside a box you already know in ${to("studies/modes-from-pentatonic-boxes", "Modes from Pentatonic Boxes")}, and describe what you heard.
-Log the tempo where it stayed clean on the ${to("studies/metronome", "Metronome")}. Catch a riff in ${to("tools/riffraft-too", "RiffRaft Too")} or the original ${to("tools/riffraft", "RiffRaft")} and say where it came from. Most of these have a Focus journal button that brings what you’re playing into this journal, or you can start here with Add an étude.`;
+Log the tempo where it stayed clean on the ${to("studies/metronome", "Metronome")}. Catch a riff in ${to("studies/riffraft-too", "RiffRaft Too")} or the original ${to("tools/riffraft", "RiffRaft")} and say where it came from. Most of these have a Focus journal button that brings what you’re playing into this journal, or you can start here with Add an étude.`;
 const PAGE = `<div class="mine-top">${LOCK}<h2>Your journal</h2><span class="where">Only you can see this. It stays in this browser and is never posted.</span>
 <span class="mine-chip" hidden><button type="button" class="chip" aria-expanded="false" aria-controls="mineMenu"></button><span class="mine-menu" id="mineMenu" hidden><span class="say"></span>
 <button type="button" class="main" data-do="save">Save the journal<span>download it as a web page that opens offline and plays</span></button>

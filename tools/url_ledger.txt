@@ -41,11 +41,12 @@ page /studies/tetrad-voice-leading/
 page /studies/tetrad-voice-leading/study.html
 page /studies/tetradetudes/
 page /studies/tetradetudes/study.html
+page /studies/riffraft-too/
+page /studies/riffraft-too/study.html
 page /studies/triadetudes/
 page /studies/triadetudes/study.html
 page /tools/
 page /tools/riffraft/
-page /tools/riffraft-too/
 stub-ok /blog/page/1/
 stub-ok /categories/
 stub-ok /tags/
@@ -81,4 +82,3 @@ file /studies/index.xml
 file /tags/index.xml
 file /tools/index.xml
 file /tools/riffraft/PIN
-file /tools/riffraft-too/PIN

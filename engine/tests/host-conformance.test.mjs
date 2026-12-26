@@ -125,6 +125,18 @@ const NOTEPAD_HOSTS = [
       msg: "saveMsg", importMsg: "importMsg", exportMsg: "exportMsg", copyMsg: "copyMsg",
       list: "histList", count: "histCount", storeNote: "storeNote",
       controls: "journalControls", handoff: "handoffNote" } },
+
+  /* 2026-12-26: RiffRaft Too, a door with the family's notepad-card beside the roll; a saved note keeps the whole riff */
+  { name: "riffraft-too",
+    nouns: { item: "note", apply: "Restore étude" },
+    mounts: { pad: "journalIn", title: "npTitle", saveBtn: "saveEntry", clearBtn: "clearPad",
+      confirmRoot: "clearConfirm", confirmSave: "clearSave",
+      confirmDiscard: "clearDiscard", confirmCancel: "clearCancel",
+      exportBtn: "exportLog", copyBtn: "copyBtn", paletteBtn: "paletteBtn",
+      paletteRoot: "paletteRoot", importBtn: "importBtn", importFile: "importFile",
+      msg: "saveMsg", importMsg: "importMsg", exportMsg: "exportMsg", copyMsg: "copyMsg",
+      list: "histList", count: "histCount", storeNote: "storeNote",
+      controls: "journalControls", handoff: "handoffNote" } },
 ];
 
 /* The MEMBERSHIP of these host lists is the census's fact: every study the
@@ -524,7 +536,9 @@ test("§4.3 hosts: the chart-line host list IS the census's carrier list for cha
    * builder whose chart is its cards and its grid diagrams. */
   for (const s of carriersOf("chart-line"))
     assert.ok(carriersOf("degree-palette").includes(s), `[${s}] every chart-line carrier carries the one palette the dot reads`);
-  assert.deepEqual(carriersOf("degree-palette").filter((s) => !carriersOf("chart-line").includes(s)), ["substitute-teacher"],
+  /* RiffRaft Too (2026-12-26) colors its roll's notes by the key with the same palette; its chords are a lane over the
+   * roll's bars, and it has no chart line. */
+  assert.deepEqual(carriersOf("degree-palette").filter((s) => !carriersOf("chart-line").includes(s)), ["riffraft-too", "substitute-teacher"],
     "a palette carrier without a chart line is named here, with its reason");
 });
 
@@ -583,6 +597,9 @@ const METRONOME_HOSTS = [
   { name: "tetrad-voice-leading", controls: ["metroBtn", "tapBtn", "bpmRange", "bpmVal",   // 261004: through the bridge
       "meterSel", "subSel", "voiceSel", "clickMute", "accChk", "clickVolR",
       "clickVolVal", "beatLamp"] },  { name: "substitute-teacher", controls: ["metroBtn", "tapBtn", "bpmRange", "bpmVal",   // 2026-12-18: a door
+      "meterSel", "subSel", "voiceSel", "clickMute", "accChk", "clickVolR",
+      "clickVolVal", "beatLamp"] },
+  { name: "riffraft-too", controls: ["metroBtn", "tapBtn", "bpmRange", "bpmVal",   // 2026-12-26: a door; the card is folded into the Play bar, its controls kept
       "meterSel", "subSel", "voiceSel", "clickMute", "accChk", "clickVolR",
       "clickVolVal", "beatLamp"] },
 ];

@@ -397,7 +397,9 @@ export default {
      * Focus journal saves as a PDF and a Word file, each étude drawn for paper, with the necks the player ticks
      * (engine/paper.mjs, hub/paper-figures.mjs). And a journal with a scale étude and a chord étude opens: two restores in
      * one turn no longer set the Progression card's corrections against each other (hub/bus.mjs announceAfter) */
-    blurb: "one tool that holds many études · v1.4.0",
+    /* v1.5.0 (2026-12-26, Daniel 261226 on RiffRaft Too: "be piped out to a focus journal as well"): RiffRaft Too joins the
+     * journal's apps (hub/focus-guests.mjs); a riff plays in it as its roll and Play bar, and prints as its roll */
+    blurb: "one tool that holds many études · v1.5.0",
     footer: "A hub door built from hub/doors/multetudes.door.mjs · At-Etudes. " +
       "Color is function against the key — or the reference, when one re-roots the field — or the centre, when it follows the changes; under Modes from the chart, against each chord's own key. " +
       "The bracket right of the string numbers is the figure's order (child 3b).",

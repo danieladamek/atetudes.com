@@ -9,7 +9,7 @@ description: RiffRaft rebuilt from scratch as an At-Etudes family door. What it 
 
 # RiffRaft Too, the family door
 
-**Named, Daniel 2026-12-17:** the new build is **RiffRaft Too**, published at `/tools/riffraft-too/`. The original
+**Named, Daniel 2026-12-17:** the new build is **RiffRaft Too**, planned at `/tools/riffraft-too/`; prepared 2026-12-26 at `/studies/riffraft-too/` instead (study.html, like every app the Focus journal opens), still listed on Tools, the address to be confirmed by Daniel at publish. The original
 RiffRaft stays at `/tools/riffraft/`, pinned and unchanged, with a short history on the Tools page.
 
 **Ruled, Daniel 2026-12-17.** RiffRaft becomes another tool in the At-Etudes family: a complete new build
@@ -190,6 +190,20 @@ a notebook layout.
   menu appears in the Play bar's foot; chosen, the riff is sent as it plays, each track on its own channel (`channelsOf`,
   the MIDI file's rule: drums on 10), muted tracks not sent, timed by the browser's timestamps, all-notes-off at Stop.
   Notes played on the keys or a controller go out too. Nothing runs while it is off.
+
+## 6g. Step 5, publishing, as prepared (2026-12-26)
+
+- The build is published byte-identical at `site/studies/riffraft-too/study.html` (locked in tools/site_locks.txt), with a
+  wrapper page, a tile on the home page's Tools shelf, a card on /studies/ (tools/study_cards.py) and a tile on /tools/
+  above the original. The address moved from the plan's `/tools/riffraft-too/` because the Focus journal opens every app as
+  `/studies/<app>/study.html`, and its button opens `../multetudes/study.html`: from /tools/ that page is not there, and
+  changing the shared button would change every published app.
+- The journal: RiffRaft Too is in hub/focus-guests.mjs GUESTS (Multetudes v1.5.0 and the Slog's journal box carry it). On
+  paper a riff prints as its roll, once for each track that holds notes, with that track picked (hub/paper-figures.mjs);
+  hub/tests/journal_paper.py part "riff" goes the visitor's way: the app's Focus button, then Word and PDF.
+- Family register (engine/tests/_family.mjs): kind app, metronome and transport through Play, no neck, no staff; host
+  entries for its notepad and metronome; a palette carrier with no chart line, named with its reason.
+- User guide /guides/riffraft-too/ (tools/guides/riffraft-too.json), its journal picture included.
 
 ## 7. Needs Daniel's approval when we get there
 

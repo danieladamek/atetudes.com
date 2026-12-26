@@ -108,6 +108,18 @@ export const FAMILY = new Map([
       /* no staff */
     },
   }],
+  ["riffraft-too", {
+    /* RiffRaft Too, the riff recorder (published at /studies/riffraft-too/ so the Focus journal finds it, 2026-12-26). Its
+     * metronome is folded into the Play bar: Play runs the family metronome's click at the riff's tempo (Click on by
+     * default), so the metronome's start and the transport's play are the same button. It has no neck and no staff: its
+     * surface is the roll, and the floor says so by name rather than this entry hiding it. */
+    kind: "app",
+    surfaces: {
+      metronome: { start: "#rfPlayBtn" },
+      transport: { play: "#rfPlayBtn" },
+      /* no neck, no staff */
+    },
+  }],
   ["metronome", {
     kind: "appliance",   // R2, ratified 2026-08-20 — exempt from F2/F3/F4 by kind
     surfaces: {
