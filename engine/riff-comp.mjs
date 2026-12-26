@@ -201,6 +201,53 @@ export function compRiff(riff) {
 /** the riff's changes as a family chart block, for a note or another app */
 export const chartBlockOf = (riff) => "```chart\n" + (riff.changes.length ? riff.changes.join("\n") + "\n" : "") + "```\n";
 
+// ---------------- the key a riff's notes suggest ----------------
+
+/* THE KEYS A RIFF CAN STATE: the twelve major tonics and the twelve minor ones, spelled as the family spells keys of that
+ * kind (key-finder.mjs's tonic lists); a minor key is written with "m" (Bbm), as the roll's colors read it */
+const MAJOR_TONICS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+const MINOR_TONICS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"];
+export const KEY_CHOICES = Object.freeze([...MAJOR_TONICS, ...MINOR_TONICS.map((t) => t + "m")]);
+/* The Krumhansl–Kessler key profiles (Krumhansl 1990, Cognitive Foundations of Musical Pitch, table 4.1): how well each of
+ * the twelve pitch classes, counted up from a tonic, was heard to fit a major and a minor key. They are measurements, not
+ * notes; the key is the tonic and mode whose profile correlates best with how long each pitch class sounds. */
+const KK_MAJOR = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
+const KK_MINOR = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+const corr = (a, b) => {
+  const ma = a.reduce((s, x) => s + x, 0) / a.length, mb = b.reduce((s, x) => s + x, 0) / b.length;
+  let n = 0, da = 0, db = 0;
+  for (let i = 0; i < a.length; i++) { n += (a[i] - ma) * (b[i] - mb); da += (a[i] - ma) ** 2; db += (b[i] - mb) ** 2; }
+  return da && db ? n / Math.sqrt(da * db) : 0;
+};
+
+/** how long each pitch class sounds in the riff, in whole notes: every pitched note, and each chord's tones for its span */
+export function pitchWeights(riff) {
+  const w = new Array(12).fill(0);
+  for (const t of riff.tracks) if (t.inst !== "drums") for (const n of notesOf(t)) w[((n.midi % 12) + 12) % 12] += n.dur.n / n.dur.d;
+  let times = [];
+  try { times = chordTimes(riff); } catch { times = []; }
+  for (const { chord, dur } of times) for (const iv of chord.intervals) w[(chord.root.pc + iv) % 12] += dur.n / dur.d;
+  return w;
+}
+
+/**
+ * suggestKey(riff) → { key, fit, runnerUp } | null
+ * The key the riff's notes and chords fit best, by the profiles above: null when nothing pitched sounds. `fit` is the
+ * correlation (−1..1); `runnerUp` the next best key, so a caller can say when two keys fit almost equally.
+ */
+export function suggestKey(riff) {
+  const w = pitchWeights(riff);
+  if (!w.some((x) => x > 0)) return null;
+  const scored = [];
+  for (let t = 0; t < 12; t++) {
+    const rot = w.map((_, i) => w[(i + t) % 12]);
+    scored.push({ key: MAJOR_TONICS[t], fit: corr(rot, KK_MAJOR) });
+    scored.push({ key: MINOR_TONICS[t] + "m", fit: corr(rot, KK_MINOR) });
+  }
+  scored.sort((a, b) => b.fit - a.fit);
+  return { key: scored[0].key, fit: scored[0].fit, runnerUp: scored[1].key };
+}
+
 // ---------------- load-time assertions ----------------
 {
   const v = compVoicings(["Dm7", "G7", "Cmaj7"].map(parseChord));
@@ -211,4 +258,11 @@ export const chartBlockOf = (riff) => "```chart\n" + (riff.changes.length ? riff
       throw new Error(`riff-comp: the ii–V–I does not lead smoothly: ${JSON.stringify(v)}`);
   }
   if (notesOf({ items: [] }).length !== 0) throw new Error("riff-comp: notesOf");
+  /* the key finder: a scale played up from its tonic names that key, major and minor (asserted on weights, the finder's input) */
+  const probe = (pcs, lens) => { const w = new Array(12).fill(0); pcs.forEach((p, i) => { w[p] += lens ? lens[i] : 1; }); return w; };
+  const best = (w) => { let top = null; for (let t = 0; t < 12; t++) for (const [prof, name] of [[KK_MAJOR, MAJOR_TONICS[t]], [KK_MINOR, MINOR_TONICS[t] + "m"]]) {
+    const f = corr(w.map((_, i) => w[(i + t) % 12]), prof); if (!top || f > top.f) top = { f, name }; } return top.name; };
+  if (best(probe([10, 0, 2, 3, 5, 7, 9], [2, 1, 1, 1, 1, 1, 1])) !== "Bb") throw new Error("riff-comp: a Bb major scale is not found in Bb");
+  if (best(probe([9, 0, 4, 9, 11, 0, 2, 4], null)) !== "Am") throw new Error("riff-comp: an A minor line is not found in Am");
+  for (const k of KEY_CHOICES) if (!/^[A-G](#|b)?m?$/.test(k)) throw new Error(`riff-comp: ${k} is not a key the riff can state`);
 }

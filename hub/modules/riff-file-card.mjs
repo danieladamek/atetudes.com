@@ -33,15 +33,15 @@ export const riffFileCard = {
   controls: ["rfFileBar", "rfOpenBtn", "rfOpenIn", "rfSaveBtn", "rfMidBtn", "rfCopyBtn", "rfChartBtn", "rfApplyBtn", "rfSrc", "rfSay"],
 
   markup: `
-  <div class="bh"><span>The riff's file</span></div>
-  <span class="clpsum" hidden>The riff as text: read it, type or paste into it, or copy it as a midi-loop block for a note.</span>
+  <div class="bh"><span>The riff's file: Save MIDI, Copy chart, Copy block</span></div>
+  <span class="clpsum" hidden>The riff as text: read it, type or paste into it; save it as MIDI; copy its chords as a chart, or the riff as a midi-loop block for a note.</span>
   <div class="rf-filebar" id="rfFileBar" data-control="rfFileBar">
     <button id="rfOpenBtn" data-control="rfOpenBtn" title="open a riff file, a MIDI file, an old midi-loop block, or a note holding one">Open…</button>
     <input type="file" id="rfOpenIn" data-control="rfOpenIn" accept=".md,.markdown,.txt,.mid,.midi,audio/midi" hidden>
-    <button id="rfMidBtn" data-control="rfMidBtn" title="save the riff as a MIDI file, for any music program">Save MIDI</button>
     <button id="rfSaveBtn" data-control="rfSaveBtn" class="primary" title="save the riff as an atchart file">Save</button>
   </div>
   <div class="transport">
+    <button id="rfMidBtn" data-control="rfMidBtn" title="save the riff as a MIDI file, for any music program">Save MIDI</button>
     <button id="rfCopyBtn" data-control="rfCopyBtn" title="the riff as a midi-loop block, for a note">Copy block</button>
     <button id="rfChartBtn" data-control="rfChartBtn" title="the riff's chords as a family chart block, for a note or another At-Etudes app">Copy chart</button>
     <button id="rfApplyBtn" data-control="rfApplyBtn" title="read the text below as the riff">Apply</button>
@@ -51,8 +51,8 @@ export const riffFileCard = {
   <div class="hint info">This is the riff's file, as text: what you see is what Save writes. Open takes a riff file, an old RiffRaft midi-loop block, or a note that holds one, and nothing in it is lost; it also takes a MIDI file from any music program (up to four parts and 64 bars come in, and it says what was left out). Save MIDI writes the riff as a MIDI file, a track per riff track with its instrument, level and pan. Type or paste here and press Apply to read it. Save writes an atchart file that every At-Etudes app opens: the chord changes in its chart, the notes in its midi-loop block. Copy block gives you the riff as a plain midi-loop block for a note; Copy chart gives just its chords, as a chart block any At-Etudes app reads. Open also takes a chart from Substitute Teacher or Multetudes: its chords come in as the riff's changes, a bar each. Nothing is uploaded or stored in the browser; the file is yours.</div>`,
 
   styles: `
-.rf-filebar{display:flex;gap:8px;float:right;margin:2px 0 0 10px}
-.rf-filebar button{font:inherit;font-size:13.5px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
+.rf-filebar{display:flex;gap:10px;float:right;margin:2px 0 0 10px}
+.rf-filebar button{font:inherit;font-size:14.5px;padding:8px 18px;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
 .rf-filebar button.primary{background:var(--ink);border-color:var(--ink);color:var(--onink,#fff);font-weight:bold}
 #rfSrc{display:block;width:100%;min-height:220px;margin-top:10px;padding:9px 10px;resize:vertical;
   font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);

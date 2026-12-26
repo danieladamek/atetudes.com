@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RiffRaft Too · At-Etudes</title>
 <!-- BUILT FILE. Door "riffraft-too", lock {"surface":"riffraft","notepad":true}.
-     Contains: engine/metronome.mjs, hub/bus.mjs, hub/tempo.mjs, hub/bpm-field.mjs, engine/degree-palette.mjs, hub/stage.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, engine/chord.mjs, engine/field.mjs, engine/atchart.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/motion.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/open-string.mjs, engine/tunings.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/modules/notepad-card.mjs, engine/midi-loop.mjs, engine/riff-edit.mjs, engine/riff.mjs, engine/smf.mjs, engine/riff-comp.mjs, hub/riff-bus.mjs, hub/modules/riff-file-card.mjs, hub/focus-seam.mjs, hub/modules/riff-focus.mjs, engine/note-events.mjs, engine/voices.mjs, engine/riff-voices.mjs, hub/modules/riff-roll.mjs, hub/voice-out.mjs, hub/space-play.mjs, hub/modules/riff-transport.mjs, hub/modules/theme-switch.mjs, hub/card-shell.mjs, hub/shell.mjs
+     Contains: engine/metronome.mjs, hub/bus.mjs, hub/tempo.mjs, hub/bpm-field.mjs, engine/degree-palette.mjs, hub/stage.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, engine/chord.mjs, engine/field.mjs, engine/atchart.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/motion.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/open-string.mjs, engine/tunings.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/modules/notepad-card.mjs, engine/midi-loop.mjs, engine/riff-edit.mjs, engine/riff.mjs, engine/smf.mjs, engine/riff-comp.mjs, hub/riff-bus.mjs, hub/modules/riff-file-card.mjs, hub/focus-seam.mjs, hub/modules/riff-focus.mjs, engine/note-events.mjs, engine/voices.mjs, engine/riff-voices.mjs, hub/riff-colors.mjs, hub/modules/riff-roll.mjs, hub/modules/riff-takes.mjs, hub/modules/riff-tracks.mjs, hub/voice-out.mjs, hub/space-play.mjs, hub/modules/riff-transport.mjs, hub/modules/theme-switch.mjs, hub/card-shell.mjs, hub/shell.mjs
      Regenerate: node hub/tools/build.mjs riffraft-too
      (What the lock does NOT reach is deliberately unnamed here — a file that
       names its pruned modules still contains their names.) -->
@@ -193,8 +193,8 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
   #noteCol{padding-left:0;order:1;margin-bottom:12px}
 }
 
-.rf-filebar{display:flex;gap:8px;float:right;margin:2px 0 0 10px}
-.rf-filebar button{font:inherit;font-size:13.5px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
+.rf-filebar{display:flex;gap:10px;float:right;margin:2px 0 0 10px}
+.rf-filebar button{font:inherit;font-size:14.5px;padding:8px 18px;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
 .rf-filebar button.primary{background:var(--ink);border-color:var(--ink);color:var(--onink,#fff);font-weight:bold}
 #rfSrc{display:block;width:100%;min-height:220px;margin-top:10px;padding:9px 10px;resize:vertical;
   font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);
@@ -202,61 +202,101 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
 .rf-say{font-size:12px;color:var(--gray);margin-top:6px;min-height:16px}
 
 
-.rf-work{display:grid;grid-template-columns:236px minmax(0,1fr);gap:12px;align-items:start}
-.rf-side{display:flex;flex-direction:column;gap:8px}
-.rf-tracks{display:flex;flex-direction:column;gap:6px}
-.rf-trk{border:1px solid var(--line);border-radius:9px;padding:6px 7px;display:grid;gap:5px;background:var(--field,#fff);min-width:0}
-.rf-trk-top{display:flex;gap:5px;align-items:center}
-.rf-trk-top input{font:inherit;font-size:13px;min-width:0;width:0;flex:1;border:1px solid transparent;border-radius:6px;padding:3px 5px;background:transparent;color:var(--ink)}
-.rf-trk-top input:focus{border-color:var(--line)}
-.rf-trk button,.rf-tkops button,.rf-edit button{font:inherit;font-size:12.5px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
-.rf-trk-num{min-width:30px}
-.rf-trk-ms{width:28px;padding:4px 0!important;text-align:center}
-.rf-trk-mix{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 6px;align-items:center;font-size:11.5px;color:var(--gray)}
-.rf-trk-mix select{min-width:0;width:100%;font:inherit;font-size:12px;color:var(--ink);background:var(--field,#fff);border:1px solid var(--line);border-radius:6px;padding:2px 4px}
-.rf-trk-mix input{width:100%;min-width:0;margin:0;accent-color:var(--ink)}
-.rf-tkops,.rf-edit{display:flex;gap:6px}
-.rf-tkops button:first-child,.rf-edit button{flex:1;text-align:center}
-.rf-tkops button:disabled,.rf-edit button:disabled{opacity:.45;cursor:default}
-.rf-pick{font-size:12px;color:var(--gray);min-height:16px}
-.rf-rollwrap{position:relative;overflow-x:auto;border:1px solid var(--edge);border-radius:8px;background:var(--card);outline-offset:2px}
-#rfLaneIn{position:absolute;top:1px;height:20px;box-sizing:border-box;font:inherit;font-size:12.5px;font-weight:700;padding:0 6px;border:1.5px solid var(--ink);border-radius:5px;background:var(--card);color:var(--ink)}
+.rf-trk{border:1px solid var(--line);border-radius:9px;background:var(--field,#fff);cursor:pointer;min-width:0}
+.rf-trk-top{display:flex;gap:8px;align-items:center;padding:6px 10px 6px 6px}
+.rf-trk-num{flex:0 0 auto;display:grid;place-items:center;width:32px;height:30px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:6px}
+.rf-trk-num svg{width:22px;height:22px}
+.rf-trk-top input{font:inherit;font-size:14.5px;min-width:0;width:0;flex:1;border:1px solid transparent;border-radius:6px;padding:4px 4px;background:transparent;color:var(--ink);cursor:pointer}
+.rf-trk-top input::placeholder{color:var(--ink);opacity:1}
+.rf-trk-top input:focus{border-color:var(--line);cursor:text}
+.rf-trk-n{font-size:12.5px;color:var(--gray);font-variant-numeric:tabular-nums}
+.rf-rollh{float:left;margin:10px 18px 0 0!important}
+.rf-rollbar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 56px 12px 0;min-height:38px}
+.rf-keyf{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--gray)}
+.rf-keyf select{font:inherit;font-size:14px;font-weight:bold;color:var(--ink);background:var(--field,#fff);border:1px solid var(--line);border-radius:8px;padding:6px 9px;cursor:pointer}
+.rf-keyhint{font:inherit;font-size:13px;padding:6px 11px;border:1px dashed var(--gray);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.rf-pick{font-size:12.5px;color:var(--gray);min-width:0;flex:1 1 120px}
+.rf-ops{display:flex;gap:8px;align-items:center;margin-left:auto}
+.rf-stepkeys{display:flex;gap:8px}
+.rf-ops button{font:inherit;font-size:14px;padding:7px 14px;border:1px solid var(--line);border-radius:9px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
+.rf-ops button.rf-strong{font-weight:bold}
+.rf-ops button:disabled{opacity:.45;cursor:default}
+.rf-rollwrap{position:relative;overflow-x:auto;border-radius:8px;background:var(--card);outline-offset:2px;clear:both}
+#rfLaneIn{position:absolute;top:1px;height:22px;box-sizing:border-box;font:inherit;font-size:13px;font-weight:700;padding:0 6px;border:1.5px solid var(--ink);border-radius:5px;background:var(--card);color:var(--ink)}
 #rfRoll{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 #rfRoll .rf-k{fill:var(--edge);opacity:.55}
 #rfRoll .rf-beat{stroke:var(--edge);stroke-width:1}
 #rfRoll .rf-barl{stroke:var(--line);stroke-width:1.5}
 #rfRoll .rf-key{stroke:var(--card);stroke-width:1}
 #rfRoll .rf-lab{font-size:9px}
-#rfRoll .rf-num{font-size:10px;fill:var(--gray)}
+#rfRoll .rf-num{font-size:10.5px;fill:var(--gray)}
 @media (max-width:600px){
-  .rf-work{grid-template-columns:minmax(0,1fr)}
-  .rf-trk-mix{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}
+  .rf-rollbar{margin-right:0}
+  .rf-rollh{float:none;margin:0 0 8px!important}
+  .rf-ops{margin-left:0}
 }
 
 
-.rf-bar-card{position:sticky;top:0;z-index:50}
-.rf-tb{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
-.rf-tb-main,.rf-tb-more{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-.rf-tb button{font:inherit;font-size:13.5px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
+
+.rf-trk-card{display:flex;flex-direction:column;gap:9px}
+.rf-tracks{display:flex;flex-direction:column;gap:8px}
+.rf-wide{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--field,#fff);color:var(--ink);cursor:pointer;width:100%}
+.rf-wide:disabled{opacity:.45;cursor:default}
+#rfCompBtn{margin-top:auto}
+.rf-mix{display:grid;gap:6px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:12px;color:var(--gray)}
+.rf-mixrow{display:flex;gap:6px;align-items:center}
+.rf-mixrow>span{width:36px}
+.rf-mixrow input[type=range]{flex:1;min-width:0;margin:0;accent-color:var(--ink)}
+.rf-mixrow select{flex:1;min-width:0;font:inherit;font-size:12.5px;color:var(--ink);background:var(--field,#fff);border:1px solid var(--line);border-radius:7px;padding:3px 5px}
+.rf-mix button{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:7px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
+.rf-mix button:disabled{opacity:.45;cursor:default}
+.rf-ms{width:30px;padding:3px 0!important}
+.rf-mixops #rfDropTrack{margin-left:auto}
+
+.rf-bar-card{position:sticky;top:0;z-index:50;padding-top:12px!important;padding-bottom:10px!important}
+.rf-bar-card>.clpsBtn,.rf-bar-card>.infoBtn{top:auto;bottom:9px}
+/* the card's title is not drawn (the mockup's bar has none), but it still holds the corner where the ⓘ and the fold sit,
+ * so the chevron's seat is the header band there, clear of the controls (the foot's readout leaves it room) */
+.rf-hide{position:absolute!important;right:8px;bottom:6px;width:62px;height:24px;overflow:hidden;opacity:0;pointer-events:none;margin:0!important}
+.rf-tb{display:flex;flex-wrap:wrap;gap:8px 0;align-items:center}
+.rf-grp{display:flex;flex-wrap:nowrap;gap:8px 6px;align-items:center;padding:0 9px;border-left:1px solid var(--line)}
+.rf-grp:first-child{padding-left:0;border-left:0}
+.rf-tb button{font:inherit;font-size:14px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
 .rf-tb button.primary{background:var(--ink);border-color:var(--ink);color:var(--onink,#fff);font-weight:bold;min-width:84px}
+#rfRecBtn{font-weight:bold}
 .rf-tb button:disabled{opacity:.45;cursor:default}
-.rf-f{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--gray)}
-.rf-f select,.rf-f input[type=number]{font:inherit;font-size:13.5px;color:var(--ink);background:var(--field,#fff);border:1px solid var(--line);border-radius:7px;padding:4px 6px}
-#rfBars{width:52px}
-.rf-lamp{display:flex;gap:5px}
-.rf-lamp i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
-.rf-tb-foot{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:8px;font-size:12px;color:var(--gray);min-height:26px}
-.rf-readout{color:var(--ink)}
+.rf-f{display:flex;gap:5px;align-items:center;font-size:13px;color:var(--gray);white-space:nowrap}
+.rf-f select,.rf-f input[type=number],.rf-box{font:inherit;font-size:14px;font-weight:bold;color:var(--ink);background:var(--field,#fff);border:1px solid var(--line);border-radius:8px;padding:6px 9px;-webkit-appearance:none;appearance:none;text-align:center}
+.rf-f select{cursor:pointer;padding:6px 8px}
+#rfQuantSel{width:66px}
+#rfTakeSel{width:70px}
+#rfSig{width:50px}
+.rf-f .clk-bpm{width:52px;font-size:14px;font-weight:bold;padding:6px 6px;border-radius:8px;-moz-appearance:textfield}
+.rf-f input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#rfBars{width:42px;-moz-appearance:textfield}
+.rf-box{display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:33px}
+.rf-box input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.rf-box:focus-within{outline:2px solid var(--ink);outline-offset:1px}
+.rf-spk{width:18px;height:18px}
+.rf-lamp{display:flex;gap:5px;margin-left:1px}
+.rf-lamp i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.rf-tb-foot{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:9px;font-size:12.5px;color:var(--gray);min-height:22px}
+.rf-link{font:inherit;font-size:12.5px;color:var(--gray);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.rf-link:hover{color:var(--ink)}
+.rf-readout{margin-left:auto;padding-right:62px;color:var(--gray)}
+.rf-psay{color:var(--ink)}
 .rf-tb-foot select{font:inherit;font-size:12px;padding:2px 6px;border:1px solid var(--line);border-radius:7px;background:var(--field,#fff);color:var(--ink)}
-.rf-tb-foot button{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:7px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
 @media (max-width:600px){
   .rf-bar-card{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0!important;border-radius:14px 14px 0 0!important;padding:10px 12px!important}
-  .rf-tb-more,.rf-tb-foot,.rf-lamp,.rf-bar-card>.infoBtn{display:none!important}
-  .rf-bar-card>h2{font-size:11px;margin:0 0 6px;line-height:20px}
-  .rf-tb-main{flex-wrap:nowrap;gap:8px}
-  .rf-tb-main .rf-f:nth-of-type(n+2){display:none}
+  .rf-tb-foot,.rf-lamp,.rf-bar-card>.infoBtn{display:none!important}
+  .rf-bar-card>.clpsBtn{top:8px;bottom:auto}
+  .rf-hide{top:6px;bottom:auto}
+  .rf-tb{padding-right:0;flex-wrap:nowrap}
+  .rf-grp:nth-child(n+3){display:none}
+  .rf-grp{padding:0 0 0 10px;border-left:0}
+  .rf-grp:first-child{padding:0}
+  .rf-grp .rf-f:nth-of-type(n+2){display:none}
   .rf-tb button{padding:9px 12px}
-  .rf-f .clk-bpm{width:58px}
 }
 
 #themeBtn{float:right;display:grid;place-items:center;width:34px;height:34px;padding:0;margin:2px 0 0 12px;cursor:pointer;
@@ -308,65 +348,77 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
   <div class="hint info">A full metronome on its own clock — use it with or without the étude. The étude subscribes to this grid. (Shared component: every At-Etudes app carries this metronome, first block, this look.) Its first button starts and stops the click (stopping it stops the étude too); tap the second in time to set the tempo, or type or slide it, 15 to 300. The time signature and subdivision are the grid the étude walks on, the accent marks each bar's first beat, and the speaker mutes the click — muted is the volume at zero.</div></div></div>
 
 <div hidden><button type="button" id="themeBtn" data-control="themeBtn" aria-pressed="false" aria-label="Light mode" title="Light mode / After Hours"><svg class="tsMoon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.5 12.6A6.6 6.6 0 0 1 7.4 4.5a6.6 6.6 0 1 0 8.1 8.1z"/></svg><svg class="tsSun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></button></div>
+
   <div id="cards"><div class="cardrow" style="grid-template-columns:1fr"><div class="card rf-bar-card">
-  <h2>Play</h2>
+  <h2 class="rf-hide">Play</h2>
   <div class="rf-tb">
-    <div class="rf-tb-main">
-      <button id="rfPlayBtn" data-control="rfPlayBtn" class="primary" title="play the loop">▶ Play</button>
-      <button id="rfRecBtn" data-control="rfRecBtn" aria-pressed="false" title="record into the chosen track">● Record</button>
+    <div class="rf-grp">
+      <button id="rfPlayBtn" data-control="rfPlayBtn" class="primary" title="play the loop (space bar)">▶ Play</button>
+      <button id="rfRecBtn" data-control="rfRecBtn" aria-pressed="false" title="record into the picked track">● Record</button>
       <span class="rf-lamp" id="rfLamp" data-control="rfLamp" aria-hidden="true"></span>
+    </div>
+    <div class="rf-grp">
       <label class="rf-f">Tempo <input type="number" class="clk-bpm" data-role="bpm" id="rfTempo" data-control="rfTempo" min="15" max="300" step="1" value="120"  title="the tempo — one state, every view; the Metronome card owns the clock"></label>
       <label class="rf-f">Time <select id="rfSig" data-control="rfSig"><option value="2/4">2/4</option><option value="3/4">3/4</option><option value="4/4" selected>4/4</option><option value="5/4">5/4</option><option value="6/8">6/8</option><option value="7/8">7/8</option><option value="12/8">12/8</option></select></label>
       <label class="rf-f">Bars <input type="number" id="rfBars" data-control="rfBars" min="1" max="64" step="1" value="2"></label>
     </div>
-    <div class="rf-tb-more">
-      <label class="rf-f rf-chk"><input type="checkbox" id="rfCountChk" data-control="rfCountChk" checked> Count in</label>
-      <label class="rf-f">Quantize <select id="rfQuantSel" data-control="rfQuantSel"><option value="off">off</option><option value="1/4">quarters</option><option value="1/8" selected>8ths</option><option value="1/16">16ths</option><option value="1/8T">8th triplets</option><option value="1/16T">16th triplets</option></select></label>
-      <label class="rf-f">Take <select id="rfTakeSel" data-control="rfTakeSel"><option value="overdub" selected>adds</option><option value="replace">replaces</option></select></label>
-      <label class="rf-f rf-chk"><input type="checkbox" id="rfClickChk" data-control="rfClickChk" checked> Click</label>
+    <div class="rf-grp">
+      <label class="rf-f" title="a bar of clicks before a take">Count in <span class="rf-box"><input type="checkbox" id="rfCountChk" data-control="rfCountChk" checked><span id="rfCountSay">1 bar</span></span></label>
+      <label class="rf-f" title="where a note lands as you play, draw or drag it">Snap <select id="rfQuantSel" data-control="rfQuantSel"><option value="off">off</option><option value="1/4">4ths</option><option value="1/8" selected>8ths</option><option value="1/16">16ths</option><option value="1/32">32nds</option><option value="1/8T">8th trip.</option><option value="1/16T">16th trip.</option></select></label>
+      <label class="rf-f" title="a take adds to the track, or replaces what it held">Take <select id="rfTakeSel" data-control="rfTakeSel"><option value="overdub" selected>add</option><option value="replace">replace</option></select></label>
+      <label class="rf-f" title="the metronome's click">Click <span class="rf-box"><input type="checkbox" id="rfClickChk" data-control="rfClickChk" checked aria-label="the click"><svg class="rf-spk" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path id="rfSpkOn" d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path id="rfSpkOff" d="M13 7.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="display:none"/></svg></span></label>
+    </div>
+    <div class="rf-grp">
       <button id="rfUndoBtn" data-control="rfUndoBtn" title="undo (Ctrl or ⌘ Z)" disabled>Undo</button>
       <button id="rfRedoBtn" data-control="rfRedoBtn" title="redo (Shift Ctrl or ⌘ Z)" disabled>Redo</button>
     </div>
   </div>
   <div class="rf-tb-foot">
-    <span class="rf-readout" id="rfReadout" data-control="rfReadout"></span>
+    <button id="rfMidiBtn" data-control="rfMidiBtn" class="rf-link" title="play and record from a MIDI keyboard">MIDI: connect a keyboard</button>
+    <span class="rf-dot">·</span>
     <span class="rf-oct" id="rfOct" data-control="rfOct"></span>
-    <button id="rfMidiBtn" data-control="rfMidiBtn" title="play and record from a MIDI keyboard">Connect MIDI</button>
     <select id="rfMidiOut" data-control="rfMidiOut" hidden aria-label="send the riff to a MIDI output" title="send the riff to a synth or a music program as it plays, each track on its own channel (the drums on 10)"><option value="">Send MIDI: off</option></select>
     <span class="rf-psay" id="rfPlaySay" data-control="rfPlaySay" role="status"></span>
+    <span class="rf-readout" id="rfReadout" data-control="rfReadout"></span>
   </div>
-  <div class="hint info">Play loops the riff; the click is the family metronome, at the riff's tempo. Record plays the loop and writes what you play into the track picked beside the roll, from the computer's keys (the row A S D F G H J K is the white keys from C, the row above the black keys; Z and X move the octave) or from a MIDI keyboard. Count in gives a bar of clicks first. Quantize puts each note you play or draw on that grid; a take adds to the track or replaces it. The space bar plays and stops.</div></div>
+  <div class="hint info">Play loops the riff; the click is the family metronome, at the riff's tempo. Record plays the loop and writes what you play into the track picked in Tracks, from the computer's keys (the row A S D F G H J K is the white keys from C, the row above the black keys; Z and X move the octave) or from a MIDI keyboard. Count in gives a bar of clicks first. Snap is where each note lands as you play, draw or drag it (off keeps your own timing); a take adds to the track or replaces it. The space bar plays and stops.</div></div>
 </div>
-<div class="cardrow" style="grid-template-columns:1fr"><div class="card rf-roll-card">
-  <h2>Roll</h2>
-  <div class="rf-work">
-    <div class="rf-side">
-      <div class="rf-tracks" id="rfTracks" data-control="rfTracks" role="group" aria-label="the tracks: pick the one new notes go into; each has its instrument, mute, solo, level and pan"></div>
-      <div class="rf-tkops">
-        <button id="rfAddTrack" data-control="rfAddTrack" title="add a track (a riff holds four)">+ Track</button>
-        <button id="rfUpTrack" data-control="rfUpTrack" title="move the picked track up" aria-label="move the picked track up">↑</button>
-        <button id="rfDownTrack" data-control="rfDownTrack" title="move the picked track down" aria-label="move the picked track down">↓</button>
-        <button id="rfDropTrack" data-control="rfDropTrack" title="remove the picked track and its notes (Undo brings it back)">Remove</button>
-      </div>
-      <div class="rf-edit">
-        <button id="rfQuantBtn" data-control="rfQuantBtn" title="put the picked notes (or every note) on the quantize grid">Quantize</button>
-        <button id="rfDelBtn" data-control="rfDelBtn" title="delete the picked notes (Delete)" disabled>Delete</button>
-      </div>
-      <div class="rf-edit">
-        <button id="rfCompBtn" data-control="rfCompBtn" title="write a backing from the chords: voiced chords in a Comp track, the roots in a Comp bass track (again rewrites them)">Comp from chords</button>
-      </div>
-      <div class="rf-edit">
-        <button id="rfStepBtn" data-control="rfStepBtn" aria-pressed="false" title="step input: play a note or a chord and it lands at the cursor, one step long; the cursor moves on">Step input</button>
-      </div>
-      <div class="rf-edit" id="rfStepKeys" data-control="rfStepKeys">
+<div class="cardrow" style="grid-template-columns:250px minmax(0,1fr)"><div class="card rf-trk-card">
+  <h2>Tracks</h2>
+  <div class="rf-tracks" id="rfTracks" data-control="rfTracks" role="group" aria-label="the tracks: pick the one new notes go into"></div>
+  <button id="rfAddTrack" data-control="rfAddTrack" class="rf-wide" title="add a track (a riff holds four)">+ track</button>
+  <div class="rf-mix" id="rfTrkMix" data-control="rfTrkMix" role="group" aria-label="the picked track's mix">
+    <div class="rf-mixrow"><select id="rfTrkInst" data-control="rfTrkInst" aria-label="the picked track's sound" title="what plays this track"><option value="piano">piano</option><option value="synth">synth</option><option value="bass">bass</option><option value="drums">drums</option></select>
+      <button id="rfTrkMute" data-control="rfTrkMute" class="rf-ms" aria-pressed="false" title="mute this track">M</button>
+      <button id="rfTrkSolo" data-control="rfTrkSolo" class="rf-ms" aria-pressed="false" title="solo: only soloed tracks sound">S</button></div>
+    <label class="rf-mixrow"><span>Level</span><input type="range" id="rfTrkLevel" data-control="rfTrkLevel" min="0" max="100" step="1" aria-label="the picked track's level"></label>
+    <label class="rf-mixrow"><span>Pan</span><input type="range" id="rfTrkPan" data-control="rfTrkPan" min="-50" max="50" step="1" aria-label="the picked track's pan"></label>
+    <div class="rf-mixrow rf-mixops">
+      <button id="rfUpTrack" data-control="rfUpTrack" title="move the picked track up" aria-label="move the picked track up">↑</button>
+      <button id="rfDownTrack" data-control="rfDownTrack" title="move the picked track down" aria-label="move the picked track down">↓</button>
+      <button id="rfDropTrack" data-control="rfDropTrack" title="remove the picked track and its notes (Undo brings it back)">Remove</button>
+    </div>
+  </div>
+  <button id="rfCompBtn" data-control="rfCompBtn" class="rf-wide" title="write a backing from the chords: voiced chords in a Comp track, the roots in a Comp bass track (again rewrites them)">Comp from chords</button>
+  <div class="hint info">A row a track: click it to pick the track new notes go into; its name can be typed over. The picked track's mix sits under the list: its sound, M (mute), S (solo: only soloed tracks sound), its level and pan (double-click a slider to set it back), and its place in the list. A riff holds four tracks. Comp from chords writes a backing from the chords typed above the roll: the chords voiced to move as little as possible, in a Comp track, and their roots in a Comp bass track; press it again after changing the chords.</div></div>
+<div class="card rf-roll-card">
+  <h2 class="rf-rollh">Roll</h2>
+  <div class="rf-rollbar">
+    <label class="rf-keyf" title="the riff's key: each note wears the color of its degree in it">Key <select id="rfKeySel" data-control="rfKeySel"><option value="">none</option><option value="C">C</option><option value="Db">D♭</option><option value="D">D</option><option value="Eb">E♭</option><option value="E">E</option><option value="F">F</option><option value="Gb">G♭</option><option value="G">G</option><option value="Ab">A♭</option><option value="A">A</option><option value="Bb">B♭</option><option value="B">B</option><option value="Cm">C minor</option><option value="C#m">C♯ minor</option><option value="Dm">D minor</option><option value="Ebm">E♭ minor</option><option value="Em">E minor</option><option value="Fm">F minor</option><option value="F#m">F♯ minor</option><option value="Gm">G minor</option><option value="G#m">G♯ minor</option><option value="Am">A minor</option><option value="Bbm">B♭ minor</option><option value="Bm">B minor</option></select></label>
+    <button id="rfKeyHint" data-control="rfKeyHint" class="rf-keyhint" hidden title="give the riff the key its notes fit best, so each note shows its degree"></button>
+    <span class="rf-pick" id="rfPickSay" data-control="rfPickSay" role="status"></span>
+    <span class="rf-ops">
+      <span class="rf-stepkeys" id="rfStepKeys" data-control="rfStepKeys">
         <button id="rfBackBtn" data-control="rfBackBtn" title="take back the step before the cursor (Backspace)" disabled>← Back</button>
         <button id="rfRestBtn" data-control="rfRestBtn" title="leave a step empty (→)" disabled>Rest →</button>
-      </div>
-      <div class="rf-pick" id="rfPickSay" data-control="rfPickSay" role="status"></div>
-    </div>
-    <div class="rf-rollwrap" tabindex="0" role="region" aria-label="the roll: click to draw a note, drag a note to move it, drag its right edge to stretch it; arrow keys nudge, Delete removes"><svg id="rfRoll" data-control="rfRoll" role="img" aria-label="the riff's notes"></svg><input type="text" id="rfLaneIn" data-control="rfLaneIn" spellcheck="false" autocomplete="off" hidden aria-label="this bar's chords, space between them (Enter keeps them, Tab goes to the next bar, Escape leaves them)"></div>
+      </span>
+      <button id="rfStepBtn" data-control="rfStepBtn" aria-pressed="false" title="step input: play a note or a chord and it lands at the cursor, one snap step long; the cursor moves on">Step input</button>
+      <button id="rfQuantBtn" data-control="rfQuantBtn" class="rf-strong" title="move the picked notes (or every note) onto the Snap grid">Quantize notes</button>
+      <button id="rfDelBtn" data-control="rfDelBtn" class="rf-strong" title="delete the picked notes (Delete)" disabled>Delete</button>
+    </span>
   </div>
-  <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the quantize grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. With a key in the riff, each note wears the color of its degree in that key (a drum hit has no degree: it is ink, named by its sound); the other tracks show as thin bars. Each track has its instrument, M (mute), S (solo: only soloed tracks sound), a level and a pan; the tracks you aren't editing are faded. A drum track's hits sit in their own strip under the keyboard, one row a sound: click a row to add a hit, and with the drum track picked the keys play drums (A kick, S snare, D hat, F open hat, G tom, H cymbal, W stick). Click the strip above the roll to type a bar's chords (space between two in a bar; Enter keeps them, Tab goes to the next bar). Comp from chords writes a backing from them: the chords voiced to move as little as possible, in a Comp track, and their roots in a Comp bass track; press it again after changing the chords. Step input places notes without the clock: play a note or a chord and it lands at the dashed cursor, one quantize step long, and the cursor moves on; → leaves a rest, Backspace takes a step back, and a click on the bar numbers moves the cursor.</div></div>
+  <div class="rf-rollwrap" tabindex="0" role="region" aria-label="the roll: click to draw a note, drag a note to move it, drag its right edge to stretch it; arrow keys nudge, Delete removes"><svg id="rfRoll" data-control="rfRoll" role="img" aria-label="the riff's notes"></svg><input type="text" id="rfLaneIn" data-control="rfLaneIn" spellcheck="false" autocomplete="off" hidden aria-label="this bar's chords, space between them (Enter keeps them, Tab goes to the next bar, Escape leaves them)"></div>
+  <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the Snap grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. Quantize notes moves the picked notes, or every note when none is picked, onto the Snap grid. Key gives the riff its key: each note then wears the color of its degree in that key, and the notes are spelled in it. A riff with no key is drawn in ink; once it has notes, the button beside Key offers the key they fit best. A drum hit has no degree: it is ink, named by its sound, in its own strip under the keyboard, one row a sound (click a row to add a hit; with the drum track picked the keys play drums: A kick, S snare, D hat, F open hat, G tom, H cymbal, W stick). The tracks you aren't editing show as thin, faded bars. Click the strip above the roll to type a bar's chords (space between two in a bar; Enter keeps them, Tab goes to the next bar). Step input places notes without the clock: play a note or a chord and it lands at the dashed cursor, one snap step long, and the cursor moves on; → leaves a rest, Backspace takes a step back, and a click on the bar numbers moves the cursor.</div></div>
 </div>
 <div class="cards" hidden></div>
 </div>
@@ -420,15 +472,15 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
     </div>
   </div></div>
 <div class="board rf-file clpsd">
-  <div class="bh"><span>The riff's file</span></div>
-  <span class="clpsum" hidden>The riff as text: read it, type or paste into it, or copy it as a midi-loop block for a note.</span>
+  <div class="bh"><span>The riff's file: Save MIDI, Copy chart, Copy block</span></div>
+  <span class="clpsum" hidden>The riff as text: read it, type or paste into it; save it as MIDI; copy its chords as a chart, or the riff as a midi-loop block for a note.</span>
   <div class="rf-filebar" id="rfFileBar" data-control="rfFileBar">
     <button id="rfOpenBtn" data-control="rfOpenBtn" title="open a riff file, a MIDI file, an old midi-loop block, or a note holding one">Open…</button>
     <input type="file" id="rfOpenIn" data-control="rfOpenIn" accept=".md,.markdown,.txt,.mid,.midi,audio/midi" hidden>
-    <button id="rfMidBtn" data-control="rfMidBtn" title="save the riff as a MIDI file, for any music program">Save MIDI</button>
     <button id="rfSaveBtn" data-control="rfSaveBtn" class="primary" title="save the riff as an atchart file">Save</button>
   </div>
   <div class="transport">
+    <button id="rfMidBtn" data-control="rfMidBtn" title="save the riff as a MIDI file, for any music program">Save MIDI</button>
     <button id="rfCopyBtn" data-control="rfCopyBtn" title="the riff as a midi-loop block, for a note">Copy block</button>
     <button id="rfChartBtn" data-control="rfChartBtn" title="the riff's chords as a family chart block, for a note or another At-Etudes app">Copy chart</button>
     <button id="rfApplyBtn" data-control="rfApplyBtn" title="read the text below as the riff">Apply</button>
@@ -6153,7 +6205,7 @@ const fmax = (a, b) => (fcmp(a, b) >= 0 ? a : b);
 /** the quantize grids a player can pick, as fractions of a whole note; "off" snaps to FINE */
 const FINE = frac(1, 96);
 const GRIDS = Object.freeze({
-  off: FINE, "1/4": frac(1, 4), "1/8": frac(1, 8), "1/16": frac(1, 16), "1/8T": frac(1, 12), "1/16T": frac(1, 24),
+  off: FINE, "1/4": frac(1, 4), "1/8": frac(1, 8), "1/16": frac(1, 16), "1/32": frac(1, 32), "1/8T": frac(1, 12), "1/16T": frac(1, 24),
 });
 const GRID_NAMES = Object.keys(GRIDS);
 const gridOf = (name) => GRIDS[name] || FINE;
@@ -6201,6 +6253,21 @@ function spellerFor(riff) {
 const MAJOR_OF_MINOR = { C: "Eb", "C#": "E", Db: "E", D: "F", "D#": "F#", Eb: "Gb", E: "G", F: "Ab", "F#": "A", Gb: "A",
   G: "Bb", "G#": "B", Ab: "Cb", A: "C", "A#": "C#", Bb: "Db", B: "D" };
 const relativeMajor = (t) => MAJOR_OF_MINOR[t] || t;
+
+/**
+ * setKey(riff, key) → { riff, picked: [] }
+ * The riff states a key (or none, with null): every pitched note keeps its MIDI number and is spelled again in the new
+ * key, so the roll's labels and the file agree with the colors. A drum hit is a sound, not a pitch: it is left as written.
+ */
+function setKey(riff, key) {
+  const k = key ? String(key).trim() : null;
+  if (k && !/^([A-G](?:#|b)?)(m)?$/.test(k)) return { riff, picked: [], refused: `"${k}" is not a key the riff can state.` };
+  const r = clone(riff);
+  r.key = k || null;
+  const spell = spellerFor(r);
+  r.tracks.forEach((t) => { if (t.inst !== "drums") for (const n of notesOf(t)) n.pitch = spell(n.midi); });
+  return { riff: r, picked: [] };
+}
 
 // ---------------- making notes ----------------
 
@@ -6517,7 +6584,7 @@ const OCTAVE_KEYS = Object.freeze({ KeyZ: -1, KeyX: 1 });
   const semis = Object.values(KEY_SEMITONES);
   if (new Set(semis).size !== semis.length) throw new Error("riff-edit: two keys play the same note");
 }
-return { fadd, fsub, fmul, fcmp, FINE, GRIDS, GRID_NAMES, gridOf, snap, barLength, loopLength, wholeSeconds, startFrac, barBeatOf, spellerFor, placeNote, pickedNotes, addNote, addNotes, removeNotes, moveNotes, resizeNotes, quantizeNotes, clearTrack, setShape, MIX_DEFAULTS, mixOf, trackName, plainMix, heardLevels, addTrack, removeTrack, moveTrack, setTrackInst, setMix, stepNotes, stepBack, eventsOf, eventsBetween, KEY_SEMITONES, OCTAVE_KEYS };
+return { fadd, fsub, fmul, fcmp, FINE, GRIDS, GRID_NAMES, gridOf, snap, barLength, loopLength, wholeSeconds, startFrac, barBeatOf, spellerFor, setKey, placeNote, pickedNotes, addNote, addNotes, removeNotes, moveNotes, resizeNotes, quantizeNotes, clearTrack, setShape, MIX_DEFAULTS, mixOf, trackName, plainMix, heardLevels, addTrack, removeTrack, moveTrack, setTrackInst, setMix, stepNotes, stepBack, eventsOf, eventsBetween, KEY_SEMITONES, OCTAVE_KEYS };
 })();
 
 /* ===== engine/riff.mjs ===== */
@@ -7151,6 +7218,53 @@ function compRiff(riff) {
 /** the riff's changes as a family chart block, for a note or another app */
 const chartBlockOf = (riff) => "```chart\n" + (riff.changes.length ? riff.changes.join("\n") + "\n" : "") + "```\n";
 
+// ---------------- the key a riff's notes suggest ----------------
+
+/* THE KEYS A RIFF CAN STATE: the twelve major tonics and the twelve minor ones, spelled as the family spells keys of that
+ * kind (key-finder.mjs's tonic lists); a minor key is written with "m" (Bbm), as the roll's colors read it */
+const MAJOR_TONICS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+const MINOR_TONICS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"];
+const KEY_CHOICES = Object.freeze([...MAJOR_TONICS, ...MINOR_TONICS.map((t) => t + "m")]);
+/* The Krumhansl–Kessler key profiles (Krumhansl 1990, Cognitive Foundations of Musical Pitch, table 4.1): how well each of
+ * the twelve pitch classes, counted up from a tonic, was heard to fit a major and a minor key. They are measurements, not
+ * notes; the key is the tonic and mode whose profile correlates best with how long each pitch class sounds. */
+const KK_MAJOR = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
+const KK_MINOR = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+const corr = (a, b) => {
+  const ma = a.reduce((s, x) => s + x, 0) / a.length, mb = b.reduce((s, x) => s + x, 0) / b.length;
+  let n = 0, da = 0, db = 0;
+  for (let i = 0; i < a.length; i++) { n += (a[i] - ma) * (b[i] - mb); da += (a[i] - ma) ** 2; db += (b[i] - mb) ** 2; }
+  return da && db ? n / Math.sqrt(da * db) : 0;
+};
+
+/** how long each pitch class sounds in the riff, in whole notes: every pitched note, and each chord's tones for its span */
+function pitchWeights(riff) {
+  const w = new Array(12).fill(0);
+  for (const t of riff.tracks) if (t.inst !== "drums") for (const n of notesOf(t)) w[((n.midi % 12) + 12) % 12] += n.dur.n / n.dur.d;
+  let times = [];
+  try { times = chordTimes(riff); } catch { times = []; }
+  for (const { chord, dur } of times) for (const iv of chord.intervals) w[(chord.root.pc + iv) % 12] += dur.n / dur.d;
+  return w;
+}
+
+/**
+ * suggestKey(riff) → { key, fit, runnerUp } | null
+ * The key the riff's notes and chords fit best, by the profiles above: null when nothing pitched sounds. `fit` is the
+ * correlation (−1..1); `runnerUp` the next best key, so a caller can say when two keys fit almost equally.
+ */
+function suggestKey(riff) {
+  const w = pitchWeights(riff);
+  if (!w.some((x) => x > 0)) return null;
+  const scored = [];
+  for (let t = 0; t < 12; t++) {
+    const rot = w.map((_, i) => w[(i + t) % 12]);
+    scored.push({ key: MAJOR_TONICS[t], fit: corr(rot, KK_MAJOR) });
+    scored.push({ key: MINOR_TONICS[t] + "m", fit: corr(rot, KK_MINOR) });
+  }
+  scored.sort((a, b) => b.fit - a.fit);
+  return { key: scored[0].key, fit: scored[0].fit, runnerUp: scored[1].key };
+}
+
 // ---------------- load-time assertions ----------------
 {
   const v = compVoicings(["Dm7", "G7", "Cmaj7"].map(parseChord));
@@ -7161,8 +7275,15 @@ const chartBlockOf = (riff) => "```chart\n" + (riff.changes.length ? riff.change
       throw new Error(`riff-comp: the ii–V–I does not lead smoothly: ${JSON.stringify(v)}`);
   }
   if (notesOf({ items: [] }).length !== 0) throw new Error("riff-comp: notesOf");
+  /* the key finder: a scale played up from its tonic names that key, major and minor (asserted on weights, the finder's input) */
+  const probe = (pcs, lens) => { const w = new Array(12).fill(0); pcs.forEach((p, i) => { w[p] += lens ? lens[i] : 1; }); return w; };
+  const best = (w) => { let top = null; for (let t = 0; t < 12; t++) for (const [prof, name] of [[KK_MAJOR, MAJOR_TONICS[t]], [KK_MINOR, MINOR_TONICS[t] + "m"]]) {
+    const f = corr(w.map((_, i) => w[(i + t) % 12]), prof); if (!top || f > top.f) top = { f, name }; } return top.name; };
+  if (best(probe([10, 0, 2, 3, 5, 7, 9], [2, 1, 1, 1, 1, 1, 1])) !== "Bb") throw new Error("riff-comp: a Bb major scale is not found in Bb");
+  if (best(probe([9, 0, 4, 9, 11, 0, 2, 4], null)) !== "Am") throw new Error("riff-comp: an A minor line is not found in Am");
+  for (const k of KEY_CHOICES) if (!/^[A-G](#|b)?m?$/.test(k)) throw new Error(`riff-comp: ${k} is not a key the riff can state`);
 }
-return { COMP_NAME, COMP_BASS_NAME, COMP_REGISTER, BASS_REGISTER, barsOf, setBarChords, compTones, compCandidates, compVoicings, spellIn, bassOf, chordTimes, compRiff, chartBlockOf };
+return { COMP_NAME, COMP_BASS_NAME, COMP_REGISTER, BASS_REGISTER, barsOf, setBarChords, compTones, compCandidates, compVoicings, spellIn, bassOf, chordTimes, compRiff, chartBlockOf, KEY_CHOICES, pitchWeights, suggestKey };
 })();
 
 /* ===== hub/riff-bus.mjs ===== */
@@ -7289,15 +7410,15 @@ const riffFileCard = {
   controls: ["rfFileBar", "rfOpenBtn", "rfOpenIn", "rfSaveBtn", "rfMidBtn", "rfCopyBtn", "rfChartBtn", "rfApplyBtn", "rfSrc", "rfSay"],
 
   markup: `
-  <div class="bh"><span>The riff's file</span></div>
-  <span class="clpsum" hidden>The riff as text: read it, type or paste into it, or copy it as a midi-loop block for a note.</span>
+  <div class="bh"><span>The riff's file: Save MIDI, Copy chart, Copy block</span></div>
+  <span class="clpsum" hidden>The riff as text: read it, type or paste into it; save it as MIDI; copy its chords as a chart, or the riff as a midi-loop block for a note.</span>
   <div class="rf-filebar" id="rfFileBar" data-control="rfFileBar">
     <button id="rfOpenBtn" data-control="rfOpenBtn" title="open a riff file, a MIDI file, an old midi-loop block, or a note holding one">Open…</button>
     <input type="file" id="rfOpenIn" data-control="rfOpenIn" accept=".md,.markdown,.txt,.mid,.midi,audio/midi" hidden>
-    <button id="rfMidBtn" data-control="rfMidBtn" title="save the riff as a MIDI file, for any music program">Save MIDI</button>
     <button id="rfSaveBtn" data-control="rfSaveBtn" class="primary" title="save the riff as an atchart file">Save</button>
   </div>
   <div class="transport">
+    <button id="rfMidBtn" data-control="rfMidBtn" title="save the riff as a MIDI file, for any music program">Save MIDI</button>
     <button id="rfCopyBtn" data-control="rfCopyBtn" title="the riff as a midi-loop block, for a note">Copy block</button>
     <button id="rfChartBtn" data-control="rfChartBtn" title="the riff's chords as a family chart block, for a note or another At-Etudes app">Copy chart</button>
     <button id="rfApplyBtn" data-control="rfApplyBtn" title="read the text below as the riff">Apply</button>
@@ -7307,8 +7428,8 @@ const riffFileCard = {
   <div class="hint info">This is the riff's file, as text: what you see is what Save writes. Open takes a riff file, an old RiffRaft midi-loop block, or a note that holds one, and nothing in it is lost; it also takes a MIDI file from any music program (up to four parts and 64 bars come in, and it says what was left out). Save MIDI writes the riff as a MIDI file, a track per riff track with its instrument, level and pan. Type or paste here and press Apply to read it. Save writes an atchart file that every At-Etudes app opens: the chord changes in its chart, the notes in its midi-loop block. Copy block gives you the riff as a plain midi-loop block for a note; Copy chart gives just its chords, as a chart block any At-Etudes app reads. Open also takes a chart from Substitute Teacher or Multetudes: its chords come in as the riff's changes, a bar each. Nothing is uploaded or stored in the browser; the file is yours.</div>`,
 
   styles: `
-.rf-filebar{display:flex;gap:8px;float:right;margin:2px 0 0 10px}
-.rf-filebar button{font:inherit;font-size:13.5px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
+.rf-filebar{display:flex;gap:10px;float:right;margin:2px 0 0 10px}
+.rf-filebar button{font:inherit;font-size:14.5px;padding:8px 18px;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
 .rf-filebar button.primary{background:var(--ink);border-color:var(--ink);color:var(--onink,#fff);font-weight:bold}
 #rfSrc{display:block;width:100%;min-height:220px;margin-top:10px;padding:9px 10px;resize:vertical;
   font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);
@@ -8124,15 +8245,43 @@ const DRUM_KEYS = Object.freeze({ KeyA: 36, KeyS: 38, KeyD: 42, KeyF: 46, KeyG: 
 return { instVoice, levelOf, drumSpec, drumName, DRUM_ROWS, drumRowOf, DRUM_KEYS };
 })();
 
+/* ===== hub/riff-colors.mjs ===== */
+const __m_hub_riff_colors_mjs = (() => {
+const { alteredDegree } = __m_engine_chord_mjs;
+const { FAM } = __m_engine_degree_palette_mjs;
+/* riff-colors.mjs — A RIFF'S NOTES READ IN ITS KEY (RiffRaft Too). Shared by the roll and the takes list, so both color a
+ * note the same way: its degree in the riff's key (the family's key-center rule, 2026-12-18; Spec §2.1), a note the key
+ * lacks wearing the color of the degree it alters, and nothing (ink) when the riff states no key. Pure: no DOM.
+ */
+
+
+/** a note's family in the riff's key ("R".."7"), or null when the riff states no key the speller can take */
+function keyFamilyOf(riff) {
+  const k = riff && riff.key ? String(riff.key).trim() : "";
+  const m = /^([A-G](?:#|b)?)(m|min|-)?$/.exec(k);
+  if (!m) return null;
+  let alt;
+  try { alt = alteredDegree(m[1], m[2] ? "harm" : "major"); } catch { return null; }
+  return (n) => {
+    const spelled = String(n.pitch).replace(/-?\d+$/, "");
+    try { return FAM[alt(n.midi, spelled).deg]; } catch { return FAM[alt(n.midi).deg]; }
+  };
+}
+
+/** a key as it is read aloud: flats and sharps as signs, minor said */
+const keyLabel = (k) => k.replace(/^([A-G])b/, "$1♭").replace(/^([A-G])#/, "$1♯").replace(/m$/, " minor");
+return { keyFamilyOf, keyLabel };
+})();
+
 /* ===== hub/modules/riff-roll.mjs ===== */
 const __m_hub_modules_riff_roll_mjs = (() => {
 const { notesOf, fracValue, frac } = __m_engine_midi_loop_mjs;
-const { startFrac, snap, gridOf, addNote, moveNotes, resizeNotes, removeNotes, quantizeNotes, fsub, fcmp, GRIDS, pickedNotes, addTrack, removeTrack, moveTrack, setTrackInst, setMix, mixOf, trackName, fadd } = __m_engine_riff_edit_mjs;
+const { startFrac, snap, gridOf, addNote, moveNotes, resizeNotes, removeNotes, quantizeNotes, fsub, fcmp, GRIDS, pickedNotes, addTrack, removeTrack, moveTrack, setTrackInst, setMix, mixOf, trackName, fadd, setKey } = __m_engine_riff_edit_mjs;
 const { INSTRUMENTS, MAX_TRACKS } = __m_engine_midi_loop_mjs;
 const { drumName, DRUM_ROWS, drumRowOf } = __m_engine_riff_voices_mjs;
-const { barsOf, setBarChords, compRiff } = __m_engine_riff_comp_mjs;
-const { alteredDegree } = __m_engine_chord_mjs;
-const { FAM, FAM_COLOR } = __m_engine_degree_palette_mjs;
+const { barsOf, setBarChords, compRiff, suggestKey, KEY_CHOICES } = __m_engine_riff_comp_mjs;
+const { FAM_COLOR } = __m_engine_degree_palette_mjs;
+const { keyFamilyOf, keyLabel } = __m_hub_riff_colors_mjs;
 const { listen } = __m_hub_bus_mjs;
 const { setRiff, listenRiff, riffUi, setRiffUi, listenRiffUi, RIFF_HEAD } = __m_hub_riff_bus_mjs;
 /* riff-roll.mjs — THE ROLL: the riff's notes on a time-by-pitch grid, and where they are changed by hand (RiffRaft Too,
@@ -8167,7 +8316,15 @@ const SVG = "http://www.w3.org/2000/svg";
 const BLACK = new Set([1, 3, 6, 8, 10]);
 const ROW = 14, GUTTER = 42, LANE = 22, MIN_BAR_W = 150, EDGE = 6, GAP = 12, DROW = 16;
 const DRUM_LABEL = { cymbal: "cymbal", "open hat": "open hat", "closed hat": "hat", tom: "tom", snare: "snare", stick: "stick", kick: "kick", perc: "perc" };
-const DARK_LABEL = new Set(["4", "6", "7"]);   // dark text on the light marks (silver, cyan, amber)
+const DARK_LABEL = new Set(["4", "6", "7"]);
+/* WHAT PLAYS A TRACK, drawn small in ink beside its name (the mockup's row icon; never a hue): keys, a synth's wave, a bass's
+ * neck, a drum */
+const INST_ICON = {
+  piano: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 5v14M13 5v14M18 5v14" stroke="currentColor" stroke-width="1.3"/><path d="M6.6 5h2.8v7H6.6zM11.6 5h2.8v7h-2.8zM16.6 5h2.8v7h-2.8z" fill="currentColor"/></svg>',
+  synth: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 12.5c1.5-5 3-5 4.5 0s3 5 4.5 0 3-5 4.5 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  bass: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 9.5L20 4M18 2.5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M13.6 8.2c-2.2-.6-4.4.2-5.3 1.8-.5.9-1.6 1.1-2.6 1.4-2.3.7-3.3 3.6-1.6 5.6l1 1c2 1.7 4.9.7 5.6-1.6.3-1 .5-2.1 1.4-2.6 1.6-.9 2.4-3.1 1.8-5.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 13.5l2.5 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  drums: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="10" rx="8.5" ry="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 10v6c0 1.8 3.8 3.2 8.5 3.2s8.5-1.4 8.5-3.2v-6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 2.5l4 6M17 2.5l-4 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+};   // dark text on the light marks (silver, cyan, amber)
 
 /** the rows to draw: the pitched notes' span plus a margin, never less than two octaves, centred on middle C when empty
  * (the drums have their own strip, so their numbers never stretch the keyboard) */
@@ -8178,18 +8335,7 @@ function rollRange(riff) {
   return { lo: Math.max(0, lo), hi: Math.min(127, hi) };
 }
 
-/** a note's family in the riff's key ("R".."7"), or null when the riff states no key the speller can take */
-function keyFamilyOf(riff) {
-  const k = riff && riff.key ? String(riff.key).trim() : "";
-  const m = /^([A-G](?:#|b)?)(m|min|-)?$/.exec(k);
-  if (!m) return null;
-  let alt;
-  try { alt = alteredDegree(m[1], m[2] ? "harm" : "major"); } catch { return null; }
-  return (n) => {
-    const spelled = String(n.pitch).replace(/-?\d+$/, "");
-    try { return FAM[alt(n.midi, spelled).deg]; } catch { return FAM[alt(n.midi).deg]; }
-  };
-}
+for (const inst of INSTRUMENTS) if (!INST_ICON[inst]) throw new Error(`riff-roll: no icon for the ${inst} track`);
 
 const riffRoll = {
   id: "riff-roll",
@@ -8198,70 +8344,64 @@ const riffRoll = {
   mount_point: "cards",
   wrap_class: "rf-roll-card",
   order: 2,
-  controls: ["rfRoll", "rfTracks", "rfAddTrack", "rfUpTrack", "rfDownTrack", "rfDropTrack", "rfDelBtn", "rfQuantBtn",
-    "rfLaneIn", "rfCompBtn", "rfStepBtn", "rfStepKeys", "rfRestBtn", "rfBackBtn", "rfPickSay"],
+  controls: ["rfRoll", "rfKeySel", "rfKeyHint", "rfDelBtn", "rfQuantBtn", "rfLaneIn", "rfStepBtn", "rfStepKeys", "rfRestBtn",
+    "rfBackBtn", "rfPickSay"],
 
+  /* THE ROLL CARD as the Recorder mockup draws it (Daniel 261226): its title, the riff's KEY (the notes' colors read from
+   * it, so a riff recorded from scratch is given one here, or offered the key its notes fit), and at the right the edits —
+   * step input, Quantize notes, Delete. The tracks have their own card beside it (riff-tracks.mjs). */
   markup: `
-  <h2>Roll</h2>
-  <div class="rf-work">
-    <div class="rf-side">
-      <div class="rf-tracks" id="rfTracks" data-control="rfTracks" role="group" aria-label="the tracks: pick the one new notes go into; each has its instrument, mute, solo, level and pan"></div>
-      <div class="rf-tkops">
-        <button id="rfAddTrack" data-control="rfAddTrack" title="add a track (a riff holds four)">+ Track</button>
-        <button id="rfUpTrack" data-control="rfUpTrack" title="move the picked track up" aria-label="move the picked track up">↑</button>
-        <button id="rfDownTrack" data-control="rfDownTrack" title="move the picked track down" aria-label="move the picked track down">↓</button>
-        <button id="rfDropTrack" data-control="rfDropTrack" title="remove the picked track and its notes (Undo brings it back)">Remove</button>
-      </div>
-      <div class="rf-edit">
-        <button id="rfQuantBtn" data-control="rfQuantBtn" title="put the picked notes (or every note) on the quantize grid">Quantize</button>
-        <button id="rfDelBtn" data-control="rfDelBtn" title="delete the picked notes (Delete)" disabled>Delete</button>
-      </div>
-      <div class="rf-edit">
-        <button id="rfCompBtn" data-control="rfCompBtn" title="write a backing from the chords: voiced chords in a Comp track, the roots in a Comp bass track (again rewrites them)">Comp from chords</button>
-      </div>
-      <div class="rf-edit">
-        <button id="rfStepBtn" data-control="rfStepBtn" aria-pressed="false" title="step input: play a note or a chord and it lands at the cursor, one step long; the cursor moves on">Step input</button>
-      </div>
-      <div class="rf-edit" id="rfStepKeys" data-control="rfStepKeys">
+  <h2 class="rf-rollh">Roll</h2>
+  <div class="rf-rollbar">
+    <label class="rf-keyf" title="the riff's key: each note wears the color of its degree in it">Key <select id="rfKeySel" data-control="rfKeySel"><option value="">none</option>${KEY_CHOICES.map((k) => `<option value="${k}">${keyLabel(k)}</option>`).join("")}</select></label>
+    <button id="rfKeyHint" data-control="rfKeyHint" class="rf-keyhint" hidden title="give the riff the key its notes fit best, so each note shows its degree"></button>
+    <span class="rf-pick" id="rfPickSay" data-control="rfPickSay" role="status"></span>
+    <span class="rf-ops">
+      <span class="rf-stepkeys" id="rfStepKeys" data-control="rfStepKeys">
         <button id="rfBackBtn" data-control="rfBackBtn" title="take back the step before the cursor (Backspace)" disabled>← Back</button>
         <button id="rfRestBtn" data-control="rfRestBtn" title="leave a step empty (→)" disabled>Rest →</button>
-      </div>
-      <div class="rf-pick" id="rfPickSay" data-control="rfPickSay" role="status"></div>
-    </div>
-    <div class="rf-rollwrap" tabindex="0" role="region" aria-label="the roll: click to draw a note, drag a note to move it, drag its right edge to stretch it; arrow keys nudge, Delete removes"><svg id="rfRoll" data-control="rfRoll" role="img" aria-label="the riff's notes"></svg><input type="text" id="rfLaneIn" data-control="rfLaneIn" spellcheck="false" autocomplete="off" hidden aria-label="this bar's chords, space between them (Enter keeps them, Tab goes to the next bar, Escape leaves them)"></div>
+      </span>
+      <button id="rfStepBtn" data-control="rfStepBtn" aria-pressed="false" title="step input: play a note or a chord and it lands at the cursor, one snap step long; the cursor moves on">Step input</button>
+      <button id="rfQuantBtn" data-control="rfQuantBtn" class="rf-strong" title="move the picked notes (or every note) onto the Snap grid">Quantize notes</button>
+      <button id="rfDelBtn" data-control="rfDelBtn" class="rf-strong" title="delete the picked notes (Delete)" disabled>Delete</button>
+    </span>
   </div>
-  <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the quantize grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. With a key in the riff, each note wears the color of its degree in that key (a drum hit has no degree: it is ink, named by its sound); the other tracks show as thin bars. Each track has its instrument, M (mute), S (solo: only soloed tracks sound), a level and a pan; the tracks you aren't editing are faded. A drum track's hits sit in their own strip under the keyboard, one row a sound: click a row to add a hit, and with the drum track picked the keys play drums (A kick, S snare, D hat, F open hat, G tom, H cymbal, W stick). Click the strip above the roll to type a bar's chords (space between two in a bar; Enter keeps them, Tab goes to the next bar). Comp from chords writes a backing from them: the chords voiced to move as little as possible, in a Comp track, and their roots in a Comp bass track; press it again after changing the chords. Step input places notes without the clock: play a note or a chord and it lands at the dashed cursor, one quantize step long, and the cursor moves on; → leaves a rest, Backspace takes a step back, and a click on the bar numbers moves the cursor.</div>`,
+  <div class="rf-rollwrap" tabindex="0" role="region" aria-label="the roll: click to draw a note, drag a note to move it, drag its right edge to stretch it; arrow keys nudge, Delete removes"><svg id="rfRoll" data-control="rfRoll" role="img" aria-label="the riff's notes"></svg><input type="text" id="rfLaneIn" data-control="rfLaneIn" spellcheck="false" autocomplete="off" hidden aria-label="this bar's chords, space between them (Enter keeps them, Tab goes to the next bar, Escape leaves them)"></div>
+  <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the Snap grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. Quantize notes moves the picked notes, or every note when none is picked, onto the Snap grid. Key gives the riff its key: each note then wears the color of its degree in that key, and the notes are spelled in it. A riff with no key is drawn in ink; once it has notes, the button beside Key offers the key they fit best. A drum hit has no degree: it is ink, named by its sound, in its own strip under the keyboard, one row a sound (click a row to add a hit; with the drum track picked the keys play drums: A kick, S snare, D hat, F open hat, G tom, H cymbal, W stick). The tracks you aren't editing show as thin, faded bars. Click the strip above the roll to type a bar's chords (space between two in a bar; Enter keeps them, Tab goes to the next bar). Step input places notes without the clock: play a note or a chord and it lands at the dashed cursor, one snap step long, and the cursor moves on; → leaves a rest, Backspace takes a step back, and a click on the bar numbers moves the cursor.</div>`,
 
   styles: `
-.rf-work{display:grid;grid-template-columns:236px minmax(0,1fr);gap:12px;align-items:start}
-.rf-side{display:flex;flex-direction:column;gap:8px}
-.rf-tracks{display:flex;flex-direction:column;gap:6px}
-.rf-trk{border:1px solid var(--line);border-radius:9px;padding:6px 7px;display:grid;gap:5px;background:var(--field,#fff);min-width:0}
-.rf-trk-top{display:flex;gap:5px;align-items:center}
-.rf-trk-top input{font:inherit;font-size:13px;min-width:0;width:0;flex:1;border:1px solid transparent;border-radius:6px;padding:3px 5px;background:transparent;color:var(--ink)}
-.rf-trk-top input:focus{border-color:var(--line)}
-.rf-trk button,.rf-tkops button,.rf-edit button{font:inherit;font-size:12.5px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
-.rf-trk-num{min-width:30px}
-.rf-trk-ms{width:28px;padding:4px 0!important;text-align:center}
-.rf-trk-mix{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 6px;align-items:center;font-size:11.5px;color:var(--gray)}
-.rf-trk-mix select{min-width:0;width:100%;font:inherit;font-size:12px;color:var(--ink);background:var(--field,#fff);border:1px solid var(--line);border-radius:6px;padding:2px 4px}
-.rf-trk-mix input{width:100%;min-width:0;margin:0;accent-color:var(--ink)}
-.rf-tkops,.rf-edit{display:flex;gap:6px}
-.rf-tkops button:first-child,.rf-edit button{flex:1;text-align:center}
-.rf-tkops button:disabled,.rf-edit button:disabled{opacity:.45;cursor:default}
-.rf-pick{font-size:12px;color:var(--gray);min-height:16px}
-.rf-rollwrap{position:relative;overflow-x:auto;border:1px solid var(--edge);border-radius:8px;background:var(--card);outline-offset:2px}
-#rfLaneIn{position:absolute;top:1px;height:20px;box-sizing:border-box;font:inherit;font-size:12.5px;font-weight:700;padding:0 6px;border:1.5px solid var(--ink);border-radius:5px;background:var(--card);color:var(--ink)}
+.rf-trk{border:1px solid var(--line);border-radius:9px;background:var(--field,#fff);cursor:pointer;min-width:0}
+.rf-trk-top{display:flex;gap:8px;align-items:center;padding:6px 10px 6px 6px}
+.rf-trk-num{flex:0 0 auto;display:grid;place-items:center;width:32px;height:30px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:6px}
+.rf-trk-num svg{width:22px;height:22px}
+.rf-trk-top input{font:inherit;font-size:14.5px;min-width:0;width:0;flex:1;border:1px solid transparent;border-radius:6px;padding:4px 4px;background:transparent;color:var(--ink);cursor:pointer}
+.rf-trk-top input::placeholder{color:var(--ink);opacity:1}
+.rf-trk-top input:focus{border-color:var(--line);cursor:text}
+.rf-trk-n{font-size:12.5px;color:var(--gray);font-variant-numeric:tabular-nums}
+.rf-rollh{float:left;margin:10px 18px 0 0!important}
+.rf-rollbar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 56px 12px 0;min-height:38px}
+.rf-keyf{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--gray)}
+.rf-keyf select{font:inherit;font-size:14px;font-weight:bold;color:var(--ink);background:var(--field,#fff);border:1px solid var(--line);border-radius:8px;padding:6px 9px;cursor:pointer}
+.rf-keyhint{font:inherit;font-size:13px;padding:6px 11px;border:1px dashed var(--gray);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.rf-pick{font-size:12.5px;color:var(--gray);min-width:0;flex:1 1 120px}
+.rf-ops{display:flex;gap:8px;align-items:center;margin-left:auto}
+.rf-stepkeys{display:flex;gap:8px}
+.rf-ops button{font:inherit;font-size:14px;padding:7px 14px;border:1px solid var(--line);border-radius:9px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
+.rf-ops button.rf-strong{font-weight:bold}
+.rf-ops button:disabled{opacity:.45;cursor:default}
+.rf-rollwrap{position:relative;overflow-x:auto;border-radius:8px;background:var(--card);outline-offset:2px;clear:both}
+#rfLaneIn{position:absolute;top:1px;height:22px;box-sizing:border-box;font:inherit;font-size:13px;font-weight:700;padding:0 6px;border:1.5px solid var(--ink);border-radius:5px;background:var(--card);color:var(--ink)}
 #rfRoll{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 #rfRoll .rf-k{fill:var(--edge);opacity:.55}
 #rfRoll .rf-beat{stroke:var(--edge);stroke-width:1}
 #rfRoll .rf-barl{stroke:var(--line);stroke-width:1.5}
 #rfRoll .rf-key{stroke:var(--card);stroke-width:1}
 #rfRoll .rf-lab{font-size:9px}
-#rfRoll .rf-num{font-size:10px;fill:var(--gray)}
+#rfRoll .rf-num{font-size:10.5px;fill:var(--gray)}
 @media (max-width:600px){
-  .rf-work{grid-template-columns:minmax(0,1fr)}
-  .rf-trk-mix{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}
+  .rf-rollbar{margin-right:0}
+  .rf-rollh{float:none;margin:0 0 8px!important}
+  .rf-ops{margin-left:0}
 }
 `,
 
@@ -8370,9 +8510,9 @@ const riffRoll = {
       paintBar();
     };
 
-    /* THE TRACK LIST (step 3): a row a track — pick it, name it, its instrument, M and S, level and pan. The rows are
-     * built once for a number of tracks and painted in place after, so a level being dragged is never rebuilt under the
-     * pointer; a box being typed in keeps what is typed. */
+    /* THE TRACK LIST (step 3; its own card since the mockup was made exact, 261226): a row a track — what plays it, its
+     * name, its note count. The rows are built once for a number of tracks and painted in place after, so a name being
+     * typed keeps what is typed. The PICKED track's mix sits under the list, one panel (riff-tracks.mjs's markup). */
     let rows = [];
     let note = "";                          // the last thing said here (a refusal, what Comp wrote), until the next press
     const tell = (msg) => { note = msg; byId("rfPickSay").textContent = msg; };
@@ -8386,50 +8526,52 @@ const riffRoll = {
       rows = riff.tracks.map((_, i) => {
         const row = d.createElement("div");
         row.className = "rf-trk";
-        row.innerHTML = `<div class="rf-trk-top"><button type="button" class="rf-trk-num"></button><input type="text" maxlength="24" spellcheck="false" aria-label="track ${i + 1}'s name"><button type="button" class="rf-trk-ms" title="mute this track">M</button><button type="button" class="rf-trk-ms" title="solo: only soloed tracks sound">S</button></div>` +
-          `<div class="rf-trk-mix"><span>Sound</span><select aria-label="track ${i + 1}'s instrument">${INSTRUMENTS.map((x) => `<option value="${x}">${x}</option>`).join("")}</select>` +
-          `<span>Level</span><input type="range" min="0" max="100" step="1" aria-label="track ${i + 1}'s level"><span>Pan</span><input type="range" min="-50" max="50" step="1" aria-label="track ${i + 1}'s pan"></div>`;
-        const [pick, name, mute, solo] = row.querySelectorAll(".rf-trk-top > *");
-        const [inst, level, pan] = row.querySelectorAll(".rf-trk-mix select, .rf-trk-mix input");
+        row.innerHTML = `<div class="rf-trk-top"><button type="button" class="rf-trk-num"></button><input type="text" maxlength="24" spellcheck="false" aria-label="track ${i + 1}'s name"><span class="rf-trk-n"></span></div>`;
+        const [pick, name, count] = row.querySelectorAll(".rf-trk-top > *");
         pick.addEventListener("click", () => setRiffUi(d, { track: i }));
-        row.addEventListener("pointerdown", (ev) => { if (!ev.target.closest("input,select,button")) setRiffUi(d, { track: i }); });
+        row.addEventListener("pointerdown", (ev) => { if (!ev.target.closest("button")) setRiffUi(d, { track: i }); });
         name.addEventListener("change", () => mixChange(i, { name: name.value }, true));
         name.addEventListener("keydown", (ev) => { if (ev.key === "Enter") name.blur(); });
-        mute.addEventListener("click", () => mixChange(i, { mute: !mixOf(riff.tracks[i]).mute }, true));
-        solo.addEventListener("click", () => mixChange(i, { solo: !mixOf(riff.tracks[i]).solo }, true));
-        inst.addEventListener("change", () => apply(setTrackInst(riff, i, inst.value)));
-        for (const [el, key] of [[level, "level"], [pan, "pan"]]) {
-          let sliding = false;
-          el.addEventListener("input", () => { mixChange(i, { [key]: +el.value }, !sliding); sliding = true; });
-          el.addEventListener("change", () => { sliding = false; });
-          el.addEventListener("dblclick", () => mixChange(i, { [key]: key === "level" ? 80 : 0 }, true));   // back to the middle
-        }
         tracks.appendChild(row);
-        return { row, pick, name, mute, solo, inst, level, pan, mix: row.querySelector(".rf-trk-mix") };
+        return { row, pick, name, count, inst: null };
       });
     };
+    /* the picked track's mix: one panel, bound to whichever track is picked when it is touched */
+    const mixEls = { inst: byId("rfTrkInst"), mute: byId("rfTrkMute"), solo: byId("rfTrkSolo"), level: byId("rfTrkLevel"), pan: byId("rfTrkPan") };
+    const cur = () => riffUi(d).track;
+    mixEls.mute.addEventListener("click", () => mixChange(cur(), { mute: !mixOf(riff.tracks[cur()]).mute }, true));
+    mixEls.solo.addEventListener("click", () => mixChange(cur(), { solo: !mixOf(riff.tracks[cur()]).solo }, true));
+    mixEls.inst.addEventListener("change", () => apply(setTrackInst(riff, cur(), mixEls.inst.value)));
+    for (const key of ["level", "pan"]) {
+      const el = mixEls[key];
+      let sliding = false;
+      el.addEventListener("input", () => { mixChange(cur(), { [key]: +el.value }, !sliding); sliding = true; });
+      el.addEventListener("change", () => { sliding = false; });
+      el.addEventListener("dblclick", () => mixChange(cur(), { [key]: key === "level" ? 80 : 0 }, true));   // back to the middle
+    }
     const paintBar = () => {
       if (rows.length !== riff.tracks.length) buildRows();
       const chosen = riffUi(d).track, act = d.activeElement;
-      const phone = !!(w.matchMedia && w.matchMedia("(max-width:600px)").matches);
       riff.tracks.forEach((t, i) => {
         const r = rows[i], m = mixOf(t), n = notesOf(t).length;
-        r.pick.textContent = String(i + 1);
-        r.pick.title = `put new notes in track ${i + 1} (${n} note${n === 1 ? "" : "s"})`;
+        if (r.inst !== t.inst) { r.pick.innerHTML = INST_ICON[t.inst] || INST_ICON.piano; r.inst = t.inst; }
+        r.pick.title = `put new notes in track ${i + 1}, ${trackName(t)}`;
+        r.pick.setAttribute("aria-label", `track ${i + 1}: ${t.inst}`);
         r.pick.setAttribute("aria-pressed", String(i === chosen));
-        r.pick.style.fontWeight = i === chosen ? "bold" : "";
-        r.row.style.borderColor = i === chosen ? "var(--ink)" : "";   // the picked track: an ink edge and weight, never a hue
+        r.row.style.borderColor = i === chosen ? "var(--ink)" : "";   // the picked track: an ink edge, never a hue
         r.row.style.boxShadow = i === chosen ? "inset 0 0 0 1px var(--ink)" : "";
         r.name.placeholder = t.inst;
         if (act !== r.name) r.name.value = m.name;
-        toggleLook(r.mute, m.mute); toggleLook(r.solo, m.solo);
-        if (act !== r.inst) r.inst.value = t.inst;
-        if (act !== r.level) r.level.value = String(m.level);
-        if (act !== r.pan) r.pan.value = String(m.pan);
-        r.mix.style.display = phone && i !== chosen ? "none" : "";   // on a phone, only the picked track opens its mix
-        r.level.title = `level ${m.level}`;
-        r.pan.title = m.pan === 0 ? "pan: centre" : `pan: ${m.pan < 0 ? "left" : "right"} ${Math.abs(m.pan)}`;
+        r.count.title = `${n} note${n === 1 ? "" : "s"}${m.mute ? " · muted" : ""}${m.solo ? " · soloed" : ""}`;
+        r.count.textContent = String(n) + (m.mute ? " · M" : "") + (m.solo ? " · S" : "");
       });
+      const t = riff.tracks[chosen], m = mixOf(t);
+      if (act !== mixEls.inst) mixEls.inst.value = t.inst;
+      toggleLook(mixEls.mute, m.mute); toggleLook(mixEls.solo, m.solo);
+      if (act !== mixEls.level) mixEls.level.value = String(m.level);
+      if (act !== mixEls.pan) mixEls.pan.value = String(m.pan);
+      mixEls.level.title = `level ${m.level}`;
+      mixEls.pan.title = m.pan === 0 ? "pan: centre" : `pan: ${m.pan < 0 ? "left" : "right"} ${Math.abs(m.pan)}`;
       byId("rfAddTrack").disabled = riff.tracks.length >= MAX_TRACKS;
       byId("rfUpTrack").disabled = chosen <= 0;
       byId("rfDownTrack").disabled = chosen >= riff.tracks.length - 1;
@@ -8440,7 +8582,29 @@ const riffRoll = {
       byId("rfBackBtn").disabled = byId("rfRestBtn").disabled = !ui.step;
       byId("rfStepKeys").style.display = ui.step ? "" : "none";   // Back and Rest belong to step input: shown only while it is on
       byId("rfPickSay").textContent = note || (picks.length ? `${picks.length} picked` : ui.step ? stepSay() : "");
+      paintKey();
     };
+    /* THE KEY (261226: "a clear way for a riff recorded from scratch to get its key, so its notes are colored"): the menu
+     * states the riff's key; with none, and notes to read, the button beside it offers the key they fit best (the
+     * engine's suggestKey, from how long each pitch class sounds). Either way it is one change, and one undo. */
+    const keySel = byId("rfKeySel"), keyHint = byId("rfKeyHint");
+    let offered = null;
+    const paintKey = () => {
+      if (d.activeElement !== keySel) keySel.value = riff.key && KEY_CHOICES.includes(riff.key) ? riff.key : "";
+      if (riff.key && !KEY_CHOICES.includes(riff.key)) keySel.value = "";
+      const s = riff.key ? null : suggestKey(riff);
+      offered = s ? s.key : null;
+      keyHint.hidden = !offered;
+      if (offered) keyHint.textContent = `Color in ${keyLabel(offered)}`;
+    };
+    const takeKey = (k) => {
+      const res = setKey(riff, k || null);
+      if (res.refused) { tell(res.refused); return; }
+      apply({ riff: res.riff, picked: picks });
+      tell(k ? `Colored by degree in ${keyLabel(k)}.` : "No key: the notes are in ink.");
+    };
+    keySel.addEventListener("change", () => takeKey(keySel.value));
+    keyHint.addEventListener("click", () => { if (offered) takeKey(offered); });
     const stepSay = () => {
       const at = riffUi(d).stepAt, bl = riff.sig.n / riff.sig.d, v = fracValue(at);
       const bar = Math.floor(v / bl + 1e-9) + 1, beat = (v - (bar - 1) * bl) * riff.sig.d + 1;
@@ -8692,7 +8856,246 @@ const riffRoll = {
     };
   },
 };
-return { rollRange, keyFamilyOf, riffRoll };
+return { rollRange, riffRoll };
+})();
+
+/* ===== hub/modules/riff-takes.mjs ===== */
+const __m_hub_modules_riff_takes_mjs = (() => {
+const { readRiff } = __m_engine_riff_mjs;
+const { notesOf } = __m_hub_notes_record_mjs;
+const { notesOf: notesIn, fracValue } = __m_engine_midi_loop_mjs;
+const { startFrac } = __m_engine_riff_edit_mjs;
+const { FAM_COLOR } = __m_engine_degree_palette_mjs;
+const { keyFamilyOf, keyLabel } = __m_hub_riff_colors_mjs;
+/* riff-takes.mjs — NOTES ON THIS RIFF, BESIDE ITS TAKES (RiffRaft Too, the Recorder mockup made exact, Daniel 261226:
+ * "this works pretty well but doesn't look exactly like the proto images").
+ *
+ * The family notepad does the work — it files a note with the whole page's settings (the riff among them) in a log kept in
+ * this browser, and brings any entry back. This module only SEATS it the way the mockup draws it, on this door alone:
+ *   - the pad becomes "Notes on this riff", with Save take and the Focus journal button at its top right, and the
+ *     notepad's other buttons (clear, export, copy, import, the palette) in a quiet row under it;
+ *   - the log becomes "Takes": each entry a row with a small picture of its roll, "Take N · when", and what it holds
+ *     ("2 bars in B♭ at 96 · 9 notes"), its Open (the notepad's own Restore) at the right; Export and Delete stay, small.
+ * Nothing here stores, restores or files anything: every button is the notepad's own, so its guarantees (a dirty pad is
+ * never overwritten, an entry carries every card's settings) hold as they are. The picture is drawn from the entry's
+ * riff, read by the engine; a note's color is its degree in that riff's key, as on the roll, and ink without one.
+ */
+
+
+
+
+
+
+const SVG = "http://www.w3.org/2000/svg";
+
+/** a take's picture: its pitched notes as bars in a 120×44 box, time across, pitch up (drums left out: they have no pitch) */
+function takeThumb(doc, riff) {
+  const s = doc.createElementNS(SVG, "svg");
+  s.setAttribute("viewBox", "0 0 120 44"); s.setAttribute("aria-hidden", "true");
+  const bg = doc.createElementNS(SVG, "rect");
+  bg.setAttribute("width", "120"); bg.setAttribute("height", "44"); bg.setAttribute("rx", "4"); bg.setAttribute("style", "fill:var(--field,#fff)");
+  s.appendChild(bg);
+  const bar = riff.sig.n / riff.sig.d, loop = riff.bars * bar;
+  for (let b = 1; b < riff.bars; b++) {
+    const l = doc.createElementNS(SVG, "line");
+    const X = (b * bar / loop) * 120;
+    l.setAttribute("x1", X); l.setAttribute("x2", X); l.setAttribute("y1", 0); l.setAttribute("y2", 44); l.setAttribute("style", "stroke:var(--line);stroke-width:1");
+    s.appendChild(l);
+  }
+  const pitched = riff.tracks.filter((t) => t.inst !== "drums").flatMap((t) => notesIn(t));
+  if (!pitched.length) return s;
+  const lo = Math.min(...pitched.map((n) => n.midi)) - 1, hi = Math.max(...pitched.map((n) => n.midi)) + 1;
+  const fam = keyFamilyOf(riff), rowH = Math.min(4, 40 / (hi - lo + 1));
+  for (const n of pitched) {
+    const st = fracValue(startFrac(n, riff.sig)), f = fam ? fam(n) : null;
+    const r = doc.createElementNS(SVG, "rect");
+    r.setAttribute("x", (st / loop) * 120); r.setAttribute("width", Math.max(1.5, (fracValue(n.dur) / loop) * 120 - 0.6));
+    r.setAttribute("y", 2 + (hi - n.midi) * ((40 - rowH) / Math.max(1, hi - lo))); r.setAttribute("height", rowH);
+    r.setAttribute("style", `fill:${f ? FAM_COLOR[f] : "var(--ink)"}`);
+    s.appendChild(r);
+  }
+  return s;
+}
+
+/** what a take holds, in the mockup's words: "2 bars in B♭ at 96 · 9 notes" */
+function takeSays(riff) {
+  const n = riff.tracks.reduce((a, t) => a + notesIn(t).length, 0);
+  return `${riff.bars} bar${riff.bars === 1 ? "" : "s"}${riff.key ? ` in ${keyLabel(riff.key)}` : ""} at ${riff.tempo} · ${n} note${n === 1 ? "" : "s"}`;
+}
+
+const riffTakes = {
+  id: "riff-takes",
+  layer: "surface",
+  requires: { surface: "riffraft", notepad: true },
+  mount_point: "hidden",
+  order: 96,
+  controls: [],
+  markup: ``,
+  /* no rules: the notepad's markup is the notepad's to style (the build's style ownership), so this door's seating is
+   * written on the elements themselves when it mounts, and on each take as the list is drawn */
+  styles: ``,
+
+  mount(ctx) {
+    const d = ctx.doc, byId = ctx.byId, win = d.defaultView;
+    const noteCol = byId("noteCol"), logCol = byId("logCol"), list = byId("histList");
+    if (!noteCol || !logCol || !list || !win) return;
+    const css = (el, text) => { if (el) el.style.cssText += ";" + text; return el; };
+    const CARD = "background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:16px 20px";
+    const HEAD = "font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);font-weight:bold";
+    const BTN = "font:inherit;font-size:14px;font-weight:bold;padding:7px 14px;border:1px solid var(--line);border-radius:9px;background:var(--field,#fff);color:var(--ink);cursor:pointer";
+
+    /* the board steps back: its two columns are the two cards */
+    const board = noteCol.closest(".board");
+    css(board, "background:none;border:0;padding:0;box-shadow:none");
+    const bh = board && board.querySelector(":scope > .bh");
+    css(bh, "position:absolute;top:6px;right:6px;width:68px;height:26px;overflow:hidden;opacity:0;pointer-events:none;margin:0;padding:0");   // not drawn: it holds the corner where the board's ⓘ and fold sit, kept clear by the headers below
+    css(noteCol.parentElement, "gap:14px;align-items:stretch");
+    css(byId("dragBar"), "display:none");
+    css(noteCol, `${CARD};order:1;flex:1.45 1 0;min-width:0`);
+    css(logCol, `${CARD};order:2;flex:1 1 0;width:auto;min-width:0`);
+    css(byId("journalIn"), "min-height:150px;font-size:15px;line-height:1.55;padding:12px 16px;border-radius:9px");
+    const row = byId("journalControls");
+    css(row, "margin-top:8px;opacity:.85");
+    if (row) for (const b of row.querySelectorAll("button")) css(b, "font-size:12px;padding:3px 9px");
+
+    /* the pad's header: its title, then Save take and (once the focus seam has placed it) the Focus journal button */
+    const nh = css(d.createElement("div"), "display:flex;align-items:center;gap:10px;margin-bottom:12px;min-height:38px");
+    nh.innerHTML = `<b style="${HEAD};flex:1">Notes on this riff</b>`;
+    noteCol.insertBefore(nh, noteCol.firstChild);
+    const seat = () => {
+      const save = byId("saveEntry");
+      if (save && save.parentElement !== nh) { nh.appendChild(save); save.textContent = "Save take"; save.title = "file this note with the riff as it is now, in Takes"; css(save, BTN); }
+      const focus = byId("focusBtn");
+      if (focus && focus.parentElement !== nh) { nh.appendChild(focus); css(focus, BTN); }
+    };
+    seat();
+    win.setTimeout(seat, 0);   // the focus seam places its button a moment after the cards mount
+
+    /* the log's header */
+    const th = css(d.createElement("div"), "display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 60px 10px 0;border-bottom:1px solid var(--line)");
+    th.innerHTML = `<b style="${HEAD}">Takes</b><span style="${HEAD};font-weight:normal;font-size:11.5px">kept in this browser · Save keeps the file</span>`;
+    logCol.insertBefore(th, logCol.firstChild);
+    /* the board's ⓘ and fold sit at its top right: over the Takes header when the two cards stand side by side, over the
+     * pad's header when a phone stacks them (the notepad's own 719px line) — that header leaves them room */
+    const narrow = win.matchMedia ? win.matchMedia("(max-width:719px)") : null;
+    const room = () => { const n = !!(narrow && narrow.matches); nh.style.paddingRight = n ? "58px" : ""; th.style.paddingRight = n ? "0" : "60px"; };
+    room();
+    if (narrow && narrow.addEventListener) narrow.addEventListener("change", room);
+
+    /* each row, dressed as a take, every time the notepad draws the list */
+    const fmt = (iso) => {
+      if (!iso) return "";
+      const t = new Date(iso), ago = (Date.now() - t.getTime()) / 1000;
+      if (ago < 90) return "now";
+      const day = t.toDateString() === new Date().toDateString();
+      return day ? t.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
+        : t.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    };
+    let dressing = false;
+    const dress = () => {
+      if (dressing) return;
+      let entries = [];
+      const pad = notesOf(d);   // the notepad's own reading of its log (hub/notes-record.mjs): right even where storage is refused
+      try { entries = pad ? pad.read().entries : []; } catch { entries = []; }
+      const rows = [...list.querySelectorAll(":scope > .hist")];
+      if (rows.length !== entries.length) return;   // the list and the store disagree for a moment: dress on the next draw
+      dressing = true;
+      rows.forEach((row, i) => {
+        if (row.dataset.take) return;
+        const k = entries.length - i, en = entries[entries.length - 1 - i], p = en && en.payload;
+        const r = p && p.app === ctx.door.id && p.data && typeof p.data.riff === "string" ? readRiff(p.data.riff) : null;
+        row.dataset.take = String(k);
+        css(row, "display:grid;grid-template-columns:120px minmax(0,1fr) auto;column-gap:14px;align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;margin:0");
+        for (const c of row.children) css(c, "grid-column:2");
+        css(row.querySelector(".when"), "display:none");
+        css(row.querySelector(".note"), "font-size:12px;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:1.5em");
+        const acts = css(row.querySelector(".acts"), "grid-column:3;grid-row:1 / span 4;flex-direction:column;align-items:flex-end;gap:4px;margin:0");
+        if (acts) for (const x of acts.querySelectorAll('[data-cap="entry-export"],[data-cap="delete"]')) css(x, "border:0;background:none;padding:0 2px;font-size:11px;color:var(--gray)");
+        const b = row.querySelector(".hd b");
+        const named = en.heading && !/ journal — \d{4}-\d{2}-\d{2}$/.test(en.heading);   // the pad's dated default is no name
+        if (b) { b.textContent = `${named ? en.heading : `Take ${k}`} · ${fmt(en.savedAt)}`; css(b, "font-size:14.5px"); }
+        if (r && !r.error) {
+          row.insertBefore(css(takeThumb(d, r.riff), "grid-column:1;grid-row:1 / span 4;width:120px;height:44px;display:block"), row.firstChild);
+          let sum = row.querySelector(".sum");
+          if (!sum) { sum = d.createElement("div"); sum.className = "sum"; row.querySelector(".hd").after(sum); }
+          sum.textContent = takeSays(r.riff);
+          css(sum, "grid-column:2;font-size:13.5px;color:var(--ink);margin:2px 0 0");
+        }
+        const open = row.querySelector('[data-cap="apply"]');
+        if (open) { open.textContent = "Open"; open.title = "bring this take back: its riff, and its note in the pad"; css(open, "font-size:14px;padding:6px 16px;border-radius:9px"); }
+      });
+      dressing = false;
+    };
+    new win.MutationObserver(dress).observe(list, { childList: true });
+    dress();
+  },
+};
+return { takeThumb, takeSays, riffTakes };
+})();
+
+/* ===== hub/modules/riff-tracks.mjs ===== */
+const __m_hub_modules_riff_tracks_mjs = (() => {
+const { INSTRUMENTS } = __m_engine_midi_loop_mjs;
+/* riff-tracks.mjs — THE TRACKS CARD (RiffRaft Too, the Recorder mockup made exact, Daniel 261226: "this works pretty well
+ * but doesn't look exactly like the proto images").
+ *
+ * The mockup gives the tracks a slim card of their own beside the roll: a row a track — what plays it, its name, how many
+ * notes it holds — and "+ track" under them. The picked track's row wears an ink edge; under the list sits that one
+ * track's mix (its sound, M and S, level and pan, and its place in the list), so the mix is open for the track being
+ * worked on and for no other. Comp from chords writes tracks, so it sits here too.
+ *
+ * This card is markup only. The roll draws and edits what the tracks hold, so the roll module paints this card from the
+ * same riff and answers its buttons (hub/modules/riff-roll.mjs): one place reads the riff, one place changes it.
+ */
+
+const riffTracks = {
+  id: "riff-tracks",
+  layer: "surface",
+  requires: { surface: "riffraft" },
+  mount_point: "cards",
+  wrap_class: "rf-trk-card",
+  order: 2,
+  controls: ["rfTracks", "rfAddTrack", "rfTrkMix", "rfTrkInst", "rfTrkMute", "rfTrkSolo", "rfTrkLevel", "rfTrkPan",
+    "rfUpTrack", "rfDownTrack", "rfDropTrack", "rfCompBtn"],
+
+  markup: `
+  <h2>Tracks</h2>
+  <div class="rf-tracks" id="rfTracks" data-control="rfTracks" role="group" aria-label="the tracks: pick the one new notes go into"></div>
+  <button id="rfAddTrack" data-control="rfAddTrack" class="rf-wide" title="add a track (a riff holds four)">+ track</button>
+  <div class="rf-mix" id="rfTrkMix" data-control="rfTrkMix" role="group" aria-label="the picked track's mix">
+    <div class="rf-mixrow"><select id="rfTrkInst" data-control="rfTrkInst" aria-label="the picked track's sound" title="what plays this track">${INSTRUMENTS.map((x) => `<option value="${x}">${x}</option>`).join("")}</select>
+      <button id="rfTrkMute" data-control="rfTrkMute" class="rf-ms" aria-pressed="false" title="mute this track">M</button>
+      <button id="rfTrkSolo" data-control="rfTrkSolo" class="rf-ms" aria-pressed="false" title="solo: only soloed tracks sound">S</button></div>
+    <label class="rf-mixrow"><span>Level</span><input type="range" id="rfTrkLevel" data-control="rfTrkLevel" min="0" max="100" step="1" aria-label="the picked track's level"></label>
+    <label class="rf-mixrow"><span>Pan</span><input type="range" id="rfTrkPan" data-control="rfTrkPan" min="-50" max="50" step="1" aria-label="the picked track's pan"></label>
+    <div class="rf-mixrow rf-mixops">
+      <button id="rfUpTrack" data-control="rfUpTrack" title="move the picked track up" aria-label="move the picked track up">↑</button>
+      <button id="rfDownTrack" data-control="rfDownTrack" title="move the picked track down" aria-label="move the picked track down">↓</button>
+      <button id="rfDropTrack" data-control="rfDropTrack" title="remove the picked track and its notes (Undo brings it back)">Remove</button>
+    </div>
+  </div>
+  <button id="rfCompBtn" data-control="rfCompBtn" class="rf-wide" title="write a backing from the chords: voiced chords in a Comp track, the roots in a Comp bass track (again rewrites them)">Comp from chords</button>
+  <div class="hint info">A row a track: click it to pick the track new notes go into; its name can be typed over. The picked track's mix sits under the list: its sound, M (mute), S (solo: only soloed tracks sound), its level and pan (double-click a slider to set it back), and its place in the list. A riff holds four tracks. Comp from chords writes a backing from the chords typed above the roll: the chords voiced to move as little as possible, in a Comp track, and their roots in a Comp bass track; press it again after changing the chords.</div>`,
+
+  styles: `
+.rf-trk-card{display:flex;flex-direction:column;gap:9px}
+.rf-tracks{display:flex;flex-direction:column;gap:8px}
+.rf-wide{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--field,#fff);color:var(--ink);cursor:pointer;width:100%}
+.rf-wide:disabled{opacity:.45;cursor:default}
+#rfCompBtn{margin-top:auto}
+.rf-mix{display:grid;gap:6px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:12px;color:var(--gray)}
+.rf-mixrow{display:flex;gap:6px;align-items:center}
+.rf-mixrow>span{width:36px}
+.rf-mixrow input[type=range]{flex:1;min-width:0;margin:0;accent-color:var(--ink)}
+.rf-mixrow select{flex:1;min-width:0;font:inherit;font-size:12.5px;color:var(--ink);background:var(--field,#fff);border:1px solid var(--line);border-radius:7px;padding:3px 5px}
+.rf-mix button{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:7px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
+.rf-mix button:disabled{opacity:.45;cursor:default}
+.rf-ms{width:30px;padding:3px 0!important}
+.rf-mixops #rfDropTrack{margin-left:auto}`,
+
+  mount() {},
+};
+return { riffTracks };
 })();
 
 /* ===== hub/voice-out.mjs ===== */
@@ -8958,7 +9361,7 @@ const { parseSig } = __m_engine_midi_loop_mjs;
 
 
 
-const GRID_LABEL = { off: "off", "1/4": "quarters", "1/8": "8ths", "1/16": "16ths", "1/8T": "8th triplets", "1/16T": "16th triplets" };
+const GRID_LABEL = { off: "off", "1/4": "4ths", "1/8": "8ths", "1/16": "16ths", "1/32": "32nds", "1/8T": "8th trip.", "1/16T": "16th trip." };
 const SIGS = ["2/4", "3/4", "4/4", "5/4", "6/8", "7/8", "12/8"];
 
 const riffTransport = {
@@ -8971,62 +9374,92 @@ const riffTransport = {
   controls: ["rfPlayBtn", "rfRecBtn", "rfLamp", "rfTempo", "rfSig", "rfBars", "rfCountChk", "rfQuantSel", "rfTakeSel",
     "rfClickChk", "rfUndoBtn", "rfRedoBtn", "rfMidiBtn", "rfMidiOut", "rfOct", "rfPlaySay", "rfReadout"],
 
-  /* THE RECORDER'S BAR (Daniel, 261226, the Recorder layout on his card): everything that runs the take on one line —
-   * Play and Record, the beat, the tempo, time and bars, then how a take lands — with the metronome folded into it. The
-   * metronome card itself is hidden on this door; its clock still runs, and this bar is a view of it. */
+  /* THE RECORDER'S BAR (Daniel, 261226, the Recorder layout on his card): everything that runs the take on ONE line,
+   * grouped by thin dividers as the mockup draws it — Play, Record and the beat; the tempo, time and bars; how a take lands
+   * (count-in, snap, add or replace, the click); undo — with the metronome folded into it. The line under it says what
+   * plays in: the MIDI keyboard and the computer's keys. The metronome card itself is hidden on this door; its clock still
+   * runs, and this bar is a view of it. The card's title is kept for the page's outline and screen readers, not drawn.
+   * SNAP, NOT QUANTIZE (Daniel 261226, "yes please"): the menu is where new notes land as they are played, drawn or
+   * dragged; "Quantize notes", on the roll, moves notes already there. 32nds joined the menu then. */
   markup: `
-  <h2>Play</h2>
+  <h2 class="rf-hide">Play</h2>
   <div class="rf-tb">
-    <div class="rf-tb-main">
-      <button id="rfPlayBtn" data-control="rfPlayBtn" class="primary" title="play the loop">▶ Play</button>
-      <button id="rfRecBtn" data-control="rfRecBtn" aria-pressed="false" title="record into the chosen track">● Record</button>
+    <div class="rf-grp">
+      <button id="rfPlayBtn" data-control="rfPlayBtn" class="primary" title="play the loop (space bar)">▶ Play</button>
+      <button id="rfRecBtn" data-control="rfRecBtn" aria-pressed="false" title="record into the picked track">● Record</button>
       <span class="rf-lamp" id="rfLamp" data-control="rfLamp" aria-hidden="true"></span>
+    </div>
+    <div class="rf-grp">
       <label class="rf-f">Tempo ${bpmField({ id: "rfTempo", value: 120 })}</label>
       <label class="rf-f">Time <select id="rfSig" data-control="rfSig">${SIGS.map((g) => `<option value="${g}"${g === "4/4" ? " selected" : ""}>${g}</option>`).join("")}</select></label>
       <label class="rf-f">Bars <input type="number" id="rfBars" data-control="rfBars" min="1" max="64" step="1" value="2"></label>
     </div>
-    <div class="rf-tb-more">
-      <label class="rf-f rf-chk"><input type="checkbox" id="rfCountChk" data-control="rfCountChk" checked> Count in</label>
-      <label class="rf-f">Quantize <select id="rfQuantSel" data-control="rfQuantSel">${GRID_NAMES.map((g) => `<option value="${g}"${g === "1/8" ? " selected" : ""}>${GRID_LABEL[g]}</option>`).join("")}</select></label>
-      <label class="rf-f">Take <select id="rfTakeSel" data-control="rfTakeSel"><option value="overdub" selected>adds</option><option value="replace">replaces</option></select></label>
-      <label class="rf-f rf-chk"><input type="checkbox" id="rfClickChk" data-control="rfClickChk" checked> Click</label>
+    <div class="rf-grp">
+      <label class="rf-f" title="a bar of clicks before a take">Count in <span class="rf-box"><input type="checkbox" id="rfCountChk" data-control="rfCountChk" checked><span id="rfCountSay">1 bar</span></span></label>
+      <label class="rf-f" title="where a note lands as you play, draw or drag it">Snap <select id="rfQuantSel" data-control="rfQuantSel">${GRID_NAMES.map((g) => `<option value="${g}"${g === "1/8" ? " selected" : ""}>${GRID_LABEL[g]}</option>`).join("")}</select></label>
+      <label class="rf-f" title="a take adds to the track, or replaces what it held">Take <select id="rfTakeSel" data-control="rfTakeSel"><option value="overdub" selected>add</option><option value="replace">replace</option></select></label>
+      <label class="rf-f" title="the metronome's click">Click <span class="rf-box"><input type="checkbox" id="rfClickChk" data-control="rfClickChk" checked aria-label="the click"><svg class="rf-spk" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path id="rfSpkOn" d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path id="rfSpkOff" d="M13 7.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="display:none"/></svg></span></label>
+    </div>
+    <div class="rf-grp">
       <button id="rfUndoBtn" data-control="rfUndoBtn" title="undo (Ctrl or ⌘ Z)" disabled>Undo</button>
       <button id="rfRedoBtn" data-control="rfRedoBtn" title="redo (Shift Ctrl or ⌘ Z)" disabled>Redo</button>
     </div>
   </div>
   <div class="rf-tb-foot">
-    <span class="rf-readout" id="rfReadout" data-control="rfReadout"></span>
+    <button id="rfMidiBtn" data-control="rfMidiBtn" class="rf-link" title="play and record from a MIDI keyboard">MIDI: connect a keyboard</button>
+    <span class="rf-dot">·</span>
     <span class="rf-oct" id="rfOct" data-control="rfOct"></span>
-    <button id="rfMidiBtn" data-control="rfMidiBtn" title="play and record from a MIDI keyboard">Connect MIDI</button>
     <select id="rfMidiOut" data-control="rfMidiOut" hidden aria-label="send the riff to a MIDI output" title="send the riff to a synth or a music program as it plays, each track on its own channel (the drums on 10)"><option value="">Send MIDI: off</option></select>
     <span class="rf-psay" id="rfPlaySay" data-control="rfPlaySay" role="status"></span>
+    <span class="rf-readout" id="rfReadout" data-control="rfReadout"></span>
   </div>
-  <div class="hint info">Play loops the riff; the click is the family metronome, at the riff's tempo. Record plays the loop and writes what you play into the track picked beside the roll, from the computer's keys (the row A S D F G H J K is the white keys from C, the row above the black keys; Z and X move the octave) or from a MIDI keyboard. Count in gives a bar of clicks first. Quantize puts each note you play or draw on that grid; a take adds to the track or replaces it. The space bar plays and stops.</div>`,
+  <div class="hint info">Play loops the riff; the click is the family metronome, at the riff's tempo. Record plays the loop and writes what you play into the track picked in Tracks, from the computer's keys (the row A S D F G H J K is the white keys from C, the row above the black keys; Z and X move the octave) or from a MIDI keyboard. Count in gives a bar of clicks first. Snap is where each note lands as you play, draw or drag it (off keeps your own timing); a take adds to the track or replaces it. The space bar plays and stops.</div>`,
 
   styles: `
-.rf-bar-card{position:sticky;top:0;z-index:50}
-.rf-tb{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
-.rf-tb-main,.rf-tb-more{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-.rf-tb button{font:inherit;font-size:13.5px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
+.rf-bar-card{position:sticky;top:0;z-index:50;padding-top:12px!important;padding-bottom:10px!important}
+.rf-bar-card>.clpsBtn,.rf-bar-card>.infoBtn{top:auto;bottom:9px}
+/* the card's title is not drawn (the mockup's bar has none), but it still holds the corner where the ⓘ and the fold sit,
+ * so the chevron's seat is the header band there, clear of the controls (the foot's readout leaves it room) */
+.rf-hide{position:absolute!important;right:8px;bottom:6px;width:62px;height:24px;overflow:hidden;opacity:0;pointer-events:none;margin:0!important}
+.rf-tb{display:flex;flex-wrap:wrap;gap:8px 0;align-items:center}
+.rf-grp{display:flex;flex-wrap:nowrap;gap:8px 6px;align-items:center;padding:0 9px;border-left:1px solid var(--line)}
+.rf-grp:first-child{padding-left:0;border-left:0}
+.rf-tb button{font:inherit;font-size:14px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
 .rf-tb button.primary{background:var(--ink);border-color:var(--ink);color:var(--onink,#fff);font-weight:bold;min-width:84px}
+#rfRecBtn{font-weight:bold}
 .rf-tb button:disabled{opacity:.45;cursor:default}
-.rf-f{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--gray)}
-.rf-f select,.rf-f input[type=number]{font:inherit;font-size:13.5px;color:var(--ink);background:var(--field,#fff);border:1px solid var(--line);border-radius:7px;padding:4px 6px}
-#rfBars{width:52px}
-.rf-lamp{display:flex;gap:5px}
-.rf-lamp i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
-.rf-tb-foot{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:8px;font-size:12px;color:var(--gray);min-height:26px}
-.rf-readout{color:var(--ink)}
+.rf-f{display:flex;gap:5px;align-items:center;font-size:13px;color:var(--gray);white-space:nowrap}
+.rf-f select,.rf-f input[type=number],.rf-box{font:inherit;font-size:14px;font-weight:bold;color:var(--ink);background:var(--field,#fff);border:1px solid var(--line);border-radius:8px;padding:6px 9px;-webkit-appearance:none;appearance:none;text-align:center}
+.rf-f select{cursor:pointer;padding:6px 8px}
+#rfQuantSel{width:66px}
+#rfTakeSel{width:70px}
+#rfSig{width:50px}
+.rf-f .clk-bpm{width:52px;font-size:14px;font-weight:bold;padding:6px 6px;border-radius:8px;-moz-appearance:textfield}
+.rf-f input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#rfBars{width:42px;-moz-appearance:textfield}
+.rf-box{display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:33px}
+.rf-box input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.rf-box:focus-within{outline:2px solid var(--ink);outline-offset:1px}
+.rf-spk{width:18px;height:18px}
+.rf-lamp{display:flex;gap:5px;margin-left:1px}
+.rf-lamp i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.rf-tb-foot{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:9px;font-size:12.5px;color:var(--gray);min-height:22px}
+.rf-link{font:inherit;font-size:12.5px;color:var(--gray);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.rf-link:hover{color:var(--ink)}
+.rf-readout{margin-left:auto;padding-right:62px;color:var(--gray)}
+.rf-psay{color:var(--ink)}
 .rf-tb-foot select{font:inherit;font-size:12px;padding:2px 6px;border:1px solid var(--line);border-radius:7px;background:var(--field,#fff);color:var(--ink)}
-.rf-tb-foot button{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:7px;background:var(--field,#fff);color:var(--ink);cursor:pointer}
 @media (max-width:600px){
   .rf-bar-card{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0!important;border-radius:14px 14px 0 0!important;padding:10px 12px!important}
-  .rf-tb-more,.rf-tb-foot,.rf-lamp,.rf-bar-card>.infoBtn{display:none!important}
-  .rf-bar-card>h2{font-size:11px;margin:0 0 6px;line-height:20px}
-  .rf-tb-main{flex-wrap:nowrap;gap:8px}
-  .rf-tb-main .rf-f:nth-of-type(n+2){display:none}
+  .rf-tb-foot,.rf-lamp,.rf-bar-card>.infoBtn{display:none!important}
+  .rf-bar-card>.clpsBtn{top:8px;bottom:auto}
+  .rf-hide{top:6px;bottom:auto}
+  .rf-tb{padding-right:0;flex-wrap:nowrap}
+  .rf-grp:nth-child(n+3){display:none}
+  .rf-grp{padding:0 0 0 10px;border-left:0}
+  .rf-grp:first-child{padding:0}
+  .rf-grp .rf-f:nth-of-type(n+2){display:none}
   .rf-tb button{padding:9px 12px}
-  .rf-f .clk-bpm{width:58px}
 }`,
 
   mount(ctx) {
@@ -9084,6 +9517,15 @@ const riffTransport = {
     };
     const lightLamp = (beat) => { [...byId("rfLamp").children].forEach((dot, i) => { dot.style.background = i === beat ? "var(--ink)" : ""; }); };
     paintLamp(4);
+    /* the two switches are drawn as the bar's boxes: the word or the speaker says the state (written inline: a state rule
+     * would wait on a state the empty page may not be in) */
+    const paintBoxes = () => {
+      byId("rfCountSay").textContent = byId("rfCountChk").checked ? "1 bar" : "off";
+      const on = byId("rfClickChk").checked;
+      byId("rfSpkOn").style.display = on ? "" : "none"; byId("rfSpkOff").style.display = on ? "none" : "";
+    };
+    byId("rfCountChk").addEventListener("change", paintBoxes);
+    byId("rfClickChk").addEventListener("change", paintBoxes);
 
     /* ---------- the clock, heard: the metronome is the tempo's other face ---------- */
     listen(d, CLOCK_STATE, (m) => {
@@ -9091,7 +9533,7 @@ const riffTransport = {
       const was = clock.running;
       clock = { ...clock, ...m };
       if (typeof m.bpm === "number" && d.activeElement !== byId("rfTempo")) byId("rfTempo").value = String(m.bpm);
-      if (typeof m.click === "boolean") byId("rfClickChk").checked = m.click;
+      if (typeof m.click === "boolean") { byId("rfClickChk").checked = m.click; paintBoxes(); }
       if (typeof m.meter === "number") paintLamp(m.meter);
       if (riff && typeof m.bpm === "number" && m.bpm !== riff.tempo && m.bpm >= 20) {
         setRiff(d, setShape(riff, { tempo: m.bpm }).riff, { undo: !lastTempoPush });
@@ -9268,7 +9710,7 @@ const riffTransport = {
     const paintOct = () => {
       const drums = riff && riff.tracks[target()] && riff.tracks[target()].inst === "drums";
       byId("rfOct").textContent = drums ? "keys: A kick · S snare · D hat · F open hat · G tom · H cymbal · W stick"
-        : `keys A to ; play C${octave} up · Z X move the octave`;
+        : `keys A–; = C${octave} · Z X move the octave`;
     };
     const down = new Set(), keyMidi = new Map();
     d.addEventListener("keydown", (ev) => {
@@ -9308,8 +9750,8 @@ const riffTransport = {
               else if (cmd === 0x80 || (cmd === 0x90 && v === 0)) noteOff(n);
             };
           }
-          say(names.length ? `MIDI: ${names.join(", ")}.` : "MIDI is on, but no keyboard is plugged in. Plug one in and it is heard at once.");
-          byId("rfMidiBtn").textContent = names.length ? "MIDI on" : "Connect MIDI";
+          say(names.length ? "" : "MIDI is on, but no keyboard is plugged in. Plug one in and it is heard at once.");
+          byId("rfMidiBtn").textContent = names.length ? `MIDI: ${names.join(", ")}` : "MIDI: no keyboard yet";
         };
         midiAccess = access;
         const outs = byId("rfMidiOut");
@@ -9902,8 +10344,8 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 })();
 
 /* ===== generated: the reach-set, derived from the lock ===== */
-const MODULES = [__m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_riff_file_card_mjs.riffFileCard, __m_hub_modules_riff_focus_mjs.riffFocus, __m_hub_modules_riff_roll_mjs.riffRoll, __m_hub_modules_riff_transport_mjs.riffTransport, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"riffraft-too","lock":{"surface":"riffraft","notepad":true},"present":{"title":"RiffRaft Too","blurb":"catch it, ride it, own it · v0.5.0","footer":"RiffRaft Too, an At-Etudes tool, built from hub/doors/riffraft-too.door.mjs. Everything stays on your computer."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
+const MODULES = [__m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_riff_file_card_mjs.riffFileCard, __m_hub_modules_riff_focus_mjs.riffFocus, __m_hub_modules_riff_roll_mjs.riffRoll, __m_hub_modules_riff_takes_mjs.riffTakes, __m_hub_modules_riff_tracks_mjs.riffTracks, __m_hub_modules_riff_transport_mjs.riffTransport, __m_hub_modules_theme_switch_mjs.themeSwitch];
+const DOOR = {"id":"riffraft-too","lock":{"surface":"riffraft","notepad":true},"present":{"title":"RiffRaft Too","blurb":"catch it, ride it, own it · v0.6.0","footer":"RiffRaft Too, an At-Etudes tool, built from hub/doors/riffraft-too.door.mjs. Everything stays on your computer."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>

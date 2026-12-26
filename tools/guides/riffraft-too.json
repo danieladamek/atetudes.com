@@ -52,7 +52,7 @@
   {
    "name": "roll",
    "start": "example",
-   "target": ".rf-roll-card"
+   "target": ".cardrow:has(.rf-roll-card)"
   },
   {
    "name": "step-input",
@@ -102,7 +102,7 @@
      "Next: record a line over it on track 1."
     ]
    ],
-   "target": "div:has(> #noteCol)"
+   "target": "#noteCol"
   },
   {
    "name": "practice-log",
@@ -123,7 +123,7 @@
      "Next: record a line over it on track 1."
     ]
    ],
-   "target": ".board:has(#histList)"
+   "target": "#logCol"
   },
   {
    "name": "journal",

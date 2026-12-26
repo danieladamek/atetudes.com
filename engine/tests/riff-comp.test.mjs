@@ -138,3 +138,38 @@ test("a chart opened from another app keeps its own chart (as the family writer 
   const changed = writeRiff(setBarChords(riff, 12, "C7").riff, doc);
   assert.match(block(changed), /\| Gm7 \| C7 \| F7 D7 \| C7 \|/);
 });
+
+/* THE KEY A RIFF'S NOTES SUGGEST (261226: "a clear way for a riff recorded from scratch to get its key"): asserted on the
+ * written file — the key line, and every note respelled in it — as well as on the values */
+test("suggestKey reads the key from the notes (and the chords), and setKey states it and respells every pitched note", async () => {
+  const { suggestKey, KEY_CHOICES } = await import("../riff-comp.mjs");
+  const { setKey } = await import("../riff-edit.mjs");
+  const scratch = parseMidiLoop(L("tempo: 96", "sig: 4/4", "bars: 2", "---",
+    "A#3 v96 bar1 beat1 dur1/4", "D4 v96 bar1 beat2 dur1/4", "F4 v96 bar1 beat3 dur1/4", "A4 v96 bar1 beat4 dur1/4",
+    "D#4 v96 bar2 beat1 dur1/2", "E4 v96 bar2 beat3 dur1/4", "C#4 v96 bar2 beat4 dur1/4"));
+  assert.equal(scratch.key ?? null, null);
+  assert.equal(suggestKey(scratch).key, "Bb");
+  assert.equal(suggestKey(parseMidiLoop(L("tempo: 96", "sig: 4/4", "bars: 1", "---"))), null, "nothing pitched: no key offered");
+  const minor = parseMidiLoop(L("tempo: 96", "sig: 4/4", "bars: 1", "---", "A3 v96 bar1 beat1 dur1/4", "C4 v96 bar1 beat2 dur1/4",
+    "E4 v96 bar1 beat3 dur1/4", "A4 v96 bar1 beat4 dur1/4"));
+  assert.equal(suggestKey(minor).key, "Am");
+  assert.equal(KEY_CHOICES.length, 24);
+  const keyed = setKey(scratch, "Bb").riff;
+  assert.equal(keyed.key, "Bb");
+  assert.deepEqual(notesOf(keyed.tracks[0]).map((n) => n.pitch), ["Bb3", "D4", "F4", "A4", "Eb4", "E4", "Db4"]);
+  assert.deepEqual(notesOf(keyed.tracks[0]).map((n) => n.midi), notesOf(scratch.tracks[0]).map((n) => n.midi), "the pitches never move");
+  const text = writeRiff(keyed);
+  assert.match(text, /^key: Bb$/m);
+  assert.match(text, /Eb4\s+v96\s+bar2 beat1/);
+  assert.equal(setKey(keyed, null).riff.key, null);
+  assert.doesNotMatch(writeRiff(setKey(keyed, null).riff), /^key:/m, "no key: the file states none");
+  assert.ok(setKey(scratch, "H#").refused, "a key the riff cannot state is refused");
+  assert.equal(scratch.key ?? null, null, "the riff handed in is never touched");
+});
+
+test("Snap has 32nds, on the fine grid (Daniel 261226)", async () => {
+  const { GRIDS, GRID_NAMES, snap } = await import("../riff-edit.mjs");
+  assert.ok(GRID_NAMES.includes("1/32"));
+  assert.deepEqual(GRIDS["1/32"], { n: 1, d: 32 });
+  assert.deepEqual(snap(0.1, GRIDS["1/32"]), { n: 3, d: 32 });
+});

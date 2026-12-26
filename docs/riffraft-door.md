@@ -191,6 +191,29 @@ a notebook layout.
   the MIDI file's rule: drums on 10), muted tracks not sent, timed by the browser's timestamps, all-notes-off at Stop.
   Notes played on the keys or a controller go out too. Nothing runs while it is off.
 
+## 6h. The Recorder mockup made exact, v0.6.0 (2026-12-26)
+
+Daniel on v0.4.0: "this works pretty well but doesn't look exactly like the proto images". Brought in line with
+/mnt/project-files/riffraft/redesign/recorder-desktop.png:
+- The Play bar is one line in four groups split by thin dividers (Play, Record, beat · tempo, time, bars · count-in, Snap,
+  take, click · undo, redo); count-in and click are boxes; the line under it reads "MIDI: … · keys A–; = C4".
+- **Snap and Quantize notes** (Daniel, "yes please"): the menu is where a note lands as it is played, drawn or dragged;
+  the roll's button moves notes already there. 32nds joined the grids (`GRIDS["1/32"]`, on the fine grid).
+- `hub/modules/riff-tracks.mjs`: a Tracks card beside the roll (row 2 is `250px 1fr`): icon, name, note count per track,
+  "+ track", the picked track's mix under the list, Comp from chords. Markup only; the roll paints it.
+- The roll's header: the **Key** menu (none + the 24 keys, `KEY_CHOICES`), and when the riff states no key and has pitched
+  notes, a button offering `suggestKey` (Krumhansl–Kessler profiles over how long each pitch class sounds, notes and chord
+  tones; asserted on a B♭ major scale and an A minor line). `setKey` states the key and respells every pitched note (MIDI
+  untouched); one undo. Then Step input, Quantize notes, Delete.
+- `hub/modules/riff-takes.mjs`: the family notepad seated as "Notes on this riff" (Save take, Focus journal) beside
+  "Takes" (each entry: a picture of its roll, "Take N · when", "2 bars in B♭ at 96 · 9 notes", Open = the notepad's own
+  Restore). It stores nothing; its styles are inline because the notepad's markup is the notepad's to style. The take
+  rows read the log through `notesOf` (hub/notes-record.mjs), never storage.
+- `hub/riff-colors.mjs` holds `keyFamilyOf` and `keyLabel`, shared by the roll and the takes (a module imported by two
+  modules loses its own style tokens, so the shared reader lives outside both).
+- Not as the mockup: the Focus journal button stays beside Save take (Daniel 261217: one place in every app), not also in
+  the header; Save MIDI, Copy chart and Copy block sit in the file card at the foot.
+
 ## 6g. Step 5, publishing, as prepared (2026-12-26)
 
 - The build is published byte-identical at `site/studies/riffraft-too/study.html` (locked in tools/site_locks.txt), with a

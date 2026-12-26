@@ -22,6 +22,14 @@
  *   hide: metronome-card   the metronome is folded into the Play bar (Daniel's pick on the Recorder card, 261226). Its
  *                          clock still runs, mounted hidden: the bar's tempo, time, click and beat lamp are views of it.
  *
+ * THE MOCKUP MADE EXACT (Daniel 261226, on v0.4.0: "this works pretty well but doesn't look exactly like the proto
+ * images"): the Play bar is one line grouped by dividers, with the keyboard line under it; the tracks have a slim card of
+ * their own beside the roll (riff-tracks), the picked track's mix under its list; the roll's header holds the KEY (a riff
+ * recorded from scratch is offered the key its notes fit, so its notes take their colors) and the edits; the notepad sits
+ * as "Notes on this riff" beside "Takes", each take a row with a picture of its roll (riff-takes). Open and Save stay in
+ * the header; Save MIDI, Copy chart and Copy block are in the file card at the foot. The quantize menu is Snap and its
+ * button Quantize notes, with 32nds added (Daniel 261226, "yes please").
+ *
  * The lock:
  *   surface: "riffraft"   the riff card (file and readout), the play card (playback and recording) and the roll —
  *                         this door's own modules.
@@ -35,13 +43,14 @@ export default {
   hide: ["metronome-card"],
   rows: [
     { template: "1fr", cards: ["riff-transport"] },
-    { template: "1fr", cards: ["riff-roll"] },
+    { template: "250px minmax(0,1fr)", cards: ["riff-tracks", "riff-roll"] },
   ],
   present: {
     title: "RiffRaft Too",
     /* v0.5.0 (2026-12-26): the edition prepared for the site: the blurb drops the build-step note, and an empty lane's hint
-     * fits inside the first bar on a phone */
-    blurb: "catch it, ride it, own it · v0.5.0",
+     * fits inside the first bar on a phone.
+     * v0.6.0 (2026-12-26): the Recorder mockup made exact (above); the riff's key in the roll's header; Snap with 32nds */
+    blurb: "catch it, ride it, own it · v0.6.0",
     footer: "RiffRaft Too, an At-Etudes tool, built from hub/doors/riffraft-too.door.mjs. Everything stays on your computer.",
   },
 };

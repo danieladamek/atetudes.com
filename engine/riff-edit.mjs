@@ -31,7 +31,7 @@ const fmax = (a, b) => (fcmp(a, b) >= 0 ? a : b);
 /** the quantize grids a player can pick, as fractions of a whole note; "off" snaps to FINE */
 export const FINE = frac(1, 96);
 export const GRIDS = Object.freeze({
-  off: FINE, "1/4": frac(1, 4), "1/8": frac(1, 8), "1/16": frac(1, 16), "1/8T": frac(1, 12), "1/16T": frac(1, 24),
+  off: FINE, "1/4": frac(1, 4), "1/8": frac(1, 8), "1/16": frac(1, 16), "1/32": frac(1, 32), "1/8T": frac(1, 12), "1/16T": frac(1, 24),
 });
 export const GRID_NAMES = Object.keys(GRIDS);
 export const gridOf = (name) => GRIDS[name] || FINE;
@@ -79,6 +79,21 @@ export function spellerFor(riff) {
 const MAJOR_OF_MINOR = { C: "Eb", "C#": "E", Db: "E", D: "F", "D#": "F#", Eb: "Gb", E: "G", F: "Ab", "F#": "A", Gb: "A",
   G: "Bb", "G#": "B", Ab: "Cb", A: "C", "A#": "C#", Bb: "Db", B: "D" };
 const relativeMajor = (t) => MAJOR_OF_MINOR[t] || t;
+
+/**
+ * setKey(riff, key) → { riff, picked: [] }
+ * The riff states a key (or none, with null): every pitched note keeps its MIDI number and is spelled again in the new
+ * key, so the roll's labels and the file agree with the colors. A drum hit is a sound, not a pitch: it is left as written.
+ */
+export function setKey(riff, key) {
+  const k = key ? String(key).trim() : null;
+  if (k && !/^([A-G](?:#|b)?)(m)?$/.test(k)) return { riff, picked: [], refused: `"${k}" is not a key the riff can state.` };
+  const r = clone(riff);
+  r.key = k || null;
+  const spell = spellerFor(r);
+  r.tracks.forEach((t) => { if (t.inst !== "drums") for (const n of notesOf(t)) n.pitch = spell(n.midi); });
+  return { riff: r, picked: [] };
+}
 
 // ---------------- making notes ----------------
 
