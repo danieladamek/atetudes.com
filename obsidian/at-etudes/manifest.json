@@ -1,0 +1,10 @@
+{
+  "id": "at-etudes",
+  "name": "At-Etudes",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Show and play jazz guitar études in your notes: chords on the neck, colored by their place in the key.",
+  "author": "At-Etudes",
+  "authorUrl": "https://atetudes.com/",
+  "isDesktopOnly": false
+}

@@ -1,0 +1,24 @@
+/* Obsidian's own colors everywhere, so a block follows the vault's theme; the degree colors are written on the notes. */
+.ae-block { border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m, 8px); padding: 10px 14px 8px; margin: 0.6em 0; }
+.ae-head { display: flex; align-items: center; gap: 10px; font-size: var(--font-ui-small, 13px); color: var(--text-muted); }
+.ae-block .ae-play { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; justify-content: center; border: 1px solid var(--background-modifier-border); color: var(--text-normal); }
+.ae-key { color: var(--text-normal); font-weight: 600; }
+.ae-open { margin-left: auto; }
+.ae-chords { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px; }
+.ae-block .ae-chip { height: auto; min-height: 28px; padding: 3px 9px; font-size: var(--font-ui-small, 13px); color: var(--text-normal); background: transparent; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-s, 5px); box-shadow: none; }
+.ae-block .ae-chip[aria-current] { border-color: var(--text-normal); font-weight: 700; }
+.ae-neck { display: block; width: 100%; max-width: 520px; height: auto; font-family: Helvetica, Arial, sans-serif; }
+.ae-grid, .ae-nut { fill: none; stroke: var(--text-faint); stroke-width: 0.8; }
+.ae-nut { stroke-width: 3; stroke: var(--text-muted); }
+.ae-fret { font-size: 9px; text-anchor: middle; fill: var(--text-muted); }
+.ae-line { fill: none; stroke: var(--text-normal); stroke-width: 1; stroke-dasharray: 3 2.5; opacity: 0.5; }
+.ae-label { font-size: 9.5px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.ae-long { font-size: 8px; }
+.ae-under { fill: var(--background-primary); stroke-width: 1.8; stroke-dasharray: 2.6 1.9; }
+.ae-under + .ae-label { fill: var(--text-muted); }
+.ae-near, .ae-nearburst { fill: var(--background-primary); stroke-width: 1.4; }
+.ae-passing { opacity: 0.55; }
+.theme-dark .ae-five { stroke: #fff; stroke-width: 1.2; }
+.ae-ring { fill: none; stroke: var(--text-normal); stroke-width: 1.8; }
+.ae-said { font-size: var(--font-ui-small, 13px); color: var(--text-muted); margin-top: 6px; }
+@media print { .ae-play, .ae-open { display: none; } }
