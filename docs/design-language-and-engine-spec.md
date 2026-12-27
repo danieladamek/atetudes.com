@@ -90,6 +90,10 @@ a non-diatonic note wears the colour of the degree it alters; the v1.3 violet sp
 retired and §2.1's reservation returns. Degree colors themselves unchanged. See Update Log
 260930.1.)*
 
+*(v1.9, 2026-12-27: §2.6 gains the roll bar's form of the non-diatonic mark — hollow, outlined in
+the altered degree's color, with faint stripes of it — Daniel's approval. Degree colors themselves
+unchanged. See CHANGELOG 2026-12-27.)*
+
 Rules:
 - Flats and sharps share their family's color (b3 = blue, #11 = silver, b9 = green, o7/bb7 = amber).
 - Amber was chosen over yellow for visibility on white paper and white piano keys.
@@ -218,6 +222,13 @@ separate facts and are drawn in separate channels.
   at full radius and solid, as any chord tone does, wearing this section's
   non-diatonic mark. *(Ratified by Daniel, 261010 — Update Log 261011.1; the mark was v1.4's,
   the membership clause is this one.)*
+- **On a piano roll, the non-diatonic mark is stripes (v1.9).** A roll draws notes as bars, and
+  a bar cannot take the starburst. A non-diatonic bar is **hollow, outlined in the color of the
+  degree it alters, with faint diagonal stripes of that color inside** — the same letter
+  tie-break, the same family. The stripes, not the outline, carry the distinction: a hollow
+  bar alone would read as the 5th, whose black bar wears a white ring on a dark stage. A dashed
+  outline keeps its meaning (the picked note) and keeps the stripes. *(Daniel, 2026-12-27,
+  option 3 of the RiffRaft Too outside-notes mockup.)*
 - **No new ring.** Rings are fully allocated: dashed = pivot and isolation zone; neutral
   dark = the moving voice (§2.3). Approach tones add none.
 - **No interval label.** §2.3's "interval label inside every dot" does not apply to approach

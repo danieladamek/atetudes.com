@@ -3,6 +3,7 @@
 One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)`. The commit message
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
+- 2026-12-27 — Spec v1.9: on a piano roll a note outside the key is hollow and striped in the color of the degree it alters, the roll bar's form of §2.6's starburst (Daniel approved)
 - 2026-12-27 — RiffRaft Too v0.6.1: a note outside the riff's key is drawn hollow, outlined in the color of the scale note it alters and lightly striped, so an outside G♭ never looks like the key's G (Daniel's pick of the mockup); minor keys read as harmonic minor (47b1331)
 
 - 2026-12-27 — RiffRaft Too's picture on the Tools and home pages is its roll as the app draws it (Daniel: "let's make another image here that is better representative"): a riff over the chords in B♭, the Comp faint behind, the drums below, each note colored by its degree in the key (0d00c06)

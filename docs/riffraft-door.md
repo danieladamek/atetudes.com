@@ -237,7 +237,7 @@ key's G (black, white-ringed on the stage). A dashed outline still means picked.
 ruling: plain minor would only restate the relative major). Read in hub/riff-colors.mjs keyReadOf, drawn in riff-roll;
 held by hub/tests/riff-colors.test.mjs (every spelling in every key against pitch-class math). The takes' thumbnails
 keep filled bars. Spec §2.6 gives dots a starburst for chromaticity; a roll bar has no starburst, so the stripes are the
-roll's form of it: a line in §2.6 saying so waits for Daniel's approval.
+roll's form of it: Spec v1.9 says so in §2.6 (Daniel approved 2026-12-27).
 
 ## 7. Needs Daniel's approval when we get there
 
