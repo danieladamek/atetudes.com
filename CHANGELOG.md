@@ -3,6 +3,7 @@
 One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)`. The commit message
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
+- 2026-12-27 — RiffRaft Too v0.7.0: a Staff card under the roll writes the picked track on the family's staff, a grand staff for keys and one bass clef for a bass, each note in its degree color with the degree inside, a starburst for a note outside the key, rests, ties and beams (Daniel: "the staff representation consistent with the rest of the apps") (07f965a)
 - 2026-12-27 — Spec v1.9: on a piano roll a note outside the key is hollow and striped in the color of the degree it alters, the roll bar's form of §2.6's starburst (Daniel approved)
 - 2026-12-27 — RiffRaft Too v0.6.1: a note outside the riff's key is drawn hollow, outlined in the color of the scale note it alters and lightly striped, so an outside G♭ never looks like the key's G (Daniel's pick of the mockup); minor keys read as harmonic minor (47b1331)
 
