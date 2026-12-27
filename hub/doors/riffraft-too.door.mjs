@@ -44,6 +44,7 @@ export default {
   rows: [
     { template: "1fr", cards: ["riff-transport"] },
     { template: "250px minmax(0,1fr)", cards: ["riff-tracks", "riff-roll"] },
+    { template: "1fr", cards: ["riff-staff"] },
   ],
   present: {
     title: "RiffRaft Too",
@@ -51,8 +52,10 @@ export default {
      * fits inside the first bar on a phone.
      * v0.6.0 (2026-12-26): the Recorder mockup made exact (above); the riff's key in the roll's header; Snap with 32nds
      * v0.6.1 (2026-12-27): a note outside the key is hollow and striped in the color of the degree it alters (Daniel's
-     *   pick of the outside-notes mockup); a minor key reads as harmonic minor */
-    blurb: "catch it, ride it, own it · v0.6.1",
+     *   pick of the outside-notes mockup); a minor key reads as harmonic minor
+     * v0.7.0 (2026-12-27): the Staff card, the picked track on the family's staff (Daniel: "the staff representation
+     *   consistent with the rest of the apps") */
+    blurb: "catch it, ride it, own it · v0.7.0",
     footer: "RiffRaft Too, an At-Etudes tool, built from hub/doors/riffraft-too.door.mjs. Everything stays on your computer.",
   },
 };

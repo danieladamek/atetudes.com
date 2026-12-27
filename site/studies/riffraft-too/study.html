@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RiffRaft Too · At-Etudes</title>
 <!-- BUILT FILE. Door "riffraft-too", lock {"surface":"riffraft","notepad":true}.
-     Contains: engine/metronome.mjs, hub/bus.mjs, hub/tempo.mjs, hub/bpm-field.mjs, engine/degree-palette.mjs, hub/stage.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, engine/chord.mjs, engine/field.mjs, engine/atchart.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/motion.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/open-string.mjs, engine/tunings.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/modules/notepad-card.mjs, engine/midi-loop.mjs, engine/riff-edit.mjs, engine/riff.mjs, engine/smf.mjs, engine/riff-comp.mjs, hub/riff-bus.mjs, hub/modules/riff-file-card.mjs, hub/focus-seam.mjs, hub/modules/riff-focus.mjs, engine/note-events.mjs, engine/voices.mjs, engine/riff-voices.mjs, hub/riff-colors.mjs, hub/modules/riff-roll.mjs, hub/modules/riff-takes.mjs, hub/modules/riff-tracks.mjs, hub/voice-out.mjs, hub/space-play.mjs, hub/modules/riff-transport.mjs, hub/modules/theme-switch.mjs, hub/card-shell.mjs, hub/shell.mjs
+     Contains: engine/metronome.mjs, hub/bus.mjs, hub/tempo.mjs, hub/bpm-field.mjs, engine/degree-palette.mjs, hub/stage.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, engine/chord.mjs, engine/field.mjs, engine/atchart.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/motion.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/open-string.mjs, engine/tunings.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/modules/notepad-card.mjs, engine/midi-loop.mjs, engine/riff-edit.mjs, engine/riff.mjs, engine/smf.mjs, engine/riff-comp.mjs, hub/riff-bus.mjs, hub/modules/riff-file-card.mjs, hub/focus-seam.mjs, hub/modules/riff-focus.mjs, engine/note-events.mjs, engine/voices.mjs, engine/riff-voices.mjs, hub/riff-colors.mjs, hub/modules/riff-roll.mjs, engine/riff-staff.mjs, hub/palette.mjs, hub/marks.mjs, hub/modules/riff-staff.mjs, hub/modules/riff-takes.mjs, hub/modules/riff-tracks.mjs, hub/voice-out.mjs, hub/space-play.mjs, hub/modules/riff-transport.mjs, hub/modules/theme-switch.mjs, hub/card-shell.mjs, hub/shell.mjs
      Regenerate: node hub/tools/build.mjs riffraft-too
      (What the lock does NOT reach is deliberately unnamed here — a file that
       names its pruned modules still contains their names.) -->
@@ -237,6 +237,9 @@ html:not([data-theme="light"]) .card.metro .transport button.primary{color:#0B0B
 }
 
 
+#rfStaff{width:100%;height:auto;display:block}
+.rf-staffsay{margin:0 56px 8px 0;font-size:13px;color:var(--gray);min-height:18px}
+
 
 .rf-trk-card{display:flex;flex-direction:column;gap:9px}
 .rf-tracks{display:flex;flex-direction:column;gap:8px}
@@ -419,6 +422,12 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
   </div>
   <div class="rf-rollwrap" tabindex="0" role="region" aria-label="the roll: click to draw a note, drag a note to move it, drag its right edge to stretch it; arrow keys nudge, Delete removes"><svg id="rfRoll" data-control="rfRoll" role="img" aria-label="the riff's notes"></svg><input type="text" id="rfLaneIn" data-control="rfLaneIn" spellcheck="false" autocomplete="off" hidden aria-label="this bar's chords, space between them (Enter keeps them, Tab goes to the next bar, Escape leaves them)"></div>
   <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the Snap grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. Quantize notes moves the picked notes, or every note when none is picked, onto the Snap grid. Key gives the riff its key: each note then wears the color of its degree in that key, and the notes are spelled in it. A riff with no key is drawn in ink; once it has notes, the button beside Key offers the key they fit best. A drum hit has no degree: it is ink, named by its sound, in its own strip under the keyboard, one row a sound (click a row to add a hit; with the drum track picked the keys play drums: A kick, S snare, D hat, F open hat, G tom, H cymbal, W stick). The tracks you aren't editing show as thin, faded bars. Click the strip above the roll to type a bar's chords (space between two in a bar; Enter keeps them, Tab goes to the next bar). Step input places notes without the clock: play a note or a chord and it lands at the dashed cursor, one snap step long, and the cursor moves on; → leaves a rest, Backspace takes a step back, and a click on the bar numbers moves the cursor.</div></div>
+</div>
+<div class="cardrow" style="grid-template-columns:1fr"><div class="card rf-staff-card">
+  <h2>Staff</h2>
+  <p class="rf-staffsay" id="rfStaffSay" data-control="rfStaffSay" role="status"></p>
+  <svg id="rfStaff" data-control="rfStaff" role="img" aria-label="the picked track on the staff"></svg>
+  <div class="hint info">The picked track written on the staff, four bars to a row (two on a phone), under the riff's chords. Keys and synth are written on a grand staff, the notes from middle C up on the treble and the rest on the bass clef; a bass is written an octave above where it sounds, the 8 under the clef. Each note wears the color of its degree in the riff's key, with the degree inside; a note outside the key is a starburst, with the degree it alters inside. There is no key signature: every note carries its own accidental. The staff writes each start and length to the nearest 32nd, notes that start together as one chord, and a note held past the next one up to where that one starts (the roll keeps its true length). Drums are not written on the staff.</div></div>
 </div>
 <div class="cards" hidden></div>
 </div>
@@ -8885,6 +8894,601 @@ const riffRoll = {
 return { rollRange, riffRoll };
 })();
 
+/* ===== engine/riff-staff.mjs ===== */
+const __m_engine_riff_staff_mjs = (() => {
+const { notesOf, fracValue } = __m_engine_midi_loop_mjs;
+const { startFrac } = __m_engine_riff_edit_mjs;
+const { alteredDegree } = __m_engine_chord_mjs;
+const { FAM } = __m_engine_degree_palette_mjs;
+/* riff-staff.mjs — A RIFF WRITTEN ON THE STAFF (RiffRaft Too v0.7.0, Daniel 2026-12-27: "make sure that riffraft too
+ * incorporates the staff representation consistent with the rest of the apps").
+ *
+ * The family's staff, as Multetudes' score and Substitute Teacher's staff draw it: a grand staff for keys (Spec §7 rule 5,
+ * the left hand's notes under middle C on the bass clef), noteheads in their degree colors with their degree inside, a
+ * note outside the key drawn as §2.6's starburst with its altered degree inside, no key signature (every note carries its
+ * own accidental, as the riff spells it). A bass is written an octave above where it sounds, the 8 under the clef, as the
+ * family writes guitar. Drums are not written (a staff note is a pitch).
+ *
+ * WHAT THIS MODULE DERIVES, and asserts before anything is drawn: the riff's notes as written values. Time is counted in
+ * ticks, 96 to the whole note, and a riff's starts and lengths are written to the nearest 32nd (3 ticks). Notes that
+ * start together are one chord. A staff holds one voice: a note held past the next start on its staff is written up to
+ * that start (the roll keeps its true length). The gaps are rests. Each note or rest is then cut into values the
+ * named rules allow, in order:
+ *   1. nothing crosses a barline (a held note is tied over it);
+ *   2. a value shorter than the beat never crosses a beat;
+ *   3. a value longer than the beat starts on a beat and lasts whole beats;
+ *   4. a plain value starts on a multiple of itself (a half on beat 1 or 3 of 4/4, never beat 2); a dotted value on a
+ *      multiple of twice its plain value or of its own length (a dotted 8th on the beat; a dotted quarter on either half
+ *      of a 6/8 bar);
+ *   5. the longest value that fits these rules is taken first.
+ * The pieces of one note are tied. Inside a beat (a dotted quarter in 6/8, 9/8, 12/8) the notes shorter than a quarter
+ * are beamed together. Load-time and per-call assertions: each bar of each staff sums to the bar, every value is one the
+ * rules allow, and every written note is one of the riff's.
+ *
+ * Pure, no DOM.
+ */
+
+
+
+
+const TICKS = 96;                         // to the whole note
+const GRAIN = 3;                                 // a 32nd: the finest value written
+/* the values a piece may take, longest first: [ticks, plain value in ticks, dots, beams] */
+const VALUES = Object.freeze([
+  [96, 96, 0, 0], [72, 48, 1, 0], [48, 48, 0, 0], [36, 24, 1, 0], [24, 24, 0, 0],
+  [18, 12, 1, 1], [12, 12, 0, 1], [9, 6, 1, 2], [6, 6, 0, 2], [3, 3, 0, 3],
+]);
+const valueOf = new Map(VALUES.map((v) => [v[0], v]));
+
+/** where middle C splits the hands on a grand staff: C4 and above are the right hand's */
+const SPLIT = 60;
+
+const spelled = (pitch) => {
+  const m = /^([A-G])(#{1,2}|b{1,2})?(-?\d+)$/.exec(String(pitch));
+  if (!m) throw new Error(`riff-staff: "${pitch}" is not a spelled pitch`);
+  const acc = !m[2] ? 0 : m[2][0] === "#" ? m[2].length : -m[2].length;
+  return { letter: m[1], acc, oct: +m[3] };
+};
+
+/** the staves a track is written on: a bass has one (bass clef, an octave up), keys and synth a grand staff, drums none */
+function stavesOf(inst) {
+  if (inst === "drums") return [];
+  if (inst === "bass") return [{ clef: "bass", octave: 1 }];
+  return [{ clef: "treble", octave: 0 }, { clef: "bass", octave: 0 }];
+}
+
+/** cut [p, p+len) inside one bar into allowed values (rules 2–5); `beat` and `bar` in ticks */
+function cutSpan(p, len, beat, bar) {
+  const out = [];
+  while (len > 0) {
+    const nextBeat = (Math.floor(p / beat) + 1) * beat;
+    const v = VALUES.find(([L, plain, dots]) => L <= len && p + L <= bar && (dots ? p % (2 * plain) === 0 || p % L === 0 : p % plain === 0) &&
+      (L < beat ? p + L <= nextBeat : p % beat === 0 && L % beat === 0));
+    if (!v) throw new Error(`riff-staff: no value fits ${len} ticks at ${p} (beat ${beat}, bar ${bar})`);
+    out.push({ at: p, len: v[0] });
+    p += v[0]; len -= v[0];
+  }
+  return out;
+}
+
+/** the beam group a meter gives: a dotted quarter in compound time (6/8, 9/8, 12/8), else the beat */
+const beamGroupOf = (sig) => (sig.d === 8 && sig.n % 3 === 0 && sig.n > 3 ? 36 : TICKS / sig.d);
+
+/**
+ * writeStaff(riff, trackIndex) → { staves, bars, beat, bar } or null for a track with no staff (drums)
+ * staves: [{ clef, octave }]; bars: [[ [piece, …] per staff ] per bar], a piece being
+ *   { at, len, dots, beams, rest, notes: [{ midi, pitch, letter, acc, oct (written), fam, out, label }], tie, beam }
+ * `fam` and `label` come from the riff's key (a minor key read as harmonic minor, as the roll reads it); with no key
+ * they are null and "" and the notes are ink.
+ */
+function writeStaff(riff, trackIndex) {
+  const t = riff.tracks[trackIndex];
+  if (!t) return null;
+  const staves = stavesOf(t.inst);
+  if (!staves.length) return null;
+  const sig = riff.sig, beat = TICKS / sig.d, bar = (TICKS * sig.n) / sig.d, total = bar * riff.bars;
+  if (!Number.isInteger(beat) || !Number.isInteger(bar)) throw new Error(`riff-staff: ${sig.n}/${sig.d} does not count in ticks`);
+  const group = beamGroupOf(sig);
+  const k = String(riff.key || "").trim(), km = /^([A-G](?:#|b)?)(m|min|-)?$/.exec(k);
+  let alt = null;
+  if (km) { try { alt = alteredDegree(km[1], km[2] ? "harm" : "major"); } catch { alt = null; } }
+  const tick = (f) => Math.round((fracValue(f) * TICKS) / GRAIN) * GRAIN;
+
+  const read = (n, staff) => {
+    const s = spelled(n.pitch);
+    let fam = null, out = false, label = "";
+    if (alt) {
+      let a; try { a = alt(n.midi, s.letter + (s.acc > 0 ? "#".repeat(s.acc) : "b".repeat(-s.acc))); } catch { a = alt(n.midi); }
+      fam = FAM[a.deg]; out = a.chromatic; label = a.label.replace(/b/g, "♭").replace(/#/g, "♯");
+    }
+    return { midi: n.midi, pitch: n.pitch, letter: s.letter, acc: s.acc, oct: s.oct + staff.octave, fam, out, label };
+  };
+
+  const bars = Array.from({ length: riff.bars }, () => staves.map(() => []));
+  staves.forEach((staff, si) => {
+    const mine = notesOf(t).filter((n) => staves.length === 1 || (si === 0 ? n.midi >= SPLIT : n.midi < SPLIT))
+      .map((n) => ({ n, on: tick(startFrac(n, sig)), off: tick(startFrac(n, sig)) + Math.max(GRAIN, tick(n.dur)) }))
+      .filter((e) => e.on < total);
+    /* chords: the notes that start together; each sounds until the next start on this staff, the bar's end of the riff */
+    const starts = [...new Set(mine.map((e) => e.on))].sort((a, b) => a - b);
+    const events = starts.map((on, i) => {
+      const here = mine.filter((e) => e.on === on);
+      const off = Math.min(Math.max(...here.map((e) => e.off)), i + 1 < starts.length ? starts[i + 1] : total, total);
+      const notes = here.map((e) => read(e.n, staff)).sort((a, b) => a.midi - b.midi)
+        .filter((x, j, all) => j === 0 || all[j - 1].midi !== x.midi);
+      return { on, off, notes };
+    });
+    /* the timeline: notes and the rests between them, then cut at the barlines and into values */
+    const spans = [];
+    let p = 0;
+    for (const e of events) {
+      if (e.on > p) spans.push({ on: p, off: e.on, notes: null });
+      spans.push(e); p = e.off;
+    }
+    if (p < total) spans.push({ on: p, off: total, notes: null });
+    for (const sp of spans) {
+      const pieces = [];
+      for (let a = sp.on; a < sp.off;) {
+        const b = Math.floor(a / bar), end = Math.min(sp.off, (b + 1) * bar);
+        for (const c of cutSpan(a - b * bar, end - a, beat, bar)) pieces.push({ b, ...c });
+        a = end;
+      }
+      pieces.forEach((pc, i) => {
+        const v = valueOf.get(pc.len);
+        bars[pc.b][si].push({ at: pc.at, len: pc.len, dots: v[2], beams: v[3], rest: !sp.notes,
+          notes: sp.notes || [], tie: !!sp.notes && i < pieces.length - 1, beam: null });
+      });
+    }
+  });
+
+  /* beams: inside a beam group, consecutive notes shorter than a quarter, two or more */
+  let gid = 0;
+  for (const row of bars) for (const pieces of row) {
+    let run = [];
+    const close = () => { if (run.length > 1) { gid++; for (const x of run) x.beam = gid; } run = []; };
+    pieces.forEach((x, i) => {
+      const prev = pieces[i - 1];
+      if (prev && Math.floor(prev.at / group) !== Math.floor(x.at / group)) close();
+      if (!x.rest && x.beams > 0) run.push(x); else close();
+    });
+    close();
+  }
+
+  /* the assertions, on what will be drawn */
+  const want = new Set(notesOf(t).map((n) => n.midi));
+  bars.forEach((row, b) => row.forEach((pieces, si) => {
+    const sum = pieces.reduce((s, x) => s + x.len, 0);
+    if (sum !== bar) throw new Error(`riff-staff: bar ${b + 1}, staff ${si + 1} sums to ${sum} ticks, not ${bar}`);
+    let at = 0;
+    for (const x of pieces) {
+      if (x.at !== at) throw new Error(`riff-staff: bar ${b + 1} has a gap or overlap at ${at}`);
+      if (!valueOf.has(x.len)) throw new Error(`riff-staff: ${x.len} ticks is not a written value`);
+      for (const nn of x.notes) if (!want.has(nn.midi)) throw new Error(`riff-staff: ${nn.pitch} is not in the track`);
+      at += x.len;
+    }
+  }));
+  return { staves, bars, beat, bar };
+}
+
+{
+  /* the rules, asserted at load on cases a player can check by eye */
+  const say = (xs) => xs.map((x) => `${x.at}+${x.len}`).join(" ");
+  const eq = (got, want, what) => { if (say(got) !== want) throw new Error(`riff-staff: ${what} wrote ${say(got)}, not ${want}`); };
+  eq(cutSpan(0, 96, 24, 96), "0+96", "a whole bar of 4/4");
+  eq(cutSpan(24, 48, 24, 96), "24+24 48+24", "a half on beat 2");   // rule 4: written as two quarters, tied
+  eq(cutSpan(48, 48, 24, 96), "48+48", "a half on beat 3");
+  eq(cutSpan(12, 24, 24, 96), "12+12 24+12", "a quarter off the beat");   // rule 2: tied over the beat
+  eq(cutSpan(0, 72, 24, 96), "0+72", "a dotted half on beat 1");
+  eq(cutSpan(0, 18, 24, 96), "0+18", "a dotted 8th");
+  eq(cutSpan(0, 36, 12, 72), "0+36", "a dotted quarter in 6/8");
+  eq(cutSpan(36, 36, 12, 72), "36+36", "the second dotted quarter of 6/8");
+  eq(cutSpan(24, 72, 24, 96), "24+24 48+48", "three beats from beat 2");
+  eq(cutSpan(3, 21, 24, 96), "3+3 6+6 12+12", "the rest of a beat after a 32nd");
+}
+return { TICKS, VALUES, SPLIT, stavesOf, cutSpan, beamGroupOf, writeStaff };
+})();
+
+/* ===== hub/palette.mjs ===== */
+const __m_hub_palette_mjs = (() => {
+const { FAM: DEGREE_FAM, FAM_COLOR: DEGREE_COLOR } = __m_engine_degree_palette_mjs;
+/* palette.mjs — THE DEGREE PALETTE, stated once (260918, night 24 item 2a).
+ *
+ * Design Spec §2.1 is the law: colour encodes FUNCTION against the current
+ * root and nothing else (golden rule 8 — never status, selection, error or
+ * emphasis). These are its seven hexes and the text rule that travels with
+ * them: the LIGHT marks (4/11 silver, 6/13 cyan, 7 amber) take dark text;
+ * the dark marks take white. Violet is OUTSIDE the palette — §2.1: "spent at
+ * v1.3 on chromatic approach tones (§2.6); it is an annotation channel and
+ * never denotes a degree."
+ *
+ * Until tonight this table was hand-copied, literal for literal, in FIVE hub
+ * modules (field-board, fretboard-stage, keyboard-strip, score-board,
+ * staff-board — the dispatch counted three) with the violet a sixth literal
+ * in score-board: standing rule 6 five times over, made due by the chip
+ * strips becoming the next consumers. One place now; the consumers import.
+ * A helper module like bus.mjs or mini.mjs — it contributes no markup, no
+ * styles, no control, so the resolver treats it as reached code only.
+ */
+/* NIGHT 43 (261007): the seven hexes and the family list moved ONE step further, into
+ * engine/degree-palette.mjs, because the family's chart line paints the root-degree dot
+ * on studies that are not doors and cannot import this file. The hub's consumers still
+ * import FAM and FAM_COLOR from here — bound, not restated. */
+
+const FAM = DEGREE_FAM;
+const FAM_COLOR = DEGREE_COLOR;
+const FAM_TEXT = { R: "#fff", "2": "#fff", "3": "#fff", "4": "#212126",
+  "5": "#fff", "6": "#212126", "7": "#212126" };
+/* The violet constant is gone FROM THE CODE (night 45, 261009 — Daniel: "remove the violet colour function
+ * for good"). v1.4 struck the v1.3 clause that spent it (Update Log 260930.1); night 36 retired
+ * every hub consumer but left the constant, and the hand-authored triadetudes page kept painting
+ * by the raw hex for eight nights — a sweep by IDENTIFIER cannot see a literal. §2.1's
+ * reservation of the hue is the Spec's to keep or release (docs/), not a constant's. The guard
+ * that watched for violet entering the palette now watches the CLASS, below. */
+/** §2.2/§2.6's annotation gray (0.45, 0.45, 0.48) — the slur's colour */
+const ANNOTATION_GRAY = "#73737A";
+{
+  // §2.1's own text rule, asserted: light marks (4, 6, 7) take dark text
+  for (const f of ["4", "6", "7"]) if (FAM_TEXT[f] !== "#212126") throw new Error("palette: light mark " + f + " must take dark text");
+  for (const f of ["R", "2", "3", "5"]) if (FAM_TEXT[f] !== "#fff") throw new Error("palette: dark mark " + f + " must take white text");
+  /* THE DEGREE PALETTE HOLDS EXACTLY THE SEVEN §2.1 COLOURS AND NOTHING CREEPS IN (night 45,
+   * generalising the violet-only check — the instance was never the subject, the class is):
+   * seven families, seven distinct well-formed hexes, none of them an annotation colour. The
+   * VALUES are asserted against the Spec's own table by engine/tests/degree-palette.test.mjs,
+   * which parses docs/ — the one way to check by value without restating the seven (rule 6). */
+  const hexes = Object.values(FAM_COLOR);
+  if (Object.keys(FAM_COLOR).length !== 7 || FAM.length !== 7) throw new Error("palette: the degree palette is exactly seven families");
+  if (new Set(hexes).size !== 7) throw new Error("palette: seven distinct degree colours — two families share one");
+  for (const h of hexes) if (!/^#[0-9A-F]{6}$/.test(h)) throw new Error("palette: a degree colour is not a six-digit hex: " + h);
+  if (hexes.includes(ANNOTATION_GRAY)) throw new Error("palette: the annotation gray is not a degree colour");
+  for (const f of FAM) if (!(f in FAM_COLOR)) throw new Error("palette: family " + f + " has no colour");
+}
+return { FAM, FAM_COLOR, FAM_TEXT, ANNOTATION_GRAY };
+})();
+
+/* ===== hub/marks.mjs ===== */
+const __m_hub_marks_mjs = (() => {
+/* marks.mjs — the shapes the family draws, stated once (night 36, 260930).
+ *
+ * Design Spec v1.4 §2.6: SHAPE CARRIES CHROMATICITY. A non-diatonic note
+ * draws as a STARBURST, a diatonic note stays a circle; colour tracks the
+ * degree the note alters (palette.mjs supplies it — this module supplies no
+ * colour). The geometry is the render's finding, not a taste: eight points
+ * with the inner radius at 0.70 kept the silhouette open at 0.6 of r 10.5 in
+ * silver and in ink, where ten and twelve points closed into a rough ring
+ * (notes/working/shots-260930). A helper like bus.mjs or palette.mjs — no
+ * markup, no styles, no control — so the resolver treats it as reached code.
+ */
+const STARBURST = Object.freeze({ points: 8, inner: 0.70 });
+
+/** the polygon points of a starburst centred at (cx, cy) with outer radius r —
+ * the same silhouette at every size, a point straight up */
+function starburst(cx, cy, r, { points = STARBURST.points, inner = STARBURST.inner } = {}) {
+  const pts = [];
+  for (let i = 0; i < 2 * points; i++) {
+    const rr = i % 2 ? r * inner : r, a = (Math.PI * i) / points - Math.PI / 2;
+    pts.push((cx + rr * Math.cos(a)).toFixed(2) + "," + (cy + rr * Math.sin(a)).toFixed(2));
+  }
+  return pts.join(" ");
+}
+{
+  // the ruling's geometry, asserted at load: a starburst is never a circle in disguise
+  if (!(STARBURST.points >= 6 && STARBURST.inner < 0.85 && STARBURST.inner > 0.5))
+    throw new Error("marks: the starburst must keep an open silhouette (points ≥ 6, inner radius 0.5–0.85)");
+  if (starburst(0, 0, 10).split(" ").length !== 2 * STARBURST.points) throw new Error("marks: starburst emits one vertex per point and valley");
+}
+return { STARBURST, starburst };
+})();
+
+/* ===== hub/modules/riff-staff.mjs ===== */
+const __m_hub_modules_riff_staff_mjs = (() => {
+const { writeStaff, TICKS } = __m_engine_riff_staff_mjs;
+const { barsOf } = __m_engine_riff_comp_mjs;
+const { trackName } = __m_engine_riff_edit_mjs;
+const { FAM_COLOR, FAM_TEXT } = __m_hub_palette_mjs;
+const { starburst } = __m_hub_marks_mjs;
+const { listen } = __m_hub_bus_mjs;
+const { listenRiff, riffUi, listenRiffUi, RIFF_HEAD } = __m_hub_riff_bus_mjs;
+/* riff-staff.mjs — THE STAFF CARD (RiffRaft Too v0.7.0, Daniel 2026-12-27: "make sure that riffraft too incorporates the
+ * staff representation consistent with the rest of the apps").
+ *
+ * The picked track written on the family's staff, under the roll: a grand staff for keys and synth (the right hand from
+ * middle C up on the treble, the left under it on the bass clef), one bass clef for a bass, written an octave above where
+ * it sounds with the 8 under the clef. Four bars to a row (two on a phone), the riff's chords over their bars, bar numbers
+ * in gray. Every notehead wears its degree color in the riff's key with the degree inside, a note outside the key is the
+ * family's starburst with its altered degree inside (Spec §2.6), and there is no key signature: every note carries its own
+ * accidental, spelled as the riff spells it (Multetudes' score and Substitute Teacher's staff do the same). A riff with no
+ * key is written in ink. The playhead rides the staff as it rides the roll.
+ *
+ * Nothing here derives music: the written values, ties, rests, beams, degrees and spellings come from the engine's
+ * writeStaff, asserted there; this card only places them. Colors read from the page's --ink, --gray and --card, so the
+ * staff is right on the dark stage and in the light theme without a stage rule.
+ */
+
+
+
+
+
+
+
+const SVGNS = "http://www.w3.org/2000/svg";
+const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
+const ACC = { "-2": "\u{1D12B}", "-1": "\u266D", 1: "\u266F", 2: "\u{1D12A}" };
+const HS = 5;                                     // half a staff space: one step of pitch
+const TREBLE_TOP = 38, BASS_TOP = 26;             // F5 and A3, the top lines (step = octave * 7 + letter)
+const MID = { treble: 34, bass: 22 };             // B4 and D3, the middle lines: the stems turn here
+const STEM = 30;
+
+const riffStaff = {
+  id: "riff-staff",
+  layer: "surface",
+  requires: { surface: "riffraft" },
+  mount_point: "cards",
+  wrap_class: "rf-staff-card",
+  order: 3,
+  controls: ["rfStaff", "rfStaffSay"],
+
+  markup: `
+  <h2>Staff</h2>
+  <p class="rf-staffsay" id="rfStaffSay" data-control="rfStaffSay" role="status"></p>
+  <svg id="rfStaff" data-control="rfStaff" role="img" aria-label="the picked track on the staff"></svg>
+  <div class="hint info">The picked track written on the staff, four bars to a row (two on a phone), under the riff's chords. Keys and synth are written on a grand staff, the notes from middle C up on the treble and the rest on the bass clef; a bass is written an octave above where it sounds, the 8 under the clef. Each note wears the color of its degree in the riff's key, with the degree inside; a note outside the key is a starburst, with the degree it alters inside. There is no key signature: every note carries its own accidental. The staff writes each start and length to the nearest 32nd, notes that start together as one chord, and a note held past the next one up to where that one starts (the roll keeps its true length). Drums are not written on the staff.</div>`,
+
+  styles: `
+#rfStaff{width:100%;height:auto;display:block}
+.rf-staffsay{margin:0 56px 8px 0;font-size:13px;color:var(--gray);min-height:18px}`,
+
+  mount(ctx) {
+    const d = ctx.doc, w = d.defaultView, byId = ctx.byId;
+    const svg = byId("rfStaff"), say = byId("rfStaffSay");
+    const el = (t, a, p) => { const e = d.createElementNS(SVGNS, t); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
+    const txt = (a, s, p) => { const t = el("text", a, p); t.textContent = s; return t; };
+    let riff = null, geo = null, head = null, raf = null, heads = [];
+
+    const draw = () => {
+      svg.textContent = ""; geo = null; heads = [];
+      if (!riff) return;
+      const ti = Math.min(riffUi(d).track, riff.tracks.length - 1), t = riff.tracks[ti];
+      const written = writeStaff(riff, ti);
+      const name = trackName(t);
+      if (!written) {
+        say.textContent = `${name} is a drum track: drums are not written on the staff. Pick a track with pitches.`;
+        svg.setAttribute("viewBox", "0 0 10 1"); return;
+      }
+      say.textContent = `${name}${name === t.inst ? "" : ` (${t.inst})`}${riff.key ? "" : ", in ink: give the riff a key to color its notes"}`;
+      const { staves, bars, bar } = written;
+      const narrow = w.innerWidth < 640, PER = narrow ? 2 : 4;
+      /* drawn at the size of Substitute Teacher's staff: a riff shorter than a row spreads its bars across it */
+      const W = narrow ? 400 : 820, X0 = 70, BW = (W - X0 - 8) / Math.min(PER, bars.length), PADL = 22, PADR = 12;
+      const ink = "var(--ink)", gray = "var(--gray)";
+      const stepOf = (n) => n.oct * 7 + LETTERS.indexOf(n.letter);
+      const chords = barsOf(riff);
+      const rows = [];
+      for (let r = 0; r * PER < bars.length; r++) rows.push({ first: r * PER, bars: bars.slice(r * PER, r * PER + PER) });
+
+      /* each row as tall as its notes: room above for the chords and high stems, between the staves for both, below */
+      let y = 4;
+      for (const row of rows) {
+        const range = staves.map((_, si) => {
+          const st = row.bars.flatMap((b) => b[si].flatMap((p) => p.notes.map(stepOf)));
+          return st.length ? [Math.min(...st), Math.max(...st)] : null;
+        });
+        const top = (_, si) => (staves[si].clef === "treble" ? TREBLE_TOP : BASS_TOP);
+        row.ys = []; row.top = y;
+        staves.forEach((st, si) => {
+          const r = range[si], t0 = top(null, si);
+          const above = Math.max(0, r ? (r[1] - t0) * HS + STEM - 6 : 0) + (si === 0 ? 46 : 26);
+          const prevBelow = si === 0 ? 0 : Math.max(0, range[si - 1] ? (top(null, si - 1) - 8 - range[si - 1][0]) * HS : 0) + 4;
+          y += si === 0 ? above : Math.max(above, prevBelow + 30);
+          row.ys.push(y); y += 8 * HS;
+        });
+        const last = range[staves.length - 1], lt = top(null, staves.length - 1);
+        y += Math.max(0, last ? (lt - 8 - last[0]) * HS : 0) + 36;
+        row.bottom = y;
+      }
+      svg.setAttribute("viewBox", `0 0 ${W} ${y}`);
+      /* SPACING: the staves of a bar share one time line, and each stretch between two starts is as wide as the square root
+       * of its length (a 16th is not crowded to a quarter of a quarter's room), the whole bar justified to its width */
+      const COLS = Math.min(PER, bars.length);
+      const spacing = bars.map((row) => {
+        const ats = [...new Set([0, bar, ...row.flatMap((ps) => ps.map((p) => p.at))])].sort((a, c) => a - c);
+        const wts = ats.slice(1).map((a, i) => 0.8 + Math.sqrt((a - ats[i]) / 24));
+        const sum = wts.reduce((q, v) => q + v, 0), xs = [0];
+        wts.forEach((v) => xs.push(xs[xs.length - 1] + v / sum));
+        return { ats, xs };
+      });
+      const xAt = (bi, at) => {
+        const { ats, xs } = spacing[bi], left = X0 + (bi % COLS) * BW + PADL, room = BW - PADL - PADR;
+        let i = 0; while (i < ats.length - 2 && ats[i + 1] <= at) i++;
+        const f = Math.min(1, Math.max(0, (at - ats[i]) / (ats[i + 1] - ats[i])));
+        return left + (xs[i] + f * (xs[i + 1] - xs[i])) * room;
+      };
+      geo = { rows, PER, xAt, bar, X0, BW };
+
+      rows.forEach((row, ri) => {
+        const yOf = (si, step) => row.ys[si] - (step - (staves[si].clef === "treble" ? TREBLE_TOP : BASS_TOP)) * HS;
+        const xEnd = X0 + row.bars.length * BW;
+        /* the staves, the clefs, the meter on the first row, the barlines */
+        staves.forEach((st, si) => {
+          const TY = row.ys[si];
+          for (let k = 0; k < 5; k++) el("line", { x1: 8, y1: TY + k * 2 * HS, x2: xEnd, y2: TY + k * 2 * HS, style: `stroke:${gray};opacity:.55`, "stroke-width": 1 });
+          if (st.clef === "treble") txt({ x: 10, y: yOf(si, 30 + 2) + HS * 2.1, "font-size": String(HS * 8), "font-family": "serif", style: `fill:${ink}` }, "\u{1D11E}");
+          else {
+            txt({ x: 12, y: yOf(si, 24) + HS * 2.4, "font-size": String(HS * 5.4), "font-family": "serif", style: `fill:${ink}` }, "\u{1D122}");
+            if (st.octave) txt({ x: 24, y: TY + 8 * HS + 13, "text-anchor": "middle", "font-size": "11", style: `fill:${gray}` }, "8");
+          }
+          if (ri === 0) for (const [v, k] of [[riff.sig.n, 2], [riff.sig.d, 6]])
+            txt({ x: X0 - 16, y: TY + k * HS + 6, "text-anchor": "middle", "font-size": "17", "font-weight": "bold", style: `fill:${ink}` }, String(v));
+        });
+        const yTop = row.ys[0], yBot = row.ys[staves.length - 1] + 8 * HS;
+        el("line", { x1: 8, y1: yTop, x2: 8, y2: yBot, style: `stroke:${gray}`, "stroke-width": 1.2 });
+        row.bars.forEach((_, b) => {
+          const bi = row.first + b, x1 = X0 + (b + 1) * BW, end = bi === bars.length - 1;
+          el("line", { x1: end ? x1 - 4 : x1, y1: yTop, x2: end ? x1 - 4 : x1, y2: yBot, style: `stroke:${gray}`, "stroke-width": 1 });
+          if (end) el("line", { x1: x1 - 1, y1: yTop, x2: x1 - 1, y2: yBot, style: `stroke:${ink}`, "stroke-width": 2.6 });
+          txt({ x: X0 + b * BW + 3, y: row.top + 10, "font-size": "10", style: `fill:${gray}` }, String(bi + 1));
+          const ch = chords[bi] || [];
+          ch.map((c) => c.replace(/^([A-G])b/, "$1\u266D").replace(/^([A-G])#/, "$1\u266F").replace(/\/([A-G])b/, "/$1\u266D").replace(/\/([A-G])#/, "/$1\u266F"))
+            .forEach((c, j) => txt({ x: X0 + b * BW + PADL - 6 + j * ((BW - PADL) / ch.length), y: row.top + 26, "font-size": "14", "font-weight": "bold", style: `fill:${ink}` }, c));
+        });
+
+        /* the notes, staff by staff */
+        staves.forEach((st, si) => {
+          const TY = row.ys[si], mid = MID[st.clef];
+          const ledgers = (x, step) => {
+            const t0 = st.clef === "treble" ? TREBLE_TOP : BASS_TOP, b0 = t0 - 8;
+            for (let s = t0 + 2; s <= step; s += 2) el("line", { x1: x - 10, y1: yOf(si, s), x2: x + 10, y2: yOf(si, s), style: `stroke:${gray}`, "stroke-width": 1 });
+            for (let s = b0 - 2; s >= step; s -= 2) el("line", { x1: x - 10, y1: yOf(si, s), x2: x + 10, y2: yOf(si, s), style: `stroke:${gray}`, "stroke-width": 1 });
+          };
+          const groups = new Map();   // beam id → the stems' tips, settled after every head of the group is placed
+          row.bars.forEach((pieces, b) => {
+            const bi = row.first + b;
+            pieces[si].forEach((p, pi) => {
+              const x = xAt(bi, p.at);
+              if (p.rest) { rest(x, p, TY, b); return; }
+              const steps = p.notes.map(stepOf);
+              const avg = steps.reduce((s, v) => s + v, 0) / steps.length;
+              const up = avg < mid;
+              const open = p.len - (p.dots ? p.len / 3 : 0) >= 48;   // a half (dotted or not) or a whole: an open head
+              /* a second (two notes a step apart) sets one head beside the stem, as a chord is written */
+              const ns = p.notes.map((n) => ({ n, step: stepOf(n) })).sort((a, c) => a.step - c.step);
+              let prev = null, side = false;
+              const accCols = [];
+              const order = up ? ns : [...ns].reverse();
+              for (const it of order) {
+                side = prev && Math.abs(it.step - prev.step) === 1 ? !side : false;
+                it.x = x + (side ? (up ? 12.4 : -12.4) : 0); prev = it;
+              }
+              for (const it of ns) {
+                const yy = yOf(si, it.step), n = it.n;
+                ledgers(it.x, it.step);
+                const col = n.fam ? FAM_COLOR[n.fam] : ink;
+                /* an open head is the card's color inside its degree's outline (ink for the 5 and for no key); the 5's filled
+                 * black head keeps the white ring it wears on the stage */
+                const style = open ? `fill:var(--card);stroke:${n.fam === "5" || !n.fam ? ink : col};stroke-width:2`
+                  : `fill:${col}${n.fam === "5" ? ";stroke:var(--ring5,none);stroke-width:1.2" : ""}`;
+                const attrs = { style, "data-pitch": n.pitch, "data-bar": bi + 1, "data-at": p.at, "data-len": p.len };
+                if (n.out) el("polygon", { ...attrs, points: starburst(0, 0, 1), transform: `translate(${it.x} ${yy}) rotate(-14) scale(8.2 6.6)`, "vector-effect": "non-scaling-stroke", "data-out": "1" });
+                else el("ellipse", { ...attrs, cx: it.x, cy: yy, rx: 6.6, ry: 5.1, transform: `rotate(-14 ${it.x} ${yy})` });
+                if (n.label) txt({ x: it.x, y: yy + 2.4, "text-anchor": "middle", "font-size": n.label.length > 1 ? "6" : "7", "font-weight": "bold",
+                  style: `fill:${open ? (n.fam === "5" ? ink : col) : FAM_TEXT[n.fam]};pointer-events:none` }, n.label);
+                if (n.acc) {
+                  let c = 0; while (accCols.some((a) => a.c === c && Math.abs(a.step - it.step) < 6)) c++;
+                  accCols.push({ c, step: it.step });
+                  txt({ x: Math.min(...ns.map((q) => q.x)) - 14 - c * 9, y: yy + 4.5, "text-anchor": "middle", "font-size": "14", style: `fill:${ink}` }, ACC[n.acc]);
+                }
+                if (p.dots) {
+                  const dy = it.step % 2 === 0 ? -HS : 0;   // a dot on a line moves up into the space
+                  el("circle", { cx: Math.max(...ns.map((q) => q.x)) + 11, cy: yy + dy, r: 1.8, style: `fill:${ink}` });
+                }
+                heads.push({ bi, at: p.at, len: p.len, x: it.x, y: yy, ri, si, tie: p.tie, midi: n.midi, up, pi });
+              }
+              if (p.len >= 96) return;   // a whole note has no stem
+              const lo = yOf(si, ns[0].step), hi = yOf(si, ns[ns.length - 1].step);
+              const sx = up ? x + 6.2 : x - 6.2;
+              if (p.beam) {
+                const g = groups.get(p.beam) || { items: [] };
+                g.items.push({ p, x, lo, hi, avg }); groups.set(p.beam, g);
+              } else {
+                const tip = up ? hi - STEM : lo + STEM;
+                el("line", { x1: sx, y1: up ? lo : hi, x2: sx, y2: tip, style: `stroke:${ink}`, "stroke-width": 1.2 });
+                for (let f = 0; f < p.beams; f++) {
+                  const fy = tip + (up ? f * 6 : -f * 6);
+                  el("path", { d: up ? `M${sx} ${fy} c1 5 8 7 7 15` : `M${sx} ${fy} c1 -5 8 -7 7 -15`, style: `fill:none;stroke:${ink}`, "stroke-width": 1.8 });
+                }
+              }
+            });
+          });
+          /* beams: one direction a group, the beam flat past its farthest head */
+          for (const { items } of groups.values()) {
+            const avg = items.reduce((s, i) => s + i.avg, 0) / items.length, up = avg < mid;
+            const tip = up ? Math.min(...items.map((i) => i.hi)) - STEM : Math.max(...items.map((i) => i.lo)) + STEM;
+            for (const i of items) {
+              i.sx = up ? i.x + 6.2 : i.x - 6.2;
+              el("line", { x1: i.sx, y1: up ? i.lo : i.hi, x2: i.sx, y2: tip, style: `stroke:${ink}`, "stroke-width": 1.2 });
+            }
+            const th = 4, gap = 6.5;
+            for (let k = 0; k < 3; k++) {
+              const yb = up ? tip + k * gap : tip - k * gap - th;
+              items.forEach((i, j) => {
+                if (i.p.beams <= k) return;
+                const nx = items[j + 1], pv = items[j - 1];
+                if (nx && nx.p.beams > k) el("rect", { x: i.sx, y: yb, width: nx.sx - i.sx, height: th, style: `fill:${ink}` });
+                else if (!(pv && pv.p.beams > k) && k > 0) {   // a stub, toward the neighbor
+                  const toward = nx ? 1 : -1;
+                  el("rect", { x: toward > 0 ? i.sx : i.sx - 8, y: yb, width: 8, height: th, style: `fill:${ink}` });
+                }
+              });
+            }
+          }
+        });
+      });
+
+      /* ties: from each tied head to the same pitch's next head on its staff */
+      for (const h of heads) {
+        if (!h.tie) continue;
+        const nx = heads.find((q) => q.si === h.si && q.midi === h.midi && (q.bi > h.bi || (q.bi === h.bi && q.at > h.at)));
+        if (!nx) continue;
+        const dir = h.up ? 1 : -1, x1 = h.x + 5, y1 = h.y + dir * 6;
+        const x2 = nx.ri === h.ri ? nx.x - 5 : X0 + Math.min(PER, bars.length) * BW - 4, y2 = y1;
+        el("path", { d: `M${x1} ${y1} Q${(x1 + x2) / 2} ${y1 + dir * 7} ${x2} ${y2}`, style: `fill:none;stroke:${ink}`, "stroke-width": 1.4 });
+        if (nx.ri !== h.ri) { const xa = X0 + 6, xb = nx.x - 5, yy = nx.y + dir * 6;
+          el("path", { d: `M${xa} ${yy} Q${(xa + xb) / 2} ${yy + dir * 7} ${xb} ${yy}`, style: `fill:none;stroke:${ink}`, "stroke-width": 1.4 }); }
+      }
+      geo.head = el("line", { style: "stroke:var(--mark,#212126);stroke-width:1.5px;pointer-events:none;display:none", x1: 0, x2: 0, y1: 0, y2: 0 });
+
+      /* a rest, in ink: a whole bar's rest hangs from the fourth line in the bar's middle */
+      function rest(x, p, TY, b) {
+        const m = TY + 4 * HS;
+        if (p.len === bar && p.at === 0) { const cx = X0 + b * BW + BW / 2; el("rect", { x: cx - 7, y: TY + 2 * HS, width: 14, height: HS, style: `fill:${ink}`, "data-rest": p.len }); return; }
+        const plain = p.dots ? (p.len * 2) / 3 : p.len;
+        let g;
+        if (plain >= 96) g = el("rect", { x: x - 7, y: TY + 2 * HS, width: 14, height: HS, style: `fill:${ink}` });
+        else if (plain === 48) g = el("rect", { x: x - 7, y: m - HS, width: 14, height: HS, style: `fill:${ink}` });
+        else if (plain === 24) g = el("path", { d: `M${x - 2} ${m - 12} l5 6 l-4 5 l5 6 c-4 -2 -7 0 -3 5`, style: `fill:none;stroke:${ink};stroke-linejoin:round`, "stroke-width": 2.4 });
+        else {
+          const k = plain === 12 ? 1 : plain === 6 ? 2 : 3;
+          g = el("g", { style: `fill:${ink};stroke:${ink}` });
+          el("line", { x1: x + 3 + k, y1: m - 6 - (k - 1) * 3, x2: x - 2, y2: m + 9 + (k > 1 ? 4 : 0), "stroke-width": 1.4 }, g);
+          for (let j = 0; j < k; j++) el("circle", { cx: x - 1 + j * 1.5, cy: m - 5 + j * 6, r: 2.2, style: "stroke:none" }, g);
+        }
+        g.setAttribute("data-rest", p.len);
+        if (p.dots) el("circle", { cx: x + 10, cy: m - HS, r: 1.8, style: `fill:${ink}` });
+      }
+    };
+
+    const paint = () => { if (riff) { draw(); } };
+    listenRiff(d, (r) => { riff = r; paint(); });
+    listenRiffUi(d, () => paint());
+    let narrow = w.innerWidth < 640;
+    w.addEventListener("resize", () => { const n = w.innerWidth < 640; if (n !== narrow) { narrow = n; paint(); } });
+
+    /* the playhead, carried between beats by the frame clock, as the roll carries it */
+    listen(d, RIFF_HEAD, (m) => {
+      if (!m || !m.playing) { head = null; if (raf) { w.cancelAnimationFrame(raf); raf = null; } if (geo && geo.head) geo.head.style.display = "none"; return; }
+      head = { at: m.at, t: w.performance.now() / 1000 + m.lead, wholeSec: m.wholeSec };
+      if (!raf) raf = w.requestAnimationFrame(tick);
+    });
+    const tick = () => {
+      raf = null;
+      if (!head || !geo || !riff || !geo.head) return;
+      const barWhole = riff.sig.n / riff.sig.d, loop = riff.bars * barWhole;
+      let pos = head.at + Math.max(0, w.performance.now() / 1000 - head.t) / head.wholeSec;
+      pos = ((pos % loop) + loop) % loop;
+      const bi = Math.floor(pos / barWhole), row = geo.rows[Math.floor(bi / geo.PER)];
+      if (row) {
+        const X = geo.xAt(bi, ((pos - bi * barWhole) * TICKS));
+        const l = geo.head;
+        l.setAttribute("x1", X); l.setAttribute("x2", X);
+        l.setAttribute("y1", row.ys[0] - 10); l.setAttribute("y2", row.ys[row.ys.length - 1] + 8 * HS + 10);
+        l.style.display = "";
+      }
+      raf = w.requestAnimationFrame(tick);
+    };
+  },
+};
+return { riffStaff };
+})();
+
 /* ===== hub/modules/riff-takes.mjs ===== */
 const __m_hub_modules_riff_takes_mjs = (() => {
 const { readRiff } = __m_engine_riff_mjs;
@@ -10370,8 +10974,8 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 })();
 
 /* ===== generated: the reach-set, derived from the lock ===== */
-const MODULES = [__m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_riff_file_card_mjs.riffFileCard, __m_hub_modules_riff_focus_mjs.riffFocus, __m_hub_modules_riff_roll_mjs.riffRoll, __m_hub_modules_riff_takes_mjs.riffTakes, __m_hub_modules_riff_tracks_mjs.riffTracks, __m_hub_modules_riff_transport_mjs.riffTransport, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"riffraft-too","lock":{"surface":"riffraft","notepad":true},"present":{"title":"RiffRaft Too","blurb":"catch it, ride it, own it · v0.6.1","footer":"RiffRaft Too, an At-Etudes tool, built from hub/doors/riffraft-too.door.mjs. Everything stays on your computer."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
+const MODULES = [__m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_riff_file_card_mjs.riffFileCard, __m_hub_modules_riff_focus_mjs.riffFocus, __m_hub_modules_riff_roll_mjs.riffRoll, __m_hub_modules_riff_staff_mjs.riffStaff, __m_hub_modules_riff_takes_mjs.riffTakes, __m_hub_modules_riff_tracks_mjs.riffTracks, __m_hub_modules_riff_transport_mjs.riffTransport, __m_hub_modules_theme_switch_mjs.themeSwitch];
+const DOOR = {"id":"riffraft-too","lock":{"surface":"riffraft","notepad":true},"present":{"title":"RiffRaft Too","blurb":"catch it, ride it, own it · v0.7.0","footer":"RiffRaft Too, an At-Etudes tool, built from hub/doors/riffraft-too.door.mjs. Everything stays on your computer."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>

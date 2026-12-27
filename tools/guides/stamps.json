@@ -108,30 +108,32 @@
   "version": "build 2085c43d5c33"
  },
  "riffraft-too": {
-  "app_sha": "472eb4d078a58173fe9ea1b4d2b4392e0a4895a783c560d99361a3d4cd277ff3",
+  "app_sha": "dde4eafdbb04bcb61afd37c0f3b050e9d05cbf6e45da4fd9536ddac5bc7f5b0f",
   "shots": {
    "example": "2a99c4df97ca8da8eee5dde981273ade0803eaf993cc46f3420f7ab679b90da2",
    "example-light": "72661a3c5f9605a04b07d9511f951f993735a8073040b7a3528c025750f0764d",
-   "file": "dd1a9ba0d3b289f678343885223476015b1c60574ef232f1ab73076fce2bff51",
-   "file-light": "c73569004d049750b5885c30f119697b7e274302e6163de7e6d7de4ed3006bb7",
+   "file": "c0013aa6fe6076e97f792d484f85e0ee016ae85914325666f3eea45d56f23736",
+   "file-light": "8f51ee6cfc15042dce4f0852934cbda2424855c6d6bc5aabc8707a59c48a3d16",
    "journal": "2fb3afef7dd5f50a5d25a0b9efef127ac010a9a905e2d877cd3ba2ac0d665e62",
    "journal-light": "5aa0c279020788ae9d39a0276fdd0bac26f64826c0f4c471ec55e5945eee3225",
-   "notepad": "0a82a5abeb759d493340b9abdebd818e2d8bfeaa8789ecee855156a9edde0e83",
-   "notepad-light": "a5dd9c54ca5a139d9553bca43d346006531f5a058b9bdf86a80b592c6b2380c0",
+   "notepad": "26603fe650fb188ea57417b12511c0a018c791beb868a8c9efb61e0d1fcd9180",
+   "notepad-light": "febf2b5225b1d77d064507bae94fe9b2eb1e7fa00a90042b222a785cd7ab791e",
    "phone": "95327f059684ea9e24f2be913f20e07b4ce0a8d93a3525a92676bf9191729c50",
    "phone-light": "32a4d0dbdfaa883c364b7f28da99f4d96a15ff656c9c3bcbf5d75e4ff9a12839",
    "play-bar": "b11600a0c0a4fe227c81bed58eef7c5f81a936902305df912894f98d0bb2a132",
    "play-bar-light": "4db907cd486920d8d8845bf75b4c03ebf3b759fe8a9d1162d3f9367bfe3da340",
-   "practice-log": "f15a0ca2ba6323f3ca1d5ca969fce74d278a3cd0837b9b12de7904434eabd0a9",
-   "practice-log-light": "e6856d1cbe0de88de05ba4d558770a2c1684d8a0d7fdb3c42141afe28103bad4",
+   "practice-log": "a5ba35e860bf8604f9bc9185e355f77e5caad67f020c865edb3584fec35c3387",
+   "practice-log-light": "e85018da81976a6a6e44b008caf9df5c459e8b4f0fd91f86b6013a590a9bbfa7",
    "roll": "0a37d5f66e1532973f6c446ffa53c1b99d34338b031508e8c5962aa1c99dc00a",
    "roll-light": "f4f3600fd0df04fbdf029a6c09264646f30bf1da9920c53c9611b17155955c51",
+   "staff": "06ec7deecec466af6d27a91500dd564d11bd72f801a9f972a34d085b59858adb",
+   "staff-light": "6f75086b4bfe3ff315f8cc2fb3c5d89e9d7d9373fe0e658557362768ddb3a0d3",
    "step-input": "750a0ad16d5ef0587055c2e3bd1c993f863ccb840b1d56893540a38ced3eb507",
    "step-input-light": "19809753644c71c98fb5b454bf0437aee097d3d146e9361dc3257979984d9b2d",
    "try-riff": "2a99c4df97ca8da8eee5dde981273ade0803eaf993cc46f3420f7ab679b90da2",
    "try-riff-light": "72661a3c5f9605a04b07d9511f951f993735a8073040b7a3528c025750f0764d"
   },
-  "version": "0.6.1"
+  "version": "0.7.0"
  },
  "substitute-teacher": {
   "app_sha": "c01fd6fbb60a5149eca2db026f92f4d317dd129569ef9ac052053541238d16f4",

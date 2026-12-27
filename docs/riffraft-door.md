@@ -239,6 +239,18 @@ held by hub/tests/riff-colors.test.mjs (every spelling in every key against pitc
 keep filled bars. Spec §2.6 gives dots a starburst for chromaticity; a roll bar has no starburst, so the stripes are the
 roll's form of it: Spec v1.9 says so in §2.6 (Daniel approved 2026-12-27).
 
+## 6j. The staff, v0.7.0 (2026-12-27)
+
+Daniel: "make sure that riffraft too incorporates the staff representation consistent with the rest of the apps". A
+Staff card under the roll writes the picked track in the family's staff grammar (Multetudes' score, Substitute Teacher's
+staff): a grand staff for piano and synth split at middle C (Spec §7 rule 5), one bass clef written an octave up for a
+bass, degree-colored heads with the degree inside, §2.6's starburst for a note outside the key, no key signature, four
+bars a row (two on a phone), the chords over their bars, the playhead. The written values come from engine/riff-staff.mjs
+writeStaff (96 ticks a whole, starts and lengths to the nearest 32nd, one voice a staff, rests, ties over beats and bars,
+beams a beat, compound meters beamed in dotted quarters), every bar asserted to sum to the bar; engine/tests/riff-staff
+holds the rules. Spacing: the staves share one time line, each stretch as wide as 0.8 + sqrt(its length in quarters).
+Not yet: triplets (written as the nearest 32nds), a second voice on one staff, drums.
+
 ## 7. Needs Daniel's approval when we get there
 
 - Adopting `midi-loop` format v1 into At-Etudes `docs/` (a docs change is law).

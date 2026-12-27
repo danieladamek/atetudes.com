@@ -225,6 +225,9 @@ engine/
 ├── riff-edit.mjs        CHANGING A RIFF (RiffRaft Too, 261225): add, move, stretch, delete, quantize, a take, the
 │                        loop's shape — each a new riff, time in exact fractions, notes held inside the loop; from
 │                        261226 the tracks (add, remove, move, instrument), each track's mix, and step input (pure)
+├── riff-staff.mjs       A RIFF WRITTEN ON THE STAFF (RiffRaft Too, 261227): the picked track as written values —
+│                        rests, ties over beats and bars, beams, the grand staff split at middle C, degrees and
+│                        spellings from the key; each bar asserted to sum to the bar (pure)
 ├── riff-voices.mjs      A RIFF'S INSTRUMENTS (RiffRaft Too, 261225): piano, synth and bass take the family's voices;
 │                        the drums are described by the General MIDI map's families (pure)
 ├── smf.mjs              A RIFF AS A STANDARD MIDI FILE (RiffRaft Too, 261226): writes format 1 at 480 a quarter,
