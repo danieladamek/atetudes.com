@@ -3,6 +3,7 @@
 One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)`. The commit message
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
+- 2026-12-27 — RiffRaft Too v0.6.1: a note outside the riff's key is drawn hollow, outlined in the color of the scale note it alters and lightly striped, so an outside G♭ never looks like the key's G (Daniel's pick of the mockup); minor keys read as harmonic minor (47b1331)
 
 - 2026-12-27 — RiffRaft Too's picture on the Tools and home pages is its roll as the app draws it (Daniel: "let's make another image here that is better representative"): a riff over the chords in B♭, the Comp faint behind, the drums below, each note colored by its degree in the key (0d00c06)
 - 2026-12-26 — RiffRaft Too v0.6.0, the Recorder mockup made exact (Daniel, on v0.4.0: "doesn't look exactly like the proto images"): the Play bar on one line, a Tracks card beside the roll with the picked track's mix, Quantize notes and Delete on the roll, Notes on this riff beside Takes with a picture of each take's roll; a Key menu on the roll and a button offering the key a riff's notes fit, so a riff recorded from scratch takes its colors; the quantize menu is Snap, with 32nds
