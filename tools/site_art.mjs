@@ -24,7 +24,8 @@ import { placeChain } from "../engine/grips.mjs";
 import { resolvePreset } from "../engine/chart-link.mjs";
 import { songChart } from "../engine/song-forms.mjs";
 import { scaleNotes } from "../engine/chord.mjs";
-import { compVoicings, bassOf } from "../engine/riff-comp.mjs";
+import { compVoicings } from "../engine/riff-comp.mjs";
+import { alteredDegree } from "../engine/chord.mjs";
 
 const mod=(n,m=12)=>((n%m)+m)%m, MAJ=[0,2,4,5,7,9,11];
 const DARKTEXT=new Set(["4","6","7"]);
@@ -146,15 +147,37 @@ function roll(th,{key="F",cycle="fourths",w=1000,h=460}={}){const p=tetradPass({
   for(let i=0;i<=16;i++)b+=`<line x1="${i*cw}" x2="${i*cw}" y1="0" y2="${h}" stroke="${th.fret}" stroke-width="${i%4?1:3}"/>`;
   ev.forEach(e=>b+=`<rect x="${r1(e.t*cw+3)}" y="${r1((hi-e.m+pad)*rh-rh*.25)}" width="${r1(cw-6)}" height="${r1(rh*1.5)}" rx="6" fill="${FAM_COLOR[e.f]}" ${th.dark&&e.f==="5"?'stroke="#fff" stroke-width="2.5"':""}/>`);
   return svg(w,h,b)}
-/* COMP: RiffRaft Too's backing for a ii–V–I–VI in Bb, the engine's least-movement voicings and their bass, each note
- * colored by its role in its own chord */
-function comp(th,{w=1000,h=300}={}){const syms=["Cm7","F7","Bbmaj7","G7"],cs=syms.map(parseChord),vs=compVoicings(cs);
-  const ev=cs.flatMap((c,i)=>[bassOf(c),...vs[i]].map(m=>{const iv=mod(m-c.root.pc);ok(c.pcs.includes(mod(m)),"comp tone");const l=({0:"R",3:"b3",4:"3",7:"5",9:"6",10:"b7",11:"7"})[iv];ok(l,"comp role");return{i,m,f:fam(l)}}));
-  const ms=ev.map(e=>e.m),lo=Math.min(...ms),hi=Math.max(...ms),pad=1,rh=h/(hi-lo+1+2*pad),cw=w/4;let b="";
-  for(let m=lo;m<=hi;m++)if([1,3,6,8,10].includes(mod(m)))b+=`<rect x="0" y="${r1((hi-m+pad)*rh)}" width="${w}" height="${r1(rh)}" fill="${th.ink}" opacity=".06"/>`;
-  for(let i=0;i<=4;i++)b+=`<line x1="${i*cw}" x2="${i*cw}" y1="0" y2="${h}" stroke="${th.fret}" stroke-width="3"/>`;
-  ev.forEach(e=>b+=`<rect x="${r1(e.i*cw+6)}" y="${r1((hi-e.m+pad)*rh-rh*.2)}" width="${r1(cw-12)}" height="${r1(rh*1.4)}" rx="5" fill="${FAM_COLOR[e.f]}" ${th.dark&&e.f==="5"?'stroke="#fff" stroke-width="2.5"':""}/>`);
-  return svg(w,h,b)}
+/* RIFF (Daniel 2026-12-27, on the comp-only cover: "let's make another image here that is better representative"): RiffRaft
+ * Too's roll as the app draws it — a ii–V–I–VI in B♭ with the chords named over the bars and a keyboard down the side; the
+ * picked track is a riff in full, the Comp faint behind it, the drums in ink in their strip below. Every note
+ * is derived and asserted: the riff climbs each chord from its 3rd in 8ths (3 5 7 R, each a chord tone, rising), holds the
+ * chord's 3rd an octave up, and leads into the next chord's 3rd by a half step; the backing is the engine's Comp. Each note
+ * wears its degree in the KEY, as the app colors it once a riff has a key. The drums are a sound, not a pitch: kick on 1 and
+ * 3, snare on 2 and 4, a hat on every 8th, drawn in ink. */
+function riffCover(th,{w=1000,h=300,key="Bb"}={}){const syms=["Cm7","F7","Bbmaj7","G7"],cs=syms.map(parseChord),vs=compVoicings(cs),deg=alteredDegree(key,"major");
+  const famOf=m=>FAM[deg(m).deg];const third=c=>{const iv=c.intervals.find(x=>x===3||x===4);ok(iv!==undefined,"a third");return c.root.pc+iv};
+  const near=(pc,from)=>{let m=from+mod(pc-from);return m};   // the pitch class at or above `from`
+  const lead=[];cs.forEach((c,i)=>{const tones=[...c.intervals].filter(x=>[3,4,7,10,11,0].includes(x)),order=[3,4,7,10,11,12].filter(x=>x===12||c.intervals.includes(x%12));
+    let m=near(third(c),57);const up=[m];for(const iv of order.filter(x=>x>4)){m=near(c.root.pc+iv,m+1);up.push(m)}
+    ok(up.length===4,"four tones up the chord");up.forEach((x,k)=>{ok(c.pcs.includes(mod(x)),"riff: a chord tone");if(k)ok(x>up[k-1],"riff: rising")});
+    up.forEach((x,k)=>lead.push({t:i*4+k*.5,d:.5,m:x}));
+    const held=up[0]+12;ok(c.pcs.includes(mod(held)),"held: the 3rd");lead.push({t:i*4+2,d:1.5,m:held});
+    const nx=cs[(i+1)%4],to=near(third(nx),held-6),ap=Math.abs(to+1-held)<=Math.abs(to-1-held)?to+1:to-1;ok(Math.abs(ap-to)===1,"a half step into the next 3rd");lead.push({t:i*4+3.5,d:.5,m:ap})});
+  const back=cs.flatMap((c,i)=>vs[i].map(m=>{ok(c.pcs.includes(mod(m)),"comp tone");return{t:i*4,d:4,m}}));   // the Comp track (its bass sits two octaves down, off this window)
+  const all=[...lead,...back].map(e=>e.m),lo=Math.min(...all)-1,hi=Math.max(...all)+1,LANE=34,GUT=40,DR=3,DH=14,top=LANE,pH=h-LANE-DR*DH-10,rh=pH/(hi-lo+1),cw=(w-GUT)/16;
+  const X=t=>GUT+t*cw,Y=m=>top+(hi-m)*rh;let b="";
+  for(let m=lo;m<=hi;m++){const blk=[1,3,6,8,10].includes(mod(m));if(blk)b+=`<rect x="${GUT}" y="${r1(Y(m))}" width="${w-GUT}" height="${r1(rh)}" fill="${th.ink}" opacity=".05"/>`;
+    b+=`<rect x="0" y="${r1(Y(m))}" width="${GUT-5}" height="${r1(rh)}" fill="${blk?"#3A3A42":"#D9D9DE"}" stroke="${th.dark?"#17171c":"#fff"}" stroke-width="1"/>`}
+  const dTop=top+pH+10;for(let k=0;k<DR;k++)if(k%2===0)b+=`<rect x="${GUT}" y="${r1(dTop+k*DH)}" width="${w-GUT}" height="${DH}" fill="${th.ink}" opacity=".05"/>`;
+  for(let i=0;i<=16;i++)b+=`<line x1="${r1(X(i))}" x2="${r1(X(i))}" y1="${i%4?top:4}" y2="${h}" stroke="${th.fret}" stroke-width="${i%4?1:2.5}"/>`;
+  syms.forEach((s,i)=>{b+=`<text x="${r1(X(i*4)+8)}" y="24" font-size="13" fill="${th.ink}" opacity=".55">${i+1}</text><text x="${r1(X(i*4)+24)}" y="24" font-size="18" font-weight="700" fill="${th.ink}">${s.replace("b","♭")}</text>`});
+  const bar=(e,full)=>{const f=famOf(e.m);ok(FAM_COLOR[f],"family");const y=Y(e.m)+(full?1:rh*.3),hh=full?rh-2:rh*.4;
+    return `<rect x="${r1(X(e.t)+1.5)}" y="${r1(y)}" width="${r1(e.d*cw-3)}" height="${r1(hh)}" rx="${full?3:2}" fill="${FAM_COLOR[f]}" ${full?"":'opacity=".38"'} ${th.dark&&f==="5"&&full?'stroke="#fff" stroke-width="2"':""}/>`};
+  back.forEach(e=>b+=bar(e,false));lead.forEach(e=>b+=bar(e,true));
+  for(let t=0;t<16;t+=.5){const k=t%1===0&&t%2===0?0:t%1===0?1:-1;b+=`<rect x="${r1(X(t)+1.5)}" y="${r1(dTop+2*DH+3)}" width="${r1(cw/2-3)}" height="${DH-6}" rx="2" fill="${th.ink}" opacity=".45"/>`;
+    if(k>=0)b+=`<rect x="${r1(X(t)+1.5)}" y="${r1(dTop+k*DH+3)}" width="${r1(cw/2-3)}" height="${DH-6}" rx="2" fill="${th.ink}" opacity=".7"/>`}
+  ok(lead.length===24,"six notes a bar");return svg(w,h,b)}
+
 /* GUIDE TONES: the 3rd and 7th of each chord of C major in fourths */
 function guides(th,{w=1000,h=460}={}){let prev=null;const D=[0,3,6,2,5,1,4,0];const rows=D.map(d=>{const t=tetradOnDegree("C","major",d).chord;const pc=[t.intervals[1],t.intervals[3]].map(iv=>mod(t.root.pc+iv));
     const near=(pc,m)=>{let x=m-mod(m-pc);return m-x>6?x+12:x};let a;if(!prev)a=[near(pc[0],64),near(pc[1],71)];else{ /* each line moves to the nearest guide tone */
@@ -180,7 +203,7 @@ for (const [dir, th] of [["", STAGE], ["paper/", PAPER]]) {
     multetudes: neckStep(th, pass[4], { cw: 100, rh: 72, f1: 12, faint: .34 }),
     triadetudes: triads(th, "D", { f1: 12, rh: 120, cw: 84, r: 33 }),
     tetradetudes: grips(th), metronome: meter(th), "tetrad-voice-leading": ribbons(th, { r: 24 }),
-    "modes-from-pentatonic-boxes": box(th), riffraft: roll(th, { h: 300 }), "riffraft-too": comp(th), slog: guides(th),
+    "modes-from-pentatonic-boxes": box(th), riffraft: roll(th, { h: 300 }), "riffraft-too": riffCover(th), slog: guides(th),
     "substitute-teacher": bars(th),
   }).map(([k, v]) => [dir + k, v])));
 }
