@@ -7,6 +7,14 @@ import { FAM } from "../engine/degree-palette.mjs";
 
 /** a note's family in the riff's key ("R".."7"), or null when the riff states no key the speller can take */
 export function keyFamilyOf(riff) {
+  const read = keyReadOf(riff);
+  return read && ((n) => read(n).fam);
+}
+
+/** A NOTE OUTSIDE THE KEY (Daniel 2026-12-27, option 3 of the outside-notes mockup): read(n) → { fam, out }, where `out` says
+ * the note's pitch class is not in the key's scale (a minor key reads as HARMONIC minor, his ruling: plain minor would only
+ * restate the relative major), and `fam` is the degree its letter alters (Spec §2.6: D♭ in C minor is the altered 2nd) */
+export function keyReadOf(riff) {
   const k = riff && riff.key ? String(riff.key).trim() : "";
   const m = /^([A-G](?:#|b)?)(m|min|-)?$/.exec(k);
   if (!m) return null;
@@ -14,7 +22,8 @@ export function keyFamilyOf(riff) {
   try { alt = alteredDegree(m[1], m[2] ? "harm" : "major"); } catch { return null; }
   return (n) => {
     const spelled = String(n.pitch).replace(/-?\d+$/, "");
-    try { return FAM[alt(n.midi, spelled).deg]; } catch { return FAM[alt(n.midi).deg]; }
+    let a; try { a = alt(n.midi, spelled); } catch { a = alt(n.midi); }
+    return { fam: FAM[a.deg], out: a.chromatic };
   };
 }
 

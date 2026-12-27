@@ -24,7 +24,7 @@ import { INSTRUMENTS, MAX_TRACKS } from "../../engine/midi-loop.mjs";
 import { drumName, DRUM_ROWS, drumRowOf } from "../../engine/riff-voices.mjs";
 import { barsOf, setBarChords, compRiff, suggestKey, KEY_CHOICES } from "../../engine/riff-comp.mjs";
 import { FAM_COLOR } from "../../engine/degree-palette.mjs";
-import { keyFamilyOf, keyLabel } from "../riff-colors.mjs";
+import { keyReadOf, keyLabel } from "../riff-colors.mjs";
 import { listen } from "../bus.mjs";
 import { setRiff, listenRiff, riffUi, setRiffUi, listenRiffUi, RIFF_HEAD } from "../riff-bus.mjs";
 
@@ -187,7 +187,20 @@ export const riffRoll = {
         for (let k = 0; k < riff.sig.n; k++)
           el("line", { class: k === 0 ? "rf-barl" : "rf-beat", x1: x(b * barWhole + k / riff.sig.d), x2: x(b * barWhole + k / riff.sig.d), y1: k === 0 ? 0 : LANE, y2: H }, svg);
       el("line", { class: "rf-barl", x1: W - 0.75, x2: W - 0.75, y1: 0, y2: H }, svg);
-      const fam = keyFamilyOf(riff), chosen = riffUi(d).track;
+      const read = keyReadOf(riff), chosen = riffUi(d).track;
+      /* A NOTE OUTSIDE THE KEY (Daniel 261227, option 3 of the outside-notes mockup) is hollow: outlined in the color of the
+       * degree it alters, with faint stripes of that color inside, so an outside G♭ (striped) never reads as the key's G (the
+       * 5's black bar, white-ringed on the stage). One stripe pattern a family, made when first needed. */
+      const outFill = {};
+      const lineOf = (f) => (f === "5" ? "var(--ring5,#212126)" : FAM_COLOR[f]);
+      const stripes = (f) => {
+        if (outFill[f]) return outFill[f];
+        const defs = svg.querySelector("defs") || el("defs", {}, svg);
+        const pat = el("pattern", { id: "rfOut" + f, width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+        el("rect", { width: 6, height: 6, style: "fill:var(--card)" }, pat);
+        el("rect", { width: 2.2, height: 6, style: `fill:${lineOf(f)};opacity:.55` }, pat);
+        return (outFill[f] = `url(#rfOut${f})`);
+      };
       const picked = new Set(picks.map((p) => `${p.track}:${p.index}`));
       riff.tracks.forEach((t, ti) => {
         notesOf(t).forEach((n, ni) => {
@@ -195,23 +208,27 @@ export const riffRoll = {
           const x0 = x(s), wd = Math.max(3, x(s + fracValue(n.dur)) - x0 - 1);
           /* a drum hit has no degree: it is ink, in its sound's row of the strip (golden rule 8: degree colors mean function only) */
           const drums = t.inst === "drums";
-          const f = fam && !drums ? fam(n) : null;
-          const fill = f ? FAM_COLOR[f] : "var(--ink)";
-          const ink = f ? (DARK_LABEL.has(f) ? "#212126" : "#FFFFFF") : "var(--onink,#fff)";
+          const r = read && !drums ? read(n) : null, f = r ? r.fam : null, out = !!(r && r.out);
+          const fill = out ? stripes(f) : f ? FAM_COLOR[f] : "var(--ink)";
+          const ink = out ? lineOf(f) : f ? (DARK_LABEL.has(f) ? "#212126" : "#FFFFFF") : "var(--onink,#fff)";
           const isPick = picked.has(`${ti}:${ni}`);
           /* a note's look is written on the note (the door gate holds every CSS rule to something on the page, and an
            * empty riff has no notes) */
           const mine = ti === chosen;
           let style = `fill:${fill}`;
           if (isPick) style += ";stroke:var(--mark,#212126);stroke-width:2px;stroke-dasharray:3 2";
+          else if (out) style += `;stroke:${lineOf(f)};stroke-width:2px`;
           else if (f === "5") style += ";stroke:var(--ring5,none);stroke-width:1.5px";
           /* THE TRACKS YOU AREN'T EDITING step back (Daniel 261226): a thinner bar, faded; the picked track is drawn whole */
           if (!mine) style += ";opacity:.38";
           const top = drums ? dy(n.midi) : y(n.midi), h = drums ? DROW : ROW;
-          el("rect", { class: "rf-n", style, x: x0, y: top + (mine ? 1 : 4), width: wd, height: mine ? h - 2 : h - 8, rx: mine ? 2 : 1.5,
-            "data-track": ti, "data-index": ni, "data-pitch": n.pitch }, svg);
-          if (mine && wd > 22) el("text", { class: "rf-nl", style: `font-size:8.5px;fill:${ink};pointer-events:none`,
-            x: x0 + 3, y: top + h - (drums ? 4 : 3) }, svg).textContent = drums ? drumName(n.midi) : n.pitch;
+          /* an outline sits inside the bar, so a hollow note is no wider than a filled one */
+          const inset = out && !isPick ? 1 : 0;
+          el("rect", { class: "rf-n", style, x: x0 + inset, y: top + (mine ? 1 : 4) + inset, width: wd - 2 * inset, height: (mine ? h - 2 : h - 8) - 2 * inset,
+            rx: mine ? 2 : 1.5, "data-track": ti, "data-index": ni, "data-pitch": n.pitch, ...(out ? { "data-out": "1" } : {}) }, svg);
+          const halo = out ? ";font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:3px" : "";
+          if (mine && wd > 22) el("text", { class: "rf-nl", style: `font-size:8.5px;fill:${ink};pointer-events:none${halo}`,
+            x: x0 + 3 + 2 * inset, y: top + h - (drums ? 4 : 3) - 1.5 * inset }, svg).textContent = drums ? drumName(n.midi) : n.pitch;
         });
       });
       /* the step cursor: a dashed ink line, with a mark in the lane (step input only) */

@@ -228,6 +228,17 @@ Daniel on v0.4.0: "this works pretty well but doesn't look exactly like the prot
   entries for its notepad and metronome; a palette carrier with no chart line, named with its reason.
 - User guide /guides/riffraft-too/ (tools/guides/riffraft-too.json), its journal picture included.
 
+## 6i. Notes outside the key, v0.6.1 (2026-12-27)
+
+Daniel asked how to show notes outside the key, proposed an outline in the color of the nearest diatonic neighbor, and
+picked option 3 of the mockup: hollow, outlined in the color of the degree the note alters (its letter, Spec §2.6, the
+same tie-break the colors already used), with faint stripes of that color inside, so an outside G♭ never reads as the
+key's G (black, white-ringed on the stage). A dashed outline still means picked. Minor keys read as harmonic minor (his
+ruling: plain minor would only restate the relative major). Read in hub/riff-colors.mjs keyReadOf, drawn in riff-roll;
+held by hub/tests/riff-colors.test.mjs (every spelling in every key against pitch-class math). The takes' thumbnails
+keep filled bars. Spec §2.6 gives dots a starburst for chromaticity; a roll bar has no starburst, so the stripes are the
+roll's form of it: a line in §2.6 saying so waits for Daniel's approval.
+
 ## 7. Needs Daniel's approval when we get there
 
 - Adopting `midi-loop` format v1 into At-Etudes `docs/` (a docs change is law).
