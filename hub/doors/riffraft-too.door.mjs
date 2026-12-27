@@ -54,8 +54,9 @@ export default {
      * v0.6.1 (2026-12-27): a note outside the key is hollow and striped in the color of the degree it alters (Daniel's
      *   pick of the outside-notes mockup); a minor key reads as harmonic minor
      * v0.7.0 (2026-12-27): the Staff card, the picked track on the family's staff (Daniel: "the staff representation
-     *   consistent with the rest of the apps") */
-    blurb: "catch it, ride it, own it · v0.7.0",
+     *   consistent with the rest of the apps"), with triplets, and the velocity lane under the roll
+     * v0.7.1 (2026-12-27): a note outside the key is striped on the staff as on the roll (Daniel's pick on a card) */
+    blurb: "catch it, ride it, own it · v0.7.1",
     footer: "RiffRaft Too, an At-Etudes tool, built from hub/doors/riffraft-too.door.mjs. Everything stays on your computer.",
   },
 };

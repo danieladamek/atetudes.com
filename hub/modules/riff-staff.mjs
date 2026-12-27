@@ -5,7 +5,8 @@
  * middle C up on the treble, the left under it on the bass clef), one bass clef for a bass, written an octave above where
  * it sounds with the 8 under the clef. Four bars to a row (two on a phone), the riff's chords over their bars, bar numbers
  * in gray. Every notehead wears its degree color in the riff's key with the degree inside, a note outside the key is the
- * family's starburst with its altered degree inside (Spec §2.6), and there is no key signature: every note carries its own
+ * roll's mark — outlined in the color of the degree it alters, faint stripes inside, the altered degree in its label
+ * (Daniel's pick, 2026-12-27) — and there is no key signature: every note carries its own
  * accidental, spelled as the riff spells it (Multetudes' score and Substitute Teacher's staff do the same). A riff with no
  * key is written in ink. The playhead rides the staff as it rides the roll.
  *
@@ -17,7 +18,6 @@ import { writeStaff, TICKS } from "../../engine/riff-staff.mjs";
 import { barsOf } from "../../engine/riff-comp.mjs";
 import { trackName } from "../../engine/riff-edit.mjs";
 import { FAM_COLOR, FAM_TEXT } from "../palette.mjs";
-import { starburst } from "../marks.mjs";
 import { listen } from "../bus.mjs";
 import { listenRiff, riffUi, listenRiffUi, RIFF_HEAD } from "../riff-bus.mjs";
 
@@ -42,7 +42,7 @@ export const riffStaff = {
   <h2>Staff</h2>
   <p class="rf-staffsay" id="rfStaffSay" data-control="rfStaffSay" role="status"></p>
   <svg id="rfStaff" data-control="rfStaff" role="img" aria-label="the picked track on the staff"></svg>
-  <div class="hint info">The picked track written on the staff, four bars to a row (two on a phone), under the riff's chords. Keys and synth are written on a grand staff, the notes from middle C up on the treble and the rest on the bass clef; a bass is written an octave above where it sounds, the 8 under the clef. Each note wears the color of its degree in the riff's key, with the degree inside; a note outside the key is a starburst, with the degree it alters inside. There is no key signature: every note carries its own accidental. The staff writes each start and length to the nearest 32nd, or in a beat played in triplets to the nearest 16th triplet with a 3 over the beat; notes that start together as one chord, and a note held past the next one up to where that one starts (the roll keeps its true length). Drums are not written on the staff.</div>`,
+  <div class="hint info">The picked track written on the staff, four bars to a row (two on a phone), under the riff's chords. Keys and synth are written on a grand staff, the notes from middle C up on the treble and the rest on the bass clef; a bass is written an octave above where it sounds, the 8 under the clef. Each note wears the color of its degree in the riff's key, with the degree inside; a note outside the key is outlined in the color of the degree it alters, with faint stripes inside and that degree in it, as on the roll. There is no key signature: every note carries its own accidental. The staff writes each start and length to the nearest 32nd, or in a beat played in triplets to the nearest 16th triplet with a 3 over the beat; notes that start together as one chord, and a note held past the next one up to where that one starts (the roll keeps its true length). Drums are not written on the staff.</div>`,
 
   styles: `
 #rfStaff{width:100%;height:auto;display:block}
@@ -55,8 +55,21 @@ export const riffStaff = {
     const txt = (a, s, p) => { const t = el("text", a, p); t.textContent = s; return t; };
     let riff = null, geo = null, head = null, raf = null, heads = [];
 
+    let made = {};
+    /* one stripe pattern a family and weight, made when first needed (the svg is drawn afresh each time) */
+    const stripes = (fam, open) => {
+      const id = `rfSt${fam}${open ? "o" : ""}`;
+      if (!made[id]) {
+        const defs = svg.querySelector("defs") || el("defs", {});
+        const pat = el("pattern", { id, width: 4, height: 4, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+        el("rect", { width: 4, height: 4, style: "fill:var(--card)" }, pat);
+        el("rect", { width: 1.6, height: 4, style: `fill:${fam === "5" ? "var(--ink)" : FAM_COLOR[fam]};opacity:${open ? 0.4 : 0.7}` }, pat);
+        made[id] = true;
+      }
+      return `url(#${id})`;
+    };
     const draw = () => {
-      svg.textContent = ""; geo = null; heads = [];
+      svg.textContent = ""; geo = null; heads = []; made = {};
       if (!riff) return;
       const ti = Math.min(riffUi(d).track, riff.tracks.length - 1), t = riff.tracks[ti];
       const written = writeStaff(riff, ti);
@@ -183,11 +196,16 @@ export const riffStaff = {
                  * black head keeps the white ring it wears on the stage */
                 const style = open ? `fill:var(--card);stroke:${n.fam === "5" || !n.fam ? ink : col};stroke-width:2`
                   : `fill:${col}${n.fam === "5" ? ";stroke:var(--ring5,none);stroke-width:1.2" : ""}`;
-                const attrs = { style, "data-pitch": n.pitch, "data-bar": bi + 1, "data-at": p.at, "data-len": p.len };
-                if (n.out) el("polygon", { ...attrs, points: starburst(0, 0, 1), transform: `translate(${it.x} ${yy}) rotate(-14) scale(8.2 6.6)`, "vector-effect": "non-scaling-stroke", "data-out": "1" });
-                else el("ellipse", { ...attrs, cx: it.x, cy: yy, rx: 6.6, ry: 5.1, transform: `rotate(-14 ${it.x} ${yy})` });
+                /* A NOTE OUTSIDE THE KEY is the roll's mark (Daniel 261227, his pick on the card): outlined in the color of the
+                 * degree it alters (ink for the 5), faint stripes of that color inside — fainter in an open head, so a half note
+                 * outside the key still reads lighter than a quarter */
+                const line = n.fam === "5" ? ink : col;
+                const outStyle = n.out ? `fill:${stripes(n.fam, open)};stroke:${line};stroke-width:${open ? 2 : 1.6}` : null;
+                const attrs = { style: outStyle || style, "data-pitch": n.pitch, "data-bar": bi + 1, "data-at": p.at, "data-len": p.len, ...(n.out ? { "data-out": "1" } : {}) };
+                el("ellipse", { ...attrs, cx: it.x, cy: yy, rx: 6.6, ry: 5.1, transform: `rotate(-14 ${it.x} ${yy})` });
                 if (n.label) txt({ x: it.x, y: yy + 2.4, "text-anchor": "middle", "font-size": n.label.length > 1 ? "6" : "7", "font-weight": "bold",
-                  style: `fill:${open ? (n.fam === "5" ? ink : col) : FAM_TEXT[n.fam]};pointer-events:none` }, n.label);
+                  style: n.out ? `fill:${line};paint-order:stroke;stroke:var(--card);stroke-width:2.5px;pointer-events:none`
+                    : `fill:${open ? (n.fam === "5" ? ink : col) : FAM_TEXT[n.fam]};pointer-events:none` }, n.label);
                 if (n.acc) {
                   let c = 0; while (accCols.some((a) => a.c === c && Math.abs(a.step - it.step) < 6)) c++;
                   accCols.push({ c, step: it.step });

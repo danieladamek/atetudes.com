@@ -3,7 +3,7 @@
  *
  * The family's staff, as Multetudes' score and Substitute Teacher's staff draw it: a grand staff for keys (Spec §7 rule 5,
  * the left hand's notes under middle C on the bass clef), noteheads in their degree colors with their degree inside, a
- * note outside the key drawn as §2.6's starburst with its altered degree inside, no key signature (every note carries its
+ * note outside the key marked as on the roll (outlined, striped, its altered degree inside), no key signature (every note carries its
  * own accidental, as the riff spells it). A bass is written an octave above where it sounds, the 8 under the clef, as the
  * family writes guitar. Drums are not written (a staff note is a pitch).
  *

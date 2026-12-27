@@ -108,7 +108,7 @@
   "version": "build 2085c43d5c33"
  },
  "riffraft-too": {
-  "app_sha": "5ec53550ba48ff648b13a0c985f3594253d9e8eb749cf497403d7c3f72a6af5a",
+  "app_sha": "6e4673539636d7e7e0b4e09b950fb18d2a454fe39733743efc705f25b6331eaa",
   "shots": {
    "example": "70d05b59d8b3d559258e3a4e3395850c09a4f6d14fbf1c0e4c6c4436c184901e",
    "example-light": "a9cedaa909fd4b897ffa1acf239ddc19d096f4d9369045e9dd1ad870ed741841",
@@ -126,14 +126,14 @@
    "practice-log-light": "02bb094f72028a5ed68794c38b1180e94ee3ee14fc72cfc9e20021963de4373a",
    "roll": "02807c1c24da94421ef98a2a4124fc2437fd56cd462a05de44367bc22e4461eb",
    "roll-light": "9bbf2e03ef042f66a575450e7640b2154a62fee5c0a91d518202661b27266b2f",
-   "staff": "e4b4470b69af6542937e1ea5f8ac1848cedc0e0745da6c83387b1075e89ba796",
-   "staff-light": "43f033c2813fa9649b83b3de33f6f3a34319c6f0f2c441c4a53e6deaf6eef6c2",
+   "staff": "ee284b212fbc0369a9adaf50584b77f8de0dfd37aafc47baa7473865ca0eb047",
+   "staff-light": "ef8a3aaee270994918a05bf100f9f59ef2a62655591415e5e7922c1fbe22ef26",
    "step-input": "7e0fc69c9327f8ec55206c176ee56677e69edd3bd28f28288903a265732f14f2",
    "step-input-light": "34b31f2f2e14039df61fa99a62cc28f8610503d25c8321da2dfe5fad1e342bba",
    "try-riff": "70d05b59d8b3d559258e3a4e3395850c09a4f6d14fbf1c0e4c6c4436c184901e",
    "try-riff-light": "a9cedaa909fd4b897ffa1acf239ddc19d096f4d9369045e9dd1ad870ed741841"
   },
-  "version": "0.7.0"
+  "version": "0.7.1"
  },
  "substitute-teacher": {
   "app_sha": "c01fd6fbb60a5149eca2db026f92f4d317dd129569ef9ac052053541238d16f4",

@@ -244,7 +244,8 @@ roll's form of it: Spec v1.9 says so in §2.6 (Daniel approved 2026-12-27).
 Daniel: "make sure that riffraft too incorporates the staff representation consistent with the rest of the apps". A
 Staff card under the roll writes the picked track in the family's staff grammar (Multetudes' score, Substitute Teacher's
 staff): a grand staff for piano and synth split at middle C (Spec §7 rule 5), one bass clef written an octave up for a
-bass, degree-colored heads with the degree inside, §2.6's starburst for a note outside the key, no key signature, four
+bass, degree-colored heads with the degree inside, for a note outside the key the roll's stripes (Daniel picked them over the starburst on a card, 2026-12-27; the
+starburst shipped first, live briefly), no key signature, four
 bars a row (two on a phone), the chords over their bars, the playhead. The written values come from engine/riff-staff.mjs
 writeStaff (96 ticks a whole, starts and lengths to the nearest 32nd, one voice a staff, rests, ties over beats and bars,
 beams a beat, compound meters beamed in dotted quarters), every bar asserted to sum to the bar; engine/tests/riff-staff

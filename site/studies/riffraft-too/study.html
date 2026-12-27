@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RiffRaft Too · At-Etudes</title>
 <!-- BUILT FILE. Door "riffraft-too", lock {"surface":"riffraft","notepad":true}.
-     Contains: engine/metronome.mjs, hub/bus.mjs, hub/tempo.mjs, hub/bpm-field.mjs, engine/degree-palette.mjs, hub/stage.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, engine/chord.mjs, engine/field.mjs, engine/atchart.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/motion.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/open-string.mjs, engine/tunings.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/modules/notepad-card.mjs, engine/midi-loop.mjs, engine/riff-edit.mjs, engine/riff.mjs, engine/smf.mjs, engine/riff-comp.mjs, hub/riff-bus.mjs, hub/modules/riff-file-card.mjs, hub/focus-seam.mjs, hub/modules/riff-focus.mjs, engine/note-events.mjs, engine/voices.mjs, engine/riff-voices.mjs, hub/riff-colors.mjs, hub/modules/riff-roll.mjs, engine/riff-staff.mjs, hub/palette.mjs, hub/marks.mjs, hub/modules/riff-staff.mjs, hub/modules/riff-takes.mjs, hub/modules/riff-tracks.mjs, hub/voice-out.mjs, hub/space-play.mjs, hub/modules/riff-transport.mjs, hub/modules/theme-switch.mjs, hub/card-shell.mjs, hub/shell.mjs
+     Contains: engine/metronome.mjs, hub/bus.mjs, hub/tempo.mjs, hub/bpm-field.mjs, engine/degree-palette.mjs, hub/stage.mjs, hub/wake-lock.mjs, hub/modules/metronome-card.mjs, engine/chord.mjs, engine/field.mjs, engine/atchart.mjs, engine/notepad.mjs, engine/shared-config.mjs, engine/markdown.mjs, engine/structures.mjs, engine/motion.mjs, engine/palette.mjs, engine/notepad-surface.mjs, engine/open-string.mjs, engine/tunings.mjs, hub/etude-record.mjs, hub/notes-record.mjs, hub/modules/notepad-card.mjs, engine/midi-loop.mjs, engine/riff-edit.mjs, engine/riff.mjs, engine/smf.mjs, engine/riff-comp.mjs, hub/riff-bus.mjs, hub/modules/riff-file-card.mjs, hub/focus-seam.mjs, hub/modules/riff-focus.mjs, engine/note-events.mjs, engine/voices.mjs, engine/riff-voices.mjs, hub/riff-colors.mjs, hub/modules/riff-roll.mjs, engine/riff-staff.mjs, hub/palette.mjs, hub/modules/riff-staff.mjs, hub/modules/riff-takes.mjs, hub/modules/riff-tracks.mjs, hub/voice-out.mjs, hub/space-play.mjs, hub/modules/riff-transport.mjs, hub/modules/theme-switch.mjs, hub/card-shell.mjs, hub/shell.mjs
      Regenerate: node hub/tools/build.mjs riffraft-too
      (What the lock does NOT reach is deliberately unnamed here — a file that
       names its pruned modules still contains their names.) -->
@@ -427,7 +427,7 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
   <h2>Staff</h2>
   <p class="rf-staffsay" id="rfStaffSay" data-control="rfStaffSay" role="status"></p>
   <svg id="rfStaff" data-control="rfStaff" role="img" aria-label="the picked track on the staff"></svg>
-  <div class="hint info">The picked track written on the staff, four bars to a row (two on a phone), under the riff's chords. Keys and synth are written on a grand staff, the notes from middle C up on the treble and the rest on the bass clef; a bass is written an octave above where it sounds, the 8 under the clef. Each note wears the color of its degree in the riff's key, with the degree inside; a note outside the key is a starburst, with the degree it alters inside. There is no key signature: every note carries its own accidental. The staff writes each start and length to the nearest 32nd, or in a beat played in triplets to the nearest 16th triplet with a 3 over the beat; notes that start together as one chord, and a note held past the next one up to where that one starts (the roll keeps its true length). Drums are not written on the staff.</div></div>
+  <div class="hint info">The picked track written on the staff, four bars to a row (two on a phone), under the riff's chords. Keys and synth are written on a grand staff, the notes from middle C up on the treble and the rest on the bass clef; a bass is written an octave above where it sounds, the 8 under the clef. Each note wears the color of its degree in the riff's key, with the degree inside; a note outside the key is outlined in the color of the degree it alters, with faint stripes inside and that degree in it, as on the roll. There is no key signature: every note carries its own accidental. The staff writes each start and length to the nearest 32nd, or in a beat played in triplets to the nearest 16th triplet with a 3 over the beat; notes that start together as one chord, and a note held past the next one up to where that one starts (the roll keeps its true length). Drums are not written on the staff.</div></div>
 </div>
 <div class="cards" hidden></div>
 </div>
@@ -8951,7 +8951,7 @@ const { FAM } = __m_engine_degree_palette_mjs;
  *
  * The family's staff, as Multetudes' score and Substitute Teacher's staff draw it: a grand staff for keys (Spec §7 rule 5,
  * the left hand's notes under middle C on the bass clef), noteheads in their degree colors with their degree inside, a
- * note outside the key drawn as §2.6's starburst with its altered degree inside, no key signature (every note carries its
+ * note outside the key marked as on the roll (outlined, striped, its altered degree inside), no key signature (every note carries its
  * own accidental, as the riff spells it). A bass is written an octave above where it sounds, the 8 under the clef, as the
  * family writes guitar. Drums are not written (a staff note is a pitch).
  *
@@ -9229,47 +9229,12 @@ const ANNOTATION_GRAY = "#73737A";
 return { FAM, FAM_COLOR, FAM_TEXT, ANNOTATION_GRAY };
 })();
 
-/* ===== hub/marks.mjs ===== */
-const __m_hub_marks_mjs = (() => {
-/* marks.mjs — the shapes the family draws, stated once (night 36, 260930).
- *
- * Design Spec v1.4 §2.6: SHAPE CARRIES CHROMATICITY. A non-diatonic note
- * draws as a STARBURST, a diatonic note stays a circle; colour tracks the
- * degree the note alters (palette.mjs supplies it — this module supplies no
- * colour). The geometry is the render's finding, not a taste: eight points
- * with the inner radius at 0.70 kept the silhouette open at 0.6 of r 10.5 in
- * silver and in ink, where ten and twelve points closed into a rough ring
- * (notes/working/shots-260930). A helper like bus.mjs or palette.mjs — no
- * markup, no styles, no control — so the resolver treats it as reached code.
- */
-const STARBURST = Object.freeze({ points: 8, inner: 0.70 });
-
-/** the polygon points of a starburst centred at (cx, cy) with outer radius r —
- * the same silhouette at every size, a point straight up */
-function starburst(cx, cy, r, { points = STARBURST.points, inner = STARBURST.inner } = {}) {
-  const pts = [];
-  for (let i = 0; i < 2 * points; i++) {
-    const rr = i % 2 ? r * inner : r, a = (Math.PI * i) / points - Math.PI / 2;
-    pts.push((cx + rr * Math.cos(a)).toFixed(2) + "," + (cy + rr * Math.sin(a)).toFixed(2));
-  }
-  return pts.join(" ");
-}
-{
-  // the ruling's geometry, asserted at load: a starburst is never a circle in disguise
-  if (!(STARBURST.points >= 6 && STARBURST.inner < 0.85 && STARBURST.inner > 0.5))
-    throw new Error("marks: the starburst must keep an open silhouette (points ≥ 6, inner radius 0.5–0.85)");
-  if (starburst(0, 0, 10).split(" ").length !== 2 * STARBURST.points) throw new Error("marks: starburst emits one vertex per point and valley");
-}
-return { STARBURST, starburst };
-})();
-
 /* ===== hub/modules/riff-staff.mjs ===== */
 const __m_hub_modules_riff_staff_mjs = (() => {
 const { writeStaff, TICKS } = __m_engine_riff_staff_mjs;
 const { barsOf } = __m_engine_riff_comp_mjs;
 const { trackName } = __m_engine_riff_edit_mjs;
 const { FAM_COLOR, FAM_TEXT } = __m_hub_palette_mjs;
-const { starburst } = __m_hub_marks_mjs;
 const { listen } = __m_hub_bus_mjs;
 const { listenRiff, riffUi, listenRiffUi, RIFF_HEAD } = __m_hub_riff_bus_mjs;
 /* riff-staff.mjs — THE STAFF CARD (RiffRaft Too v0.7.0, Daniel 2026-12-27: "make sure that riffraft too incorporates the
@@ -9279,7 +9244,8 @@ const { listenRiff, riffUi, listenRiffUi, RIFF_HEAD } = __m_hub_riff_bus_mjs;
  * middle C up on the treble, the left under it on the bass clef), one bass clef for a bass, written an octave above where
  * it sounds with the 8 under the clef. Four bars to a row (two on a phone), the riff's chords over their bars, bar numbers
  * in gray. Every notehead wears its degree color in the riff's key with the degree inside, a note outside the key is the
- * family's starburst with its altered degree inside (Spec §2.6), and there is no key signature: every note carries its own
+ * roll's mark — outlined in the color of the degree it alters, faint stripes inside, the altered degree in its label
+ * (Daniel's pick, 2026-12-27) — and there is no key signature: every note carries its own
  * accidental, spelled as the riff spells it (Multetudes' score and Substitute Teacher's staff do the same). A riff with no
  * key is written in ink. The playhead rides the staff as it rides the roll.
  *
@@ -9287,7 +9253,6 @@ const { listenRiff, riffUi, listenRiffUi, RIFF_HEAD } = __m_hub_riff_bus_mjs;
  * writeStaff, asserted there; this card only places them. Colors read from the page's --ink, --gray and --card, so the
  * staff is right on the dark stage and in the light theme without a stage rule.
  */
-
 
 
 
@@ -9315,7 +9280,7 @@ const riffStaff = {
   <h2>Staff</h2>
   <p class="rf-staffsay" id="rfStaffSay" data-control="rfStaffSay" role="status"></p>
   <svg id="rfStaff" data-control="rfStaff" role="img" aria-label="the picked track on the staff"></svg>
-  <div class="hint info">The picked track written on the staff, four bars to a row (two on a phone), under the riff's chords. Keys and synth are written on a grand staff, the notes from middle C up on the treble and the rest on the bass clef; a bass is written an octave above where it sounds, the 8 under the clef. Each note wears the color of its degree in the riff's key, with the degree inside; a note outside the key is a starburst, with the degree it alters inside. There is no key signature: every note carries its own accidental. The staff writes each start and length to the nearest 32nd, or in a beat played in triplets to the nearest 16th triplet with a 3 over the beat; notes that start together as one chord, and a note held past the next one up to where that one starts (the roll keeps its true length). Drums are not written on the staff.</div>`,
+  <div class="hint info">The picked track written on the staff, four bars to a row (two on a phone), under the riff's chords. Keys and synth are written on a grand staff, the notes from middle C up on the treble and the rest on the bass clef; a bass is written an octave above where it sounds, the 8 under the clef. Each note wears the color of its degree in the riff's key, with the degree inside; a note outside the key is outlined in the color of the degree it alters, with faint stripes inside and that degree in it, as on the roll. There is no key signature: every note carries its own accidental. The staff writes each start and length to the nearest 32nd, or in a beat played in triplets to the nearest 16th triplet with a 3 over the beat; notes that start together as one chord, and a note held past the next one up to where that one starts (the roll keeps its true length). Drums are not written on the staff.</div>`,
 
   styles: `
 #rfStaff{width:100%;height:auto;display:block}
@@ -9328,8 +9293,21 @@ const riffStaff = {
     const txt = (a, s, p) => { const t = el("text", a, p); t.textContent = s; return t; };
     let riff = null, geo = null, head = null, raf = null, heads = [];
 
+    let made = {};
+    /* one stripe pattern a family and weight, made when first needed (the svg is drawn afresh each time) */
+    const stripes = (fam, open) => {
+      const id = `rfSt${fam}${open ? "o" : ""}`;
+      if (!made[id]) {
+        const defs = svg.querySelector("defs") || el("defs", {});
+        const pat = el("pattern", { id, width: 4, height: 4, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+        el("rect", { width: 4, height: 4, style: "fill:var(--card)" }, pat);
+        el("rect", { width: 1.6, height: 4, style: `fill:${fam === "5" ? "var(--ink)" : FAM_COLOR[fam]};opacity:${open ? 0.4 : 0.7}` }, pat);
+        made[id] = true;
+      }
+      return `url(#${id})`;
+    };
     const draw = () => {
-      svg.textContent = ""; geo = null; heads = [];
+      svg.textContent = ""; geo = null; heads = []; made = {};
       if (!riff) return;
       const ti = Math.min(riffUi(d).track, riff.tracks.length - 1), t = riff.tracks[ti];
       const written = writeStaff(riff, ti);
@@ -9456,11 +9434,16 @@ const riffStaff = {
                  * black head keeps the white ring it wears on the stage */
                 const style = open ? `fill:var(--card);stroke:${n.fam === "5" || !n.fam ? ink : col};stroke-width:2`
                   : `fill:${col}${n.fam === "5" ? ";stroke:var(--ring5,none);stroke-width:1.2" : ""}`;
-                const attrs = { style, "data-pitch": n.pitch, "data-bar": bi + 1, "data-at": p.at, "data-len": p.len };
-                if (n.out) el("polygon", { ...attrs, points: starburst(0, 0, 1), transform: `translate(${it.x} ${yy}) rotate(-14) scale(8.2 6.6)`, "vector-effect": "non-scaling-stroke", "data-out": "1" });
-                else el("ellipse", { ...attrs, cx: it.x, cy: yy, rx: 6.6, ry: 5.1, transform: `rotate(-14 ${it.x} ${yy})` });
+                /* A NOTE OUTSIDE THE KEY is the roll's mark (Daniel 261227, his pick on the card): outlined in the color of the
+                 * degree it alters (ink for the 5), faint stripes of that color inside — fainter in an open head, so a half note
+                 * outside the key still reads lighter than a quarter */
+                const line = n.fam === "5" ? ink : col;
+                const outStyle = n.out ? `fill:${stripes(n.fam, open)};stroke:${line};stroke-width:${open ? 2 : 1.6}` : null;
+                const attrs = { style: outStyle || style, "data-pitch": n.pitch, "data-bar": bi + 1, "data-at": p.at, "data-len": p.len, ...(n.out ? { "data-out": "1" } : {}) };
+                el("ellipse", { ...attrs, cx: it.x, cy: yy, rx: 6.6, ry: 5.1, transform: `rotate(-14 ${it.x} ${yy})` });
                 if (n.label) txt({ x: it.x, y: yy + 2.4, "text-anchor": "middle", "font-size": n.label.length > 1 ? "6" : "7", "font-weight": "bold",
-                  style: `fill:${open ? (n.fam === "5" ? ink : col) : FAM_TEXT[n.fam]};pointer-events:none` }, n.label);
+                  style: n.out ? `fill:${line};paint-order:stroke;stroke:var(--card);stroke-width:2.5px;pointer-events:none`
+                    : `fill:${open ? (n.fam === "5" ? ink : col) : FAM_TEXT[n.fam]};pointer-events:none` }, n.label);
                 if (n.acc) {
                   let c = 0; while (accCols.some((a) => a.c === c && Math.abs(a.step - it.step) < 6)) c++;
                   accCols.push({ c, step: it.step });
@@ -11072,7 +11055,7 @@ return { SHELL_STYLES, WRAPPERS, SHELL_MARKUP, boot };
 
 /* ===== generated: the reach-set, derived from the lock ===== */
 const MODULES = [__m_hub_modules_metronome_card_mjs.metronomeCard, __m_hub_modules_notepad_card_mjs.notepadCard, __m_hub_modules_riff_file_card_mjs.riffFileCard, __m_hub_modules_riff_focus_mjs.riffFocus, __m_hub_modules_riff_roll_mjs.riffRoll, __m_hub_modules_riff_staff_mjs.riffStaff, __m_hub_modules_riff_takes_mjs.riffTakes, __m_hub_modules_riff_tracks_mjs.riffTracks, __m_hub_modules_riff_transport_mjs.riffTransport, __m_hub_modules_theme_switch_mjs.themeSwitch];
-const DOOR = {"id":"riffraft-too","lock":{"surface":"riffraft","notepad":true},"present":{"title":"RiffRaft Too","blurb":"catch it, ride it, own it · v0.7.0","footer":"RiffRaft Too, an At-Etudes tool, built from hub/doors/riffraft-too.door.mjs. Everything stays on your computer."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
+const DOOR = {"id":"riffraft-too","lock":{"surface":"riffraft","notepad":true},"present":{"title":"RiffRaft Too","blurb":"catch it, ride it, own it · v0.7.1","footer":"RiffRaft Too, an At-Etudes tool, built from hub/doors/riffraft-too.door.mjs. Everything stays on your computer."},"shared":{"carries":["bpm","meter"]},"opensAs":null};
 __m_hub_shell_mjs.boot(MODULES, DOOR, document);
 </script>
 </body></html>
