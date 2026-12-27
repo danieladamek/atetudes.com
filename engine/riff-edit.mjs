@@ -223,6 +223,17 @@ export function resizeNotes(riff, picks, dur, min = FINE) {
   });
 }
 
+/** set how hard the picked notes are played (velocity 1–127, Daniel 2026-12-27: the velocity lane); nothing else moves */
+export function setVelocity(riff, picks, vel) {
+  const v = Math.max(1, Math.min(127, Math.round(+vel)));
+  if (!Number.isFinite(v)) throw new Error(`setVelocity: "${vel}" is not a velocity`);
+  return edit(riff, (r) => {
+    const ps = pickedNotes(r, picks);
+    for (const p of ps) { p.note.vel = v; p.note[PICK] = true; }
+    return new Set(ps.map((p) => p.track));
+  });
+}
+
 /** snap the picked notes (every note when picks is null) to a grid: starts to the nearest point, lengths to at least one step */
 export function quantizeNotes(riff, picks, grid) {
   return edit(riff, (r) => {

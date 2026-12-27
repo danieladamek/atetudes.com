@@ -249,7 +249,19 @@ bars a row (two on a phone), the chords over their bars, the playhead. The writt
 writeStaff (96 ticks a whole, starts and lengths to the nearest 32nd, one voice a staff, rests, ties over beats and bars,
 beams a beat, compound meters beamed in dotted quarters), every bar asserted to sum to the bar; engine/tests/riff-staff
 holds the rules. Spacing: the staves share one time line, each stretch as wide as 0.8 + sqrt(its length in quarters).
-Not yet: triplets (written as the nearest 32nds), a second voice on one staff, drums.
+Triplets (Daniel: "Why triplets at 32s rather than triplet notation?"): a quarter beat where a staff's note starts or ends
+on a triplet tick is written in triplet values (16 / 12 dotted / 8 / 4 ticks, drawn as quarter / dotted 8th / 8th / 16th)
+under a bracketed 3; a note through the whole beat stays plain. Not yet: quarter-note triplets across two beats (tied
+triplets instead), a second voice on one staff, drums.
+
+## 6k. Velocity, v0.7.0 (2026-12-27)
+
+Daniel: "Does RiffRaft too carry velocity info?" then "Yes. But more importantly needs to capture that when using a midi
+keypad". Capture was already there: every note-on's velocity, on any channel (pads on channel 10 included), is kept in
+live recording and step input, saved as `vN`, played back and sent to MIDI out. Checked with a scripted Web MIDI device:
+keys at 30/70/120 and pads at 110/45/20 (step input) and 127/64/10 (recording, note-on 0 as note-off) all land in the file.
+New: the vel lane at the roll's foot (ink stalks, 127 = the band's height) and engine setVelocity; a drag sets the pressed
+note, or every picked note of the track when it is picked, one undo step a drag.
 
 ## 7. Needs Daniel's approval when we get there
 

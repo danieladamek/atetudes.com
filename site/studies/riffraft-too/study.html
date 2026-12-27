@@ -421,13 +421,13 @@ html[data-theme="light"] #themeBtn .tsMoon{display:none}
     </span>
   </div>
   <div class="rf-rollwrap" tabindex="0" role="region" aria-label="the roll: click to draw a note, drag a note to move it, drag its right edge to stretch it; arrow keys nudge, Delete removes"><svg id="rfRoll" data-control="rfRoll" role="img" aria-label="the riff's notes"></svg><input type="text" id="rfLaneIn" data-control="rfLaneIn" spellcheck="false" autocomplete="off" hidden aria-label="this bar's chords, space between them (Enter keeps them, Tab goes to the next bar, Escape leaves them)"></div>
-  <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the Snap grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. Quantize notes moves the picked notes, or every note when none is picked, onto the Snap grid. Key gives the riff its key: each note then wears the color of its degree in that key, and the notes are spelled in it. A riff with no key is drawn in ink; once it has notes, the button beside Key offers the key they fit best. A drum hit has no degree: it is ink, named by its sound, in its own strip under the keyboard, one row a sound (click a row to add a hit; with the drum track picked the keys play drums: A kick, S snare, D hat, F open hat, G tom, H cymbal, W stick). The tracks you aren't editing show as thin, faded bars. Click the strip above the roll to type a bar's chords (space between two in a bar; Enter keeps them, Tab goes to the next bar). Step input places notes without the clock: play a note or a chord and it lands at the dashed cursor, one snap step long, and the cursor moves on; → leaves a rest, Backspace takes a step back, and a click on the bar numbers moves the cursor.</div></div>
+  <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the Snap grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. Quantize notes moves the picked notes, or every note when none is picked, onto the Snap grid. Key gives the riff its key: each note then wears the color of its degree in that key, and the notes are spelled in it. A riff with no key is drawn in ink; once it has notes, the button beside Key offers the key they fit best. A drum hit has no degree: it is ink, named by its sound, in its own strip under the keyboard, one row a sound (click a row to add a hit; with the drum track picked the keys play drums: A kick, S snare, D hat, F open hat, G tom, H cymbal, W stick). The tracks you aren't editing show as thin, faded bars. Under the roll, the vel lane shows how hard each note of the picked track is played (a MIDI keyboard or pad records it; a drawn note gets 96 of 127): drag a stalk up or down to change it, and every picked note moves with it. Click the strip above the roll to type a bar's chords (space between two in a bar; Enter keeps them, Tab goes to the next bar). Step input places notes without the clock: play a note or a chord and it lands at the dashed cursor, one snap step long, and the cursor moves on; → leaves a rest, Backspace takes a step back, and a click on the bar numbers moves the cursor.</div></div>
 </div>
 <div class="cardrow" style="grid-template-columns:1fr"><div class="card rf-staff-card">
   <h2>Staff</h2>
   <p class="rf-staffsay" id="rfStaffSay" data-control="rfStaffSay" role="status"></p>
   <svg id="rfStaff" data-control="rfStaff" role="img" aria-label="the picked track on the staff"></svg>
-  <div class="hint info">The picked track written on the staff, four bars to a row (two on a phone), under the riff's chords. Keys and synth are written on a grand staff, the notes from middle C up on the treble and the rest on the bass clef; a bass is written an octave above where it sounds, the 8 under the clef. Each note wears the color of its degree in the riff's key, with the degree inside; a note outside the key is a starburst, with the degree it alters inside. There is no key signature: every note carries its own accidental. The staff writes each start and length to the nearest 32nd, notes that start together as one chord, and a note held past the next one up to where that one starts (the roll keeps its true length). Drums are not written on the staff.</div></div>
+  <div class="hint info">The picked track written on the staff, four bars to a row (two on a phone), under the riff's chords. Keys and synth are written on a grand staff, the notes from middle C up on the treble and the rest on the bass clef; a bass is written an octave above where it sounds, the 8 under the clef. Each note wears the color of its degree in the riff's key, with the degree inside; a note outside the key is a starburst, with the degree it alters inside. There is no key signature: every note carries its own accidental. The staff writes each start and length to the nearest 32nd, or in a beat played in triplets to the nearest 16th triplet with a 3 over the beat; notes that start together as one chord, and a note held past the next one up to where that one starts (the roll keeps its true length). Drums are not written on the staff.</div></div>
 </div>
 <div class="cards" hidden></div>
 </div>
@@ -6406,6 +6406,17 @@ function resizeNotes(riff, picks, dur, min = FINE) {
   });
 }
 
+/** set how hard the picked notes are played (velocity 1–127, Daniel 2026-12-27: the velocity lane); nothing else moves */
+function setVelocity(riff, picks, vel) {
+  const v = Math.max(1, Math.min(127, Math.round(+vel)));
+  if (!Number.isFinite(v)) throw new Error(`setVelocity: "${vel}" is not a velocity`);
+  return edit(riff, (r) => {
+    const ps = pickedNotes(r, picks);
+    for (const p of ps) { p.note.vel = v; p.note[PICK] = true; }
+    return new Set(ps.map((p) => p.track));
+  });
+}
+
 /** snap the picked notes (every note when picks is null) to a grid: starts to the nearest point, lengths to at least one step */
 function quantizeNotes(riff, picks, grid) {
   return edit(riff, (r) => {
@@ -6593,7 +6604,7 @@ const OCTAVE_KEYS = Object.freeze({ KeyZ: -1, KeyX: 1 });
   const semis = Object.values(KEY_SEMITONES);
   if (new Set(semis).size !== semis.length) throw new Error("riff-edit: two keys play the same note");
 }
-return { fadd, fsub, fmul, fcmp, FINE, GRIDS, GRID_NAMES, gridOf, snap, barLength, loopLength, wholeSeconds, startFrac, barBeatOf, spellerFor, setKey, placeNote, pickedNotes, addNote, addNotes, removeNotes, moveNotes, resizeNotes, quantizeNotes, clearTrack, setShape, MIX_DEFAULTS, mixOf, trackName, plainMix, heardLevels, addTrack, removeTrack, moveTrack, setTrackInst, setMix, stepNotes, stepBack, eventsOf, eventsBetween, KEY_SEMITONES, OCTAVE_KEYS };
+return { fadd, fsub, fmul, fcmp, FINE, GRIDS, GRID_NAMES, gridOf, snap, barLength, loopLength, wholeSeconds, startFrac, barBeatOf, spellerFor, setKey, placeNote, pickedNotes, addNote, addNotes, removeNotes, moveNotes, resizeNotes, setVelocity, quantizeNotes, clearTrack, setShape, MIX_DEFAULTS, mixOf, trackName, plainMix, heardLevels, addTrack, removeTrack, moveTrack, setTrackInst, setMix, stepNotes, stepBack, eventsOf, eventsBetween, KEY_SEMITONES, OCTAVE_KEYS };
 })();
 
 /* ===== engine/riff.mjs ===== */
@@ -8294,7 +8305,7 @@ return { keyFamilyOf, keyReadOf, keyLabel };
 /* ===== hub/modules/riff-roll.mjs ===== */
 const __m_hub_modules_riff_roll_mjs = (() => {
 const { notesOf, fracValue, frac } = __m_engine_midi_loop_mjs;
-const { startFrac, snap, gridOf, addNote, moveNotes, resizeNotes, removeNotes, quantizeNotes, fsub, fcmp, GRIDS, pickedNotes, addTrack, removeTrack, moveTrack, setTrackInst, setMix, mixOf, trackName, fadd, setKey } = __m_engine_riff_edit_mjs;
+const { startFrac, snap, gridOf, addNote, moveNotes, resizeNotes, removeNotes, quantizeNotes, fsub, fcmp, GRIDS, pickedNotes, addTrack, removeTrack, moveTrack, setTrackInst, setMix, mixOf, trackName, fadd, setKey, setVelocity } = __m_engine_riff_edit_mjs;
 const { INSTRUMENTS, MAX_TRACKS } = __m_engine_midi_loop_mjs;
 const { drumName, DRUM_ROWS, drumRowOf } = __m_engine_riff_voices_mjs;
 const { barsOf, setBarChords, compRiff, suggestKey, KEY_CHOICES } = __m_engine_riff_comp_mjs;
@@ -8332,7 +8343,7 @@ const { setRiff, listenRiff, riffUi, setRiffUi, listenRiffUi, RIFF_HEAD } = __m_
 
 const SVG = "http://www.w3.org/2000/svg";
 const BLACK = new Set([1, 3, 6, 8, 10]);
-const ROW = 14, GUTTER = 42, LANE = 22, MIN_BAR_W = 150, EDGE = 6, GAP = 12, DROW = 16;
+const ROW = 14, GUTTER = 42, LANE = 22, MIN_BAR_W = 150, EDGE = 6, GAP = 12, DROW = 16, VEL_H = 54;
 const DRUM_LABEL = { cymbal: "cymbal", "open hat": "open hat", "closed hat": "hat", tom: "tom", snare: "snare", stick: "stick", kick: "kick", perc: "perc" };
 const DARK_LABEL = new Set(["4", "6", "7"]);
 /* WHAT PLAYS A TRACK, drawn small in ink beside its name (the mockup's row icon; never a hue): keys, a synth's wave, a bass's
@@ -8385,7 +8396,7 @@ const riffRoll = {
     </span>
   </div>
   <div class="rf-rollwrap" tabindex="0" role="region" aria-label="the roll: click to draw a note, drag a note to move it, drag its right edge to stretch it; arrow keys nudge, Delete removes"><svg id="rfRoll" data-control="rfRoll" role="img" aria-label="the riff's notes"></svg><input type="text" id="rfLaneIn" data-control="rfLaneIn" spellcheck="false" autocomplete="off" hidden aria-label="this bar's chords, space between them (Enter keeps them, Tab goes to the next bar, Escape leaves them)"></div>
-  <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the Snap grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. Quantize notes moves the picked notes, or every note when none is picked, onto the Snap grid. Key gives the riff its key: each note then wears the color of its degree in that key, and the notes are spelled in it. A riff with no key is drawn in ink; once it has notes, the button beside Key offers the key they fit best. A drum hit has no degree: it is ink, named by its sound, in its own strip under the keyboard, one row a sound (click a row to add a hit; with the drum track picked the keys play drums: A kick, S snare, D hat, F open hat, G tom, H cymbal, W stick). The tracks you aren't editing show as thin, faded bars. Click the strip above the roll to type a bar's chords (space between two in a bar; Enter keeps them, Tab goes to the next bar). Step input places notes without the clock: play a note or a chord and it lands at the dashed cursor, one snap step long, and the cursor moves on; → leaves a rest, Backspace takes a step back, and a click on the bar numbers moves the cursor.</div>`,
+  <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the Snap grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. Quantize notes moves the picked notes, or every note when none is picked, onto the Snap grid. Key gives the riff its key: each note then wears the color of its degree in that key, and the notes are spelled in it. A riff with no key is drawn in ink; once it has notes, the button beside Key offers the key they fit best. A drum hit has no degree: it is ink, named by its sound, in its own strip under the keyboard, one row a sound (click a row to add a hit; with the drum track picked the keys play drums: A kick, S snare, D hat, F open hat, G tom, H cymbal, W stick). The tracks you aren't editing show as thin, faded bars. Under the roll, the vel lane shows how hard each note of the picked track is played (a MIDI keyboard or pad records it; a drawn note gets 96 of 127): drag a stalk up or down to change it, and every picked note moves with it. Click the strip above the roll to type a bar's chords (space between two in a bar; Enter keeps them, Tab goes to the next bar). Step input places notes without the clock: play a note or a chord and it lands at the dashed cursor, one snap step long, and the cursor moves on; → leaves a rest, Backspace takes a step back, and a click on the bar numbers moves the cursor.</div>`,
 
   styles: `
 .rf-trk{border:1px solid var(--line);border-radius:9px;background:var(--field,#fff);cursor:pointer;min-width:0}
@@ -8451,11 +8462,13 @@ const riffRoll = {
       const perc = hasDrums && riff.tracks.some((t) => t.inst === "drums" && notesOf(t).some((n) => drumRowOf(n.midi) >= DRUM_ROWS.length));
       const drumN = hasDrums ? DRUM_ROWS.length + (perc ? 1 : 0) : 0;
       const pitchH = LANE + rows * ROW, drumTop = pitchH + (hasDrums ? GAP : 0);
-      const W = GUTTER + riff.bars * BAR_W, H = drumTop + drumN * DROW;
+      /* THE VELOCITY LANE (Daniel 261227) at the foot: how hard each note of the picked track is played, a stalk a note */
+      const velTop = drumTop + drumN * DROW + GAP;
+      const W = GUTTER + riff.bars * BAR_W, H = velTop + VEL_H;
       const x = (whole) => GUTTER + (whole / barWhole) * BAR_W;
       const y = (midi) => LANE + (hi - midi) * ROW;
       const dy = (midi) => drumTop + drumRowOf(midi) * DROW;
-      geo = { lo, hi, W, H, BAR_W, barWhole, x, y, pitchH, drumTop, drumN };
+      geo = { lo, hi, W, H, BAR_W, barWhole, x, y, pitchH, drumTop, drumN, velTop };
       svg.textContent = "";
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.setAttribute("width", W);
@@ -8532,6 +8545,19 @@ const riffRoll = {
           if (mine && wd > 22) el("text", { class: "rf-nl", style: `font-size:8.5px;fill:${ink};pointer-events:none${halo}`,
             x: x0 + 3 + 2 * inset, y: top + h - (drums ? 4 : 3) - 1.5 * inset }, svg).textContent = drums ? drumName(n.midi) : n.pitch;
         });
+      });
+      /* the velocity lane: a band in the grays, "vel" in the gutter, and for each note of the picked track an ink stalk as
+       * tall as its velocity (127 the band's height), its cap a dot; a picked note's stalk is drawn heavier */
+      el("line", { class: "rf-barl", x1: 0, x2: W, y1: velTop - GAP / 2, y2: velTop - GAP / 2 }, svg);
+      el("rect", { class: "rf-k", x: GUTTER, y: velTop, width: W - GUTTER, height: VEL_H }, svg);
+      el("text", { class: "rf-num", x: 4, y: velTop + 14, style: "font-size:10px" }, svg).textContent = "vel";
+      const vt = riff.tracks[chosen];
+      if (vt) notesOf(vt).forEach((n, ni) => {
+        const X = x(fracValue(startFrac(n, riff.sig))) + 1.5, top = velTop + VEL_H - 3 - (n.vel / 127) * (VEL_H - 8);
+        const pk = picked.has(`${chosen}:${ni}`);
+        const g = el("g", { class: "rf-v", "data-track": chosen, "data-index": ni, "data-vel": n.vel, style: "pointer-events:none" }, svg);
+        el("line", { x1: X, x2: X, y1: velTop + VEL_H - 1, y2: top, style: `stroke:var(--ink);stroke-width:${pk ? 3 : 1.6}px` }, g);
+        el("circle", { cx: X, cy: top, r: pk ? 3.6 : 2.8, style: "fill:var(--ink)" }, g);
       });
       /* the step cursor: a dashed ink line, with a mark in the lane (step input only) */
       const ui = riffUi(d);
@@ -8725,6 +8751,19 @@ const riffRoll = {
         return;
       }
       if (p.px < GUTTER || p.py < LANE) return;
+      if (p.py >= geo.velTop) {   // the velocity lane: press a stalk (the nearest note at or left of the pointer) and drag it
+        ev.preventDefault();
+        const t = riffUi(d).track, notes = riff.tracks[t] ? notesOf(riff.tracks[t]) : [];
+        let best = -1, bx = Infinity;
+        notes.forEach((n, i) => { const dx = p.px - geo.x(fracValue(startFrac(n, riff.sig))); if (dx >= -6 && Math.abs(dx) < bx && dx < 40) { bx = Math.abs(dx); best = i; } });
+        if (best < 0) return;
+        const key = `${t}:${best}`;
+        const group = picks.some((q) => `${q.track}:${q.index}` === key) ? picks.filter((q) => q.track === t) : [{ track: t, index: best }];
+        drag = { mode: "vel", base: riff, picks: group, moved: false };
+        velAt(p);
+        svg.setPointerCapture(ev.pointerId);
+        return;
+      }
       ev.preventDefault();
       wrap.focus({ preventScroll: true });
       frozen = { lo: geo.lo, hi: geo.hi };
@@ -8762,7 +8801,14 @@ const riffRoll = {
       }
       svg.setPointerCapture(ev.pointerId);
     });
+    const velAt = (p) => {
+      const v = Math.max(1, Math.min(127, Math.round(((geo.velTop + VEL_H - 3 - p.py) / (VEL_H - 8)) * 127)));
+      apply(setVelocity(drag.base, drag.picks, v), !drag.moved);
+      drag.moved = true;
+      tell(`Velocity ${v} (of 127)${drag.picks.length > 1 ? ` on ${drag.picks.length} notes` : ""}.`);
+    };
     svg.addEventListener("pointermove", (ev) => {
+      if (drag && drag.mode === "vel") { velAt(at(ev)); return; }
       if (drag) {
         const p = at(ev), g = grid();
         const dWhole = p.whole - drag.from.whole;
@@ -8792,7 +8838,7 @@ const riffRoll = {
       }
       /* the cursor says what a press would do */
       const hit = ev.target.closest && ev.target.closest(".rf-n");
-      if (!hit) { const q = at(ev); svg.style.cursor = q.py < LANE && q.px >= GUTTER ? (riffUi(d).step ? "pointer" : "text") : "crosshair"; return; }
+      if (!hit) { const q = at(ev); svg.style.cursor = q.py >= geo.velTop ? "ns-resize" : q.py < LANE && q.px >= GUTTER ? (riffUi(d).step ? "pointer" : "text") : "crosshair"; return; }
       const r = hit.getBoundingClientRect();
       svg.style.cursor = ev.clientX > r.right - EDGE && r.width > EDGE * 2 ? "ew-resize" : "grab";
     });
@@ -8910,7 +8956,11 @@ const { FAM } = __m_engine_degree_palette_mjs;
  * family writes guitar. Drums are not written (a staff note is a pitch).
  *
  * WHAT THIS MODULE DERIVES, and asserts before anything is drawn: the riff's notes as written values. Time is counted in
- * ticks, 96 to the whole note, and a riff's starts and lengths are written to the nearest 32nd (3 ticks). Notes that
+ * ticks, 96 to the whole note. TRIPLETS (Daniel 2026-12-27: "Why triplets at 32s rather than triplet notation?"): in a
+ * meter whose beat is a quarter, a beat where a note starts or ends on an 8th- or 16th-triplet tick (a multiple of 4
+ * that is not a multiple of 3) is a TRIPLET BEAT: its starts and ends are written to the nearest 16th triplet, its
+ * values are triplet values (a quarter, a dotted 8th, an 8th, a 16th of the triplet, each two thirds of its plain
+ * length), and the beat carries a 3. Every other beat is written to the nearest 32nd (3 ticks). Notes that
  * start together are one chord. A staff holds one voice: a note held past the next start on its staff is written up to
  * that start (the roll keeps its true length). The gaps are rests. Each note or rest is then cut into values the
  * named rules allow, in order:
@@ -8938,7 +8988,12 @@ const VALUES = Object.freeze([
   [96, 96, 0, 0], [72, 48, 1, 0], [48, 48, 0, 0], [36, 24, 1, 0], [24, 24, 0, 0],
   [18, 12, 1, 1], [12, 12, 0, 1], [9, 6, 1, 2], [6, 6, 0, 2], [3, 3, 0, 3],
 ]);
-const valueOf = new Map(VALUES.map((v) => [v[0], v]));
+/* the values inside a triplet beat (a quarter beat of 24 ticks): [ticks, plain value in ticks, dots, beams, written as] —
+ * "written as" is the plain value the head, stem and rest are drawn as (a triplet 8th of 8 ticks is drawn as an 8th) */
+const TRIPLET_VALUES = Object.freeze([
+  [16, 16, 0, 0, 24], [12, 8, 1, 1, 12], [8, 8, 0, 1, 12], [4, 4, 0, 2, 6],
+]);
+const LENGTHS = new Set([...VALUES.map((v) => v[0]), ...TRIPLET_VALUES.map((v) => v[0])]);
 
 /** where middle C splits the hands on a grand staff: C4 and above are the right hand's */
 const SPLIT = 60;
@@ -8957,15 +9012,24 @@ function stavesOf(inst) {
   return [{ clef: "treble", octave: 0 }, { clef: "bass", octave: 0 }];
 }
 
-/** cut [p, p+len) inside one bar into allowed values (rules 2–5); `beat` and `bar` in ticks */
-function cutSpan(p, len, beat, bar) {
+/** cut [p, p+len) inside one bar into allowed values (rules 2–5); `beat` and `bar` in ticks; `trip` the bar's triplet
+ * beats (their indices) → [{ at, len, dots, beams, written, trip }] */
+function cutSpan(p, len, beat, bar, trip = new Set()) {
   const out = [];
   while (len > 0) {
     const nextBeat = (Math.floor(p / beat) + 1) * beat;
+    if (trip.has(Math.floor(p / beat)) && !(p % beat === 0 && len >= beat)) {   // inside a triplet beat: triplet values, never past the beat (a note through the whole beat is plain)
+      const q = p % beat;
+      const t = TRIPLET_VALUES.find(([L, plain, dots]) => L <= len && p + L <= nextBeat && (dots ? q % L === 0 : q % Math.min(L, 8) === 0));
+      if (!t) throw new Error(`riff-staff: no triplet value fits ${len} ticks at ${p}`);
+      out.push({ at: p, len: t[0], dots: t[2], beams: t[3], written: t[4], trip: true });
+      p += t[0]; len -= t[0];
+      continue;
+    }
     const v = VALUES.find(([L, plain, dots]) => L <= len && p + L <= bar && (dots ? p % (2 * plain) === 0 || p % L === 0 : p % plain === 0) &&
       (L < beat ? p + L <= nextBeat : p % beat === 0 && L % beat === 0));
     if (!v) throw new Error(`riff-staff: no value fits ${len} ticks at ${p} (beat ${beat}, bar ${bar})`);
-    out.push({ at: p, len: v[0] });
+    out.push({ at: p, len: v[0], dots: v[2], beams: v[3], written: v[1], trip: false });
     p += v[0]; len -= v[0];
   }
   return out;
@@ -8992,7 +9056,16 @@ function writeStaff(riff, trackIndex) {
   const k = String(riff.key || "").trim(), km = /^([A-G](?:#|b)?)(m|min|-)?$/.exec(k);
   let alt = null;
   if (km) { try { alt = alteredDegree(km[1], km[2] ? "harm" : "major"); } catch { alt = null; } }
-  const tick = (f) => Math.round((fracValue(f) * TICKS) / GRAIN) * GRAIN;
+  const raw = (f) => fracValue(f) * TICKS;
+  /* the triplet beats of a staff: a quarter beat where one of its notes starts or ends on a triplet tick */
+  const tripletBeats = (notes) => {
+    const out = new Set();
+    if (beat === 24) for (const n of notes) for (const x of [raw(startFrac(n, sig)), raw(startFrac(n, sig)) + raw(n.dur)]) {
+      const r4 = Math.round(x / 4) * 4;
+      if (Math.abs(x - r4) < 1e-6 && r4 % 3 !== 0) out.add(Math.floor(r4 / beat));
+    }
+    return out;
+  };
 
   const read = (n, staff) => {
     const s = spelled(n.pitch);
@@ -9006,8 +9079,12 @@ function writeStaff(riff, trackIndex) {
 
   const bars = Array.from({ length: riff.bars }, () => staves.map(() => []));
   staves.forEach((staff, si) => {
-    const mine = notesOf(t).filter((n) => staves.length === 1 || (si === 0 ? n.midi >= SPLIT : n.midi < SPLIT))
-      .map((n) => ({ n, on: tick(startFrac(n, sig)), off: tick(startFrac(n, sig)) + Math.max(GRAIN, tick(n.dur)) }))
+    const own = notesOf(t).filter((n) => staves.length === 1 || (si === 0 ? n.midi >= SPLIT : n.midi < SPLIT));
+    const tripBeats = tripletBeats(own);
+    const grainAt = (x) => (tripBeats.has(Math.floor(x / beat)) ? 4 : GRAIN);
+    const tick = (x) => Math.round(x / grainAt(x)) * grainAt(x);
+    const mine = own
+      .map((n) => { const a = raw(startFrac(n, sig)), on = tick(a); return { n, on, off: Math.max(on + grainAt(on), tick(a + raw(n.dur))) }; })
       .filter((e) => e.on < total);
     /* chords: the notes that start together; each sounds until the next start on this staff, the bar's end of the riff */
     const starts = [...new Set(mine.map((e) => e.on))].sort((a, b) => a - b);
@@ -9030,12 +9107,13 @@ function writeStaff(riff, trackIndex) {
       const pieces = [];
       for (let a = sp.on; a < sp.off;) {
         const b = Math.floor(a / bar), end = Math.min(sp.off, (b + 1) * bar);
-        for (const c of cutSpan(a - b * bar, end - a, beat, bar)) pieces.push({ b, ...c });
+        const tb = new Set([...tripBeats].filter((k) => Math.floor((k * beat) / bar) === b).map((k) => k - (b * bar) / beat));
+        for (const c of cutSpan(a - b * bar, end - a, beat, bar, tb)) pieces.push({ b, ...c });
         a = end;
       }
       pieces.forEach((pc, i) => {
-        const v = valueOf.get(pc.len);
-        bars[pc.b][si].push({ at: pc.at, len: pc.len, dots: v[2], beams: v[3], rest: !sp.notes,
+        bars[pc.b][si].push({ at: pc.at, len: pc.len, dots: pc.dots, beams: pc.beams, written: pc.written,
+          tuplet: pc.trip ? pc.b * (bar / beat) + Math.floor(pc.at / beat) + 1 : null, rest: !sp.notes,
           notes: sp.notes || [], tie: !!sp.notes && i < pieces.length - 1, beam: null });
       });
     }
@@ -9062,7 +9140,7 @@ function writeStaff(riff, trackIndex) {
     let at = 0;
     for (const x of pieces) {
       if (x.at !== at) throw new Error(`riff-staff: bar ${b + 1} has a gap or overlap at ${at}`);
-      if (!valueOf.has(x.len)) throw new Error(`riff-staff: ${x.len} ticks is not a written value`);
+      if (!LENGTHS.has(x.len)) throw new Error(`riff-staff: ${x.len} ticks is not a written value`);
       for (const nn of x.notes) if (!want.has(nn.midi)) throw new Error(`riff-staff: ${nn.pitch} is not in the track`);
       at += x.len;
     }
@@ -9084,8 +9162,14 @@ function writeStaff(riff, trackIndex) {
   eq(cutSpan(36, 36, 12, 72), "36+36", "the second dotted quarter of 6/8");
   eq(cutSpan(24, 72, 24, 96), "24+24 48+48", "three beats from beat 2");
   eq(cutSpan(3, 21, 24, 96), "3+3 6+6 12+12", "the rest of a beat after a 32nd");
+  const T = new Set([0]);
+  eq(cutSpan(0, 8, 24, 96, T), "0+8", "a triplet 8th");
+  eq(cutSpan(0, 16, 24, 96, T), "0+16", "a triplet quarter");
+  eq(cutSpan(8, 16, 24, 96, T), "8+16", "a triplet quarter after a triplet 8th");
+  eq(cutSpan(4, 20, 24, 96, T), "4+4 8+16", "the rest of a triplet beat after a triplet 16th");
+  eq(cutSpan(16, 32, 24, 96, T), "16+8 24+24", "a triplet 8th held into a plain beat");
 }
-return { TICKS, VALUES, SPLIT, stavesOf, cutSpan, beamGroupOf, writeStaff };
+return { TICKS, VALUES, TRIPLET_VALUES, SPLIT, stavesOf, cutSpan, beamGroupOf, writeStaff };
 })();
 
 /* ===== hub/palette.mjs ===== */
@@ -9231,7 +9315,7 @@ const riffStaff = {
   <h2>Staff</h2>
   <p class="rf-staffsay" id="rfStaffSay" data-control="rfStaffSay" role="status"></p>
   <svg id="rfStaff" data-control="rfStaff" role="img" aria-label="the picked track on the staff"></svg>
-  <div class="hint info">The picked track written on the staff, four bars to a row (two on a phone), under the riff's chords. Keys and synth are written on a grand staff, the notes from middle C up on the treble and the rest on the bass clef; a bass is written an octave above where it sounds, the 8 under the clef. Each note wears the color of its degree in the riff's key, with the degree inside; a note outside the key is a starburst, with the degree it alters inside. There is no key signature: every note carries its own accidental. The staff writes each start and length to the nearest 32nd, notes that start together as one chord, and a note held past the next one up to where that one starts (the roll keeps its true length). Drums are not written on the staff.</div>`,
+  <div class="hint info">The picked track written on the staff, four bars to a row (two on a phone), under the riff's chords. Keys and synth are written on a grand staff, the notes from middle C up on the treble and the rest on the bass clef; a bass is written an octave above where it sounds, the 8 under the clef. Each note wears the color of its degree in the riff's key, with the degree inside; a note outside the key is a starburst, with the degree it alters inside. There is no key signature: every note carries its own accidental. The staff writes each start and length to the nearest 32nd, or in a beat played in triplets to the nearest 16th triplet with a 3 over the beat; notes that start together as one chord, and a note held past the next one up to where that one starts (the roll keeps its true length). Drums are not written on the staff.</div>`,
 
   styles: `
 #rfStaff{width:100%;height:auto;display:block}
@@ -9340,15 +9424,21 @@ const riffStaff = {
             for (let s = b0 - 2; s >= step; s -= 2) el("line", { x1: x - 10, y1: yOf(si, s), x2: x + 10, y2: yOf(si, s), style: `stroke:${gray}`, "stroke-width": 1 });
           };
           const groups = new Map();   // beam id → the stems' tips, settled after every head of the group is placed
+          const tuplets = new Map();  // triplet beat → the x of each piece under its 3, and the highest head
           row.bars.forEach((pieces, b) => {
             const bi = row.first + b;
             pieces[si].forEach((p, pi) => {
               const x = xAt(bi, p.at);
+              if (p.tuplet) {
+                const tp = tuplets.get(p.tuplet) || { xs: [], top: TY };
+                tp.xs.push(x); for (const n of p.notes) tp.top = Math.min(tp.top, yOf(si, stepOf(n)) - STEM);
+                tuplets.set(p.tuplet, tp);
+              }
               if (p.rest) { rest(x, p, TY, b); return; }
               const steps = p.notes.map(stepOf);
               const avg = steps.reduce((s, v) => s + v, 0) / steps.length;
               const up = avg < mid;
-              const open = p.len - (p.dots ? p.len / 3 : 0) >= 48;   // a half (dotted or not) or a whole: an open head
+              const open = p.written >= 48;   // a half (dotted or not) or a whole: an open head
               /* a second (two notes a step apart) sets one head beside the stem, as a chord is written */
               const ns = p.notes.map((n) => ({ n, step: stepOf(n) })).sort((a, c) => a.step - c.step);
               let prev = null, side = false;
@@ -9382,7 +9472,7 @@ const riffStaff = {
                 }
                 heads.push({ bi, at: p.at, len: p.len, x: it.x, y: yy, ri, si, tie: p.tie, midi: n.midi, up, pi });
               }
-              if (p.len >= 96) return;   // a whole note has no stem
+              if (p.written >= 96) return;   // a whole note has no stem
               const lo = yOf(si, ns[0].step), hi = yOf(si, ns[ns.length - 1].step);
               const sx = up ? x + 6.2 : x - 6.2;
               if (p.beam) {
@@ -9398,6 +9488,13 @@ const riffStaff = {
               }
             });
           });
+          /* a 3 over each triplet beat, in a bracket open at the number, above its highest stem */
+          for (const [id, { xs, top }] of tuplets) {
+            const xa = Math.min(...xs) - 7, xb = Math.max(...xs) + 7, xm = (xa + xb) / 2, yb = Math.min(TY - 6, top - 8);
+            const g = el("g", { style: `stroke:${ink};fill:none`, "stroke-width": 1, "data-tuplet": id });
+            el("path", { d: `M${xa} ${yb + 4}V${yb}H${xm - 6}M${xm + 6} ${yb}H${xb}V${yb + 4}` }, g);
+            txt({ x: xm, y: yb + 4, "text-anchor": "middle", "font-size": "11", "font-style": "italic", "font-weight": "bold", style: `fill:${ink};stroke:none` }, "3", g);
+          }
           /* beams: one direction a group, the beam flat past its farthest head */
           for (const { items } of groups.values()) {
             const avg = items.reduce((s, i) => s + i.avg, 0) / items.length, up = avg < mid;
@@ -9440,7 +9537,7 @@ const riffStaff = {
       function rest(x, p, TY, b) {
         const m = TY + 4 * HS;
         if (p.len === bar && p.at === 0) { const cx = X0 + b * BW + BW / 2; el("rect", { x: cx - 7, y: TY + 2 * HS, width: 14, height: HS, style: `fill:${ink}`, "data-rest": p.len }); return; }
-        const plain = p.dots ? (p.len * 2) / 3 : p.len;
+        const plain = p.written;
         let g;
         if (plain >= 96) g = el("rect", { x: x - 7, y: TY + 2 * HS, width: 14, height: HS, style: `fill:${ink}` });
         else if (plain === 48) g = el("rect", { x: x - 7, y: m - HS, width: 14, height: HS, style: `fill:${ink}` });

@@ -139,3 +139,17 @@ test("the computer keyboard: one octave and a bit, no key doubled, white keys on
   assert.ok(fcmp(frac(1, 3), frac(1, 4)) > 0);
   assert.equal(fracValue(frac(2, 4)), 0.5);
 });
+
+test("setVelocity: the picked notes take the velocity, held to 1–127, and nothing else changes; the file keeps it", async () => {
+  const { setVelocity, pickedNotes } = await import("../riff-edit.mjs");
+  const { fracText } = await import("../midi-loop.mjs");
+  const r0 = parseMidiLoop("sig: 4/4\nbars: 1\n---\nC4 v96 bar1 beat1 dur1/4\nE4 v96 bar1 beat2 dur1/4\n");
+  const a = setVelocity(r0, [{ track: 0, index: 1 }], 33.4);
+  const ns = pickedNotes(a.riff, [{ track: 0, index: 0 }, { track: 0, index: 1 }]).map((p) => p.note);
+  assert.deepEqual(ns.map((n) => [n.pitch, n.vel, n.bar, fracText(n.dur)]), [["C4", 96, 1, "1/4"], ["E4", 33, 1, "1/4"]]);
+  assert.deepEqual(a.picked, [{ track: 0, index: 1 }]);
+  assert.equal(pickedNotes(setVelocity(r0, [{ track: 0, index: 0 }], 400).riff, [{ track: 0, index: 0 }])[0].note.vel, 127);
+  assert.equal(pickedNotes(setVelocity(r0, [{ track: 0, index: 0 }], -5).riff, [{ track: 0, index: 0 }])[0].note.vel, 1);
+  assert.match(writeMidiLoop(a.riff), /E4\s+v33\s/);
+  assert.equal(pickedNotes(r0, [{ track: 0, index: 1 }])[0].note.vel, 96, "the riff given is untouched");
+});

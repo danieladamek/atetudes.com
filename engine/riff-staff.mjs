@@ -8,7 +8,11 @@
  * family writes guitar. Drums are not written (a staff note is a pitch).
  *
  * WHAT THIS MODULE DERIVES, and asserts before anything is drawn: the riff's notes as written values. Time is counted in
- * ticks, 96 to the whole note, and a riff's starts and lengths are written to the nearest 32nd (3 ticks). Notes that
+ * ticks, 96 to the whole note. TRIPLETS (Daniel 2026-12-27: "Why triplets at 32s rather than triplet notation?"): in a
+ * meter whose beat is a quarter, a beat where a note starts or ends on an 8th- or 16th-triplet tick (a multiple of 4
+ * that is not a multiple of 3) is a TRIPLET BEAT: its starts and ends are written to the nearest 16th triplet, its
+ * values are triplet values (a quarter, a dotted 8th, an 8th, a 16th of the triplet, each two thirds of its plain
+ * length), and the beat carries a 3. Every other beat is written to the nearest 32nd (3 ticks). Notes that
  * start together are one chord. A staff holds one voice: a note held past the next start on its staff is written up to
  * that start (the roll keeps its true length). The gaps are rests. Each note or rest is then cut into values the
  * named rules allow, in order:
@@ -37,7 +41,12 @@ export const VALUES = Object.freeze([
   [96, 96, 0, 0], [72, 48, 1, 0], [48, 48, 0, 0], [36, 24, 1, 0], [24, 24, 0, 0],
   [18, 12, 1, 1], [12, 12, 0, 1], [9, 6, 1, 2], [6, 6, 0, 2], [3, 3, 0, 3],
 ]);
-const valueOf = new Map(VALUES.map((v) => [v[0], v]));
+/* the values inside a triplet beat (a quarter beat of 24 ticks): [ticks, plain value in ticks, dots, beams, written as] —
+ * "written as" is the plain value the head, stem and rest are drawn as (a triplet 8th of 8 ticks is drawn as an 8th) */
+export const TRIPLET_VALUES = Object.freeze([
+  [16, 16, 0, 0, 24], [12, 8, 1, 1, 12], [8, 8, 0, 1, 12], [4, 4, 0, 2, 6],
+]);
+const LENGTHS = new Set([...VALUES.map((v) => v[0]), ...TRIPLET_VALUES.map((v) => v[0])]);
 
 /** where middle C splits the hands on a grand staff: C4 and above are the right hand's */
 export const SPLIT = 60;
@@ -56,15 +65,24 @@ export function stavesOf(inst) {
   return [{ clef: "treble", octave: 0 }, { clef: "bass", octave: 0 }];
 }
 
-/** cut [p, p+len) inside one bar into allowed values (rules 2–5); `beat` and `bar` in ticks */
-export function cutSpan(p, len, beat, bar) {
+/** cut [p, p+len) inside one bar into allowed values (rules 2–5); `beat` and `bar` in ticks; `trip` the bar's triplet
+ * beats (their indices) → [{ at, len, dots, beams, written, trip }] */
+export function cutSpan(p, len, beat, bar, trip = new Set()) {
   const out = [];
   while (len > 0) {
     const nextBeat = (Math.floor(p / beat) + 1) * beat;
+    if (trip.has(Math.floor(p / beat)) && !(p % beat === 0 && len >= beat)) {   // inside a triplet beat: triplet values, never past the beat (a note through the whole beat is plain)
+      const q = p % beat;
+      const t = TRIPLET_VALUES.find(([L, plain, dots]) => L <= len && p + L <= nextBeat && (dots ? q % L === 0 : q % Math.min(L, 8) === 0));
+      if (!t) throw new Error(`riff-staff: no triplet value fits ${len} ticks at ${p}`);
+      out.push({ at: p, len: t[0], dots: t[2], beams: t[3], written: t[4], trip: true });
+      p += t[0]; len -= t[0];
+      continue;
+    }
     const v = VALUES.find(([L, plain, dots]) => L <= len && p + L <= bar && (dots ? p % (2 * plain) === 0 || p % L === 0 : p % plain === 0) &&
       (L < beat ? p + L <= nextBeat : p % beat === 0 && L % beat === 0));
     if (!v) throw new Error(`riff-staff: no value fits ${len} ticks at ${p} (beat ${beat}, bar ${bar})`);
-    out.push({ at: p, len: v[0] });
+    out.push({ at: p, len: v[0], dots: v[2], beams: v[3], written: v[1], trip: false });
     p += v[0]; len -= v[0];
   }
   return out;
@@ -91,7 +109,16 @@ export function writeStaff(riff, trackIndex) {
   const k = String(riff.key || "").trim(), km = /^([A-G](?:#|b)?)(m|min|-)?$/.exec(k);
   let alt = null;
   if (km) { try { alt = alteredDegree(km[1], km[2] ? "harm" : "major"); } catch { alt = null; } }
-  const tick = (f) => Math.round((fracValue(f) * TICKS) / GRAIN) * GRAIN;
+  const raw = (f) => fracValue(f) * TICKS;
+  /* the triplet beats of a staff: a quarter beat where one of its notes starts or ends on a triplet tick */
+  const tripletBeats = (notes) => {
+    const out = new Set();
+    if (beat === 24) for (const n of notes) for (const x of [raw(startFrac(n, sig)), raw(startFrac(n, sig)) + raw(n.dur)]) {
+      const r4 = Math.round(x / 4) * 4;
+      if (Math.abs(x - r4) < 1e-6 && r4 % 3 !== 0) out.add(Math.floor(r4 / beat));
+    }
+    return out;
+  };
 
   const read = (n, staff) => {
     const s = spelled(n.pitch);
@@ -105,8 +132,12 @@ export function writeStaff(riff, trackIndex) {
 
   const bars = Array.from({ length: riff.bars }, () => staves.map(() => []));
   staves.forEach((staff, si) => {
-    const mine = notesOf(t).filter((n) => staves.length === 1 || (si === 0 ? n.midi >= SPLIT : n.midi < SPLIT))
-      .map((n) => ({ n, on: tick(startFrac(n, sig)), off: tick(startFrac(n, sig)) + Math.max(GRAIN, tick(n.dur)) }))
+    const own = notesOf(t).filter((n) => staves.length === 1 || (si === 0 ? n.midi >= SPLIT : n.midi < SPLIT));
+    const tripBeats = tripletBeats(own);
+    const grainAt = (x) => (tripBeats.has(Math.floor(x / beat)) ? 4 : GRAIN);
+    const tick = (x) => Math.round(x / grainAt(x)) * grainAt(x);
+    const mine = own
+      .map((n) => { const a = raw(startFrac(n, sig)), on = tick(a); return { n, on, off: Math.max(on + grainAt(on), tick(a + raw(n.dur))) }; })
       .filter((e) => e.on < total);
     /* chords: the notes that start together; each sounds until the next start on this staff, the bar's end of the riff */
     const starts = [...new Set(mine.map((e) => e.on))].sort((a, b) => a - b);
@@ -129,12 +160,13 @@ export function writeStaff(riff, trackIndex) {
       const pieces = [];
       for (let a = sp.on; a < sp.off;) {
         const b = Math.floor(a / bar), end = Math.min(sp.off, (b + 1) * bar);
-        for (const c of cutSpan(a - b * bar, end - a, beat, bar)) pieces.push({ b, ...c });
+        const tb = new Set([...tripBeats].filter((k) => Math.floor((k * beat) / bar) === b).map((k) => k - (b * bar) / beat));
+        for (const c of cutSpan(a - b * bar, end - a, beat, bar, tb)) pieces.push({ b, ...c });
         a = end;
       }
       pieces.forEach((pc, i) => {
-        const v = valueOf.get(pc.len);
-        bars[pc.b][si].push({ at: pc.at, len: pc.len, dots: v[2], beams: v[3], rest: !sp.notes,
+        bars[pc.b][si].push({ at: pc.at, len: pc.len, dots: pc.dots, beams: pc.beams, written: pc.written,
+          tuplet: pc.trip ? pc.b * (bar / beat) + Math.floor(pc.at / beat) + 1 : null, rest: !sp.notes,
           notes: sp.notes || [], tie: !!sp.notes && i < pieces.length - 1, beam: null });
       });
     }
@@ -161,7 +193,7 @@ export function writeStaff(riff, trackIndex) {
     let at = 0;
     for (const x of pieces) {
       if (x.at !== at) throw new Error(`riff-staff: bar ${b + 1} has a gap or overlap at ${at}`);
-      if (!valueOf.has(x.len)) throw new Error(`riff-staff: ${x.len} ticks is not a written value`);
+      if (!LENGTHS.has(x.len)) throw new Error(`riff-staff: ${x.len} ticks is not a written value`);
       for (const nn of x.notes) if (!want.has(nn.midi)) throw new Error(`riff-staff: ${nn.pitch} is not in the track`);
       at += x.len;
     }
@@ -183,4 +215,10 @@ export function writeStaff(riff, trackIndex) {
   eq(cutSpan(36, 36, 12, 72), "36+36", "the second dotted quarter of 6/8");
   eq(cutSpan(24, 72, 24, 96), "24+24 48+48", "three beats from beat 2");
   eq(cutSpan(3, 21, 24, 96), "3+3 6+6 12+12", "the rest of a beat after a 32nd");
+  const T = new Set([0]);
+  eq(cutSpan(0, 8, 24, 96, T), "0+8", "a triplet 8th");
+  eq(cutSpan(0, 16, 24, 96, T), "0+16", "a triplet quarter");
+  eq(cutSpan(8, 16, 24, 96, T), "8+16", "a triplet quarter after a triplet 8th");
+  eq(cutSpan(4, 20, 24, 96, T), "4+4 8+16", "the rest of a triplet beat after a triplet 16th");
+  eq(cutSpan(16, 32, 24, 96, T), "16+8 24+24", "a triplet 8th held into a plain beat");
 }

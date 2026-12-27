@@ -19,7 +19,7 @@
  */
 import { notesOf, fracValue, frac } from "../../engine/midi-loop.mjs";
 import { startFrac, snap, gridOf, addNote, moveNotes, resizeNotes, removeNotes, quantizeNotes, fsub, fcmp, GRIDS,
-  pickedNotes, addTrack, removeTrack, moveTrack, setTrackInst, setMix, mixOf, trackName, fadd, setKey } from "../../engine/riff-edit.mjs";
+  pickedNotes, addTrack, removeTrack, moveTrack, setTrackInst, setMix, mixOf, trackName, fadd, setKey, setVelocity } from "../../engine/riff-edit.mjs";
 import { INSTRUMENTS, MAX_TRACKS } from "../../engine/midi-loop.mjs";
 import { drumName, DRUM_ROWS, drumRowOf } from "../../engine/riff-voices.mjs";
 import { barsOf, setBarChords, compRiff, suggestKey, KEY_CHOICES } from "../../engine/riff-comp.mjs";
@@ -30,7 +30,7 @@ import { setRiff, listenRiff, riffUi, setRiffUi, listenRiffUi, RIFF_HEAD } from 
 
 const SVG = "http://www.w3.org/2000/svg";
 const BLACK = new Set([1, 3, 6, 8, 10]);
-const ROW = 14, GUTTER = 42, LANE = 22, MIN_BAR_W = 150, EDGE = 6, GAP = 12, DROW = 16;
+const ROW = 14, GUTTER = 42, LANE = 22, MIN_BAR_W = 150, EDGE = 6, GAP = 12, DROW = 16, VEL_H = 54;
 const DRUM_LABEL = { cymbal: "cymbal", "open hat": "open hat", "closed hat": "hat", tom: "tom", snare: "snare", stick: "stick", kick: "kick", perc: "perc" };
 const DARK_LABEL = new Set(["4", "6", "7"]);
 /* WHAT PLAYS A TRACK, drawn small in ink beside its name (the mockup's row icon; never a hue): keys, a synth's wave, a bass's
@@ -83,7 +83,7 @@ export const riffRoll = {
     </span>
   </div>
   <div class="rf-rollwrap" tabindex="0" role="region" aria-label="the roll: click to draw a note, drag a note to move it, drag its right edge to stretch it; arrow keys nudge, Delete removes"><svg id="rfRoll" data-control="rfRoll" role="img" aria-label="the riff's notes"></svg><input type="text" id="rfLaneIn" data-control="rfLaneIn" spellcheck="false" autocomplete="off" hidden aria-label="this bar's chords, space between them (Enter keeps them, Tab goes to the next bar, Escape leaves them)"></div>
-  <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the Snap grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. Quantize notes moves the picked notes, or every note when none is picked, onto the Snap grid. Key gives the riff its key: each note then wears the color of its degree in that key, and the notes are spelled in it. A riff with no key is drawn in ink; once it has notes, the button beside Key offers the key they fit best. A drum hit has no degree: it is ink, named by its sound, in its own strip under the keyboard, one row a sound (click a row to add a hit; with the drum track picked the keys play drums: A kick, S snare, D hat, F open hat, G tom, H cymbal, W stick). The tracks you aren't editing show as thin, faded bars. Click the strip above the roll to type a bar's chords (space between two in a bar; Enter keeps them, Tab goes to the next bar). Step input places notes without the clock: play a note or a chord and it lands at the dashed cursor, one snap step long, and the cursor moves on; → leaves a rest, Backspace takes a step back, and a click on the bar numbers moves the cursor.</div>`,
+  <div class="hint info">Time runs left to right, bar by bar under the riff's chords; pitch runs low to high beside a keyboard. Click an empty spot to draw a note in the picked track, on the Snap grid; drag right before letting go to make it longer. Click a note to pick it (Shift adds more), drag it to move, drag its right edge to stretch. The arrow keys nudge what is picked (Shift moves an octave), Delete removes it, and Undo takes back any change. Quantize notes moves the picked notes, or every note when none is picked, onto the Snap grid. Key gives the riff its key: each note then wears the color of its degree in that key, and the notes are spelled in it. A riff with no key is drawn in ink; once it has notes, the button beside Key offers the key they fit best. A drum hit has no degree: it is ink, named by its sound, in its own strip under the keyboard, one row a sound (click a row to add a hit; with the drum track picked the keys play drums: A kick, S snare, D hat, F open hat, G tom, H cymbal, W stick). The tracks you aren't editing show as thin, faded bars. Under the roll, the vel lane shows how hard each note of the picked track is played (a MIDI keyboard or pad records it; a drawn note gets 96 of 127): drag a stalk up or down to change it, and every picked note moves with it. Click the strip above the roll to type a bar's chords (space between two in a bar; Enter keeps them, Tab goes to the next bar). Step input places notes without the clock: play a note or a chord and it lands at the dashed cursor, one snap step long, and the cursor moves on; → leaves a rest, Backspace takes a step back, and a click on the bar numbers moves the cursor.</div>`,
 
   styles: `
 .rf-trk{border:1px solid var(--line);border-radius:9px;background:var(--field,#fff);cursor:pointer;min-width:0}
@@ -149,11 +149,13 @@ export const riffRoll = {
       const perc = hasDrums && riff.tracks.some((t) => t.inst === "drums" && notesOf(t).some((n) => drumRowOf(n.midi) >= DRUM_ROWS.length));
       const drumN = hasDrums ? DRUM_ROWS.length + (perc ? 1 : 0) : 0;
       const pitchH = LANE + rows * ROW, drumTop = pitchH + (hasDrums ? GAP : 0);
-      const W = GUTTER + riff.bars * BAR_W, H = drumTop + drumN * DROW;
+      /* THE VELOCITY LANE (Daniel 261227) at the foot: how hard each note of the picked track is played, a stalk a note */
+      const velTop = drumTop + drumN * DROW + GAP;
+      const W = GUTTER + riff.bars * BAR_W, H = velTop + VEL_H;
       const x = (whole) => GUTTER + (whole / barWhole) * BAR_W;
       const y = (midi) => LANE + (hi - midi) * ROW;
       const dy = (midi) => drumTop + drumRowOf(midi) * DROW;
-      geo = { lo, hi, W, H, BAR_W, barWhole, x, y, pitchH, drumTop, drumN };
+      geo = { lo, hi, W, H, BAR_W, barWhole, x, y, pitchH, drumTop, drumN, velTop };
       svg.textContent = "";
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.setAttribute("width", W);
@@ -230,6 +232,19 @@ export const riffRoll = {
           if (mine && wd > 22) el("text", { class: "rf-nl", style: `font-size:8.5px;fill:${ink};pointer-events:none${halo}`,
             x: x0 + 3 + 2 * inset, y: top + h - (drums ? 4 : 3) - 1.5 * inset }, svg).textContent = drums ? drumName(n.midi) : n.pitch;
         });
+      });
+      /* the velocity lane: a band in the grays, "vel" in the gutter, and for each note of the picked track an ink stalk as
+       * tall as its velocity (127 the band's height), its cap a dot; a picked note's stalk is drawn heavier */
+      el("line", { class: "rf-barl", x1: 0, x2: W, y1: velTop - GAP / 2, y2: velTop - GAP / 2 }, svg);
+      el("rect", { class: "rf-k", x: GUTTER, y: velTop, width: W - GUTTER, height: VEL_H }, svg);
+      el("text", { class: "rf-num", x: 4, y: velTop + 14, style: "font-size:10px" }, svg).textContent = "vel";
+      const vt = riff.tracks[chosen];
+      if (vt) notesOf(vt).forEach((n, ni) => {
+        const X = x(fracValue(startFrac(n, riff.sig))) + 1.5, top = velTop + VEL_H - 3 - (n.vel / 127) * (VEL_H - 8);
+        const pk = picked.has(`${chosen}:${ni}`);
+        const g = el("g", { class: "rf-v", "data-track": chosen, "data-index": ni, "data-vel": n.vel, style: "pointer-events:none" }, svg);
+        el("line", { x1: X, x2: X, y1: velTop + VEL_H - 1, y2: top, style: `stroke:var(--ink);stroke-width:${pk ? 3 : 1.6}px` }, g);
+        el("circle", { cx: X, cy: top, r: pk ? 3.6 : 2.8, style: "fill:var(--ink)" }, g);
       });
       /* the step cursor: a dashed ink line, with a mark in the lane (step input only) */
       const ui = riffUi(d);
@@ -423,6 +438,19 @@ export const riffRoll = {
         return;
       }
       if (p.px < GUTTER || p.py < LANE) return;
+      if (p.py >= geo.velTop) {   // the velocity lane: press a stalk (the nearest note at or left of the pointer) and drag it
+        ev.preventDefault();
+        const t = riffUi(d).track, notes = riff.tracks[t] ? notesOf(riff.tracks[t]) : [];
+        let best = -1, bx = Infinity;
+        notes.forEach((n, i) => { const dx = p.px - geo.x(fracValue(startFrac(n, riff.sig))); if (dx >= -6 && Math.abs(dx) < bx && dx < 40) { bx = Math.abs(dx); best = i; } });
+        if (best < 0) return;
+        const key = `${t}:${best}`;
+        const group = picks.some((q) => `${q.track}:${q.index}` === key) ? picks.filter((q) => q.track === t) : [{ track: t, index: best }];
+        drag = { mode: "vel", base: riff, picks: group, moved: false };
+        velAt(p);
+        svg.setPointerCapture(ev.pointerId);
+        return;
+      }
       ev.preventDefault();
       wrap.focus({ preventScroll: true });
       frozen = { lo: geo.lo, hi: geo.hi };
@@ -460,7 +488,14 @@ export const riffRoll = {
       }
       svg.setPointerCapture(ev.pointerId);
     });
+    const velAt = (p) => {
+      const v = Math.max(1, Math.min(127, Math.round(((geo.velTop + VEL_H - 3 - p.py) / (VEL_H - 8)) * 127)));
+      apply(setVelocity(drag.base, drag.picks, v), !drag.moved);
+      drag.moved = true;
+      tell(`Velocity ${v} (of 127)${drag.picks.length > 1 ? ` on ${drag.picks.length} notes` : ""}.`);
+    };
     svg.addEventListener("pointermove", (ev) => {
+      if (drag && drag.mode === "vel") { velAt(at(ev)); return; }
       if (drag) {
         const p = at(ev), g = grid();
         const dWhole = p.whole - drag.from.whole;
@@ -490,7 +525,7 @@ export const riffRoll = {
       }
       /* the cursor says what a press would do */
       const hit = ev.target.closest && ev.target.closest(".rf-n");
-      if (!hit) { const q = at(ev); svg.style.cursor = q.py < LANE && q.px >= GUTTER ? (riffUi(d).step ? "pointer" : "text") : "crosshair"; return; }
+      if (!hit) { const q = at(ev); svg.style.cursor = q.py >= geo.velTop ? "ns-resize" : q.py < LANE && q.px >= GUTTER ? (riffUi(d).step ? "pointer" : "text") : "crosshair"; return; }
       const r = hit.getBoundingClientRect();
       svg.style.cursor = ev.clientX > r.right - EDGE && r.width > EDGE * 2 ? "ew-resize" : "grab";
     });

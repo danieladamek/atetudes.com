@@ -42,7 +42,7 @@ export const riffStaff = {
   <h2>Staff</h2>
   <p class="rf-staffsay" id="rfStaffSay" data-control="rfStaffSay" role="status"></p>
   <svg id="rfStaff" data-control="rfStaff" role="img" aria-label="the picked track on the staff"></svg>
-  <div class="hint info">The picked track written on the staff, four bars to a row (two on a phone), under the riff's chords. Keys and synth are written on a grand staff, the notes from middle C up on the treble and the rest on the bass clef; a bass is written an octave above where it sounds, the 8 under the clef. Each note wears the color of its degree in the riff's key, with the degree inside; a note outside the key is a starburst, with the degree it alters inside. There is no key signature: every note carries its own accidental. The staff writes each start and length to the nearest 32nd, notes that start together as one chord, and a note held past the next one up to where that one starts (the roll keeps its true length). Drums are not written on the staff.</div>`,
+  <div class="hint info">The picked track written on the staff, four bars to a row (two on a phone), under the riff's chords. Keys and synth are written on a grand staff, the notes from middle C up on the treble and the rest on the bass clef; a bass is written an octave above where it sounds, the 8 under the clef. Each note wears the color of its degree in the riff's key, with the degree inside; a note outside the key is a starburst, with the degree it alters inside. There is no key signature: every note carries its own accidental. The staff writes each start and length to the nearest 32nd, or in a beat played in triplets to the nearest 16th triplet with a 3 over the beat; notes that start together as one chord, and a note held past the next one up to where that one starts (the roll keeps its true length). Drums are not written on the staff.</div>`,
 
   styles: `
 #rfStaff{width:100%;height:auto;display:block}
@@ -151,15 +151,21 @@ export const riffStaff = {
             for (let s = b0 - 2; s >= step; s -= 2) el("line", { x1: x - 10, y1: yOf(si, s), x2: x + 10, y2: yOf(si, s), style: `stroke:${gray}`, "stroke-width": 1 });
           };
           const groups = new Map();   // beam id → the stems' tips, settled after every head of the group is placed
+          const tuplets = new Map();  // triplet beat → the x of each piece under its 3, and the highest head
           row.bars.forEach((pieces, b) => {
             const bi = row.first + b;
             pieces[si].forEach((p, pi) => {
               const x = xAt(bi, p.at);
+              if (p.tuplet) {
+                const tp = tuplets.get(p.tuplet) || { xs: [], top: TY };
+                tp.xs.push(x); for (const n of p.notes) tp.top = Math.min(tp.top, yOf(si, stepOf(n)) - STEM);
+                tuplets.set(p.tuplet, tp);
+              }
               if (p.rest) { rest(x, p, TY, b); return; }
               const steps = p.notes.map(stepOf);
               const avg = steps.reduce((s, v) => s + v, 0) / steps.length;
               const up = avg < mid;
-              const open = p.len - (p.dots ? p.len / 3 : 0) >= 48;   // a half (dotted or not) or a whole: an open head
+              const open = p.written >= 48;   // a half (dotted or not) or a whole: an open head
               /* a second (two notes a step apart) sets one head beside the stem, as a chord is written */
               const ns = p.notes.map((n) => ({ n, step: stepOf(n) })).sort((a, c) => a.step - c.step);
               let prev = null, side = false;
@@ -193,7 +199,7 @@ export const riffStaff = {
                 }
                 heads.push({ bi, at: p.at, len: p.len, x: it.x, y: yy, ri, si, tie: p.tie, midi: n.midi, up, pi });
               }
-              if (p.len >= 96) return;   // a whole note has no stem
+              if (p.written >= 96) return;   // a whole note has no stem
               const lo = yOf(si, ns[0].step), hi = yOf(si, ns[ns.length - 1].step);
               const sx = up ? x + 6.2 : x - 6.2;
               if (p.beam) {
@@ -209,6 +215,13 @@ export const riffStaff = {
               }
             });
           });
+          /* a 3 over each triplet beat, in a bracket open at the number, above its highest stem */
+          for (const [id, { xs, top }] of tuplets) {
+            const xa = Math.min(...xs) - 7, xb = Math.max(...xs) + 7, xm = (xa + xb) / 2, yb = Math.min(TY - 6, top - 8);
+            const g = el("g", { style: `stroke:${ink};fill:none`, "stroke-width": 1, "data-tuplet": id });
+            el("path", { d: `M${xa} ${yb + 4}V${yb}H${xm - 6}M${xm + 6} ${yb}H${xb}V${yb + 4}` }, g);
+            txt({ x: xm, y: yb + 4, "text-anchor": "middle", "font-size": "11", "font-style": "italic", "font-weight": "bold", style: `fill:${ink};stroke:none` }, "3", g);
+          }
           /* beams: one direction a group, the beam flat past its farthest head */
           for (const { items } of groups.values()) {
             const avg = items.reduce((s, i) => s + i.avg, 0) / items.length, up = avg < mid;
@@ -251,7 +264,7 @@ export const riffStaff = {
       function rest(x, p, TY, b) {
         const m = TY + 4 * HS;
         if (p.len === bar && p.at === 0) { const cx = X0 + b * BW + BW / 2; el("rect", { x: cx - 7, y: TY + 2 * HS, width: 14, height: HS, style: `fill:${ink}`, "data-rest": p.len }); return; }
-        const plain = p.dots ? (p.len * 2) / 3 : p.len;
+        const plain = p.written;
         let g;
         if (plain >= 96) g = el("rect", { x: x - 7, y: TY + 2 * HS, width: 14, height: HS, style: `fill:${ink}` });
         else if (plain === 48) g = el("rect", { x: x - 7, y: m - HS, width: 14, height: HS, style: `fill:${ink}` });

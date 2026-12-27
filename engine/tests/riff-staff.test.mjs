@@ -94,3 +94,45 @@ test("every bar of every staff sums to the bar in random riffs, in allowed value
   assert.ok(bars >= 400, `${bars} bars checked`);
   assert.equal(TICKS, 96);
 });
+
+test("triplets: 8th triplets in a beat are three triplet 8ths under one 3, beamed; the next beat stays plain", () => {
+  const r = riffOf(["sig: 4/4", "bars: 1", "key: C"],
+    "C5 v90 bar1 beat1 dur1/12", "D5 v90 bar1 beat4/3 dur1/12", "E5 v90 bar1 beat5/3 dur1/12",
+    "F5 v90 bar1 beat2 dur1/8", "G5 v90 bar1 beat2.5 dur1/8");
+  const ps = writeStaff(r, 0).bars[0][0];
+  assert.equal(say(ps.slice(0, 5)), "C5@0/8 D5@8/8 E5@16/8 F5@24/12 G5@36/12");
+  const [c, dd, e, f] = ps;
+  assert.ok(c.tuplet && c.tuplet === dd.tuplet && dd.tuplet === e.tuplet, "one 3 over the beat");
+  assert.equal(f.tuplet, null, "the next beat is plain");
+  assert.equal(c.written, 12, "a triplet 8th is drawn as an 8th");
+  assert.ok(c.beam && c.beam === e.beam);
+});
+
+test("triplets: a quarter-8th triplet, 16th triplets, and a triplet rest", () => {
+  const r = riffOf(["sig: 4/4", "bars: 1"],
+    "C5 v90 bar1 beat1 dur1/6", "D5 v90 bar1 beat5/3 dur1/12",
+    ...[1, 2, 3, 4, 5].map((k) => `E5 v90 bar1 beat${12 + k}/6 dur1/24`),
+    "G5 v90 bar1 beat10/3 dur1/12");
+  const ps = writeStaff(r, 0).bars[0][0];
+  const beat = (k) => ps.filter((p) => p.at >= 24 * k && p.at < 24 * (k + 1));
+  assert.equal(say(beat(0)), "C5@0/16 D5@16/8");
+  assert.equal(beat(0)[0].written, 24, "a triplet quarter is drawn as a quarter");
+  assert.equal(say(beat(1)), "r@24/4 E5@28/4 E5@32/4 E5@36/4 E5@40/4 E5@44/4");
+  assert.ok(beat(1).every((p) => p.tuplet === beat(1)[0].tuplet && p.tuplet));
+  assert.equal(say(beat(2)), "r@48/8 G5@56/8 r@64/8");
+});
+
+test("random triplet riffs still sum to the bar in every bar", () => {
+  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  let bars = 0;
+  for (let k = 0; k < 60; k++) {
+    const notes = Array.from({ length: 10 }, () => {
+      const pos = Math.floor(rnd() * 24), len = [1, 2, 3, 4, 6][Math.floor(rnd() * 5)];   // in 16th triplets (1/24 whole)
+      return `C${4 + Math.floor(rnd() * 2)} v90 bar1 beat${1 + pos / 6} dur${len}/24`;
+    });
+    const w = writeStaff(riffOf(["sig: 4/4", "bars: 1"], ...notes.map((l) => l.replace(/beat([\d.]+)/, (_, b) => {
+      const f = Math.round((+b - 1) * 6); return `beat${6 + f}/6`; }))), 0);
+    for (const row of w.bars) for (const ps of row) { assert.equal(ps.reduce((s, p) => s + p.len, 0), 96); bars++; }
+  }
+  assert.ok(bars >= 120);
+});
