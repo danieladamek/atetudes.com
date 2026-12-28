@@ -94,6 +94,9 @@ retired and §2.1's reservation returns. Degree colors themselves unchanged. See
 the altered degree's color, with faint stripes of it — Daniel's approval. Degree colors themselves
 unchanged. See CHANGELOG 2026-12-27.)*
 
+*(v1.10, 2026-12-28: the v1.9 stripes extend to a staff's noteheads in RiffRaft Too, Daniel's approval. Degree colors
+themselves unchanged. See CHANGELOG 2026-12-28.)*
+
 Rules:
 - Flats and sharps share their family's color (b3 = blue, #11 = silver, b9 = green, o7/bb7 = amber).
 - Amber was chosen over yellow for visibility on white paper and white piano keys.
@@ -229,6 +232,12 @@ separate facts and are drawn in separate channels.
   bar alone would read as the 5th, whose black bar wears a white ring on a dark stage. A dashed
   outline keeps its meaning (the picked note) and keeps the stripes. *(Daniel, 2026-12-27,
   option 3 of the RiffRaft Too outside-notes mockup.)*
+- **On a staff written from a roll, the same stripes (v1.10).** Where a staff writes a piano roll's
+  notes (RiffRaft Too's Staff card), a non-diatonic notehead takes the roll's mark in place of the
+  starburst: outlined in the altered degree's color (ink for the 5th), faint stripes of it inside,
+  the altered degree with its accidental as its interior. In an open head (half, whole) the stripes
+  are fainter, so the open/filled distinction of duration survives. The starburst stays the mark on
+  dots, boards and every other staff. *(Daniel, 2026-12-28, his pick on a card of four looks.)*
 - **No new ring.** Rings are fully allocated: dashed = pivot and isolation zone; neutral
   dark = the moving voice (§2.3). Approach tones add none.
 - **No interval label.** §2.3's "interval label inside every dot" does not apply to approach

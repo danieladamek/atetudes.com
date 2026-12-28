@@ -3,6 +3,7 @@
 One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)`. The commit message
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
+- 2026-12-28 — Spec v1.10: on RiffRaft Too's staff a note outside the key takes the roll's stripes in place of the starburst (Daniel approved)
 - 2026-12-27 — RiffRaft Too v0.7.1: on the staff, a note outside the key is outlined and striped in the color of the degree it alters, as on the roll, in place of the starburst (Daniel's pick) (32cf494)
 - 2026-12-27 — RiffRaft Too v0.7.0, continued: the staff writes triplets as triplets (Daniel: "Why triplets at 32s rather than triplet notation?"); a vel lane under the roll shows how hard each note is played, as a MIDI keyboard or pad records it, and a drag changes it (f092e0f)
 - 2026-12-27 — RiffRaft Too v0.7.0: a Staff card under the roll writes the picked track on the family's staff, a grand staff for keys and one bass clef for a bass, each note in its degree color with the degree inside, a starburst for a note outside the key, rests, ties and beams (Daniel: "the staff representation consistent with the rest of the apps") (07f965a)
