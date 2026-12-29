@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RiffRaft Too: user guide – At-Etudes</title>
-  <meta name="description" content="How to use RiffRaft Too: record a riff from your computer keys or a MIDI keyboard, step it in, edit it on up to four tracks, type the chords and let Comp write a piano part and a bass line, and save it as a chart or MIDI file. With a complete example.">
+  <meta name="description" content="How to use RiffRaft Too: record a riff from your computer keys or a MIDI keyboard, step it in, or turn a sound file into one, edit it on up to four tracks, type the chords and let Comp write a piano part and a bass line, and save it as a chart or MIDI file. With a complete example.">
   <link rel="canonical" href="https://atetudes.com/guides/riffraft-too/">
   <meta property="og:title" content="RiffRaft Too: user guide">
-  <meta property="og:description" content="How to use RiffRaft Too: record a riff from your computer keys or a MIDI keyboard, step it in, edit it on up to four tracks, type the chords and let Comp write a piano part and a bass line, and save it as a chart or MIDI file. With a complete example.">
+  <meta property="og:description" content="How to use RiffRaft Too: record a riff from your computer keys or a MIDI keyboard, step it in, or turn a sound file into one, edit it on up to four tracks, type the chords and let Comp write a piano part and a bass line, and save it as a chart or MIDI file. With a complete example.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://atetudes.com/guides/riffraft-too/">
   <meta property="og:image" content="https://atetudes.com/assets/og.png">
@@ -40,9 +40,9 @@
     <article class="guide">
 <p class="kicker">User guide</p>
 <h1>RiffRaft Too</h1>
-<p class="guide-for" data-version="0.7.1">Written for RiffRaft Too v0.7.1. The guide's pictures and examples are taken from that version of the app.</p>
+<p class="guide-for" data-version="0.8.0">Written for RiffRaft Too v0.8.0. The guide's pictures and examples are taken from that version of the app.</p>
 <div class="guide-bar"><a href="/studies/riffraft-too/">Open RiffRaft Too</a> <a href="/studies/riffraft-too/study.html" download="riffraft-too.html">Download</a> <a href="#example">Jump to the complete example</a> <button type="button" data-guide-pdf hidden>Save as PDF</button></div>
-<p class="lead">RiffRaft Too catches a musical idea before it gets away. Play it on your computer keys or a MIDI keyboard, or step it in a note at a time, then tidy it on the roll. Type the chords over the bars and it writes a piano part and a bass line to play along with. A riff is saved as a chart file the other At-Etudes apps open, or as a MIDI file for any music program.</p><nav class="toc" aria-label="In this guide"><ol><li><a href="#play">Play and record</a></li><li><a href="#roll">The tracks, the roll and the key</a></li><li><a href="#staff">The staff</a></li><li><a href="#chords">Chords and Comp</a></li><li><a href="#step">Step input</a></li><li><a href="#files">Files</a></li><li><a href="#notes">Notes and takes</a></li><li><a href="#example">The complete example</a></li></ol></nav>
+<p class="lead">RiffRaft Too catches a musical idea before it gets away. Play it on your computer keys or a MIDI keyboard, step it in a note at a time, or bring in a recording, then tidy it on the roll. Type the chords over the bars and it writes a piano part and a bass line to play along with. A riff is saved as a chart file the other At-Etudes apps open, or as a MIDI file for any music program.</p><nav class="toc" aria-label="In this guide"><ol><li><a href="#play">Play and record</a></li><li><a href="#roll">The tracks, the roll and the key</a></li><li><a href="#staff">The staff</a></li><li><a href="#chords">Chords and Comp</a></li><li><a href="#step">Step input</a></li><li><a href="#audio">A riff from a sound</a></li><li><a href="#files">Files</a></li><li><a href="#notes">Notes and takes</a></li><li><a href="#example">The complete example</a></li></ol></nav>
 <h2 id="play">Play and record</h2>
 <figure><img class="on-dark" src="shots/play-bar.webp" alt="The Play bar: Play, Record, tempo, time, bars, count-in, snap, take, click, undo" loading="lazy"><img class="on-light" src="shots/play-bar-light.webp" alt="" loading="lazy">
 <figcaption>The Play bar, all on one line. On a phone it sits at the bottom of the screen.</figcaption></figure>
@@ -86,6 +86,27 @@
 <p><span class="ui" data-ui="rfStepBtn">Step input</span> writes notes one at a time, without playing in time. Each key you play goes in at the cursor and the cursor moves on by the Snap step; keys held together go in as one chord. <span class="ui" data-ui="rfRestBtn">Rest</span> (or <kbd>→</kbd>) moves on without a note, <span class="ui" data-ui="rfBackBtn">Back</span> (or <kbd>←</kbd>) moves back, and <kbd>Backspace</kbd> removes the last step. Click the roll to move the cursor. When the drum track is picked, the keys <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>W</kbd> play kick, snare, hat, open hat, tom, cymbal and stick.</p>
 <figure><img class="on-dark" src="shots/phone.webp" alt="The roll on a phone" loading="lazy"><img class="on-light" src="shots/phone-light.webp" alt="" loading="lazy">
 <figcaption>The roll on a phone.</figcaption></figure>
+<h2 id="audio">A riff from a sound</h2>
+<p><span class="ui" data-ui="rfAudioBtn">Audio…</span>, at the top of the page, turns a recording into a riff: a line you played into your phone, a lick from a lesson, a tune you hummed. It finds the notes and guesses the chords, you check them, and they open on the roll. The sound stays on your device, and it works offline.</p>
+<ol>
+<li><b>Bring in.</b> <span class="ui" data-ui="raPick">Choose a file</span> opens an MP3, WAV or M4A, up to 12 minutes long. <span class="ui" data-ui="raRec">Record</span> uses the microphone instead, for up to three minutes. Say <span class="ui" data-ui="raKind">What's on it</span>: an instrument, or a voice singing one note at a time.</li>
+<li><b>Mark.</b> Drag the two ends around the part you want, up to 60 seconds, and say how many bars it is with <span class="ui" data-ui="raFewer">−</span> and <span class="ui" data-ui="raMore">+</span>. The tempo follows from that, or type the tempo in <span class="ui" data-ui="raBpm">bpm</span> if you know it. Turn on the <span class="ui" data-ui="raClick">Click</span> and press <span class="ui" data-ui="raPlay">Play</span>: when the click fits the playing, the bars are right.</li>
+<li><b>Check.</b> Press <span class="ui" data-ui="raNext">Find the notes</span>. The notes appear under the clip's waveform with a chord over each bar. Fix what is wrong, then press <b>Open in RiffRaft Too</b>.</li>
+</ol>
+<figure><img class="on-dark" src="shots/audio-mark.webp" alt="Marking a section: the clip's waveform with a start and an end, its bars, tempo, snap and speed" loading="lazy"><img class="on-light" src="shots/audio-mark-light.webp" alt="" loading="lazy">
+<figcaption>Mark: four bars of the clip, at 108.</figcaption></figure>
+<p><span class="ui" data-ui="raSnap">Ends snap to</span> says where an end lands. With <b>Bars</b>, the start lands on a struck note and carries the end with it, and the end moves a bar at a time. With <b>Rests</b>, both land where the playing stops or starts, marked ▾. With <b>Off</b> they go anywhere. The arrows beside Start and End move them by a hundredth of a second, and <span class="ui" data-ui="raZoom">Section</span> fills the picture with the part you marked. Tap the clip outside the section to move the section there. <span class="ui" data-ui="raSpeed">Speed</span> plays it at 50% or 75% without changing the pitch.</p>
+<figure><img class="on-dark" src="shots/audio-check.webp" alt="Checking the notes: a chord over each bar, the clip's waveform, and the notes found, each in the color of its degree" loading="lazy"><img class="on-light" src="shots/audio-check-light.webp" alt="" loading="lazy">
+<figcaption>Check: the notes found, under the clip they came from.</figcaption></figure>
+<ul>
+<li><span class="ui" data-ui="raHear">Clip, Notes or Both</span> plays the recording, the notes found, or the two together.</li>
+<li>A note marked ? was heard faintly and is the likeliest to be wrong. Tap any note to remove it, or press <span class="ui" data-ui="raFaint">Remove faint notes</span>. <span class="ui" data-ui="raUndo">Undo</span> brings it back.</li>
+<li>Tap a chord to see the next best guesses, or type your own. A single line leaves a lot open, so check the chords of a melody by ear.</li>
+<li><span class="ui" data-ui="raMany">Write</span> keeps one note at a time, or every note it heard at once with <b>Chords too</b>. <span class="ui" data-ui="raGrid">Snap notes to</span> sets the step the notes are written on.</li>
+</ul>
+<figure><img class="on-dark" src="shots/audio-phone.webp" alt="Checking the notes on a phone, with the guesses for one bar open" loading="lazy"><img class="on-light" src="shots/audio-phone-light.webp" alt="" loading="lazy">
+<figcaption>The guesses for bar 2, on a phone.</figcaption></figure>
+<p>One instrument on its own is heard best. A full band, or drums, will give you a lot of wrong notes. The notes are found by Basic Pitch, Spotify's open-source note finder.</p>
 <h2 id="files">Files</h2>
 <p><span class="ui" data-ui="rfSaveBtn">Save</span> saves the riff as a chart file (<code>.atchart.md</code>): plain text, with the chords as a chart and the notes in a list anyone can read. <span class="ui" data-ui="rfOpenBtn">Open…</span> opens one again, or a MIDI file from any music program. <span class="ui" data-ui="rfMidBtn">Save MIDI</span>, in the riff's file at the bottom of the page, saves a MIDI file, one track for each of the riff's tracks.</p>
 <figure><img class="on-dark" src="shots/file.webp" alt="The riff's file, as text" loading="lazy"><img class="on-light" src="shots/file-light.webp" alt="" loading="lazy">

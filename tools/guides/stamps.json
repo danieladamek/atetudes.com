@@ -108,8 +108,14 @@
   "version": "build 2085c43d5c33"
  },
  "riffraft-too": {
-  "app_sha": "6e4673539636d7e7e0b4e09b950fb18d2a454fe39733743efc705f25b6331eaa",
+  "app_sha": "8b35714fec7c6f64afa22e8cda3c66e029c754a7619a590e5e24cdbcf9943d7e",
   "shots": {
+   "audio-check": "15876cf16a35d14c27553ab3c9118a62f62b69a03a01bef504cd451414c7fdfc",
+   "audio-check-light": "33b3eea141cf8132d23b941f2a4e16b5420c0ca2d3d4bd7c6f201a23a8a680be",
+   "audio-mark": "c4556d111206244b8a00d788ae52bbb7e02b17739823cebed372314feab908cf",
+   "audio-mark-light": "add4ae30c674402c59cabb80d0e301b6218969f11a08490cd02855805298ddb3",
+   "audio-phone": "abd0b3d5f069aa5838d46e6197fee484266a70f1ebb39b6607a020ff4c427adf",
+   "audio-phone-light": "afd73709525341b612016a7f4e3459220b8c00aaa81622e4dc7cec4418501d02",
    "example": "70d05b59d8b3d559258e3a4e3395850c09a4f6d14fbf1c0e4c6c4436c184901e",
    "example-light": "a9cedaa909fd4b897ffa1acf239ddc19d096f4d9369045e9dd1ad870ed741841",
    "file": "c0013aa6fe6076e97f792d484f85e0ee016ae85914325666f3eea45d56f23736",
@@ -118,8 +124,8 @@
    "journal-light": "5aa0c279020788ae9d39a0276fdd0bac26f64826c0f4c471ec55e5945eee3225",
    "notepad": "073c8acc802f91255ca7093a9ad25a1f865203296ddc49a358094153c49fa640",
    "notepad-light": "eb58e24370e92088b4fe6f0ff07ab7c77fa332f8101af4090a081989f0631198",
-   "phone": "0a4c042d29f5db1dc95a10db391ec7e83bc058fbe0934345cd9d7ece222a73e5",
-   "phone-light": "0c3d0b3a47ca78a25e5762a01677655cb18234215506a49935bdea7791629aaf",
+   "phone": "c26f7ad94cb2a5af135447ec529404bce286e5a88c5927f89f0410bb404855f5",
+   "phone-light": "3bb939b0608fe786967d710657ff940475ec083980b0bbaf300e6a3723e590dc",
    "play-bar": "b11600a0c0a4fe227c81bed58eef7c5f81a936902305df912894f98d0bb2a132",
    "play-bar-light": "4db907cd486920d8d8845bf75b4c03ebf3b759fe8a9d1162d3f9367bfe3da340",
    "practice-log": "95c60a2c21240c9f44d948cd7d4bfb2dda75c7357ffccc4193c5f4994022ce9c",
@@ -133,7 +139,7 @@
    "try-riff": "70d05b59d8b3d559258e3a4e3395850c09a4f6d14fbf1c0e4c6c4436c184901e",
    "try-riff-light": "a9cedaa909fd4b897ffa1acf239ddc19d096f4d9369045e9dd1ad870ed741841"
   },
-  "version": "0.7.1"
+  "version": "0.8.0"
  },
  "substitute-teacher": {
   "app_sha": "c01fd6fbb60a5149eca2db026f92f4d317dd129569ef9ac052053541238d16f4",

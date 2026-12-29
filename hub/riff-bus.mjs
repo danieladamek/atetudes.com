@@ -76,3 +76,9 @@ export function listenRiffUi(doc, fn) {
 /* THE PLAYHEAD: where the loop is, said on every beat while it plays — `{ playing, at, lead, wholeSec }`: the loop
  * position `at` (whole notes) sounds `lead` seconds from now, and a whole note lasts `wholeSec`. Event-shaped. */
 export const RIFF_HEAD = "atetudes:riff-head";
+
+/* A SOUND TO WORK ON (Open audio, 2026-12-29): `{ file }`, the file a player picked, or null to open the page empty. The
+ * header's buttons say it; the Open audio page hears it. And A RIFF OPENED FROM ELSEWHERE: `{ name, said }`, so the file
+ * card starts a new file under that name instead of writing the riff into the one that was open. */
+export const RIFF_AUDIO = "atetudes:riff-audio";
+export const RIFF_FILE = "atetudes:riff-file";

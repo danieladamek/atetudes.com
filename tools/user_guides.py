@@ -51,6 +51,26 @@ VERSION = re.compile(r"· v(\d+\.\d+\.\d+)")
 
 
 # ---------------------------------------------------------------- the apps, the recipes, the stamps
+def wav_of(tones, rate=22050):
+    """Plucked tones as a one-channel WAV: the same bytes every time, so a guide's sound needs no recording in the repo."""
+    import io
+    import math
+    import wave
+    total = max(t + n for _, t, n in tones) + 0.3
+    x = [0.0] * int(total * rate)
+    for midi, start, secs in tones:
+        hz = 440 * 2 ** ((midi - 69) / 12)
+        for i in range(int(secs * rate)):
+            q = i / rate
+            e = min(1, q / 0.004, (secs - q) / 0.02) * math.exp(-q * 2.5)
+            x[int(start * rate) + i] += 0.5 * e * sum(math.sin(2 * math.pi * hz * h * q) * math.exp(-q * 3 * (h - 1)) / h for h in range(1, 7)) / 1.6
+    out = io.BytesIO()
+    with wave.open(out, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
+        w.writeframes(b"".join(int(max(-1, min(1, v)) * 32000).to_bytes(2, "little", signed=True) for v in x))
+    return out.getvalue()
+
+
 def app_file(app):
     tool = SITE / "tools" / app / "index.html"
     return tool if tool.exists() and not (SITE / "studies" / app).exists() else SITE / "studies" / app / "study.html"
@@ -225,6 +245,10 @@ class App:
                     j = self.pg.frame_locator('iframe[title="Focus journal"]')
                     j.get_by_role("button", name="Open the journal").click(timeout=20000)
                 self.pg.wait_for_timeout(2500)
+            elif op == "sound":   # a sound file a visitor brings: tones from a formula, [[midi, start, seconds], …], as a WAV
+                f.locator(a[0]).set_input_files({"name": a[1], "mimeType": "audio/wav", "buffer": wav_of(a[2])})
+            elif op == "until":   # wait for something the app works out, however long this computer takes
+                f.locator(a[0]).first.wait_for(state="visible", timeout=60000)
             elif op == "wait":
                 self.pg.wait_for_timeout(a[0])
             else:

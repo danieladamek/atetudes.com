@@ -225,6 +225,12 @@ engine/
 ├── riff-edit.mjs        CHANGING A RIFF (RiffRaft Too, 261225): add, move, stretch, delete, quantize, a take, the
 │                        loop's shape — each a new riff, time in exact fractions, notes held inside the loop; from
 │                        261226 the tracks (add, remove, move, instrument), each track's mix, and step input (pure)
+├── riff-listen.mjs      FROM A SOUND TO A RIFF (RiffRaft Too, 261229): the attacks and rests in a clip, a first
+│                        section, the notes heard set on its bars, chord guesses best first, the riff (pure)
+├── pitch-net.mjs        THE NOTE FINDER (RiffRaft Too, 261229): Spotify's Basic Pitch (Apache 2.0) run by plain
+│                        loops, a generator so the page stays alive; held to the original's own output (pure)
+├── pitch-net-weights.mjs  its numbers, unchanged, as text (license: docs/licenses/basic-pitch-LICENSE.txt)
+├── stretch.mjs          SLOWER AT THE SAME PITCH (RiffRaft Too, 261229): WSOLA, worked out ahead of time (pure)
 ├── riff-staff.mjs       A RIFF WRITTEN ON THE STAFF (RiffRaft Too, 261227): the picked track as written values —
 │                        rests, ties over beats and bars, beams, the grand staff split at middle C, degrees and
 │                        spellings from the key; each bar asserted to sum to the bar (pure)

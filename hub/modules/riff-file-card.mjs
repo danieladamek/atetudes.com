@@ -19,7 +19,7 @@
 import { readRiff, writeRiff, riffToMidiLoopBlock, emptyRiff } from "../../engine/riff.mjs";
 import { readSmf, writeSmf, isSmf } from "../../engine/smf.mjs";
 import { chartBlockOf } from "../../engine/riff-comp.mjs";
-import { setRiff, listenRiff } from "../riff-bus.mjs";
+import { setRiff, listenRiff, RIFF_AUDIO, RIFF_FILE } from "../riff-bus.mjs";
 import { CONFIG_CHANGED, announce, listen } from "../bus.mjs";
 
 export const riffFileCard = {
@@ -30,14 +30,15 @@ export const riffFileCard = {
   wrap_class: "rf-file",
   order: 95,
   collapsed: true,
-  controls: ["rfFileBar", "rfOpenBtn", "rfOpenIn", "rfSaveBtn", "rfMidBtn", "rfCopyBtn", "rfChartBtn", "rfApplyBtn", "rfSrc", "rfSay"],
+  controls: ["rfFileBar", "rfAudioBtn", "rfOpenBtn", "rfOpenIn", "rfSaveBtn", "rfMidBtn", "rfCopyBtn", "rfChartBtn", "rfApplyBtn", "rfSrc", "rfSay"],
 
   markup: `
   <div class="bh"><span>The riff's file: Save MIDI, Copy chart, Copy block</span></div>
   <span class="clpsum" hidden>The riff as text: read it, type or paste into it; save it as MIDI; copy its chords as a chart, or the riff as a midi-loop block for a note.</span>
   <div class="rf-filebar" id="rfFileBar" data-control="rfFileBar">
+    <button id="rfAudioBtn" data-control="rfAudioBtn" title="bring in a sound file, or record one, and turn it into notes and chords">Audio…</button>
     <button id="rfOpenBtn" data-control="rfOpenBtn" title="open a riff file, a MIDI file, an old midi-loop block, or a note holding one">Open…</button>
-    <input type="file" id="rfOpenIn" data-control="rfOpenIn" accept=".md,.markdown,.txt,.mid,.midi,audio/midi" hidden>
+    <input type="file" id="rfOpenIn" data-control="rfOpenIn" accept=".md,.markdown,.txt,.mid,.midi,audio/midi,audio/*,.mp3,.wav,.m4a" hidden>
     <button id="rfSaveBtn" data-control="rfSaveBtn" class="primary" title="save the riff as an atchart file">Save</button>
   </div>
   <div class="transport">
@@ -48,7 +49,7 @@ export const riffFileCard = {
   </div>
   <textarea id="rfSrc" data-control="rfSrc" spellcheck="false" aria-label="the riff's file"></textarea>
   <div class="rf-say" id="rfSay" data-control="rfSay" role="status"></div>
-  <div class="hint info">This is the riff's file, as text: what you see is what Save writes. Open takes a riff file, an old RiffRaft midi-loop block, or a note that holds one, and nothing in it is lost; it also takes a MIDI file from any music program (up to four parts and 64 bars come in, and it says what was left out). Save MIDI writes the riff as a MIDI file, a track per riff track with its instrument, level and pan. Type or paste here and press Apply to read it. Save writes an atchart file that every At-Etudes app opens: the chord changes in its chart, the notes in its midi-loop block. Copy block gives you the riff as a plain midi-loop block for a note; Copy chart gives just its chords, as a chart block any At-Etudes app reads. Open also takes a chart from Substitute Teacher or Multetudes: its chords come in as the riff's changes, a bar each. Nothing is uploaded or stored in the browser; the file is yours.</div>`,
+  <div class="hint info">This is the riff's file, as text: what you see is what Save writes. Open takes a riff file, an old RiffRaft midi-loop block, or a note that holds one, and nothing in it is lost; it also takes a MIDI file from any music program (up to four parts and 64 bars come in, and it says what was left out). Save MIDI writes the riff as a MIDI file, a track per riff track with its instrument, level and pan. Type or paste here and press Apply to read it. Save writes an atchart file that every At-Etudes app opens: the chord changes in its chart, the notes in its midi-loop block. Copy block gives you the riff as a plain midi-loop block for a note; Copy chart gives just its chords, as a chart block any At-Etudes app reads. Open also takes a chart from Substitute Teacher or Multetudes: its chords come in as the riff's changes, a bar each. Audio brings in a sound file, or records one, and turns a section of it into a riff. Nothing is uploaded or stored in the browser; the file is yours.</div>`,
 
   styles: `
 .rf-filebar{display:flex;gap:10px;float:right;margin:2px 0 0 10px}
@@ -57,7 +58,8 @@ export const riffFileCard = {
 #rfSrc{display:block;width:100%;min-height:220px;margin-top:10px;padding:9px 10px;resize:vertical;
   font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);
   background:var(--card);border:1px solid var(--line);border-radius:8px}
-.rf-say{font-size:12px;color:var(--gray);margin-top:6px;min-height:16px}`,
+.rf-say{font-size:12px;color:var(--gray);margin-top:6px;min-height:16px}
+@media (max-width:600px){.rf-filebar{gap:8px;margin-bottom:14px}}`,
 
   mount(ctx) {
     const d = ctx.doc, byId = ctx.byId;
@@ -108,6 +110,9 @@ export const riffFileCard = {
     byId("rfOpenIn").addEventListener("change", (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
+      if ((/^audio\//.test(f.type) || /\.(mp3|wav|m4a|aac|flac|ogg|webm)$/i.test(f.name)) && !/midi?$/i.test(f.type) && !/\.midi?$/i.test(f.name)) {
+        announce(d, RIFF_AUDIO, { file: f }); e.target.value = ""; return;      // a sound: the Open audio page takes it
+      }
       const fr = new d.defaultView.FileReader();
       fr.onload = () => {
         const bytes = new Uint8Array(fr.result);
@@ -125,6 +130,9 @@ export const riffFileCard = {
       fr.readAsArrayBuffer(f);
       e.target.value = "";
     });
+    byId("rfAudioBtn").addEventListener("click", () => announce(d, RIFF_AUDIO, { file: null }));
+    /* a riff made from a sound is a new file under the sound's name; nothing of the file open before is written around it */
+    listen(d, RIFF_FILE, (m) => { doc = null; name = `${m.name}.atchart.md`; src.value = writeRiff(riff, null); tell(m.said); });
     byId("rfMidBtn").addEventListener("click", () => {
       const w = d.defaultView, url = w.URL.createObjectURL(new w.Blob([writeSmf(riff)], { type: "audio/midi" }));
       const a = d.createElement("a"), mid = name.replace(/\.atchart\.md$/, "") + ".mid";

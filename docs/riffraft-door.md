@@ -264,6 +264,22 @@ keys at 30/70/120 and pads at 110/45/20 (step input) and 127/64/10 (recording, n
 New: the vel lane at the roll's foot (ink stalks, 127 = the band's height) and engine setVelocity; a drag sets the pressed
 note, or every picked note of the track when it is picked, one undo step a drag.
 
+## 6l. Open audio, v0.8.0 (2026-12-29)
+
+Daniel asked for a riff converter (a short clip in, end points with help from bars and phrase ends, chords and melody
+found, played in sync with the notation), then approved the mockup: "Looks pretty good. Let's build it so I can use it
+and we can modify it from there." hub/modules/riff-audio.mjs is a page over the page in three steps: Bring in, Mark,
+Check. The notes come from engine/pitch-net.mjs, a port of Spotify's Basic Pitch (Apache 2.0, docs/licenses/) held to the
+original's own output by a test; no machine-learning library, about 280 KB in all. engine/riff-listen.mjs holds the
+strikes, rests, first section, grid, chord guesses and the riff; engine/stretch.mjs the slow-down. The file stays one
+page that works offline, and nothing is sent or stored (charter §5, §6). What is heard is the user's own sound read by
+the machine and checked by the user (§7).
+
+Measured on 40 GuitarSet recordings (Basic Pitch was trained on that set, so expect less elsewhere): the tempo guess is
+right on 30 and right up to a doubling on 38; on comping, the played chord is the first guess 75% of the time and in the
+five shown 99% (92 chords of plain qualities); on single lines 11% and 38%. Not in yet: beatboxing to drums, a clip kept
+beside the riff after it opens, adding a clip as another track, streaming services (Spotify's terms forbid it).
+
 ## 7. Needs Daniel's approval when we get there
 
 - Adopting `midi-loop` format v1 into At-Etudes `docs/` (a docs change is law).
