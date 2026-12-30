@@ -1,27 +1,33 @@
-/* riff-audio.mjs — OPEN AUDIO: a sound file, or a recording, turned into a riff (RiffRaft Too v0.8.0, Daniel 2026-12-29 on
+/* riff-audio.mjs — OPEN AUDIO: a sound file, or a recording, turned into a riff (RiffRaft Too v0.8.0, v0.9.0; Daniel 2026-12-29 on
  * the mockup: "Looks pretty good. Let's build it so I can use it and we can modify it from there.").
  *
  * A page over the page, in three steps, as the mockup draws them:
- *   BRING IN   choose a file (or drop one), or record from the microphone. An instrument, or a voice.
+ *   BRING IN   choose a file (or drop one), or record from the microphone. An instrument, a voice, or a beatbox.
  *   MARK       the clip's waveform with a start and an end. The section is said to be a number of bars, and its tempo
- *              follows. A start lands on a struck note and an end on a whole bar; or both land on rests; or they are free.
+ *              follows. A drag across the sound marks one, and each end drags on its own; close to a struck note it lands
+ *              there, or the end lands on bar lines, or both are free.
  *   CHECK      the notes heard in the section on a roll under its waveform, a chord a bar with the next best guesses a tap
- *              away. The clip, the notes or both play; a wrong note is tapped out. Then it opens as the page's riff.
+ *              away. The clip, the notes or both play; a wrong note is tapped out. Then it opens as the page's riff. A bar
+ *              where no chord is played is given none. A beatbox has a row for each drum, and opens as a drum track.
+ * Undo and Redo, at the top, take back whatever was last changed, on whichever step (v0.9.0; Daniel: "no undo and needs to
+ * include beatboxing and chord ID").
  *
  * NOTHING LEAVES THE DEVICE (charter §6): the file is decoded by the browser, listened to by engine/pitch-net.mjs in this
  * page and never stored. Closing keeps the clip and the work on it until the page itself is closed.
  *
- * ALL THE MUSIC IS THE ENGINE'S: the section, the notes on their grid, the chord guesses and the riff come from
- * engine/riff-listen.mjs, and this module draws and plays them. The clip is slowed ahead of time (engine/stretch.mjs), so it
+ * ALL THE MUSIC IS THE ENGINE'S: the section, the notes on their grid and the riff come from engine/riff-listen.mjs,
+ * the chords from engine/chord-listen.mjs and the drums from engine/beat-listen.mjs; this module draws and plays them. The clip is slowed ahead of time (engine/stretch.mjs), so it
  * loops to the sample and the notes stay with it at every speed. One thing moves: the playhead.
  */
 import { NET_RATE, hearFrames, notesHeard } from "../../engine/pitch-net.mjs";
-import { attacksIn, newSound, restsIn, guessSection, peaksOf, tempoOf, lineOf, guessGrid, guessChords, riffFrom, sungOn, FAINT, LONGEST, MOST_BARS } from "../../engine/riff-listen.mjs";
+import { strikesIn, loudestOf, restsIn, guessSection, peaksOf, tempoOf, lineOf, guessGrid, riffFrom, sungOn, guessChords, FAINT, LONGEST, MOST_BARS } from "../../engine/riff-listen.mjs";
+import { hitsIn, drumsHeard } from "../../engine/beat-listen.mjs";
+import { barChords, soundingFrames } from "../../engine/chord-listen.mjs";
 import { stretchTime } from "../../engine/stretch.mjs";
 import { parseChord } from "../../engine/chord.mjs";
 import { fracValue, frac, notesOf, parseSig } from "../../engine/midi-loop.mjs";
 import { spellerFor } from "../../engine/riff-edit.mjs";
-import { instVoice, levelOf } from "../../engine/riff-voices.mjs";
+import { instVoice, levelOf, drumSpec, drumName, drumRowOf, DRUM_ROWS } from "../../engine/riff-voices.mjs";
 import { FAM_COLOR } from "../../engine/degree-palette.mjs";
 import { keyReadOf, keyLabel } from "../riff-colors.mjs";
 import { CLOCK, announce, listen } from "../bus.mjs";
@@ -38,6 +44,15 @@ const DARK_LABEL = new Set(["4", "6", "7"]);
 const KINDS = { instrument: { low: 28, high: 96 }, voice: { low: 38, high: 84 } };
 /** a chord symbol as it is read: flats and sharps as signs */
 const glyphs = (s) => s.replace(/([A-G])b/g, "$1♭").replace(/([A-G])#/g, "$1♯").replace(/b(?=\d)/g, "♭").replace(/#(?=\d)/g, "♯");
+/** a decoded sound as a WAV file: 16 bits, up to two channels */
+function wavOf(buffer) {
+  const ch = Math.min(2, buffer.numberOfChannels), n = buffer.length, v = new DataView(new ArrayBuffer(44 + n * ch * 2));
+  const word = (at, s) => { for (let i = 0; i < 4; i++) v.setUint8(at + i, s.charCodeAt(i)); };
+  word(0, "RIFF"); v.setUint32(4, 36 + n * ch * 2, true); word(8, "WAVE"); word(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+  v.setUint32(24, buffer.sampleRate, true); v.setUint32(28, buffer.sampleRate * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true); word(36, "data"); v.setUint32(40, n * ch * 2, true);
+  for (let c = 0; c < ch; c++) { const x = buffer.getChannelData(c); for (let i = 0; i < n; i++) v.setInt16(44 + (i * ch + c) * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true); }
+  return v.buffer;
+}
 const secs = (t) => (t >= 60 ? `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, "0")}` : t.toFixed(2));
 
 export const riffAudio = {
@@ -47,14 +62,18 @@ export const riffAudio = {
   mount_point: "hidden",
   order: 97,
   controls: ["raClose", "raStepIn", "raStepMark", "raStepCheck", "raPick", "raFile", "raRec", "raKind", "raWave", "raStartBack", "raStartOn",
-    "raEndBack", "raEndOn", "raZoom", "raFewer", "raMore", "raSig", "raBpm", "raSnap", "raSpeed", "raHear", "raLane", "raChord", "raRoll",
-    "raFaint", "raUndo", "raMany", "raGrid", "raPlay", "raLoop", "raClick", "raNext"],
+    "raEndBack", "raEndOn", "raZoom", "raFewer", "raMore", "raSig", "raBpm", "raSnap", "raSpeed", "raHear", "raLane", "raChord", "raDrums", "raHitGone", "raRoll",
+    "raFaint", "raUndo", "raRedo", "raKeep", "raMany", "raGrid", "raPlay", "raLoop", "raClick", "raNext"],
 
   markup: `
   <div id="raBox" role="dialog" aria-modal="true" aria-labelledby="raTitle" tabindex="-1" hidden>
     <div class="ra-head">
       <div><h2 id="raTitle">Open audio</h2><p class="ra-q">RiffRaft Too</p></div>
+      <div class="ra-row ra-top">
+      <button type="button" class="ra-b" id="raUndo" data-control="raUndo" title="undo (Ctrl or ⌘ Z)" disabled>Undo</button>
+      <button type="button" class="ra-b" id="raRedo" data-control="raRedo" title="redo (Shift Ctrl or ⌘ Z)" disabled>Redo</button>
       <button type="button" class="ra-b" id="raClose" data-control="raClose" aria-label="Close">✕</button>
+      </div>
     </div>
     <nav class="ra-steps" aria-label="Steps">
       <button type="button" id="raStepIn" data-control="raStepIn" aria-current="step">Bring in</button>
@@ -74,7 +93,7 @@ export const riffAudio = {
           <p class="ra-q ra-wide">or drop a file here</p>
         </div>
         <div class="ra-card ra-row">
-          <span class="ra-lab">What's on it? <span class="ra-seg" id="raKind" data-control="raKind" role="group" aria-label="What's on it"><button type="button" data-v="instrument" aria-pressed="true">Instrument</button><button type="button" data-v="voice" aria-pressed="false">Voice</button></span></span>
+          <span class="ra-lab">What's on it? <span class="ra-seg" id="raKind" data-control="raKind" role="group" aria-label="What's on it"><button type="button" data-v="instrument" aria-pressed="true">Instrument</button><button type="button" data-v="voice" aria-pressed="false">Voice</button><button type="button" data-v="beat" aria-pressed="false">Beatbox</button></span></span>
           <span class="ra-q" id="raKindSay">One instrument on its own is heard best.</span>
         </div>
       </section>
@@ -93,32 +112,38 @@ export const riffAudio = {
           <label class="ra-lab"><input type="number" id="raBpm" data-control="raBpm" min="20" max="400" step="1" value="120" inputmode="numeric"> bpm</label>
         </div>
         <div class="ra-card ra-row">
-          <span class="ra-lab">Ends snap to <span class="ra-seg" id="raSnap" data-control="raSnap" role="group" aria-label="Ends snap to"><button type="button" data-v="bars" aria-pressed="true">Bars</button><button type="button" data-v="rests" aria-pressed="false">Rests</button><button type="button" data-v="off" aria-pressed="false">Off</button></span></span>
+          <span class="ra-lab">Ends snap to <span class="ra-seg" id="raSnap" data-control="raSnap" role="group" aria-label="Ends snap to"><button type="button" data-v="notes" aria-pressed="true">Notes</button><button type="button" data-v="bars" aria-pressed="false">Bars</button><button type="button" data-v="off" aria-pressed="false">Off</button></span></span>
           <span class="ra-lab">Speed <span class="ra-seg" id="raSpeed" data-control="raSpeed" role="group" aria-label="Speed"><button type="button" data-v="0.5" aria-pressed="false">50%</button><button type="button" data-v="0.75" aria-pressed="false">75%</button><button type="button" data-v="1" aria-pressed="true">100%</button></span></span>
+          <button type="button" class="ra-b" id="raKeep" data-control="raKeep" title="save this take as a WAV file" hidden>Save the recording</button>
         </div>
       </section>
       <section id="raCheck" aria-label="Check the notes" hidden>
         <div class="ra-card">
           <div class="ra-row ra-sp"><h3 id="raFound">Notes</h3><span class="ra-seg" id="raHear" data-control="raHear" role="group" aria-label="Play"><button type="button" data-v="clip" aria-pressed="true">Clip</button><button type="button" data-v="notes" aria-pressed="false">Notes</button><button type="button" data-v="both" aria-pressed="false">Both</button></span></div>
+          <p class="ra-q" id="raLaneSay">Chords</p>
           <div class="ra-scroll" id="raScroll">
             <div id="raLane" data-control="raLane" role="group" aria-label="A chord for each bar"></div>
             <svg id="raRoll" data-control="raRoll" height="270" role="group" aria-label="The notes found, under the clip's waveform"></svg>
           </div>
           <div class="ra-pick" id="raGuess" hidden>
-            <b id="raGuessBar">Bar 1</b> <span class="ra-q">best guesses first</span>
+            <b id="raGuessBar">Bar 1</b> <span class="ra-q" id="raGuessSay">best guesses first</span>
             <div class="ra-row" id="raGuessList"></div>
             <form class="ra-row" id="raChordForm"><input type="text" id="raChord" data-control="raChord" placeholder="or type one: Dm7 G7" aria-label="Type this bar's chord" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="ra-b">Set</button></form>
             <p class="ra-q" id="raChordSay" role="status"></p>
           </div>
-          <div class="ra-row ra-sp ra-fix"><span class="ra-q" id="raFaintSay" role="status"></span><span class="ra-row"><button type="button" class="ra-b" id="raFaint" data-control="raFaint">Remove faint notes</button><button type="button" class="ra-b" id="raUndo" data-control="raUndo" disabled>Undo</button></span></div>
+          <div class="ra-pick" id="raHit" hidden>
+            <b id="raHitName">Kick</b> <span class="ra-q">similar hits change too</span>
+            <div class="ra-row"><span class="ra-row" id="raDrums" data-control="raDrums" role="group" aria-label="What this hit is"></span><button type="button" class="ra-b" id="raHitGone" data-control="raHitGone">Remove the hit</button></div>
+          </div>
+          <div class="ra-row ra-sp ra-fix"><span class="ra-q" id="raFaintSay" role="status"></span><button type="button" class="ra-b" id="raFaint" data-control="raFaint">Remove faint notes</button></div>
         </div>
         <div class="ra-card ra-row">
-          <span class="ra-lab">Write <span class="ra-seg" id="raMany" data-control="raMany" role="group" aria-label="Write"><button type="button" data-v="one" aria-pressed="true">One note at a time</button><button type="button" data-v="many" aria-pressed="false">Chords too</button></span></span>
+          <span class="ra-lab" id="raWrite">Write <span class="ra-seg" id="raMany" data-control="raMany" role="group" aria-label="Write"><button type="button" data-v="one" aria-pressed="true">One note at a time</button><button type="button" data-v="many" aria-pressed="false">Chords too</button></span></span>
           <label class="ra-lab">Snap notes to <select id="raGrid" data-control="raGrid"><option value="1/4">4ths</option><option value="1/8" selected>8ths</option><option value="1/8T">8th triplets</option><option value="1/16">16ths</option><option value="1/16T">16th triplets</option></select></label>
         </div>
       </section>
       <p class="ra-q" id="raSay" role="status"></p>
-      <p class="ra-q ra-credit">Note finding: Basic Pitch by Spotify (Apache 2.0), run on this device.</p>
+      <p class="ra-q ra-credit">Note finding: Basic Pitch by Spotify (Apache 2.0). Chords learned from Guitar-TECHS and GuitarSet recordings (CC BY 4.0), drum sounds from BaDumTss (MIT). All of it runs on this device.</p>
     </div>
     <div class="ra-bar" id="raBar" hidden>
       <button type="button" class="ra-b" id="raPlay" data-control="raPlay" title="play the section">▶ Play</button>
@@ -163,11 +188,13 @@ export const riffAudio = {
 .ra-num button{font:inherit;font-size:20px;width:42px;min-height:42px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
 .ra-num b{display:inline-block;min-width:24px;text-align:center;color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
 #raWave,#raRoll{display:block;width:100%;user-select:none;-webkit-user-select:none}
-#raWave{touch-action:none;margin:10px 0}
+#raWave{touch-action:none;margin:10px 0;cursor:crosshair}
+.ra-top{flex:none;flex-wrap:nowrap;gap:8px}
 .ra-scroll{overflow-x:auto;margin-top:12px;-webkit-overflow-scrolling:touch}
 #raLane{display:grid;gap:4px;margin-bottom:6px}
 .ra-pick{background:var(--field,#fff);border-radius:10px;padding:12px;margin:10px 0 0}
 .ra-pick .ra-row{gap:8px;margin-top:8px}
+.ra-pick .ra-row .ra-row{margin-top:0}
 .ra-fix{margin-top:12px}
 #raSay,.ra-credit{margin:8px auto 0}
 .ra-credit{font-size:12.5px}
@@ -177,6 +204,8 @@ export const riffAudio = {
   .ra-head{padding:12px 12px 6px}
   .ra-head h2{font-size:21px}
   .ra-steps{padding:0 12px}
+  .ra-top{gap:6px}
+  .ra-top .ra-b{padding:0 11px}
   .ra-body{padding:10px 12px 14px}
   .ra-card{padding:12px;margin-bottom:10px}
   .ra-wide{display:none}
@@ -209,12 +238,31 @@ export const riffAudio = {
     let step = "in", kind = "instrument";
     let clip = null;                 // { name, buffer, mono (at NET_RATE), total, rests }
     let a = 0, b = 0, bars = 4, sig = { n: 4, d: 4 };
-    let snapTo = "bars", zoom = "all", speed = 1, hear = "clip", loop = true, click = false;
+    let snapTo = "notes", zoom = "all", speed = 1, hear = "clip", loop = true, click = false;
     let heard = null;                // { key, notes: [{ start, end, midi, amp, gone, hush }] } for the section it was heard in
-    let chosen = {}, openBar = -1, single = true, grid = "1/8", history = [];
+    let chosen = {}, openBar = -1, openHit = -1, single = true, grid = "1/8";
     let job = 0;                     // the work under way; a newer number makes an older one stop
+    /* UNDO AND REDO: one history for the whole page, whichever step the change was made in; a sound brought in over another
+     * is a change too. A step back shows the step it was made on */
+    let past = [], ahead = [];
+    const asItIs = () => ({ step, clip, a, b, bars, sig, kind, heard: heard && { ...heard, notes: heard.notes.map((n) => ({ ...n })) }, chosen: { ...chosen }, single, grid });
+    const syncHistory = () => { byId("raUndo").disabled = !past.length; byId("raRedo").disabled = !ahead.length; };
+    const keep = (was) => { past.push(was); if (past.length > 200) past.shift(); ahead = []; syncHistory(); };
+    const remember = () => keep(asItIs());
+    const travel = (from, to) => {
+      const s = from.pop();
+      if (!s) return;
+      job++; to.push({ ...asItIs(), step: s.step });
+      const here = step === s.step;
+      ({ clip, a, b, bars, sig, heard, chosen, single, grid } = s); kind = s.kind; openBar = openHit = -1; slowed = null;
+      byId("raSig").value = `${sig.n}/${sig.d}`; byId("raGrid").value = grid; pressed("raMany", single ? "one" : "many"); pressed("raKind", kind); kindSay();
+      if (here && step === "check") restart(drawCheck); else if (here) { stop(); byId("raName").textContent = clip.name; byId("raKeep").hidden = !clip.take; setView(); drawWave(); byId("raNext").textContent = findWord(); } else show(s.step);
+      syncHistory();
+    };
+    const undo = () => travel(past, ahead), redo = () => travel(ahead, past);
     let shown = null;                // { line, riff, chords } as last drawn on Check
 
+    const findWord = () => (kind === "beat" ? "Find the hits" : "Find the notes");
     const secKey = () => `${kind}:${a.toFixed(3)}:${b.toFixed(3)}`;
     const barSecs = () => (b - a) / bars;
     const bpm = () => tempoOf(b - a, bars, sig);
@@ -226,7 +274,7 @@ export const riffAudio = {
     };
 
     // ---------------- bringing a sound in ----------------
-    const load = async (bytes, name) => {
+    const load = async (bytes, name, take = false) => {
       const me = ++job;
       stop(); say("Opening the sound…");
       const ac = out.audio();
@@ -239,10 +287,11 @@ export const riffAudio = {
       if (buffer.duration > LONGEST_FILE) { say(`That sound is ${Math.round(buffer.duration / 60)} minutes long. ${LONGEST_FILE / 60} minutes is the most this page opens.`); return; }
       const mono = await listenable(buffer);
       if (me !== job) return;
-      clip = { name, buffer, mono, total: buffer.duration, rests: restsIn(mono, NET_RATE) };
+      if (clip) keep({ ...asItIs(), step: "mark" });
+      clip = { name, buffer, mono, take, total: buffer.duration, rests: restsIn(mono, NET_RATE), top: loudestOf(mono, NET_RATE) };
       const g = guessSection(mono.subarray(0, NET_RATE * 30), NET_RATE, sig);
       a = g.from; b = Math.min(g.to, clip.total); bars = g.bars;
-      heard = null; chosen = {}; openBar = -1; history = []; slowed = null;
+      heard = null; chosen = {}; openBar = openHit = -1; slowed = null;
       zoom = "all"; pressed("raZoom", zoom);
       say("");
       show("mark");
@@ -262,9 +311,9 @@ export const riffAudio = {
     byId("raFile").addEventListener("change", (e) => { takeFile(e.target.files && e.target.files[0]); e.target.value = ""; });
     box.addEventListener("dragover", (e) => { e.preventDefault(); });
     box.addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files.length) takeFile(e.dataTransfer.files[0]); });
+    const kindSay = () => { byId("raKindSay").textContent = kind === "voice" ? "Hum, sing or whistle a line, one note at a time." : kind === "beat" ? "Kicks, snares and hats, made with the mouth. They open as a drum track." : "One instrument on its own is heard best."; };
     choose("raKind", (v) => {
-      kind = v;
-      byId("raKindSay").textContent = v === "voice" ? "Hum, sing or whistle a line, one note at a time." : "One instrument on its own is heard best.";
+      kind = v; kindSay();
     });
 
     /* RECORD: the microphone as it is (the browser's call-quality cleaning is off: it eats held notes) */
@@ -287,10 +336,15 @@ export const riffAudio = {
         w.clearInterval(mine.timer);
         stream.getTracks().forEach((t) => t.stop());
         rec = null; recSay();
-        if (!mine.drop) new w.Blob(parts, { type: m.mimeType }).arrayBuffer().then((x) => load(x, "Recording"));
+        if (!mine.drop) new w.Blob(parts, { type: m.mimeType }).arrayBuffer().then((x) => load(x, "Recording", true));
       };
       mine.timer = w.setInterval(() => { recSay(); if (Date.now() - mine.t > LONGEST_TAKE * 1000) stopRec(); }, 250);
       m.start(); recSay(); say("Recording. Leave a moment of quiet at each end.");
+    });
+    byId("raKeep").addEventListener("click", () => {
+      const at = new Date(), two = (v) => String(v).padStart(2, "0"), t = d.createElement("a"), url = w.URL.createObjectURL(new w.Blob([wavOf(clip.buffer)], { type: "audio/wav" }));
+      t.href = url; t.download = `Recording ${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}${two(at.getMinutes())}.wav`;
+      d.body.appendChild(t); t.click(); t.remove(); w.setTimeout(() => w.URL.revokeObjectURL(url), 4000);
     });
 
     // ---------------- marking the section ----------------
@@ -298,7 +352,7 @@ export const riffAudio = {
     const waveX = (t) => ((t - view[0]) / (view[1] - view[0])) * byId("raWave").clientWidth;
     const waveT = (x) => view[0] + (x / Math.max(1, byId("raWave").clientWidth)) * (view[1] - view[0]);
     const setView = () => {
-      const pad = (b - a) * 0.08 + 0.05;
+      const pad = (b - a) * 0.12 + 0.05;
       view = zoom === "all" ? [0, clip.total] : [Math.max(0, a - pad), Math.min(clip.total, b + pad)];
     };
     const peakScale = () => { let m = 0.02; const p = peaksOf(clip.mono, NET_RATE, 0, clip.total, 200); for (const v of p) m = Math.max(m, v); return 1 / m; };
@@ -323,8 +377,9 @@ export const riffAudio = {
       }
       for (const r of clip.rests) { const x = waveX((r.from + r.to) / 2); if (x > 0 && x < W) el("text", { x, y: WAVE_H - 3, "text-anchor": "middle", style: "fill:var(--gray);font-size:13px" }, s, "▾"); }
       for (const [k2, t, name] of [["a", a, "Start"], ["b", b, "End"]]) {
-        const x = Math.max(7, Math.min(W - 7, waveX(t)));
-        const g = el("g", { "data-h": k2, tabindex: "0", role: "slider", "aria-label": `${name} of the section`, "aria-valuemin": "0", "aria-valuemax": clip.total.toFixed(2), "aria-valuenow": t.toFixed(2), "aria-valuetext": `${t.toFixed(2)} seconds`, style: "cursor:ew-resize" }, s);
+        /* landing on bar lines, the held end is drawn under the pointer and the section shows where it will land */
+        const x = Math.max(7, Math.min(W - 7, drag && drag.moved && snapTo === "bars" && drag.which === k2 ? drag.x - drag.off : waveX(t)));
+        const g = el("g", { "data-h": k2, tabindex: "0", role: "slider", "aria-label": `${name} of the section`, "aria-valuemin": "0", "aria-valuemax": clip.total.toFixed(2), "aria-valuenow": t.toFixed(2), "aria-valuetext": `${t.toFixed(2)} seconds`, style: `cursor:ew-resize${byHand ? ";outline:none" : ""}` }, s);
         el("rect", { x: x - 22, y: WTOP - 6, width: 44, height: WBOT - WTOP + 12, style: "fill:transparent" }, g);
         el("path", { d: `M${x} ${WTOP - 2}V${WBOT + 2}`, style: "stroke:var(--ink);stroke-width:3" }, g);
         el("rect", { x: x - 7, y: mid - 17, width: 14, height: 34, rx: 5, style: "fill:var(--ink)" }, g);
@@ -335,82 +390,110 @@ export const riffAudio = {
       byId("raBars").textContent = String(bars);
       if (d.activeElement !== byId("raBpm")) byId("raBpm").value = String(Math.round(bpm()));
       const bad = wrong();
-      byId("raMarkSay").textContent = bad || (snapTo === "bars" ? "Drag the start onto beat 1: it lands on a struck note. Drag the end to a bar line." : snapTo === "rests" ? "Drag either end. Each lands where the playing stops (▾) or starts again." : "Drag either end anywhere.");
+      byId("raMarkSay").textContent = bad || `Drag across the sound to mark a section, or drag either end. ${snapTo === "bars" ? "The end lands on a bar line." : snapTo === "notes" ? "An end near a struck note lands on it." : "The ends stay where you leave them."}`;
       byId("raNext").disabled = !!bad;
     };
-    /** where a start wants to be: the struck note nearest `t`, when there is one close by */
-    const onAttack = (t, reach) => {
+    /* AN END FOLLOWS THE HAND (Daniel, 2026-12-29: "I cant select or drag anything here"). It used to move a bar at a time
+     * and carry the other end with it, so on a short clip neither moved. Now the end that is held goes where the pointer
+     * goes and the other stays; what is close by (a struck note, a rest, a bar line) only draws it in. */
+    const NEAR = 10;                 // how close, in points on the screen, a landing place has to be
+    /** the played attack nearest `t`, when there is one within reach; otherwise `t` */
+    const onStrike = (t, reach) => {
       const from = Math.max(0, t - 0.8), x = clip.mono.subarray(Math.floor(from * NET_RATE), Math.floor((t + 0.8) * NET_RATE));
       let best = t, gap = reach;
-      for (const q of attacksIn(newSound(x, NET_RATE))) { const at = Math.max(0, from + q - 0.01), g = Math.abs(at - t); if (g < gap) { gap = g; best = at; } }
+      for (const q of strikesIn(x, NET_RATE, clip.top)) { const at = Math.max(0, from + q - 0.01), g = Math.abs(at - t); if (g < gap) { gap = g; best = at; } }
       return best;
     };
-    const nearest = (list, t) => list.reduce((p, c) => (Math.abs(c - t) < Math.abs(p - t) ? c : p));
-    /** put an end somewhere, by the snap in force */
-    const put = (which, t) => {
-      const T = clip.total, bar = drag ? drag.bar : barSecs(), len = b - a;
-      t = Math.max(0, Math.min(T, t));
-      if (snapTo === "bars") {
-        if (which === "a") { a = Math.max(0, Math.min(T - Math.min(len, T), onAttack(t, Math.min(0.25, ((view[1] - view[0]) / 100) * 3)))); b = Math.min(T, a + len); }
-        else {
-          const most = Math.max(1, Math.min(MOST_BARS, Math.floor((T - a) / bar + 0.03)));
-          bars = Math.max(1, Math.min(most, Math.round((t - a) / bar))); b = Math.min(T, a + bars * bar);
-        }
-      } else {
-        if (snapTo === "rests") t = which === "a" ? nearest([0, ...clip.rests.map((r) => Math.max(0, r.to - 0.01))], t) : nearest([...clip.rests.map((r) => r.from), T], t);
-        if (which === "a") { if (t < b - 0.4) a = t; } else if (t > a + 0.4) b = t;
-        /* a free end keeps the number of bars and moves the tempo, until the tempo would be one nobody means */
-        if (snapTo === "rests" || bpm() < 40 || bpm() > 280) bars = Math.max(1, Math.min(MOST_BARS, Math.round((b - a) / bar)));
+    const onRest = (t, reach) => { let best = t, gap = reach; for (const r of [...clip.rests.map((r) => r.from), clip.total]) if (Math.abs(r - t) < gap) { gap = Math.abs(r - t); best = r; } return best; };
+    const LEAST = 0.4;
+    /** the bars that fit a span at the bar length there was when the drag began */
+    const fit = (len, bar) => Math.max(1, Math.min(MOST_BARS, Math.round(len / bar)));
+    /** put the two ends at p and q (p before q), the held one (`by`) landing by the snap in force */
+    const mark = (p, q, by, bar) => {
+      const T = clip.total, reach = Math.min(0.3, ((view[1] - view[0]) / Math.max(1, wave.clientWidth)) * NEAR);
+      p = Math.max(0, Math.min(T - LEAST, p)); q = Math.max(LEAST, Math.min(T, q));
+      if (snapTo !== "off") {
+        if (by !== "b") p = Math.min(onStrike(p, reach), q - LEAST);
+        if (snapTo === "bars" && q - p > bar / 2) { let n = fit(q - p, bar); while (n > 1 && p + n * bar > T + bar * 0.03) n--; q = Math.min(T, p + n * bar); }
+        else if (by !== "a") { const at = onStrike(q, reach); q = at !== q ? at : onRest(q, reach); }
       }
-      marked();
+      if (q - p < LEAST) { if (by === "a") p = Math.max(0, q - LEAST); q = Math.min(T, Math.max(q, p + LEAST)); }
+      a = p; b = q; bars = fit(b - a, bar);
+      drawWave();
     };
     const marked = () => { stop(); drawWave(); };
     const nudge = (which, by) => {
-      if (which === "a" && snapTo === "bars") { const len = b - a; a = Math.max(0, Math.min(clip.total - len, a + by)); b = a + len; }
-      else if (which === "a") a = Math.max(0, Math.min(b - 0.4, a + by));
-      else b = Math.max(a + 0.4, Math.min(clip.total, b + by));
+      remember();
+      if (which === "a") a = Math.max(0, Math.min(b - LEAST, a + by)); else b = Math.max(a + LEAST, Math.min(clip.total, b + by));
       marked(); if (zoom === "section") { setView(); drawWave(); }
     };
     for (const [id, which, by] of [["raStartBack", "a", -0.01], ["raStartOn", "a", 0.01], ["raEndBack", "b", -0.01], ["raEndOn", "b", 0.01]]) byId(id).addEventListener("click", () => nudge(which, by));
-    let drag = null;
+    let drag = null;                 // { which: "a" | "b" | "new", x, x0, off, bar, was, a, b, t0, moved, timer }
+    let byHand = false;              // the last end was moved by hand, not by a key: no ring is drawn round it
     const wave = byId("raWave"), xOf = (e) => e.clientX - wave.getBoundingClientRect().left;
+    const pull = () => {
+      const t = waveT(drag.x - drag.off);
+      if (drag.which === "a") mark(Math.min(t, drag.b - LEAST), drag.b, "a", drag.bar);
+      else if (drag.which === "b") mark(drag.a, Math.max(t, drag.a + LEAST), "b", drag.bar);
+      else mark(Math.min(t, drag.t0), Math.max(t, drag.t0), "new", drag.bar);
+    };
     wave.addEventListener("pointerdown", (e) => {
-      if (!clip) return;
-      const x = xOf(e), h = e.target.closest("[data-h]");
-      if (h) {
-        /* two handles close together: the nearer one is meant */
-        const which = Math.abs(waveX(a) - x) <= Math.abs(waveX(b) - x) ? "a" : "b";
-        drag = { which, bar: barSecs(), off: x - waveX(which === "a" ? a : b) }; stop(); wave.setPointerCapture(e.pointerId); e.preventDefault();
-      } else {
-        /* a tap away from the section moves the whole section there, at its length */
-        const t = waveT(x);
-        if (t < a || t > b) {
-          const len = b - a, was = snapTo;
-          snapTo = "bars"; put("a", t); snapTo = was; b = Math.min(clip.total, a + len); drawWave();
-        }
-      }
+      if (!clip || drag || e.button) return;
+      const x = xOf(e), h = e.target.closest("[data-h]"), near = Math.abs(waveX(a) - x) <= Math.abs(waveX(b) - x) ? "a" : "b";   // two handles close together: the nearer one is meant
+      drag = { which: h ? near : "new", id: e.pointerId, x, x0: x, off: h ? x - waveX(near === "a" ? a : b) : 0, bar: barSecs(), was: asItIs(), a, b, t0: waveT(x), moved: false, timer: 0 };
+      byHand = true;
+      wave.setPointerCapture(e.pointerId); e.preventDefault();
     });
-    wave.addEventListener("pointermove", (e) => { if (drag) put(drag.which, waveT(xOf(e) - drag.off)); });
-    const letGo = () => { if (!drag) return; const k = drag.which; drag = null; if (zoom === "section") { setView(); drawWave(); } const g = wave.querySelector(`[data-h="${k}"]`); if (g) g.focus({ preventScroll: true }); };
+    wave.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag.x = xOf(e);
+      if (!drag.moved) {
+        if (Math.abs(drag.x - drag.x0) < (drag.which === "new" ? 6 : 2)) return;
+        drag.moved = true; stop();
+        /* held at the picture's edge, the picture goes on that way: a section shown on its own can still grow */
+        drag.timer = w.setInterval(() => {
+          const W = wave.clientWidth, by = (view[1] - view[0]) * 0.02, back = drag.x < 14 && view[0] > 0, on = drag.x > W - 14 && view[1] < clip.total;
+          if (!back && !on) return;
+          view = back ? [Math.max(0, view[0] - by), view[1]] : [view[0], Math.min(clip.total, view[1] + by)];
+          pull();
+        }, 40);
+      }
+      pull();
+    });
+    const letGo = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const g = drag; drag = null; w.clearInterval(g.timer);
+      if (e.type === "pointercancel" && g.moved) { ({ a, b, bars } = g.was); drawWave(); return; }
+      if (g.moved) { if (a !== g.was.a || b !== g.was.b) keep(g.was); }
+      else if (g.which === "new") {
+        /* a tap: inside the section, play from there; outside, the nearer end reaches out to it */
+        if (g.t0 >= a && g.t0 <= b) { stop(); start((g.t0 - a) / (b - a)); return; }
+        stop(); mark(g.t0 < a ? g.t0 : a, g.t0 > b ? g.t0 : b, g.t0 < a ? "a" : "b", g.bar); keep(g.was);
+      }
+      if (zoom === "section") setView();
+      drawWave();
+      const h = wave.querySelector(`[data-h="${g.which === "a" ? "a" : "b"}"]`); if (h) h.focus({ preventScroll: true });
+    };
     wave.addEventListener("pointerup", letGo); wave.addEventListener("pointercancel", letGo);
     wave.addEventListener("keydown", (e) => {
       const h = e.target.closest("[data-h]"), dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
       if (!h || !dir) return;
-      e.preventDefault();
-      const k = h.dataset.h;
-      if (k === "b" && snapTo === "bars") put("b", b + dir * barSecs()); else nudge(k, dir * 0.01);
+      e.preventDefault(); byHand = false;
+      const k = h.dataset.h, was = asItIs();
+      if (k === "b" && snapTo === "bars") { const bar = barSecs(); stop(); mark(a, b + dir * bar, "b", bar); keep(was); } else nudge(k, dir * 0.01);
       const g = wave.querySelector(`[data-h="${k}"]`); if (g) g.focus({ preventScroll: true });
     });
     choose("raZoom", (v) => { zoom = v; setView(); drawWave(); });
     choose("raSnap", (v) => { snapTo = v; drawWave(); });
-    byId("raFewer").addEventListener("click", () => { bars = Math.max(1, bars - 1); marked(); });
-    byId("raMore").addEventListener("click", () => { bars = Math.min(MOST_BARS, bars + 1); marked(); });
-    byId("raSig").addEventListener("change", (e) => { sig = parseSig(e.target.value); marked(); });
+    byId("raFewer").addEventListener("click", () => { if (bars < 2) return; remember(); bars--; marked(); });
+    byId("raMore").addEventListener("click", () => { if (bars >= MOST_BARS) return; remember(); bars++; marked(); });
+    byId("raSig").addEventListener("change", (e) => { remember(); sig = parseSig(e.target.value); marked(); });
     /* a tempo someone knows: the bars keep their number, or as many of them as the clip still holds */
     byId("raBpm").addEventListener("change", (e) => {
       const v = +e.target.value;
       if (v >= 20 && v <= 400) {
         const bar = (60 / v) * sig.n;
+        remember();
         bars = Math.max(1, Math.min(bars, Math.floor((clip.total - a) / bar + 0.03)));
         b = Math.min(clip.total, a + bars * bar);
       }
@@ -426,6 +509,15 @@ export const riffAudio = {
       stop();
       const next = byId("raNext");
       next.disabled = true; next.textContent = "Listening… 0%";
+      if (kind === "beat") {
+        next.textContent = "Listening…"; await pause();
+        if (me !== job) return;
+        const from = Math.max(0, a - 0.05), lead = a - from;
+        const hits = hitsIn(clip.mono.slice(Math.floor(from * NET_RATE), Math.ceil(b * NET_RATE))).map((h) => ({ ...h, start: h.start - lead, end: h.end - lead })).filter((h) => h.start > -0.04 && h.start < b - a);
+        heard = { key, beat: true, notes: drumsHeard(hits) }; chosen = {}; openBar = openHit = -1;
+        grid = guessGrid(heard.notes, { seconds: b - a, bars, sig }); byId("raGrid").value = grid;
+        show("check"); return;
+      }
       const from = Math.max(0, a - PAD), lead = a - from;
       const run = hearFrames(clip.mono.slice(Math.floor(from * NET_RATE), Math.ceil(Math.min(clip.total, b + PAD) * NET_RATE)));
       let r, t = w.performance.now();
@@ -438,12 +530,15 @@ export const riffAudio = {
           t = w.performance.now();
         }
       } catch (e) {
-        next.disabled = false; next.textContent = "Find the notes"; say(`The notes could not be found (${e.message}).`); return;
+        next.disabled = false; next.textContent = findWord(); say(`The notes could not be found (${e.message}).`); return;
       }
       const notes = notesHeard(r.value, KINDS[kind]).map((n) => ({ ...n, start: n.start - lead, end: n.end - lead }))
         .filter((n) => n.start > -0.08 && n.start < b - a);   // one already ringing at the top belongs to what came before
-      heard = { key, notes: kind === "voice" ? sungOn(notes) : notes }; chosen = {}; openBar = -1; history = [];
+      heard = { key, net: soundingFrames(r.value), lead, notes: kind === "voice" ? sungOn(notes) : notes }; chosen = {}; openBar = openHit = -1;
       grid = guessGrid(notes, { seconds: b - a, bars, sig }); byId("raGrid").value = grid;
+      /* where most of the playing is chords, they are written whole; a line is written one note at a time */
+      const bar = barSecs(), full = Array.from({ length: bars }, (_, i) => barChords(heard.net, lead + i * bar, lead + (i + 1) * bar).chords.length > 0).filter(Boolean).length;
+      single = kind === "voice" || full * 2 < bars; pressed("raMany", single ? "one" : "many");
       show("check");
     };
 
@@ -451,54 +546,68 @@ export const riffAudio = {
     const alive = () => heard.notes.filter((n) => !n.gone && !(single && n.hush));
     /** the riff as it stands: the line, a chord a bar (picked, or the likeliest), and the key they fit */
     const read = () => {
-      const seconds = b - a, notes = alive(), line = lineOf(notes, { seconds, bars, sig, grid, single });
+      const seconds = b - a, notes = alive(), line = lineOf(notes, { seconds, bars, sig, grid, single: single && !heard.beat });
+      if (heard.beat) return { line, notes, guesses: [], chords: [], riff: riffFrom(line, { bars, sig, bpm: bpm(), inst: "drums" }) };
       const low = line.length ? line.map((n) => n.midi).sort((x, y) => x - y)[line.length >> 1] < 43 : false;
       const base = { bars, sig, bpm: bpm(), inst: low ? "bass" : "piano" };
-      const key = riffFrom(line, base).key, sound = heard.notes.filter((n) => !n.gone), bar = barSecs();
-      const guesses = Array.from({ length: bars }, (_, i) => guessChords(sound, i * bar, (i + 1) * bar, { key }));
-      const chords = guesses.map((g, i) => (i in chosen ? chosen[i] : g[0] || ""));
+      const key = riffFrom(line, base).key, bar = barSecs();
+      const bySound = Array.from({ length: bars }, (_, i) => barChords(heard.net, heard.lead + i * bar, heard.lead + (i + 1) * bar, { key }));
+      const sung = heard.notes.filter((n) => !n.gone);
+      const guesses = bySound.map((g, i) => (g.played ? g.guesses : guessChords(sung, i * bar, (i + 1) * bar, { key }))), chords = bySound.map((g, i) => (i in chosen ? chosen[i] : g.chords.join(" ")));
       const riff = riffFrom(line, { ...base, key, chords: held(chords) });
-      return { line, notes, guesses, chords, riff };
+      return { line, notes, guesses, chords, lasting: held(chords), riff };
     };
     /** the lane as the riff writes it: a bar with nothing named holds the chord before it */
-    const held = (chords) => (chords.some(Boolean) ? chords.map((c, i) => c || chords.slice(0, i).reverse().find(Boolean) || chords.find(Boolean)) : []);
+    const held = (chords) => (chords.some(Boolean) ? chords.map((c, i) => { const before = chords.slice(0, i).reverse().find(Boolean); return c || (before ? before.split(" ").pop() : chords.find(Boolean).split(" ")[0]); }) : []);
     const drawCheck = () => {
       shown = read();
-      const { line, riff, chords, notes } = shown, seconds = b - a;
+      const { line, riff, chords, lasting = [], notes } = shown, seconds = b - a;
       const wrapW = byId("raScroll").clientWidth, W = Math.max(wrapW, bars * MIN_BAR);
       if (!wrapW) return;
-      const X = (t) => (t / seconds) * W, whole = (bars * sig.n) / sig.d, XW = (x) => (x / whole) * W;
+      const G = (shown.gutter = heard.beat ? 68 : 0), whole = (bars * sig.n) / sig.d, XW = (x) => G + (x / whole) * (W - G);   // the drums' names stand in a gutter
       /* the chords */
       const lane = byId("raLane");
       lane.style.width = `${W}px`; lane.style.gridTemplateColumns = `repeat(${bars},minmax(0,1fr))`; lane.textContent = "";
       chords.forEach((c, i) => {
-        const x = d.createElement("button");
+        const x = d.createElement("button"), many = c.includes(" ");
         x.type = "button"; x.className = "ra-b"; x.dataset.bar = String(i);
-        x.setAttribute("aria-pressed", String(openBar === i)); x.setAttribute("aria-label", `Bar ${i + 1}: ${c ? glyphs(c) : "no chord"}. Change it`);
-        x.style.cssText = `padding:0 8px;text-align:left;font-weight:bold;font-size:${W / bars > 130 ? 17 : 15}px;overflow:hidden;text-overflow:ellipsis;${openBar === i ? "border-color:var(--ink)" : ""}`;
-        x.textContent = c ? glyphs(c) : "–";
+        x.setAttribute("aria-pressed", String(openBar === i)); x.setAttribute("aria-label", `Bar ${i + 1}: ${c ? glyphs(c) : lasting[i] ? `no chord heard, ${glyphs(lasting[i])} goes on` : "no chord"}. ${c ? "Change it" : "Add one"}`);
+        x.style.cssText = `padding:0 8px;text-align:left;font-weight:bold;font-size:${W / bars > (many ? 170 : 130) ? 17 : many ? 13 : 15}px;overflow:hidden;text-overflow:ellipsis;${openBar === i ? "border-color:var(--ink)" : ""}`;
+        x.textContent = c || lasting[i] ? glyphs(c || lasting[i]) : "+"; if (!c) { x.style.color = "var(--gray)"; x.style.fontWeight = "normal"; }
         lane.appendChild(x);
       });
+      byId("raLaneSay").textContent = chords.some(Boolean) ? `Chords heard. Tap one to hear it or change it.${chords.every(Boolean) ? "" : " A gray one goes on from its neighbor."}` : "One note at a time, so no chords are named. Tap + to add one to a bar.";
+      lane.hidden = byId("raLaneSay").hidden = !!heard.beat; byId("raWrite").hidden = !!heard.beat;
+      for (const x of byId("raHear").children) if (x.dataset.v === "notes") x.textContent = heard.beat ? "Drums" : "Notes";
       /* the roll, the clip over it on the same clock */
-      const s = byId("raRoll"), mids = line.map((n) => n.midi);
+      const s = byId("raRoll"), mids = heard.beat ? [] : line.map((n) => n.midi);
       let lo = mids.length ? Math.min(...mids) - 2 : 55, hi = mids.length ? Math.max(...mids) + 2 : 72;
       while (hi - lo < 15) { lo--; hi++; }
-      const rh = Math.max(7, Math.min(12, 210 / (hi - lo + 1))), H = ROLL_TOP + rh * (hi - lo + 1), Y = (m) => ROLL_TOP + (hi - m) * rh;
+      /* a beatbox has a row for each drum, as the drum strip on the page has */
+      const rows = heard.beat ? DRUM_ROWS.length : hi - lo + 1;
+      const rh = heard.beat ? 28 : Math.max(7, Math.min(12, 210 / rows)), H = ROLL_TOP + rh * rows, Y = (m) => ROLL_TOP + (heard.beat ? drumRowOf(m) : hi - m) * rh;
       s.style.width = `${W}px`; s.setAttribute("height", String(Math.ceil(H))); s.textContent = "";
       const defs = el("defs", {}, s), pat = el("pattern", { id: "raOut", width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
       el("path", { d: "M0 0V5", style: "stroke:var(--ink);stroke-opacity:.3;stroke-width:2" }, pat);
-      for (let m = lo; m <= hi; m++) if ([1, 3, 6, 8, 10].includes(m % 12)) el("rect", { x: 0, y: Y(m), width: W, height: rh, style: "fill:var(--edge);opacity:.55" }, s);
+      if (heard.beat) DRUM_ROWS.forEach((r, i) => { if (i % 2 === 0) el("rect", { x: 0, y: ROLL_TOP + i * rh, width: W, height: rh, style: "fill:var(--edge);opacity:.55" }, s); });
+      else for (let m = lo; m <= hi; m++) if ([1, 3, 6, 8, 10].includes(m % 12)) el("rect", { x: 0, y: Y(m), width: W, height: rh, style: "fill:var(--edge);opacity:.55" }, s);
       for (let i = 0; i <= bars * sig.n; i++) { const top = i % sig.n === 0; el("path", { d: `M${XW(i / sig.d)} ${top ? 0 : ROLL_TOP}V${H}`, style: `stroke:var(--${top ? "line" : "edge"});stroke-width:${top ? 1.5 : 1}` }, s); }
-      const n = Math.floor(W / 3), p = peaksOf(clip.mono, NET_RATE, a, b, n), k = (clip.scale ||= peakScale());
+      const n = Math.floor((W - G) / 3), p = peaksOf(clip.mono, NET_RATE, a, b, n), k = (clip.scale ||= peakScale());
       let path = "";
-      p.forEach((v, i) => { const y = Math.max(1, v * k * 26); path += `M${((i + 0.5) * W / n).toFixed(1)} ${(31 - y).toFixed(1)}V${(31 + y).toFixed(1)}`; });
+      p.forEach((v, i) => { const y = Math.max(1, v * k * 26); path += `M${(G + (i + 0.5) * (W - G) / n).toFixed(1)} ${(31 - y).toFixed(1)}V${(31 + y).toFixed(1)}`; });
       el("path", { d: path, style: "stroke:var(--gray);stroke-width:2" }, s);
       const famOf = keyReadOf(riff), spell = spellerFor(riff);
       let faint = 0;
-      line.forEach((o, i) => {
+      if (heard.beat) line.forEach((o, i) => {
+        const x = XW(fracValue(o.start)) + 1, wd = Math.max(10, ((W - G) / whole / 16) * 0.9), y = Y(o.midi) + 4, name = drumName(o.midi);
+        const g = el("g", { "data-n": i, tabindex: "0", role: "button", "aria-pressed": String(openHit === o.top), "aria-label": `${name}, bar ${Math.floor(fracValue(o.start) / (sig.n / sig.d) + 1e-9) + 1}. Change it`, style: "cursor:pointer" }, s);
+        el("rect", { x: x - 2, y: y - 4, width: wd + 4, height: rh, style: "fill:transparent" }, g);
+        el("rect", { x, y, width: wd, height: rh - 8, rx: 3, style: `fill:var(--ink);opacity:${(0.45 + 0.55 * Math.min(1, o.vel / 120)).toFixed(2)};stroke:var(--ink);stroke-width:${openHit === o.top ? 6 : 0};stroke-opacity:.45` }, g);
+      });
+      else line.forEach((o, i) => {
         const pitch = spell(o.midi), f = famOf ? famOf({ midi: o.midi, pitch }) : { fam: null, out: false }, soft = o.vel < FAINT;
         if (soft) faint++;
-        const x = XW(fracValue(o.start)) + 1, wd = Math.max(4, XW(fracValue(o.dur)) - 2), y = Y(o.midi) - 1, h = rh + 2;
+        const x = XW(fracValue(o.start)) + 1, wd = Math.max(4, (fracValue(o.dur) / whole) * (W - G) - 2), y = Y(o.midi) - 1, h = rh + 2;
         const col = f.fam ? FAM_COLOR[f.fam] : "var(--ink)", edge = f.fam === "5" ? "var(--ring5,#212126)" : col;
         const g = el("g", { "data-n": i, tabindex: "0", role: "button", "aria-label": `${glyphs(pitch)}, bar ${Math.floor(fracValue(o.start) / (sig.n / sig.d) + 1e-9) + 1}${soft ? ", faint" : ""}. Remove it`, style: "cursor:pointer" }, s);
         el("rect", { x: x - 2, y: y - 5, width: wd + 4, height: h + 10, style: "fill:transparent" }, g);
@@ -507,19 +616,33 @@ export const riffAudio = {
         if (wd > 26 && rh >= 9) el("text", { x: x + 5, y: y + h - 2.5, style: `font-size:10.5px;fill:${f.out ? "var(--ink)" : !f.fam ? "var(--ground)" : DARK_LABEL.has(f.fam) ? "#0B0B0E" : "#fff"}` }, g, glyphs(pitch));
         if (soft) el("text", { x: x + wd / 2, y: y - 3, "text-anchor": "middle", style: "font-size:14px;font-weight:bold;fill:var(--ink)" }, g, "?");
       });
+      if (heard.beat) DRUM_ROWS.forEach((r, i) => el("text", { x: 2, y: ROLL_TOP + i * rh + rh / 2 + 4, style: "font-size:12.5px;fill:var(--gray)" }, s, r.name));
       el("path", { id: "raHeadB", d: `M0 0V${H}`, style: "stroke:var(--ink);stroke-width:2", visibility: "hidden" }, s);
       /* the words */
-      byId("raFound").textContent = line.length ? `${line.length} note${line.length === 1 ? "" : "s"}${riff.key ? ` in ${keyLabel(riff.key)}` : ""}` : "No notes";
-      byId("raFaintSay").textContent = !line.length ? "No notes were heard here. Try a louder clip, or one instrument on its own."
+      byId("raFound").textContent = heard.beat ? (line.length ? `${line.length} hit${line.length === 1 ? "" : "s"}` : "No hits") : line.length ? `${line.length} note${line.length === 1 ? "" : "s"}${riff.key ? ` in ${keyLabel(riff.key)}` : ""}` : "No notes";
+      byId("raFaintSay").textContent = heard.beat ? (line.length ? "Tap a hit to change its drum or remove it." : "No hits were heard here. Try a louder clip.") : !line.length ? "No notes were heard here. Try a louder clip, or one instrument on its own."
         : faint ? `? marks ${faint} faint note${faint === 1 ? "" : "s"}. Tap any note to remove it.` : "Tap any note to remove it.";
-      byId("raFaint").hidden = !faint; byId("raUndo").disabled = !history.length;
+      byId("raFaint").hidden = !faint;
       byId("raNext").disabled = !line.length;
+      const hit = heard.beat && openHit >= 0 ? line.find((o) => o.top === openHit) : null;
+      byId("raHit").hidden = !hit;
+      if (hit) {
+        const list = byId("raDrums"); list.textContent = "";
+        byId("raHitName").textContent = `${drumName(hit.midi)[0].toUpperCase()}${drumName(hit.midi).slice(1)}`;
+        for (const r of DRUM_ROWS) {
+          const x = d.createElement("button"), on = r.name === drumName(hit.midi);
+          x.type = "button"; x.className = "ra-b"; x.dataset.drum = String(r.midi); x.setAttribute("aria-pressed", String(on));
+          x.style.cssText = on ? "border-color:var(--ink);font-weight:bold" : ""; x.textContent = r.name;
+          list.appendChild(x);
+        }
+      }
       const g = byId("raGuess");
       g.hidden = openBar < 0 || openBar >= bars;
       if (!g.hidden) {
         byId("raGuessBar").textContent = `Bar ${openBar + 1}`;
+        byId("raGuessSay").textContent = chords[openBar] ? "best guesses first; each sounds when tapped" : "chords that would fit these notes";
         const list = byId("raGuessList"); list.textContent = "";
-        for (const c of [...shown.guesses[openBar], ""]) {
+        for (const c of [...new Set([chords[openBar], ...shown.guesses[openBar], ""])]) {
           const x = d.createElement("button"), on = c === chords[openBar];
           x.type = "button"; x.className = "ra-b"; x.dataset.chord = c; x.setAttribute("aria-pressed", String(on));
           x.style.cssText = on ? "border-color:var(--ink);font-weight:bold" : "";
@@ -528,7 +651,6 @@ export const riffAudio = {
         }
       }
     };
-    const remember = () => { history.push({ notes: heard.notes.map((n) => ({ ...n })), chosen: { ...chosen } }); if (history.length > 100) history.shift(); };
     /** take written notes out: each the loudest heard at its place; what sounded under it still counts toward the chord */
     const remove = (list) => {
       if (!list.length) return;
@@ -537,35 +659,63 @@ export const riffAudio = {
       for (const o of list) { for (const i of o.of) notes[i].hush = true; notes[o.top].gone = true; if (!single) for (const i of o.of) notes[i].gone = true; }
       restart(drawCheck);
     };
-    const undo = () => { const h = history.pop(); if (!h) return; heard.notes = h.notes; chosen = h.chosen; restart(drawCheck); };
-    byId("raRoll").addEventListener("click", (e) => { const g = e.target.closest("[data-n]"); if (g) remove([shown.line[+g.dataset.n]]); });
+    /* a hit taken for another drum: tapped, it sounds and offers the rest */
+    const strike = (midi, vel = 100) => out.drum(drumSpec(midi), out.now() + 0.02, levelOf("drums", vel) * 1.4);
+    const press = (o) => {
+      if (!heard.beat) { remove([o]); return; }
+      openHit = openHit === o.top ? -1 : o.top;
+      if (openHit >= 0 && out.audio() && !play) strike(o.midi, o.vel);
+      drawCheck();
+      if (openHit >= 0) byId("raHit").scrollIntoView({ block: "nearest" });
+    };
+    byId("raDrums").addEventListener("click", (e) => {
+      const t = e.target.closest("[data-drum]"), n = t && shown.notes[openHit];
+      if (!n) return;
+      remember();
+      n.byHand = +t.dataset.drum; heard.notes = drumsHeard(heard.notes);
+      if (out.audio() && !play) strike(+t.dataset.drum);
+      restart(drawCheck);
+    });
+    byId("raHitGone").addEventListener("click", () => { const o = shown.line.find((x) => x.top === openHit); openHit = -1; if (o) remove([o]); });
+    byId("raRoll").addEventListener("click", (e) => { const g = e.target.closest("[data-n]"); if (g) press(shown.line[+g.dataset.n]); });
     byId("raRoll").addEventListener("keydown", (e) => {
       const g = e.target.closest("[data-n]");
       if (!g || !["Enter", "Delete", "Backspace"].includes(e.key)) return;
       e.preventDefault();
-      const i = +g.dataset.n; remove([shown.line[i]]);
+      const i = +g.dataset.n; if (e.key === "Enter") press(shown.line[i]); else { openHit = -1; remove([shown.line[i]]); }
       const next = byId("raRoll").querySelector(`[data-n="${Math.min(i, shown.line.length - 1)}"]`); if (next) next.focus();
     });
     byId("raFaint").addEventListener("click", () => remove(shown.line.filter((o) => o.vel < FAINT)));
     byId("raUndo").addEventListener("click", undo);
+    byId("raRedo").addEventListener("click", redo);
     byId("raLane").addEventListener("click", (e) => {
       const t = e.target.closest("[data-bar]");
       if (!t) return;
       openBar = openBar === +t.dataset.bar ? -1 : +t.dataset.bar;
       byId("raChord").value = ""; byId("raChordSay").textContent = "";
+      if (openBar >= 0) sound(shown.chords[openBar]);
       drawCheck();
+      if (openBar >= 0) byId("raGuess").scrollIntoView({ block: "nearest" });
     });
+    /** a bar's chords, sounded one after another while nothing plays: the root low, the rest over it */
+    const sound = (text) => {
+      if (play || !text || !out.audio()) return;
+      text.split(" ").forEach((c, i) => {
+        const { root, intervals } = parseChord(c), at = out.now() + 0.03 + i * 0.7;
+        for (const m of [36 + root.pc + (root.pc < 4 ? 12 : 0), ...intervals.map((iv) => 55 + ((root.pc + iv - 7 + 12) % 12))]) out.note(instVoice("piano"), m, at, 1.1, levelOf("piano", 78));
+      });
+    };
     const setChord = (text) => {
       const syms = text.trim().split(/\s+/).filter(Boolean);
       if (syms.length > 4) { byId("raChordSay").textContent = "A bar holds at most four chords."; return; }
       for (const c of syms) { try { parseChord(c); } catch { byId("raChordSay").textContent = `"${c}" isn't a chord symbol this app reads.`; return; } }
-      remember(); chosen[openBar] = syms.join(" "); openBar = -1; byId("raChordSay").textContent = "";
+      remember(); chosen[openBar] = syms.join(" "); byId("raChord").value = ""; byId("raChordSay").textContent = ""; sound(chosen[openBar]);   // the bar stays open, so several can be tried
       drawCheck();
     };
     byId("raGuessList").addEventListener("click", (e) => { const t = e.target.closest("[data-chord]"); if (t) setChord(t.dataset.chord); });
     byId("raChordForm").addEventListener("submit", (e) => { e.preventDefault(); if (byId("raChord").value.trim()) setChord(byId("raChord").value); });
-    choose("raMany", (v) => { single = v === "one"; restart(drawCheck); });
-    byId("raGrid").addEventListener("change", (e) => { grid = e.target.value; restart(drawCheck); });
+    choose("raMany", (v) => { remember(); single = v === "one"; restart(drawCheck); });
+    byId("raGrid").addEventListener("change", (e) => { remember(); grid = e.target.value; restart(drawCheck); });
 
     // ---------------- playing ----------------
     let slowed = null;               // { key, buffer }: the section at the speed picked
@@ -601,7 +751,7 @@ export const riffAudio = {
         const due = (x) => { const list = []; for (let k = Math.max(0, Math.floor(me.upTo / len) - 1); k * len + x <= till; k++) { if (k && !loop) break; const q = k * len + x; if (q > me.upTo) list.push(me.t0 + q); } return list; };
         if (step === "check" && hear !== "clip" && shown) {
           const whole = (bars * sig.n) / sig.d, inst = shown.riff.tracks[0].inst;
-          for (const o of shown.line) for (const when of due((fracValue(o.start) / whole) * len)) out.note(instVoice(inst), o.midi, when, Math.max(0.06, (fracValue(o.dur) / whole) * len * 0.96), levelOf(inst, o.vel) * 1.4);
+          for (const o of shown.line) for (const when of due((fracValue(o.start) / whole) * len)) if (inst === "drums") out.drum(drumSpec(o.midi), when, levelOf(inst, o.vel) * 1.4); else out.note(instVoice(inst), o.midi, when, Math.max(0.06, (fracValue(o.dur) / whole) * len * 0.96), levelOf(inst, o.vel) * 1.4);
         }
         if (click) for (let q = 0; q < bars * sig.n; q++) for (const when of due((q * 60) / bpmNow)) out.click({ level: q % sig.n === 0 ? 1 : 0, lead: when - ac.currentTime });
         me.upTo = till;
@@ -612,7 +762,7 @@ export const riffAudio = {
         const at2 = (ac.currentTime - me.t0) / len, pos = loop ? ((at2 % 1) + 1) % 1 : Math.min(1, Math.max(0, at2));
         const h = byId(step === "check" ? "raHeadB" : "raHeadA");
         if (h) {
-          const W = step === "check" ? byId("raRoll").clientWidth : 0, x = step === "check" ? pos * W : waveX(a + pos * (b - a));
+          const W = step === "check" ? byId("raRoll").clientWidth : 0, G = shown ? shown.gutter : 0, x = step === "check" ? G + pos * (W - G) : waveX(a + pos * (b - a));
           h.setAttribute("visibility", "visible"); h.setAttribute("transform", `translate(${x.toFixed(1)})`);
           const sc = byId("raScroll");
           if (step === "check" && sc.scrollWidth > sc.clientWidth && (x < sc.scrollLeft || x > sc.scrollLeft + sc.clientWidth - 24)) sc.scrollLeft = Math.max(0, x - 24);
@@ -653,10 +803,10 @@ export const riffAudio = {
       byId("raStepMark").disabled = !clip; byId("raStepCheck").disabled = !clip;
       byId("raBar").hidden = v === "in"; byId("raClick").hidden = v === "check";   // the bars are settled by then
       if (v === "check") setClick(false);
-      byId("raNext").textContent = v === "check" ? "Open in RiffRaft Too" : "Find the notes";
+      byId("raNext").textContent = v === "check" ? "Open in RiffRaft Too" : findWord();
       byId("raNext").disabled = false;
       byId("raBody").scrollTop = 0;
-      if (v === "mark") { byId("raName").textContent = clip.name; setView(); drawWave(); }
+      if (v === "mark") { byId("raName").textContent = clip.name; byId("raKeep").hidden = !clip.take; setView(); drawWave(); }
       if (v === "check") {
         drawCheck();
         const r = riffOf(d), n = r ? r.tracks.reduce((q, t) => q + notesOf(t).length, 0) : 0;
@@ -701,7 +851,7 @@ export const riffAudio = {
     box.addEventListener("keydown", (e) => {
       e.stopPropagation();
       if (e.key === "Escape") { e.preventDefault(); close(); }
-      else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && step === "check" && !e.target.closest("input")) { e.preventDefault(); undo(); }
+      else if ((e.ctrlKey || e.metaKey) && ["z", "y"].includes(e.key.toLowerCase()) && !(e.target.closest("input") && e.target.type === "text" && e.target.value)) { e.preventDefault(); if (e.shiftKey || e.key.toLowerCase() === "y") redo(); else undo(); }
     });
     if (w.ResizeObserver) new w.ResizeObserver(() => { if (box.hidden || drag) return; if (step === "mark" && clip) drawWave(); else if (step === "check" && heard && !play) drawCheck(); }).observe(byId("raBody"));
   },

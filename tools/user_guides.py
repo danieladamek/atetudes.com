@@ -52,13 +52,27 @@ VERSION = re.compile(r"· v(\d+\.\d+\.\d+)")
 
 # ---------------------------------------------------------------- the apps, the recipes, the stamps
 def wav_of(tones, rate=22050):
-    """Plucked tones as a one-channel WAV: the same bytes every time, so a guide's sound needs no recording in the repo."""
+    """Plucked tones as a one-channel WAV: the same bytes every time, so a guide's sound needs no recording in the repo.
+    In place of a MIDI number, "kick", "snare" or "hat" makes a beatbox's sound, by formula too."""
     import io
     import math
+    import random
     import wave
+    rnd = random.Random(7)
     total = max(t + n for _, t, n in tones) + 0.3
     x = [0.0] * int(total * rate)
     for midi, start, secs in tones:
+        if isinstance(midi, str):
+            a = b = body = 0.0
+            for i in range(int(secs * rate)):
+                q, n = i / rate, rnd.uniform(-1, 1)
+                hiss, a, b = n - 1.6 * a + 0.7 * b, n, a                # the noise with its low end taken out
+                body = 0.55 * body + 0.45 * n                           # and with its top taken off
+                x[int(start * rate) + i] += {
+                    "kick": 0.6 * math.sin(2 * math.pi * (55 * q + 6 * (1 - math.exp(-q * 30)))) * math.exp(-q * 22),
+                    "snare": 0.6 * (1.3 * body + 0.35 * math.sin(2 * math.pi * 190 * q)) * math.exp(-q * 24),
+                    "hat": 0.16 * hiss * math.exp(-q * 60)}[midi]
+            continue
         hz = 440 * 2 ** ((midi - 69) / 12)
         for i in range(int(secs * rate)):
             q = i / rate

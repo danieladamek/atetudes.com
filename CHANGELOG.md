@@ -3,6 +3,7 @@
 One line per shipped change, newest first: `YYYY-MM-DD — what changed (commit)`. The commit message
 carries the detail. History before 2026-12-16 is in `SITELOG.md` (site) and
 `notes/archive/2026-vault/canon/Update Log.md` (charts and engine), both frozen.
+- 2026-12-30 — RiffRaft Too v0.9.0: in Open audio the ends follow the hand and a drag marks a section, Undo and Redo work on every step, a beatbox opens as a drum track, a chord is named only where one is played, a take can be saved; Undo and Redo show on a phone (Daniel: "no undo and needs to include beatboxing and chord ID"; "I cant select or drag anything here")
 - 2026-12-29 — RiffRaft Too v0.8.0: Audio… turns a sound file or a recording into a riff: mark a section, check the notes and chords found in it, open it on the roll; all on the device (Daniel, of the mockup: "Let's build it so I can use it") (45a34ee)
 - 2026-12-28 — Spec v1.10: on RiffRaft Too's staff a note outside the key takes the roll's stripes in place of the starburst (Daniel approved)
 - 2026-12-27 — RiffRaft Too v0.7.1: on the staff, a note outside the key is outlined and striped in the color of the degree it alters, as on the roll, in place of the starburst (Daniel's pick) (32cf494)

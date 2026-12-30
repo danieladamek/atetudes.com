@@ -89,6 +89,7 @@ jobs:
           python3 hub/tests/journal_box.py   # 261223: your journal, first on the Slog: written, kept, saved, opened, never lost
           python3 hub/tests/journal_paper.py   # 261224: the Focus journal as a PDF and a Word file: the notes printed are the engine's
           python3 hub/tests/space_play.py   # 261222: the space bar starts and stops, in every app with a play control
+          python3 hub/tests/open_audio.py   # 261229: Open audio worked by hand: ends drag, Undo undoes, a line has no chords, a beatbox is drums
           python3 hub/tests/modes_boxes.py   # 261222: Modes from Pentatonic Boxes: neck = box = data in every key and mode, and nothing moves
           python3 hub/tests/voice_render.py   # 261121b: the voices, offline-rendered — the pad holds the barline, no voice clicks, the live ceiling
       - name: Generator identity (every generated study is what its generator emits — moved out of check_site, night 82)

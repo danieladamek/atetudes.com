@@ -226,7 +226,11 @@ engine/
 │                        loop's shape — each a new riff, time in exact fractions, notes held inside the loop; from
 │                        261226 the tracks (add, remove, move, instrument), each track's mix, and step input (pure)
 ├── riff-listen.mjs      FROM A SOUND TO A RIFF (RiffRaft Too, 261229): the attacks and rests in a clip, a first
-│                        section, the notes heard set on its bars, chord guesses best first, the riff (pure)
+│                        section, the notes heard set on its bars, chords that would fit a line, the riff (pure)
+├── chord-listen.mjs     WHICH CHORD IS PLAYED, AND WHETHER ONE IS (RiffRaft Too, 261229): three notes at once make a
+│                        chord, a line makes none; a weighing of each pitch class, best guesses first (pure)
+├── beat-listen.mjs      A BEATBOX, WRITTEN AS DRUMS (RiffRaft Too, 261229): each hit found, and heard as a kick, a snare
+│                        or a hat; one named by hand carries the hits that sound like it (pure)
 ├── pitch-net.mjs        THE NOTE FINDER (RiffRaft Too, 261229): Spotify's Basic Pitch (Apache 2.0) run by plain
 │                        loops, a generator so the page stays alive; held to the original's own output (pure)
 ├── pitch-net-weights.mjs  its numbers, unchanged, as text (license: docs/licenses/basic-pitch-LICENSE.txt)

@@ -56,7 +56,7 @@ export const riffTransport = {
       <span class="rf-lamp" id="rfLamp" data-control="rfLamp" aria-hidden="true"></span>
     </div>
     <div class="rf-grp">
-      <label class="rf-f">Tempo ${bpmField({ id: "rfTempo", value: 120 })}</label>
+      <label class="rf-f"><span class="rf-w">Tempo</span> ${bpmField({ id: "rfTempo", value: 120 })}</label>
       <label class="rf-f">Time <select id="rfSig" data-control="rfSig">${SIGS.map((g) => `<option value="${g}"${g === "4/4" ? " selected" : ""}>${g}</option>`).join("")}</select></label>
       <label class="rf-f">Bars <input type="number" id="rfBars" data-control="rfBars" min="1" max="64" step="1" value="2"></label>
     </div>
@@ -67,8 +67,8 @@ export const riffTransport = {
       <label class="rf-f" title="the metronome's click">Click <span class="rf-box"><input type="checkbox" id="rfClickChk" data-control="rfClickChk" checked aria-label="the click"><svg class="rf-spk" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path id="rfSpkOn" d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path id="rfSpkOff" d="M13 7.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="display:none"/></svg></span></label>
     </div>
     <div class="rf-grp">
-      <button id="rfUndoBtn" data-control="rfUndoBtn" title="undo (Ctrl or ⌘ Z)" disabled>Undo</button>
-      <button id="rfRedoBtn" data-control="rfRedoBtn" title="redo (Shift Ctrl or ⌘ Z)" disabled>Redo</button>
+      <button id="rfUndoBtn" data-control="rfUndoBtn" title="undo (Ctrl or ⌘ Z)" disabled aria-label="Undo"><span class="rf-w">Undo</span><span class="rf-i" aria-hidden="true">↶</span></button>
+      <button id="rfRedoBtn" data-control="rfRedoBtn" title="redo (Shift Ctrl or ⌘ Z)" disabled aria-label="Redo"><span class="rf-w">Redo</span><span class="rf-i" aria-hidden="true">↷</span></button>
     </div>
   </div>
   <div class="rf-tb-foot">
@@ -107,6 +107,7 @@ export const riffTransport = {
 .rf-box input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .rf-box:focus-within{outline:2px solid var(--ink);outline-offset:1px}
 .rf-spk{width:18px;height:18px}
+.rf-i{display:none}
 .rf-lamp{display:flex;gap:5px;margin-left:1px}
 .rf-lamp i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
 .rf-tb-foot{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:9px;font-size:12.5px;color:var(--gray);min-height:22px}
@@ -120,12 +121,15 @@ export const riffTransport = {
   .rf-tb-foot,.rf-lamp,.rf-bar-card>.infoBtn{display:none!important}
   .rf-bar-card>.clpsBtn{top:8px;bottom:auto}
   .rf-hide{top:6px;bottom:auto}
-  .rf-tb{padding-right:0;flex-wrap:nowrap}
-  .rf-grp:nth-child(n+3){display:none}
-  .rf-grp{padding:0 0 0 10px;border-left:0}
+  .rf-tb{padding-right:24px;flex-wrap:nowrap}
+  .rf-grp:nth-child(3){display:none}
+  .rf-grp{padding:0 0 0 7px;gap:5px;border-left:0}
   .rf-grp:first-child{padding:0}
   .rf-grp .rf-f:nth-of-type(n+2){display:none}
   .rf-tb button{padding:9px 12px}
+  .rf-w{display:none}
+  .rf-i{display:inline;font-size:19px;line-height:1}
+  .rf-tb #rfUndoBtn,.rf-tb #rfRedoBtn{padding:7px 0;width:35px}
 }`,
 
   mount(ctx) {

@@ -108,14 +108,16 @@
   "version": "build 2085c43d5c33"
  },
  "riffraft-too": {
-  "app_sha": "8b35714fec7c6f64afa22e8cda3c66e029c754a7619a590e5e24cdbcf9943d7e",
+  "app_sha": "d1438bfc2380e744269854bd4af5bd5d4f40eff5a82f74e4afe2216e3e9e6c12",
   "shots": {
-   "audio-check": "15876cf16a35d14c27553ab3c9118a62f62b69a03a01bef504cd451414c7fdfc",
-   "audio-check-light": "33b3eea141cf8132d23b941f2a4e16b5420c0ca2d3d4bd7c6f201a23a8a680be",
-   "audio-mark": "c4556d111206244b8a00d788ae52bbb7e02b17739823cebed372314feab908cf",
-   "audio-mark-light": "add4ae30c674402c59cabb80d0e301b6218969f11a08490cd02855805298ddb3",
-   "audio-phone": "abd0b3d5f069aa5838d46e6197fee484266a70f1ebb39b6607a020ff4c427adf",
-   "audio-phone-light": "afd73709525341b612016a7f4e3459220b8c00aaa81622e4dc7cec4418501d02",
+   "audio-beat": "098eb5374d22ff5c3859f4189e03dffb8133628dbffd9ec0b41dcea6f852b2e0",
+   "audio-beat-light": "0be085628df84ec4eaf2029228bfd350c03d3f06c62aac90d9e97b6e337a70ac",
+   "audio-check": "f42f375e599f4d1799ef1df1058bb23c7f70761e95a2ff4cdf69e469c30ab3b5",
+   "audio-check-light": "d6579c38437b2d8caa62ed40efb31f19508608ed1602efcc27c73f3b81c7a66d",
+   "audio-mark": "168bc41142bcd389b9d37795a9d81783c70f3a9b1e1329f8fec98bfc3ed703b8",
+   "audio-mark-light": "6b5da58453a2d4f94b6278bb31fd50ce41ba2ec08170a0ed62cbc1883918a7f3",
+   "audio-phone": "774fcef841b59e567a2b90c5aea3f68cbaeea43548dbcea5000c8a79cf45910a",
+   "audio-phone-light": "aab24b274932ccbd005ad23a46a79ab43394bf8d1be9e1381b954455bd925aa1",
    "example": "70d05b59d8b3d559258e3a4e3395850c09a4f6d14fbf1c0e4c6c4436c184901e",
    "example-light": "a9cedaa909fd4b897ffa1acf239ddc19d096f4d9369045e9dd1ad870ed741841",
    "file": "c0013aa6fe6076e97f792d484f85e0ee016ae85914325666f3eea45d56f23736",
@@ -139,7 +141,7 @@
    "try-riff": "70d05b59d8b3d559258e3a4e3395850c09a4f6d14fbf1c0e4c6c4436c184901e",
    "try-riff-light": "a9cedaa909fd4b897ffa1acf239ddc19d096f4d9369045e9dd1ad870ed741841"
   },
-  "version": "0.8.0"
+  "version": "0.9.0"
  },
  "substitute-teacher": {
   "app_sha": "c01fd6fbb60a5149eca2db026f92f4d317dd129569ef9ac052053541238d16f4",

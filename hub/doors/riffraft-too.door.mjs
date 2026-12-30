@@ -57,8 +57,11 @@ export default {
      *   consistent with the rest of the apps"), with triplets, and the velocity lane under the roll
      * v0.7.1 (2026-12-27): a note outside the key is striped on the staff as on the roll (Daniel's pick on a card)
      * v0.8.0 (2026-12-29): Open audio: a sound file, or a recording, marked, listened to and turned into a riff
-     *   (riff-audio.mjs; Daniel, of its mockup: "Looks pretty good. Let's build it so I can use it") */
-    blurb: "catch it, ride it, own it · v0.8.0",
+     *   (riff-audio.mjs; Daniel, of its mockup: "Looks pretty good. Let's build it so I can use it")
+     * v0.9.0 (2026-12-29): in Open audio, ends that follow the hand, a drag to mark a section, Undo and Redo on every step,
+     *   a beatbox as a drum track, chords named only where one is played, a take saved; Undo on a phone (Daniel: "no undo
+     *   and needs to include beatboxing and chord ID"; "I cant select or drag anything here") */
+    blurb: "catch it, ride it, own it · v0.9.0",
     footer: "RiffRaft Too, an At-Etudes tool, built from hub/doors/riffraft-too.door.mjs. Everything stays on your computer.",
   },
 };

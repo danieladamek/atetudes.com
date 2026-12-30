@@ -276,9 +276,28 @@ page that works offline, and nothing is sent or stored (charter §5, §6). What 
 the machine and checked by the user (§7).
 
 Measured on 40 GuitarSet recordings (Basic Pitch was trained on that set, so expect less elsewhere): the tempo guess is
-right on 30 and right up to a doubling on 38; on comping, the played chord is the first guess 75% of the time and in the
-five shown 99% (92 chords of plain qualities); on single lines 11% and 38%. Not in yet: beatboxing to drums, a clip kept
+right on 30 and right up to a doubling on 38. Chords: see §6m. Not in yet: a clip kept
 beside the riff after it opens, adding a clip as another track, streaming services (Spotify's terms forbid it).
+
+## 6m. Open audio after its first use, v0.9.0 (2026-12-29)
+
+Daniel on the live page: "no undo and needs to include beatboxing and chord ID"; "it found chords even when they weren't
+present in the clip and when they were they were wrong"; "I cant select or drag anything here".
+
+- **Dragging.** With snap on Bars, the end moved a whole bar at a time and the start carried the end with it, so on a clip
+  hardly longer than its section neither moved. Now the end that is held follows the pointer and the other stays; a drag
+  across the sound marks a section; Notes (the first choice) draws an end to a struck note or a rest only when it is close.
+  The first section starts on the first strike a tenth as loud as the clip gets, so a noise in the room no longer opens it.
+- **Undo and Redo** are at the top of the page and hold every step's changes. On a phone, RiffRaft Too's own Undo and Redo
+  had been hidden with the rest of the Play bar; they are icons there now.
+- **Chords** (engine/chord-listen.mjs) read the note finder's own layers, not the notes that passed. One is named only where
+  three pitch classes sound at once. In five guitarists' and guitars' recordings, each also as a phone across a room would
+  hear it: of 1,762 bars of single-note playing, 98 in 100 were given a chord before and 3 in 100 are now (none of the 880
+  by players kept out of the fitting). Of 1,086 chords by players and guitars kept out of the fitting, the first guess is
+  right 93 times in 100, up from 73. The hardest set is real comping against its lead sheet (38 chords): 76, up from 68.
+- **Beatbox** (engine/beat-listen.mjs): 98 of 100 hits in patterns named right, from sounds kept out of the fitting. One hit
+  corrected by hand carries the ones that sound like it.
+- **hub/tests/open_audio.py** works all of it by hand in CI.
 
 ## 7. Needs Daniel's approval when we get there
 

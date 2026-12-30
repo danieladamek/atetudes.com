@@ -44,6 +44,7 @@ def main():
         ("journal-box", ["python3", "hub/tests/journal_box.py"]),   # 261223: your journal, first on the Slog: written, kept, saved, opened, never lost
         ("journal-paper", ["python3", "hub/tests/journal_paper.py"]),   # 261224: the Focus journal as a PDF and a Word file: the notes printed are the engine's
         ("space", ["python3", "hub/tests/space_play.py"]),   # 261222: the space bar starts and stops, in every app with a play control
+        ("open-audio", ["python3", "hub/tests/open_audio.py"]),   # 261229: Open audio worked by hand: ends drag, Undo undoes, a line has no chords, a beatbox is drums
         ("color-spelling", ["python3", "tools/color_spelling.py"]),   # 261218: "color", never "colour", in what a visitor reads (Daniel)
     ("parity", ["python3", "hub/tests/player_parity.py"]),   # 261121: the player plays what Multetudes plays, every object
         ("voices", ["python3", "hub/tests/voice_render.py"]),   # 261121b: the voices, offline-rendered — the pad holds the barline, no click, the ceiling

@@ -6,7 +6,8 @@
  *   MARK    attacksIn, restsIn and guessSection: where notes are struck, where the playing stops, and a first guess of
  *           the section: from the first note, a whole number of bars, at the tempo the attacks repeat at.
  *   WRITE   lineOf: the notes heard, in seconds, set on a grid of the section's bars: one note at a time or chords too.
- *   NAME    guessChords: a bar's likeliest chords, best first, from how long and how loudly each pitch class sounds.
+ *   SUGGEST guessChords: chords that would fit a line, best first, from how long and how loudly each pitch class sounds.
+ *           Which chord is PLAYED, and whether one is, is engine/chord-listen.mjs's.
  *   HAND ON riffFrom: the riff itself, made through engine/riff-edit.mjs and riff-comp.mjs, so every note is spelled,
  *           placed and checked exactly as a played one is.
  *
@@ -74,6 +75,19 @@ export function attacksIn({ flux, fps }) {
   return out;
 }
 
+/** the loudest hundredth of a second in a sound (its RMS) */
+export function loudestOf(x, rate) {
+  const hop = Math.max(1, Math.round(rate * 0.01));
+  let top = 0;
+  for (let i = 0; i + hop <= x.length; i += hop) { let s = 0; for (let j = 0; j < hop; j++) s += x[i + j] ** 2; if (s > top) top = s; }
+  return Math.sqrt(top / hop);
+}
+/** the attacks that are PLAYED: a chair, a breath or a click of the recorder is new sound too, but nowhere near as loud.
+ * `top` is the loudest the whole clip gets, when `x` is only a piece of it */
+export function strikesIn(x, rate, top = loudestOf(x, rate), ns = newSound(x, rate)) {
+  return attacksIn(ns).filter((t) => loudestOf(x.subarray(Math.max(0, Math.floor((t - 0.02) * rate)), Math.ceil((t + 0.1) * rate)), rate) > top * 0.1);
+}
+
 /** the places the playing stops for at least `least` seconds: [{ from, to }]; the clip's silent ends are not rests */
 export function restsIn(x, rate, least = 0.3) {
   const hop = Math.round(rate * 0.01), n = Math.floor(x.length / hop), rms = new Float32Array(n);
@@ -130,7 +144,7 @@ export const MOST_BARS = 64;
 
 /** a first section of a clip: { from, to, bars }, from the first strike, up to four bars of `sig` that fit */
 export function guessSection(x, rate, sig = { n: 4, d: 4 }) {
-  const total = x.length / rate, ns = newSound(x, rate), attacks = attacksIn(ns), rests = restsIn(x, rate);
+  const total = x.length / rate, ns = newSound(x, rate), attacks = strikesIn(x, rate, undefined, ns), rests = restsIn(x, rate);
   const from = attacks.length ? Math.max(0, attacks[0] - 0.01) : 0;
   const bpm = guessTempo(ns);
   let to = Math.min(total, from + LONGEST), bars = 4;
@@ -214,7 +228,7 @@ const SHAPES = QUALITIES.map((q) => ({ q, ivs: parseChord("C" + q).intervals }))
 const LOW_ROOT = 0.12, IN_KEY = 0.05;
 
 /** the key's letter speller and its pitch classes (a minor key's are its harmonic minor's and its natural seventh) */
-function keySense(key) {
+export function keySense(key) {
   const m = /^([A-G](?:#|b)?)(m)?$/.exec(key || "");
   if (!m) return { spell: chromaticSpeller("C", "major"), pcs: null };
   const root = parseChord(m[1]).root.pc, steps = m[2] ? [0, 2, 3, 5, 7, 8, 10, 11] : [0, 2, 4, 5, 7, 9, 11];
@@ -258,7 +272,7 @@ export function riffFrom(line, { bars, sig, bpm, chords = [], key = null, inst =
   let r = setShape(emptyRiff(), { sig, bars, tempo: Math.max(20, Math.min(400, Math.round(bpm))) }).riff;
   if (inst !== "piano") r = setTrackInst(r, 0, inst).riff;
   r = addNotes(r, line.map((n) => ({ track: 0, midi: n.midi, start: n.start, dur: n.dur, vel: n.vel }))).riff;
-  const found = key || (suggestKey(r) || {}).key || null;
+  const found = inst === "drums" ? null : key || (suggestKey(r) || {}).key || null;   // drums are in no key
   if (found) r = setKey(r, found).riff;
   chords.slice(0, bars).forEach((c, i) => {
     if (!c) return;
